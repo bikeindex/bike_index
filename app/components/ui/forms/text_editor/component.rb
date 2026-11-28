@@ -15,7 +15,9 @@ module UI
         # The compact single-line editor gets a trimmed toolbar unless the caller overrides it.
         SINGLE_LINE_TOOLBAR_BUTTONS = %i[bold italic link undo redo].freeze
 
-        def initialize(form_builder:, attribute:, size: :default, toolbar_buttons: nil, value: nil, standalone: true)
+        # attachment_types: content types the editor uploads (via direct upload) and embeds; none without
+        def initialize(form_builder:, attribute:, size: :default, toolbar_buttons: nil, value: nil, standalone: true,
+          attachment_types: nil)
           raise ArgumentError, "size must be one of #{SIZE.inspect}, got #{size.inspect}" unless SIZE.include?(size)
 
           @form_builder = form_builder
@@ -23,6 +25,7 @@ module UI
           @size = size
           @value = value
           @standalone = standalone
+          @attachment_types = attachment_types
           @toolbar_buttons = toolbar_buttons || (SINGLE_LINE_TOOLBAR_BUTTONS if size == :single_line)
 
           unknown = (@toolbar_buttons || []) - TOOLBAR_BUTTONS
@@ -36,9 +39,15 @@ module UI
         private
 
         def options
-          {attachments: "false", class: editor_class, data: asset_data}
+          {class: editor_class, data: asset_data}.merge(attachment_options)
             .merge(@value.nil? ? {} : {value: @value})
             .merge(@standalone ? {aria: {label: @attribute.to_s.humanize}} : {})
+        end
+
+        def attachment_options
+          return {attachments: "false"} if @attachment_types.blank?
+
+          {attachments: "true", "permitted-attachment-types": @attachment_types.join(" ")}
         end
 
         def asset_data

@@ -31,6 +31,17 @@ RSpec.describe UI::Forms::TextEditor::Component, type: :component do
     expect(rendered_component(record)).to have_css("lexxy-editor[aria-label='Description']")
   end
 
+  it "turns attachments off by default" do
+    expect(rendered_component(record)).to have_css("lexxy-editor[attachments='false']:not([permitted-attachment-types])")
+  end
+
+  context "attachment_types:" do
+    it "permits uploading those" do
+      expect(rendered_component(record, attachment_types: %w[image/png image/jpeg]))
+        .to have_css("lexxy-editor[attachments='true'][permitted-attachment-types='image/png image/jpeg']")
+    end
+  end
+
   context "standalone: false" do
     it "omits aria-label so the paired UI::Forms::Group label is the accessible name" do
       expect(rendered_component(record, standalone: false)).to have_no_css("lexxy-editor[aria-label]")

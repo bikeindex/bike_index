@@ -6,12 +6,16 @@ RSpec.describe Pages::Admin::News::Form::Component, type: :component do
   let(:blog) { FactoryBot.create(:blog, info_kind:, published:) }
   let(:info_kind) { false }
   let(:published) { false }
-  let(:component) { render_inline(described_class.new(blog:)) }
+  let(:component) do
+    render_in_view_context(blog) do |blog|
+      form_for(blog, url: "#") { render(Pages::Admin::News::Form::Component.new(form_builder: it, blog:)) }
+    end
+  end
   let(:blog_only) { component.css("[data-admin--news-form-target='blogOnly']") }
   let(:info_only) { component.css("[data-admin--news-form-target='infoOnly']") }
 
   it "renders the form, wired to the kind toggle" do
-    expect(component.css("form#edit_blog_#{blog.id}[data-controller='admin--news-form']").count).to eq 1
+    expect(component.css("lexxy-editor[name='blog[body]'][attachments='true']").count).to eq 1
     expect(component.css("[data-admin--news-form-target='infoKind']").count).to eq 1
     expect(component).to have_content("Draft")
     expect(blog_only.count).to eq 3

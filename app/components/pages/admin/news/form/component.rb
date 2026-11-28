@@ -6,7 +6,8 @@ module Pages
       module Form
         # Pages::Admin::News::Options is the legacy layout's equivalent of the sidebar
         class Component < ApplicationComponent
-          def initialize(blog:)
+          def initialize(form_builder:, blog:)
+            @form_builder = form_builder
             @blog = blog
           end
 
@@ -24,6 +25,9 @@ module Pages
           end
 
           def author_needs_personal_page? = @blog.user.userlink.blank?
+
+          # Lexxy types an <img> already in the body image/*, and drops it unless that's permitted too
+          def attachment_types = PublicImage::FILE_CONTENT_TYPES + ["image/*"]
 
           def status_badge = @blog.published? ? UI::Badge::Component.new(text: "Published", color: :success) : UI::Badge::Component.new(text: "Draft", color: :gray)
         end

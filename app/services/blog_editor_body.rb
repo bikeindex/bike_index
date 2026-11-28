@@ -1,0 +1,50 @@
+# frozen_string_literal: true
+
+# Translates a Blog's body to and from UI::Forms::TextEditor, which reads and writes HTML. The body
+# stays markdown-or-HTML, rendered through Kramdown, so the legacy form and every existing post keep working.
+module BlogEditorBody
+  extend Functionable
+
+  ATTACHMENT_TAG = ActionText::Attachment.tag_name
+
+  # Lexxy would show markdown as literal text
+  def to_editor(body) = Kramdown::Document.new(body.to_s, auto_ids: false).to_html
+
+  # An image the editor uploaded becomes one of the blog's public images, so it's in the image list
+  # and can be the primary image. Anything else Lexxy writes is already HTML a post can hold.
+  def from_editor(blog, html)
+    return html unless html.to_s.include?("<#{ATTACHMENT_TAG}")
+
+    fragment = Nokogiri::HTML5.fragment(html)
+    fragment.css(ATTACHMENT_TAG).each { |node| node.replace(figure(blog, node, fragment.document)) }
+    fragment.to_html
+  end
+
+  #
+  # private below here
+  #
+
+  # Kramdown reads a bare <img> as the start of a paragraph, and escapes the HTML after it
+  def figure(blog, attachment, document)
+    img = Nokogiri::XML::Node.new("img", document)
+    img["class"] = "post-image"
+    img["src"] = image_url(blog, attachment)
+    img["alt"] = attachment["caption"].to_s
+    Nokogiri::XML::Node.new("figure", document).tap { it.add_child(img) }
+  end
+
+  # An image already in the body comes back with no sgid, just the url it had
+  def image_url(blog, attachment)
+    blob = GlobalID::Locator.locate_signed(attachment["sgid"], for: ActionText::Attachable::LOCATOR_NAME)
+    return attachment["url"] unless blob.is_a?(ActiveStorage::Blob)
+
+    public_image_for(blog, blob).image_url
+  end
+
+  def public_image_for(blog, blob)
+    blog.public_images.joins(:file_attachment).find_by(active_storage_attachments: {blob_id: blob.id}) ||
+      blog.public_images.create!(file: blob)
+  end
+
+  conceal :figure, :image_url, :public_image_for
+end

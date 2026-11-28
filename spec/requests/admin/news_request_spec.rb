@@ -38,7 +38,7 @@ RSpec.describe Admin::NewsController, type: :request do
 
     it "toggles to the legacy form, and remembers it" do
       get "#{base_url}/#{blog.to_param}/edit"
-      expect(response.body).to include("Legacy interface")
+      expect(response.body).to include("Legacy interface", "id=\"edit_blog_#{blog.id}\"", "<lexxy-editor")
       expect(response.body).to_not include("Blog post (in markdown)")
 
       get "#{base_url}/#{blog.to_param}/edit", params: {legacy_form: true}
@@ -77,6 +77,21 @@ RSpec.describe Admin::NewsController, type: :request do
       expect(blog.title).to eq blog_attrs[:title]
       expect(blog.body).to eq blog_attrs[:body]
       expect(blog.kind).to eq "blog"
+    end
+    context "with an image uploaded in the editor" do
+      let(:blob) do
+        ActiveStorage::Blob.create_and_upload!(io: File.open(Rails.root.join("spec/fixtures/bike_photo-landscape.jpeg")),
+          filename: "landscape.jpeg", content_type: "image/jpeg")
+      end
+
+      it "saves it as one of the blog's images" do
+        body = %(<p>Look</p><action-text-attachment sgid="#{blob.attachable_sgid}" content-type="image/jpeg" caption="A bike"></action-text-attachment>)
+        put "#{base_url}/#{blog.to_param}", params: {blog: {body:, content_tag_names: content_tag.name}}
+        expect(response).to redirect_to(edit_admin_news_url(blog))
+        blog.reload
+        public_image = blog.public_images.sole
+        expect(blog.body).to eq(%(<p>Look</p><figure><img class="post-image" src="#{public_image.image_url}" alt="A bike"></figure>))
+      end
     end
     describe "update info" do
       let(:blog_attrs) { {info_kind: true} }

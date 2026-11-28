@@ -22,6 +22,12 @@ module UI
            locals: {size: :default, toolbar_buttons: %i[bold italic link undo redo]}}
         end
 
+        # Uploads images by direct upload and embeds them (attachment_types:)
+        def with_images
+          {template: "ui/forms/text_editor/component_preview/default",
+           locals: {size: :default, attachment_types: %w[image/jpeg image/png]}}
+        end
+
         # @!endgroup
       end
     end

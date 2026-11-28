@@ -9,7 +9,7 @@ module Pages
             blog = Blog.where(is_listicle: false).first
             return missing_notice("blog posts") if blog.blank?
 
-            render(Pages::Admin::News::Form::Component.new(blog:))
+            {template: "pages/admin/news/form/component_preview/default", locals: {blog:}}
           end
         end
       end

@@ -39,7 +39,7 @@ module Admin
     end
 
     def update
-      if @blog.update(permitted_parameters)
+      if @blog.update(update_parameters)
         @blog.reload
 
         if @blog.listicles.present?
@@ -106,6 +106,10 @@ module Admin
         :info_kind,
         :content_tag_names
       )
+    end
+
+    def update_parameters
+      permitted_parameters.then { it.key?(:body) ? it.merge(body: BlogEditorBody.from_editor(@blog, it[:body])) : it }
     end
 
     def available_blogs
