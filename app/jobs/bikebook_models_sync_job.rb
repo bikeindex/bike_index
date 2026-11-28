@@ -29,7 +29,7 @@ class BikebookModelsSyncJob < ScheduledJob
     perform_async if SYNC_ON_BIKE_CREATION && BikebookModel.none? && !enqueued?
   end
 
-  # manufacturer_slugs: sync only their models' blocks, for seeding, which would otherwise wait minutes on every block
+  # manufacturer_slugs is for seeding, which can't wait minutes on every block
   def build_enumerator(manufacturer_slugs = nil, cursor:)
     return unless (@redlock = renewable_redlock(nil, LOCK_DURATION))
 
