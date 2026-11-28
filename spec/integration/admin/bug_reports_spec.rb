@@ -24,6 +24,7 @@ RSpec.describe "Admin bug reports", :js, type: :system do
     click_button "Email selected senders"
     expect(page).to have_no_field("Message")
     expect(page).to have_css("button[data-active='false'][aria-expanded='false']", text: "Email selected senders")
+    expect(page).to have_no_current_path(/emailing=/)
 
     click_button "Email selected senders"
     expect(page).to have_field("Message", focused: true)
@@ -32,10 +33,12 @@ RSpec.describe "Admin bug reports", :js, type: :system do
     check "bug_reports_selected[#{bug_report_banned.id}]"
     expect(page).to have_content(banned_alert)
 
+    expect(page).to have_current_path(/[?&]emailing=1\b/)
     visit page.current_url
     expect(page).to have_field("bug_reports_selected[#{bug_report.id}]", checked: true)
     expect(page).to have_field("bug_reports_selected[#{bug_report_banned.id}]", checked: true)
-    click_button "Email selected senders"
+    expect(page).to have_field("Message", focused: true)
+    expect(page).to have_css("button[data-active='true'][aria-expanded='true']", text: "Email selected senders")
     expect(page).to have_content(banned_alert)
 
     uncheck "bug_reports_selected[#{bug_report_banned.id}]"
