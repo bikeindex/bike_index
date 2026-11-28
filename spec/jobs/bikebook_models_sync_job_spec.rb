@@ -69,6 +69,18 @@ RSpec.describe BikebookModelsSyncJob, type: :job do
       expect(gt3_pro.market_data["description"]).to eq "Updated"
     end
 
+    context "with manufacturer slugs" do
+      it "syncs only their blocks, leaving the publish unsynced" do
+        instance.perform(%w[aventon])
+        expect(BikebookModel.where.not(data_file: nil).distinct.pluck(:manufacturer_id)).to eq [aventon.id]
+        expect(BikebookModel.where(manufacturer: aventon, data: nil).count).to eq 0
+        expect(Rails.cache.read(described_class::SYNCED_MANIFEST_KEY)).to be_nil
+
+        instance.perform
+        expect(BikebookModel.where(data: nil).count).to eq 0
+      end
+    end
+
     context "with a model added to a block already synced" do
       it "reads the block again" do
         instance.perform
