@@ -61,9 +61,9 @@ class BikebookController < ApplicationController
     @page_url = "#{bikebook_url}?vehicle_models=#{id}"
     model = BikebookModel.where(catalog_id: Integrations::Bikebook::Catalog.base_id(id)).pick(:data)&.dig(id) ||
       Integrations::Bikebook::Catalog.model(id) || fail(ActiveRecord::RecordNotFound)
-    @page_description = model["description"]
     @page_image = model["stock_photo"]
     overview = Pages::Bikebook::ModelOverview::Component.new(model:, vocabulary_file: Integrations::Bikebook::Catalog.vocabulary)
+    @page_description = overview.description
     render_page(overview.title, overview:)
   rescue Integrations::Bikebook::Catalog::Unreachable
     # the browser loads the catalog itself, and a crawler keeps the model's page and comes back

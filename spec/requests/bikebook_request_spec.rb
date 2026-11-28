@@ -133,7 +133,8 @@ RSpec.describe BikebookController, type: :request do
         expect(response.headers["X-Robots-Tag"]).to be_nil
         expect(page).to have_title("Segway GT3 Pro", exact: true)
           .and have_css("[data-controller='bikebook--page'][data-bikebook--page-title-value='Bike Book']")
-        expect(page).to have_css("meta[name='description'][content^='Experience elite performance with the Segway GT3 Pro']", visible: :all)
+        # its facts first, which is all a share card shows of a long description
+        expect(page).to have_css("meta[property='og:description'][content^='2025 – current · e-Scooter · $2,699.99. Experience elite performance with the Segway GT3 Pro']", visible: :all)
           .and have_css("meta[property='og:image'][content='https://bikebook.bikeindex.org/segway/2025/gt3-pro.png']", visible: :all)
           .and have_css("meta[name='twitter:card'][content='summary_large_image']", visible: :all)
           .and have_css("link[rel='canonical'][href='http://www.example.com/bikebook?vehicle_models=m/segway/2025/gt3-pro']", visible: :all)
@@ -161,6 +162,9 @@ RSpec.describe BikebookController, type: :request do
             expect(rows.slice("Price", "Vehicle type", "Frame material", "E-vehicle class")).to eq("Price" => "$1,999",
               "Vehicle type" => "Cargo Bike Rear · Long tail · Step-through", "Frame material" => "Aluminum Gravity Cast 6061 Single-Butted Aluminum",
               "E-vehicle class" => "Class 2")
+            description = page.find("meta[property='og:description']", visible: :all)[:content]
+            expect(description).to start_with("2025 – current · Cargo Bike Rear · Long tail · Step-through · Class 2 · $1,999. The Abound LR")
+              .and end_with("beach day essentials,...")
           end
         end
 
