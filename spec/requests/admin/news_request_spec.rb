@@ -38,17 +38,17 @@ RSpec.describe Admin::NewsController, type: :request do
 
     it "toggles to the legacy form, and remembers it" do
       get "#{base_url}/#{blog.to_param}/edit"
-      expect(response.body).to include("Legacy interface", "id=\"edit_blog_#{blog.id}\"", "<lexxy-editor")
+      expect(response.body).to include("Markdown interface", "id=\"edit_blog_#{blog.id}\"", "<lexxy-editor")
       expect(response.body).to_not include("Blog post (in markdown)")
 
       get "#{base_url}/#{blog.to_param}/edit", params: {legacy_form: true}
-      expect(response.body).to include("New interface", "Blog post (in markdown)")
+      expect(response.body).to include("Visual editor", "Blog post (in markdown)")
 
       get "#{base_url}/#{blog.to_param}/edit"
-      expect(response.body).to include("New interface")
+      expect(response.body).to include("Visual editor")
 
       get "#{base_url}/#{blog.to_param}/edit", params: {legacy_form: false}
-      expect(response.body).to include("Legacy interface")
+      expect(response.body).to include("Markdown interface")
       expect(response.body).to_not include("Blog post (in markdown)")
     end
 
@@ -58,7 +58,7 @@ RSpec.describe Admin::NewsController, type: :request do
       it "only has the legacy form" do
         get "#{base_url}/#{blog.to_param}/edit"
         expect(response.body).to include("Listicles are no longer actively maintained")
-        expect(response.body).to_not include("Legacy interface", "New interface")
+        expect(response.body).to_not include("Markdown interface", "Visual editor")
       end
     end
 
@@ -67,8 +67,8 @@ RSpec.describe Admin::NewsController, type: :request do
 
       it "only has the legacy form" do
         get "#{base_url}/#{blog.to_param}/edit", params: {legacy_form: false}
-        expect(response.body).to include("Blog post (in markdown)", "markup the new interface would drop")
-        expect(response.body).to_not include("<lexxy-editor", "Legacy interface", "New interface")
+        expect(response.body).to include("Blog post (in markdown)", "markup the visual editor would drop")
+        expect(response.body).to_not include("<lexxy-editor", "Markdown interface", "Visual editor")
       end
     end
   end

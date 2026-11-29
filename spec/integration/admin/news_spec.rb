@@ -58,7 +58,7 @@ RSpec.describe "Admin news", :js, type: :system do
     expect(page).to have_field("blog_body", with: "A draft that outlived the tab")
     expect(page).to_not have_content("You have unsaved changes")
 
-    click_link "New interface"
+    click_link "Visual editor"
     # Lexxy loads lazily and rebuilds its toolbar while it connects
     expect(page).to have_css("lexxy-editor[connected] lexxy-toolbar[connected]", wait: 10)
     attach_file(Rails.root.join("spec/fixtures/bike_photo-landscape.jpeg").to_s) { click_button "Add images and video" }
