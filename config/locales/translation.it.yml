@@ -255,6 +255,10 @@ it:
         user:
           email_already_exists: L'e-mail è già registrata su Bike Index.
           not_an_available_language: non è una lingua disponibile
+          attributes:
+            password:
+              password_too_long: è troppo lungo (il massimo è 72 caratteri, leggermente
+                meno se si includono accenti, caratteri non latini o emoji)
         marketplace_listing:
           address_required: 'L''ubicazione è obbligatoria: si prega di impostare almeno
             una città'

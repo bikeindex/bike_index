@@ -252,6 +252,10 @@ nb:
         user:
           email_already_exists: Den e-posten er allerede registrert på Bike Index.
           not_an_available_language: ikke et tilgjengelig språk
+          attributes:
+            password:
+              password_too_long: er for langt (maksimalt 72 tegn, litt færre hvis
+                du inkluderer aksenter, ikke-latinske tegn eller emoji)
         marketplace_listing:
           address_required: Plassering er obligatorisk – vennligst angi minst én by
           condition_required: Betingelse er påkrevd

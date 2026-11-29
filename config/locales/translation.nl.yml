@@ -247,6 +247,10 @@ nl:
         user:
           email_already_exists: Die e-mail is al aangemeld op Bike Index.
           not_an_available_language: geen beschikbare taal
+          attributes:
+            password:
+              password_too_long: is te lang (maximaal 72 tekens, iets minder als je
+                accenten, niet-Latijnse tekens of emoji's meerekent)
         bike_sticker:
           not_found: niet gevonden
           unauthorized_to_claim: hebben geen toestemming om dit te claimen
