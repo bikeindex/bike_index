@@ -24,8 +24,9 @@ cgroup_priorities.each do |name, priority|
 end
 
 # Inline: a bike's creation only enqueues it, which would finish after the seeded bikes picked their models. Only the
-# blocks of the makers seed_bikes names, as every block is minutes of reads; a later run syncs the rest
+# blocks of the makers seed_bikes names, as every block is minutes of reads; the rest sync in the background
 BikebookModelsSyncJob.new.perform(%w[trek specialized cannondale riese-and-muller])
+BikebookModelsSyncJob.perform_async
 
 # NOTE: this does not seed manufacturers, primary_activities, components or wheel sizes, those are pulled via rake task
 require File.expand_path("db/seeds/seed_helpers", Rails.root)
