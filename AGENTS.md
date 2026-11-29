@@ -93,7 +93,7 @@ When a command fans out to subagents — `/simplify`, `/code-review`, or an ad-h
 
 Delegate the enumeration rather than eyeballing a grep — a hand-written grep anchors on one method name and misses the call sites that don't use it.
 
-**Tell a backgrounded reviewer not to spawn its own subagents.** It hands part of its scope to them, then finishes with "still running" and none of their findings — three of five did on #4505, and each needed a follow-up message to report.
+**A subagent can't wait on a background agent of its own** — the child's completion notifies the top-level session, not the subagent, which finishes with "still running" and none of the findings. Tell a backgrounded reviewer not to spawn subagents, and brief a hand-off whose skill fans out (`pr`'s `/simplify`) to run that fan-out with `run_in_background: false`. Three of five reviewers stopped this way on #4505, and the `pr` hand-off on #4941 twice.
 
 **A skill that takes many turns costs mostly in re-reading the session it runs in** — 65–87% of each skill's cost in the transcripts measured; shortening a skill's text doesn't cut that. So a multi-turn skill opens with a **Who runs this** section naming the model, the brief and the reply for handing it to one subagent, and every such hand-off works the same way:
 
