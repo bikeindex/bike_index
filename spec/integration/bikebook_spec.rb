@@ -145,8 +145,12 @@ RSpec.describe "Bike Book", :js, type: :system do
     # which a filter changes in place
     check "Human powered (Acoustic)"
     expect(page).to have_text("15 models match your filters.")
-    expect(featured_ids).to eq %w[m/gravity/2026/swift-21-ltd]
-    # the one the rules leave, which no rotation changes
+    # the Gravity Swift alone passing every rule, the fewest of them relaxed to make up 12, which leaves out the three in
+    # another currency or unpriced
+    expect(page).to have_css("[aria-label='Models to compare'] a", count: 12)
+    expect(featured_ids).to include("m/gravity/2026/swift-21-ltd", "m/kris-holm/2023/kh36", "m/commencal-bikes/2025/ramones-24-revoshift")
+    expect(featured_ids.grep(%r{bianchi|polygon/2018|fuse-four})).to be_empty
+    # and with no others to draw, nothing to rotate
     expect(page).to have_no_button("rotate samples")
     # and the same ones again as it's undone
     uncheck "Human powered (Acoustic)"

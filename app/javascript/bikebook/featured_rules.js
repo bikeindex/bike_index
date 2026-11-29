@@ -19,8 +19,9 @@ const priced = (min, max = Infinity) => ({ msrp_cents: cents }) => cents > min &
 const local = ({ market }) => CURRENCIES[market] ?? 'USD'
 const riders = (rider) => ({ target_riders: targets }) => Boolean(targets?.includes(rider))
 
-// Each leaves out the models it fails, unless that would leave none. `legalEbike` is whether a model is an e-bike in a
-// class legal where the visitor is: their state's in the US, the market's e-bike law elsewhere
+// Each leaves out the models it fails, but where together they leave fewer than COUNT, the fewest that reach it are
+// relaxed, the last listed first. `legalEbike` is whether a model is an e-bike in a class legal where the visitor is:
+// their state's in the US, the market's e-bike law elsewhere
 export const requirements = [
   // an incomplete model's listed photo is often missing
   ({ photo, incomplete }) => Boolean(photo) && !incomplete,

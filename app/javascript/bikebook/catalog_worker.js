@@ -268,7 +268,7 @@ function featured ({ params, legalClasses }) {
   const { COUNT, requirements, preferences, quotas, maximums } = rules
   const legalEbike = (model) => !legalClasses.length || legalClasses.some((propulsion) => propelled(model, propulsion, params.jurisdiction))
   const filtered = models.filter(filter(params))
-  const candidates = requirements.reduce((models, requirement) => narrow(models, (model) => requirement(model, { legalEbike, params })), filtered)
+  const candidates = relaxed(filtered, requirements.map((requirement) => (model) => requirement(model, { legalEbike, params })), COUNT)
     .toSorted((a, b) => a.chance - b.chance)
   const count = Math.min(COUNT, candidates.length)
   // a share's models and the others each at least their part of the picks
@@ -332,6 +332,20 @@ function group ({ model: id, market, scope }) {
 }
 
 // `models` that `keep` keeps, unless that's none
+// The `models` passing every one of `requirements`, or where they're fewer than `count`, those passing all but the fewest
+// that reach it, the last listed relaxed first. Short of it either way, those relaxing them leaves the most of
+const relaxed = (models, requirements, count) => {
+  const failed = models.map((model) => requirements.reduce((bits, passes, index) => passes(model) ? bits : bits | 1 << index, 0))
+  const size = (bits) => bits.toString(2).replaceAll('0', '').length
+  let most = []
+  for (const bits of Array.from({ length: 2 ** requirements.length }, (_, each) => each).sort((a, b) => size(a) - size(b) || b - a)) {
+    const kept = models.filter((_, index) => !(failed[index] & ~bits))
+    if (kept.length >= count) return kept
+    if (kept.length > most.length) most = kept
+  }
+  return most
+}
+
 const narrow = (models, keep) => (kept => kept.length ? kept : models)(models.filter(keep))
 
 // Whether `a` wins at the first rank the two differ at
