@@ -252,6 +252,10 @@ nb:
         user:
           email_already_exists: Den e-posten er allerede registrert på Bike Index.
           not_an_available_language: ikke et tilgjengelig språk
+          attributes:
+            password:
+              password_too_long: er for langt (maksimalt 72 tegn, litt færre hvis
+                du inkluderer aksenter, ikke-latinske tegn eller emoji)
         marketplace_listing:
           address_required: Plassering er obligatorisk – vennligst angi minst én by
           condition_required: Betingelse er påkrevd
@@ -5406,6 +5410,10 @@ nb:
             tall, for eksempel 97201 eller T6E 2A4
           telephone_format: Skriv inn et telefonnummer med minst 7 sifre
           website_format: Skriv inn et nettsted, som for eksempel.com
+        persist_unsaved:
+          revert: Gå tilbake til lagret versjon
+          unsaved_changes: Du har ulagrede endringer. De lagres i nettleseren, selv
+            om du laster inn på nytt.
       alerts:
         base:
           error: Feil

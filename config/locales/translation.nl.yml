@@ -247,6 +247,10 @@ nl:
         user:
           email_already_exists: Die e-mail is al aangemeld op Bike Index.
           not_an_available_language: geen beschikbare taal
+          attributes:
+            password:
+              password_too_long: is te lang (maximaal 72 tekens, iets minder als je
+                accenten, niet-Latijnse tekens of emoji's meerekent)
         bike_sticker:
           not_found: niet gevonden
           unauthorized_to_claim: hebben geen toestemming om dit te claimen
@@ -5572,6 +5576,10 @@ nl:
             zoals 97201 of T6E 2A4.
           telephone_format: Voer een telefoonnummer in met minimaal 7 cijfers.
           website_format: Voer een website in, bijvoorbeeld example.com.
+        persist_unsaved:
+          revert: Terugkeren naar de opgeslagen versie
+          unsaved_changes: Je hebt niet-opgeslagen wijzigingen. Deze worden wel in
+            de browser opgeslagen, zelfs na het opnieuw laden van de pagina.
       alerts:
         base:
           error: Fout
