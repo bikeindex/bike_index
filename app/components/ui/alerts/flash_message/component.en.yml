@@ -8,6 +8,12 @@ en:
             You're signed in! You can %{link} if you prefer not to sign in via an
             emailed link.
           signed_in_link: set a password to sign in
+          signed_in_with_other_account_html: >-
+            That %{bike_type} was sent to an email address that already has its own
+            Bike Index account, and you are signed in with a different one. You can
+            either %{link}, or sign out and sign back in with that account.
+          signed_in_with_other_account_link: merge that account into your current
+            account
           signed_in_with_other_email_html: >-
             You are currently signed in with a different email address than the email
             address that %{bike_type} was sent to. You can either %{link}, or sign

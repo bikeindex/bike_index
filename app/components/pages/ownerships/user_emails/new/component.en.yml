@@ -14,3 +14,8 @@ en:
               We'll add %{email} to your account and send it a confirmation email.
               Once you click the link in that email, this %{bike_type} will be claimed
               by your account.
+            what_happens_with_other_account: >-
+              %{email} already has its own Bike Index account. We'll add the address
+              to your account and send it a confirmation email. Once you click the
+              link in that email, that account will be merged into yours, and this
+              %{bike_type} will be claimed by your account.
