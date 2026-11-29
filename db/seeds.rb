@@ -8,6 +8,11 @@ end
 Rails.logger.level = :info
 # Seeded users' passwords are published, so hashing them at the default cost buys nothing
 ActiveModel::SecurePassword.min_cost = true
+# Test (CI's bin/setup) configures no geocoder, so each lookup waits on a public API that refuses it
+if Rails.env.test?
+  Geocoder.configure(lookup: :test, ip_lookup: :test)
+  Geocoder::Lookup::Test.set_default_stub([])
+end
 
 SpreadsheetJobs::ImporterJob.new.perform
 
@@ -18,8 +23,10 @@ cgroup_priorities.each do |name, priority|
   cgroup.update!(priority:)
 end
 
-# Inline: a bike's creation only enqueues it, which would finish after the seeded bikes picked their models
-BikebookModelsSyncJob.new.perform
+# Inline: a bike's creation only enqueues it, which would finish after the seeded bikes picked their models. Only the
+# blocks of the makers seed_bikes names, as every block is minutes of reads; the rest sync in the background
+BikebookModelsSyncJob.new.perform(%w[trek specialized cannondale riese-and-muller])
+BikebookModelsSyncJob.perform_async
 
 # NOTE: this does not seed manufacturers, primary_activities, components or wheel sizes, those are pulled via rake task
 require File.expand_path("db/seeds/seed_helpers", Rails.root)

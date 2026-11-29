@@ -3,9 +3,8 @@
 module Pages
   module Admin
     module News
-      module Options
-        # The blog options card on the admin news edit form - everything the post kind
-        # decides, plus the fields that apply to both kinds.
+      module Form
+        # A listicle passes its vignette fields as the content, in place of the body
         class Component < ApplicationComponent
           def initialize(form_builder:, blog:)
             @form_builder = form_builder
@@ -26,6 +25,8 @@ module Pages
           end
 
           def author_needs_personal_page? = @blog.user.userlink.blank?
+
+          def status_badge = UI::Badge::Component.new(**(@blog.published? ? {text: "Published", color: :success} : {text: "Draft"}))
         end
       end
     end
