@@ -146,7 +146,13 @@ RSpec.describe PublicImagesController, type: :request do
           expect(public_image.name).to eq "cool name"
           expect(json_result[:html]).to include("id=\"image-#{public_image.id}\"")
           expect(json_result[:html]).to include("admin--public-image#destroy")
-          expect(json_result[:html]).to include("name=\"blog[index_image_id]\"")
+          expect(json_result[:html]).to include("name=\"blog[index_image_id]\"", "ENTER YOUR TEXT HERE")
+        end
+
+        it "leaves out the markdown snippet for the visual editor" do
+          post base_url, params: {blog_id: blog.id, without_snippet: true, public_image: {image: file}, format: :js}
+          expect(json_result[:html]).to include("id=\"image-#{blog.reload.public_images.first.id}\"")
+          expect(json_result[:html]).to_not include("ENTER YOUR TEXT HERE")
         end
 
         context "with an unstorable file" do

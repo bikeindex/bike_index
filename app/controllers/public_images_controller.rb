@@ -102,7 +102,8 @@ class PublicImagesController < ApplicationController
   # Rendered here rather than built in JS, so the item UI::Forms::Files::UploadMultiple appends is
   # the same markup as the ones the page loaded with
   def admin_image_html
-    render_to_string(partial: "public_images/admin_public_image", locals: {public_image: @public_image})
+    render_to_string(partial: "public_images/admin_public_image", locals: {public_image: @public_image,
+                                                                           without_snippet: Binxtils::InputNormalizer.boolean(params[:without_snippet])})
   end
 
   def ensure_authorized_to_create!
