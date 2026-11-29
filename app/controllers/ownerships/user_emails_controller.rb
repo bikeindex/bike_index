@@ -2,6 +2,7 @@
 
 module Ownerships
   class UserEmailsController < ApplicationController
+    before_action :force_html_response, only: %i[new]
     before_action :authenticate_user
     before_action :find_ownership
 
