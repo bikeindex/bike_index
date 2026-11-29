@@ -8,6 +8,7 @@ class ApplicationController < ActionController::Base
 
   protect_from_forgery
 
+  before_action :redirect_repeated_slashes
   before_action :normalize_page_param
   before_action :set_paper_trail_whodunnit
   around_action :set_locale
@@ -60,6 +61,15 @@ class ApplicationController < ActionController::Base
   end
 
   private
+
+  # `//bikebook` routes as `/bikebook`, but a link the page builds from its own path then reads `bikebook` as its host.
+  # request.path is already squeezed; original_fullpath isn't
+  def redirect_repeated_slashes
+    path, query = request.original_fullpath.split("?", 2)
+    return unless request.get? && path.include?("//")
+
+    redirect_to [path.squeeze("/"), query].compact.join("?"), status: :moved_permanently
+  end
 
   # Drop a non-scalar `page` (eg the `page[$eq]=2` injection probe) - pagination
   # helpers expect a scalar and otherwise raise on `.to_i`
