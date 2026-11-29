@@ -12,7 +12,12 @@
       <%= render(UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :secondary_title, label_text: "Subtitle",
         html_options: {placeholder: "Shown under the title"})) %>
 
-      <% unless @blog.is_listicle %>
+      <% if @text_editor %>
+        <%= render(UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :body, required: true)) do %>
+          <%= render(UI::Forms::TextEditor::Component.new(form_builder: @form_builder, attribute: :body, standalone: false,
+            value: BlogEditorBody.to_editor(@blog.body), attachment_types: PublicImage::FILE_CONTENT_TYPES)) %>
+        <% end %>
+      <% elsif !@blog.is_listicle %>
         <div
           class="tw:mb-4"
           data-form-persist-target="scope"
@@ -56,16 +61,20 @@
 
     <%= render(UI::Card::Component.new) do %>
       <%= render(UI::Header::Component.new(text: "Images", tag: :h3,
-        subtitle: "Pick one as the primary image to show it on the homepage.")) %>
+        subtitle: images_subtitle)) %>
 
       <label class="twlabel tw:mb-2 tw:flex tw:items-center tw:gap-2">
         <%= @form_builder.radio_button :index_image_id, 0 %> No primary image
       </label>
 
-      <% unless @blog.is_listicle %>
+      <%# The visual editor uploads through its own toolbar %>
+      <% if @text_editor %>
+        <%= tag.ul(render(partial: "public_images/admin_public_image", collection: @blog.public_images.with_attached_file,
+          as: :public_image, locals: {without_snippet: true}), class: "twwiderow") %>
+      <% elsif !@blog.is_listicle %>
         <%= render(UI::Forms::Files::UploadMultiple::Component.new(url: public_images_path, file_param: "public_image[image]",
           params: {blog_id: @blog.id}, accept: ImageUploader.permitted_extensions,
-          list_html_options: {class: "twwiderow"})) do %>
+          list_html_options: {class: "twwiderow tw:mb-4"})) do %>
           <%= render partial: "public_images/admin_public_image", collection: @blog.public_images.with_attached_file, as: :public_image %>
         <% end %>
       <% end %>
@@ -167,24 +176,19 @@
         <%= render(UI::Forms::Select::Component.new(form_builder: @form_builder, attribute: :language,
           option_tags: helpers.language_choices)) %>
       <% end %>
+
+      <div
+        class="tw:mt-4 <%= blog_only_class %>"
+        data-admin--news-form-target="blogOnly"
+      >
+        <%= render(UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :canonical_url,
+          label_text: "Canonical URL")) do |group| %>
+          <% group.with_helper_text { "If this was first published elsewhere, e.g. https://blogspot.com/post/1" } %>
+        <% end %>
+
+        <%= render(UI::Forms::Checkbox::Component.new(form_builder: @form_builder, attribute: :update_title, label: "Update URL to match the title")) %>
+        <small class="tw:block <%= UI::Alerts::Base::Component::TEXT_CLASSES[:error] %>">This will break existing links!</small>
+      </div>
     <% end %>
-
-    <div class="<%= blog_only_class %>" data-admin--news-form-target="blogOnly">
-      <%= render(UI::Card::Component.new) do %>
-        <div data-controller="ui--collapse">
-          <%= render(UI::Collapse::Component.new(text: "Advanced", chevron: true, color: :link_gray)) %>
-
-          <div class="tw:mt-3 tw:hidden" data-ui--collapse-target="content">
-            <%= render(UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :canonical_url,
-              label_text: "Canonical URL")) do |group| %>
-              <% group.with_helper_text { "If this was first published elsewhere, e.g. https://blogspot.com/post/1" } %>
-            <% end %>
-
-            <%= render(UI::Forms::Checkbox::Component.new(form_builder: @form_builder, attribute: :update_title, label: "Update URL to match the title")) %>
-            <small class="tw:block <%= UI::Alerts::Base::Component::TEXT_CLASSES[:error] %>">This will break existing links!</small>
-          </div>
-        </div>
-      <% end %>
-    </div>
   </div>
 </div>

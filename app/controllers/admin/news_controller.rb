@@ -4,6 +4,7 @@ module Admin
 
     before_action :find_blog, only: [:show, :edit, :update, :destroy]
     before_action :set_dignified_name
+    before_action :set_legacy_form, only: [:edit, :update]
 
     def index
       @blogs = available_blogs.reorder(sortable_order(Blog))
@@ -38,7 +39,7 @@ module Admin
     end
 
     def update
-      if @blog.update(permitted_parameters)
+      if @blog.update(update_parameters)
         @blog.reload
 
         if @blog.listicles.present?
@@ -107,6 +108,10 @@ module Admin
       )
     end
 
+    def update_parameters
+      permitted_parameters.then { it.key?(:body) ? it.merge(body: BlogEditorBody.from_editor(@blog, it[:body])) : it }
+    end
+
     def available_blogs
       blogs = Blog
       if %w[blog info listicle].include?(params[:search_kind])
@@ -127,6 +132,12 @@ module Admin
     def set_dignified_name
       @dignified_name = "short form creative non-fiction"
       @dignified_name = "collection of vignettes" if @blog&.is_listicle
+    end
+
+    def set_legacy_form
+      session[:admin_news_legacy_form] = Binxtils::InputNormalizer.boolean(params[:legacy_form]) if params.key?(:legacy_form)
+      @editor_drops_markup = !@blog.is_listicle && !BlogEditorBody.editable?(@blog.body)
+      @legacy_form = @blog.is_listicle || @editor_drops_markup || session[:admin_news_legacy_form]
     end
 
     def find_blog
