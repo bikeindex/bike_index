@@ -255,6 +255,10 @@ it:
         user:
           email_already_exists: L'e-mail è già registrata su Bike Index.
           not_an_available_language: non è una lingua disponibile
+          attributes:
+            password:
+              password_too_long: è troppo lungo (il massimo è 72 caratteri, leggermente
+                meno se si includono accenti, caratteri non latini o emoji)
         marketplace_listing:
           address_required: 'L''ubicazione è obbligatoria: si prega di impostare almeno
             una città'
@@ -5663,6 +5667,10 @@ it:
             come 97201 o T6E 2A4
           telephone_format: Inserisci un numero di telefono di almeno 7 cifre
           website_format: Inserisci un sito web, ad esempio example.com
+        persist_unsaved:
+          revert: Ripristina la versione salvata
+          unsaved_changes: Sono presenti modifiche non salvate. Queste vengono salvate
+            nel browser, anche ricaricando la pagina.
       alerts:
         base:
           error: Errore

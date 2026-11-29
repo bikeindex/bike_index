@@ -71,7 +71,7 @@ class CustomerMailer < ApplicationMailer
     headers["List-Unsubscribe"] = "<#{unsubscribe_update_user_url(@unsubscribe_signed_id)}>"
     headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
 
-    mail(to: @user.email, subject: @title, tag: __callee__)
+    mail(to: @user.email, subject: @title, tag: __callee__, message_stream: "default-newsletter")
   end
 
   def theft_survey(notification)

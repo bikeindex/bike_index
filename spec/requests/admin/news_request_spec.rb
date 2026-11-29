@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Admin::NewsController, type: :request do
-  let(:base_url) { "/admin/news/" }
+  let(:base_url) { "/admin/news" }
   let(:blog) { FactoryBot.create(:blog) }
   include_context :request_spec_logged_in_as_superuser
 

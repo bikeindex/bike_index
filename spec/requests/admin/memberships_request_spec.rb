@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Admin::MembershipsController, type: :request do
-  base_url = "/admin/memberships/"
+  base_url = "/admin/memberships"
   let(:membership) { FactoryBot.create(:membership) }
 
   include_context :request_spec_logged_in_as_superuser

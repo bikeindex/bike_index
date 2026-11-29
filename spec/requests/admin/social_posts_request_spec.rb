@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Admin::SocialPostsController, type: :request do
   let(:subject) { FactoryBot.create(:social_post, kind: "app_post", platform_id: "fake-id-to-skip-validations") }
-  let(:base_url) { "/admin/social_posts/" }
+  let(:base_url) { "/admin/social_posts" }
   include_context :request_spec_logged_in_as_superuser
 
   describe "index" do
