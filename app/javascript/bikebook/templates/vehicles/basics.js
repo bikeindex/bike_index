@@ -52,24 +52,28 @@ const paint = (year) => JSON.stringify(array(year.colorways).map(({ name, colors
 // The years sharing a paint, oldest first
 const yearsHeading = (years) => html`<div class="tw:text-xs tw:font-bold tw:tabular-nums">${years.map(({ year }) => year).toReversed().join(', ')}</div>`
 
-// The newest colorways, a choice where there are several, of those with a stock photo; behind "View previous years
-// colors", each paint's years and every earlier paint. The chosen one is checked and shown
+// The newest colorways, a choice where there are several; behind "View previous years colors", each paint's years and
+// every earlier paint. The `picked` one is chosen and shown; one without a stock photo can't be picked
 const colors = (presenter, vehicle, key, picked) => {
   const [newestYears, ...earlier] = Map.groupBy(colorwayYears(vehicle), paint).values()
   if (!newestYears) return null
 
   const latest = array(newestYears[0].colorways)
-  const selected = chosenColorway(vehicle, picked)?.value
+  const selected = chosenColorway(vehicle, picked).value
   // a toggle scrolling out to its cell's edges where one's name is wider than it
   const toggle = (each, year) => html`<div class="twgutter-bleed tw:overflow-x-auto tw:[--gutter:--spacing(2.5)]">${radioButtonGroup({
     name: `colorway-${key}`,
-    entries: each.map((one, index) => ({ value: colorwayValue(one, index, year), label: colorway(presenter, one, blank(one.stock_photo)), disabled: blank(one.stock_photo) })),
+    entries: each.map((one, index) => {
+      const value = colorwayValue(one, index, year)
+      const photoless = blank(one.stock_photo)
+      return { value, label: colorway(presenter, one, photoless), disabled: photoless && value !== selected }
+    }),
     selected,
     attributes: { 'data-action': 'change->bikebook--page#pickColorway', 'data-bikebook--page-vehicle-param': key }
   })}</div>`
   if (earlier.length === 0) return latest.length > 1 ? toggle(latest) : colorways(presenter, latest)
 
-  const hidden = !selected || latest.some((each, index) => colorwayValue(each, index) === selected) ? 'tw:hidden' : ''
+  const hidden = latest.some((each, index) => colorwayValue(each, index) === selected) ? 'tw:hidden' : ''
   return html`<div class="tw:space-y-2" data-controller="ui--collapse"><div class="tw:space-y-1"><div class=${hidden}
     data-ui--collapse-target="content">${yearsHeading(newestYears)}</div>${toggle(latest)}</div><div class="${hidden} tw:space-y-2"
     data-ui--collapse-target="content">${earlier.map((years) => html`<div class="tw:space-y-1">${yearsHeading(years)}${
