@@ -306,6 +306,20 @@ RSpec.describe Ownership, type: :model do
     end
   end
 
+  describe "claim_token?" do
+    let(:ownership) { FactoryBot.create(:ownership) }
+
+    it "matches only the current, unclaimed ownership's token" do
+      expect(ownership.claim_token?(ownership.token)).to be_truthy
+      expect(ownership.claim_token?("#{ownership.token}x")).to be_falsey
+      expect(ownership.claim_token?(nil)).to be_falsey
+
+      token = ownership.token
+      ownership.mark_claimed
+      expect(ownership.reload.claim_token?(token)).to be_falsey
+    end
+  end
+
   describe "claimable_by?" do
     let(:user) { FactoryBot.create(:user_confirmed) }
     it "true if user email matches" do

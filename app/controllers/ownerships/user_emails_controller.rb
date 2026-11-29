@@ -28,7 +28,7 @@ module Ownerships
     # Anything else, ownerships#show claims it or says why not
     def find_ownership
       @ownership = Ownership.find(params[:ownership_id])
-      unless claim_email_addable?(@ownership) && !@ownership.claimable_by?(current_user)
+      unless @ownership.claim_token?(params[:t]) && !@ownership.claimable_by?(current_user)
         return redirect_to(ownership_path(@ownership))
       end
 

@@ -52,7 +52,7 @@ module Pages
             # ownerships#show claims it, or says whose it is. Signed out, they sign up
             # against the ownership's email and come back
             def claim_path
-              return ownership_path(ownership) if signed_in?
+              return ownership_path(ownership, t: (ownership.token if @claim_link)) if signed_in?
 
               new_user_path(email: ownership.owner_email,
                 return_to: registration_path(@bike, t: ownership.token, email: ownership.owner_email))

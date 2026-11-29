@@ -40,13 +40,14 @@ RSpec.describe Pages::Registrations::Show::CurrentAlerts::ClaimInvitation::Compo
   context "signed in as someone else, arrived via the claim link" do
     let(:current_user) { FactoryBot.create(:user_confirmed) }
     let(:claim_message) { "new_registration" }
+    let(:claim_link) { true }
 
-    it "offers the claim button, without the sign-up instruction" do
+    it "offers the claim button, carrying the token, without the sign-up instruction" do
       render_inline(component)
 
       expect(page).to have_text("registered your bike on Bike Index")
       expect(page).to have_no_text("with the email address where you received")
-      expect(page).to have_link("Claim bike", href: "/ownerships/#{bike.current_ownership.id}")
+      expect(page).to have_link("Claim bike", href: "/ownerships/#{bike.current_ownership.id}?t=#{bike.current_ownership.token}")
       expect(page).to have_no_link("Sign up")
     end
   end
@@ -65,7 +66,7 @@ RSpec.describe Pages::Registrations::Show::CurrentAlerts::ClaimInvitation::Compo
 
       it "offers the claim button" do
         render_inline(component)
-        expect(page).to have_link("Claim bike", href: "/ownerships/#{bike.current_ownership.id}")
+        expect(page).to have_link("Claim bike", href: "/ownerships/#{bike.current_ownership.id}?t=#{bike.current_ownership.token}")
       end
     end
   end

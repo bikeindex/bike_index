@@ -23,8 +23,7 @@ module BikeServices
 
     # Claiming clears the token, so a match is a current, unclaimed ownership
     def claim_ownership_for(bike:, claim_token:)
-      ownership = bike.current_ownership
-      ownership if ownership.present? && Binxtils::Secure.compare?(claim_token, ownership.token)
+      bike.current_ownership if bike.current_ownership&.claim_token?(claim_token)
     end
 
     # [token, token_type, notification] — each branch owns the param it reads

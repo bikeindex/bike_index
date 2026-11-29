@@ -18,7 +18,7 @@
       <% end %>
     </p>
 
-    <%= form_with(url: ownership_user_email_path(@ownership), class: "tw:mt-4") do %>
+    <%= form_with(url: ownership_user_email_path(@ownership, t: @ownership.token), class: "tw:mt-4") do %>
       <%= render(UI::Button::Component.new(text: translation(".add_email_and_send_confirmation"), color: :primary,
         type: "submit")) %>
     <% end %>

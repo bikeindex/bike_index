@@ -246,6 +246,11 @@ class Ownership < ApplicationRecord
     user.user_registration_organizations.where.not(registration_info: {}).any?
   end
 
+  # The token from the claim link - claiming clears it
+  def claim_token?(passed_token)
+    current && token.present? && Binxtils::Secure.compare?(passed_token, token)
+  end
+
   def claim_message
     return nil if claimed? || !current? || user.present?
 
