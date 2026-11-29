@@ -1191,6 +1191,18 @@ RSpec.describe "Bike Book", :js, type: :system do
     expect(page).to have_current_path(/[?&]price_dir=desc\b/)
     expect(page).to have_css("[aria-label='Models to compare']") { (listed = featured_prices) == listed.sort.reverse }
     expect(featured_ids).to match_array(picks)
+
+    # a frame left out while there are a dozen complete bikes, even the only women's model
+    index = JSON.parse(BikebookCatalogHelpers::FIXTURES.join("index.json").read)
+    index["models"].find { it["id"] == "m/gravity/2026/swift-21-ltd" }["model_configuration"] = "frame"
+    page.driver.with_playwright_page do |playwright_page|
+      playwright_page.context.route("#{Integrations::Bikebook::Catalog::URL}index.json", ->(route, _request) {
+        route.fulfill(status: 200, headers: {"access-control-allow-origin" => "*", "content-type" => "application/json"}, body: index.to_json)
+      })
+    end
+    visit bikebook_path
+    expect(page).to have_css("[aria-label='Models to compare'] a", count: 12, wait: 10)
+    expect(featured_ids).not_to include("m/gravity/2026/swift-21-ltd")
   end
 
   it "keeps each compared vehicle's size in the URL, the others the first's by name, else nearest it for its riders or by top tube, unless picked" do
