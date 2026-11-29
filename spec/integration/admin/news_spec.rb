@@ -48,6 +48,12 @@ RSpec.describe "Admin news", :js, type: :system do
     click_button "Revert to saved version"
     expect(page).to have_field("blog_body", with: "A draft that outlived the tab")
     expect(page).to_not have_content("You have unsaved changes")
+    find_field("blog_body").send_keys([(RUBY_PLATFORM.include?("darwin") ? :meta : :control), "z"])
+    expect(page).to have_field("blog_body", with: "A draft to throw away")
+    expect(page).to have_content("You have unsaved changes")
+
+    click_button "Revert to saved version"
+    expect(page).to have_field("blog_body", with: "A draft that outlived the tab")
     refresh
     expect(page).to have_field("blog_body", with: "A draft that outlived the tab")
     expect(page).to_not have_content("You have unsaved changes")

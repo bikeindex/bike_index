@@ -2,7 +2,7 @@ import { Controller } from '@hotwired/stimulus'
 import { storage } from 'utils/storage'
 import { collapse } from 'utils/collapse_utils'
 
-/* global setTimeout, clearTimeout, Date, window, CustomEvent, Event, CSS */
+/* global setTimeout, clearTimeout, Date, window, document, CustomEvent, Event, CSS */
 
 // Connects to data-controller="form-persist"
 // Mirrors form fields to localStorage so a draft survives page reloads —
@@ -59,28 +59,33 @@ export default class extends Controller {
     this.syncUnsaved()
   }
 
+  // Text is reverted through execCommand so undo brings the draft back - assigning value
+  // empties the undo stack. Its input event queues a save, which clear() then cancels
   revert () {
-    this.clear()
-    this.fields.forEach((field) => {
+    this.fields.filter((field) => this.changed(field)).forEach((field) => {
       if (field.type === 'checkbox' || field.type === 'radio') {
         field.checked = field.defaultChecked
       } else if (field.tagName === 'SELECT') {
         [...field.options].forEach((option) => { option.selected = option.defaultSelected })
       } else {
-        field.value = field.defaultValue
+        field.focus()
+        field.select()
+        const command = field.defaultValue ? 'insertText' : 'delete'
+        if (!document.execCommand(command, false, field.defaultValue)) field.value = field.defaultValue
       }
     })
+    this.clear()
     this.syncUnsaved()
   }
 
   syncUnsaved () {
-    if (!this.hasUnsavedTarget) return
-    const changed = this.fields.some((field) => {
-      if (field.type === 'checkbox' || field.type === 'radio') return field.checked !== field.defaultChecked
-      if (field.tagName === 'SELECT') return [...field.options].some((option) => option.selected !== option.defaultSelected)
-      return field.value !== field.defaultValue
-    })
-    collapse(changed ? 'show' : 'hide', this.unsavedTarget)
+    if (this.hasUnsavedTarget) collapse(this.fields.some((field) => this.changed(field)) ? 'show' : 'hide', this.unsavedTarget)
+  }
+
+  changed (field) {
+    if (field.type === 'checkbox' || field.type === 'radio') return field.checked !== field.defaultChecked
+    if (field.tagName === 'SELECT') return [...field.options].some((option) => option.selected !== option.defaultSelected)
+    return field.value !== field.defaultValue
   }
 
   flush () {
