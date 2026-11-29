@@ -1,5 +1,6 @@
 import { Controller } from '@hotwired/stimulus'
 import { storage } from 'utils/storage'
+import { collapse } from 'utils/collapse_utils'
 
 /* global setTimeout, clearTimeout, Date, window, CustomEvent, Event, CSS */
 
@@ -17,14 +18,15 @@ import { storage } from 'utils/storage'
 // listens for it and reconciles in its own connect, since a lazily loaded module can
 // arrive after the announcement.
 // A scope target narrows the draft to the fields inside it. version-value ties the draft to
-// the record version it was typed over, discarding it under any other.
+// the record version it was typed over, discarding it under any other. An unsaved target
+// shows while the fields differ from what the server rendered, and revert puts them back.
 // Writes are debounced (DEBOUNCE_MS) and a restored draft is discarded once
 // older than TTL_MS.
 const DEBOUNCE_MS = 400
 const TTL_MS = 604800000 // 1 week
 
 export default class extends Controller {
-  static targets = ['scope']
+  static targets = ['scope', 'unsaved']
   static values = { key: String, save: Boolean, version: String }
 
   connect () {
@@ -32,6 +34,7 @@ export default class extends Controller {
     // won't, whatever the delay -- it reconciles in its own connect.
     this.restoreTimer = setTimeout(() => {
       this.restore()
+      this.syncUnsaved()
       if (this.saveValue) this.write()
     }, 0)
     // Flush a pending debounced write before the page unloads, so quickly
@@ -53,6 +56,31 @@ export default class extends Controller {
   save () {
     clearTimeout(this.timer)
     this.timer = setTimeout(() => this.write(), DEBOUNCE_MS)
+    this.syncUnsaved()
+  }
+
+  revert () {
+    this.clear()
+    this.fields.forEach((field) => {
+      if (field.type === 'checkbox' || field.type === 'radio') {
+        field.checked = field.defaultChecked
+      } else if (field.tagName === 'SELECT') {
+        [...field.options].forEach((option) => { option.selected = option.defaultSelected })
+      } else {
+        field.value = field.defaultValue
+      }
+    })
+    this.syncUnsaved()
+  }
+
+  syncUnsaved () {
+    if (!this.hasUnsavedTarget) return
+    const changed = this.fields.some((field) => {
+      if (field.type === 'checkbox' || field.type === 'radio') return field.checked !== field.defaultChecked
+      if (field.tagName === 'SELECT') return [...field.options].some((option) => option.selected !== option.defaultSelected)
+      return field.value !== field.defaultValue
+    })
+    collapse(changed ? 'show' : 'hide', this.unsavedTarget)
   }
 
   flush () {

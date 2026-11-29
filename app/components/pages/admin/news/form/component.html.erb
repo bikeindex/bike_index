@@ -14,16 +14,31 @@
 
       <% unless @blog.is_listicle %>
         <div
+          class="tw:mb-4"
           data-form-persist-target="scope"
           data-action="input->form-persist#save"
         >
           <%= render(UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :body, kind: :text_area, required: true,
-            html_options: {placeholder: "Blog post (in markdown)", rows: 20})) do |group| %>
+            wrapper_class: "", html_options: {placeholder: "Blog post (in markdown)", rows: 20})) do |group| %>
             <% group.with_helper_text do %>
               HTML or Markdown - here's a
               <%= link_to "Markdown cheat sheet", "https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet", target: "_blank", class: "twlink" %>
             <% end %>
           <% end %>
+
+          <div class="tw:hidden" data-form-persist-target="unsaved">
+            <div
+              class="
+                tw:mt-2 tw:flex tw:flex-wrap tw:items-center tw:gap-2
+                tw:text-xs tw:text-gray-500 tw:dark:text-gray-400
+              "
+            >
+              You have unsaved changes. They are saved in the browser, even if
+              reloading.
+              <%= render(UI::Button::Component.new(text: "Revert to saved version", size: :sm, color: :secondary,
+                data: {action: "form-persist#revert"})) %>
+            </div>
+          </div>
         </div>
       <% end %>
 
