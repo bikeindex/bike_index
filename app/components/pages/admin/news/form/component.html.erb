@@ -173,24 +173,19 @@
         <%= render(UI::Forms::Select::Component.new(form_builder: @form_builder, attribute: :language,
           option_tags: helpers.language_choices)) %>
       <% end %>
+
+      <div
+        class="tw:mt-4 <%= blog_only_class %>"
+        data-admin--news-form-target="blogOnly"
+      >
+        <%= render(UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :canonical_url,
+          label_text: "Canonical URL")) do |group| %>
+          <% group.with_helper_text { "If this was first published elsewhere, e.g. https://blogspot.com/post/1" } %>
+        <% end %>
+
+        <%= render(UI::Forms::Checkbox::Component.new(form_builder: @form_builder, attribute: :update_title, label: "Update URL to match the title")) %>
+        <small class="tw:block <%= UI::Alerts::Base::Component::TEXT_CLASSES[:error] %>">This will break existing links!</small>
+      </div>
     <% end %>
-
-    <div class="<%= blog_only_class %>" data-admin--news-form-target="blogOnly">
-      <%= render(UI::Card::Component.new) do %>
-        <div data-controller="ui--collapse">
-          <%= render(UI::Collapse::Component.new(text: "Advanced", chevron: true, color: :link_gray)) %>
-
-          <div class="tw:mt-3 tw:hidden" data-ui--collapse-target="content">
-            <%= render(UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :canonical_url,
-              label_text: "Canonical URL")) do |group| %>
-              <% group.with_helper_text { "If this was first published elsewhere, e.g. https://blogspot.com/post/1" } %>
-            <% end %>
-
-            <%= render(UI::Forms::Checkbox::Component.new(form_builder: @form_builder, attribute: :update_title, label: "Update URL to match the title")) %>
-            <small class="tw:block <%= UI::Alerts::Base::Component::TEXT_CLASSES[:error] %>">This will break existing links!</small>
-          </div>
-        </div>
-      <% end %>
-    </div>
   </div>
 </div>
