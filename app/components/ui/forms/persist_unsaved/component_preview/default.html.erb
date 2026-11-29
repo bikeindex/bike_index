@@ -1,0 +1,6 @@
+<%= form_with(url: "#", builder: BikeIndexFormBuilder, data: {controller: "form-persist", form_persist_key_value: "ui-forms-persist-unsaved-preview", action: "input->form-persist#save"}) do |f| %>
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :body, kind: :text_area, wrapper_class: "",
+    html_options: {value: "Saved body", rows: 5})) %>
+
+  <%= render(UI::Forms::PersistUnsaved::Component.new) %>
+<% end %>
