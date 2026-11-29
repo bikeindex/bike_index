@@ -1,6 +1,7 @@
 = render(Pages::Admin::Headers::Nav::Component.new(title: "Editing #{@blog.blog? ? "Blog" : "Info piece"}")) do |nav|
   - unless @blog.is_listicle || @editor_drops_markup
-    - nav.with_item { render(UI::ButtonLink::Component.new(text: @legacy_form ? "New interface" : "Legacy interface", href: edit_admin_news_path(@blog, legacy_form: !@legacy_form), color: :link)) }
+    -# A prefetch on hover would flip the remembered choice
+    - nav.with_item { render(UI::ButtonLink::Component.new(text: @legacy_form ? "New interface" : "Legacy interface", href: edit_admin_news_path(@blog, legacy_form: !@legacy_form), color: :link, data: {turbo_prefetch: false})) }
   - nav.with_item { render(UI::ButtonLink::Component.new(text: "Delete", href: admin_news_url(@blog), method: :delete, color: :error, size: :sm, confirm: "Are you sure?")) }
 
 - if params[:show_photos]

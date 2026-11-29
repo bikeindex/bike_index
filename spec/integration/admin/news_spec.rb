@@ -62,7 +62,10 @@ RSpec.describe "Admin news", :js, type: :system do
     # Lexxy loads lazily and rebuilds its toolbar while it connects
     expect(page).to have_css("lexxy-editor[connected] lexxy-toolbar[connected]", wait: 10)
     attach_file(Rails.root.join("spec/fixtures/bike_photo-landscape.jpeg").to_s) { click_button "Add images and video" }
-    find("lexxy-editor figcaption textarea").fill_in(with: "A bike by the bay")
+    # a caption opened before the upload lands closes when the uploaded node replaces it
+    expect(page).to have_css("lexxy-editor figure img[src*='/rails/active_storage/']", wait: 10)
+    find("lexxy-editor figcaption").click
+    find("textarea[aria-label='Image caption']").fill_in(with: "A bike by the bay")
     click_button "Save"
 
     expect(page).to have_content("Blog saved!")
