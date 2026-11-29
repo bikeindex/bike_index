@@ -1,4 +1,7 @@
 = render(Pages::Admin::Headers::Nav::Component.new(title: "Editing #{@blog.blog? ? "Blog" : "Info piece"}")) do |nav|
+  - unless @blog.is_listicle || @editor_drops_markup
+    -# A prefetch on hover would flip the remembered choice
+    - nav.with_item { render(UI::ButtonLink::Component.new(text: @legacy_form ? "Visual editor" : "Markdown interface", href: edit_admin_news_path(@blog, legacy_form: !@legacy_form), color: :secondary, size: :sm, data: {turbo_prefetch: false})) }
   - nav.with_item { render(UI::ButtonLink::Component.new(text: "Delete", href: admin_news_url(@blog), method: :delete, color: :error, size: :sm, confirm: "Are you sure?")) }
 
 - if params[:show_photos]
@@ -14,9 +17,12 @@
       %br
       = image_tag i
 
+- if @editor_drops_markup
+  = render(UI::Alerts::Base::Component.new(kind: :warning, text: "This post has markup the visual editor would drop (embeds, styles, classes or link targets), so it can only be edited as markdown."))
 
 - url = {action: "update", controller: "news"}
 - persist_data = {controller: "form-persist", form_persist_version_value: @blog.cache_key_with_version, action: "submit->form-persist#clear"}
-= form_for [:admin, @blog], url:, html: {data: (persist_data unless @blog.is_listicle)} do |f|
-  = render(Pages::Admin::News::Form::Component.new(form_builder: f, blog: @blog)) do
+-# The editor's body isn't a field form-persist reads, and without its scope the draft would take the whole form
+= form_for [:admin, @blog], url:, html: {data: (persist_data if @legacy_form && !@blog.is_listicle)} do |f|
+  = render(Pages::Admin::News::Form::Component.new(form_builder: f, blog: @blog, text_editor: !@legacy_form)) do
     = render partial: "listicle_form", locals: {f:} if @blog.is_listicle

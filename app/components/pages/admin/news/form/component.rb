@@ -4,11 +4,12 @@ module Pages
   module Admin
     module News
       module Form
-        # A listicle passes its vignette fields as the content, in place of the body
+        # A listicle passes its vignette fields as the content, in place of the body.
         class Component < ApplicationComponent
-          def initialize(form_builder:, blog:)
+          def initialize(form_builder:, blog:, text_editor: false)
             @form_builder = form_builder
             @blog = blog
+            @text_editor = text_editor
           end
 
           private
@@ -25,6 +26,8 @@ module Pages
           end
 
           def author_needs_personal_page? = @blog.user.userlink.blank?
+
+          def images_subtitle = "#{"Images added in the body are saved here. " if @text_editor}Pick one as the primary image to show it on the homepage."
 
           def status_badge = UI::Badge::Component.new(**(@blog.published? ? {text: "Published", color: :success} : {text: "Draft"}))
         end

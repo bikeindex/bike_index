@@ -8,8 +8,8 @@
 #  body_abbr        :text
 #  canonical_url    :string
 #  description_abbr :text
-#  index_image      :string(255)
-#  index_image_lg   :string(255)
+#  index_image      :text
+#  index_image_lg   :text
 #  is_info          :boolean          default(FALSE)
 #  is_listicle      :boolean          default(FALSE), not null
 #  kind             :integer          default("blog")

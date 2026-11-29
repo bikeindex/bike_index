@@ -56,6 +56,19 @@ RSpec.describe Pages::Admin::News::Form::Component, type: :component do
     end
   end
 
+  context "with the text editor" do
+    let(:component) do
+      render_in_view_context(blog) do |blog|
+        form_for(blog, url: "#") { render(Pages::Admin::News::Form::Component.new(form_builder: it, blog:, text_editor: true)) }
+      end
+    end
+
+    it "edits the body in Lexxy, with uploads, and keeps no draft" do
+      expect(component.css("lexxy-editor[name='blog[body]'][permitted-attachment-types]").count).to eq 1
+      expect(component.css("[data-form-persist-target]")).to be_empty
+    end
+  end
+
   context "with a listicle" do
     let(:blog) { FactoryBot.create(:blog, kind: :listicle, is_listicle: true) }
 

@@ -13,8 +13,8 @@ RSpec.describe "Admin news", :js, type: :system do
   end
 
   # The tags multiselect is required, which the browser enforces only while nothing is picked
-  it "keeps a body draft across a reload, requires a tag, saves both, and reverts a later draft" do
-    visit "/admin/news/#{blog.to_param}/edit"
+  it "keeps a markdown draft across a reload, requires a tag, reverts a later draft, and saves a photo added in the editor" do
+    visit "/admin/news/#{blog.to_param}/edit?legacy_form=true"
     expect(page).to_not have_content("You have unsaved changes")
     fill_in "blog_body", with: "A draft that outlived the tab"
     expect(page).to have_content("You have unsaved changes")
@@ -57,5 +57,24 @@ RSpec.describe "Admin news", :js, type: :system do
     refresh
     expect(page).to have_field("blog_body", with: "A draft that outlived the tab")
     expect(page).to_not have_content("You have unsaved changes")
+
+    click_link "Visual editor"
+    # Lexxy loads lazily and rebuilds its toolbar while it connects
+    expect(page).to have_css("lexxy-editor[connected] lexxy-toolbar[connected]", wait: 10)
+    attach_file(Rails.root.join("spec/fixtures/bike_photo-landscape.jpeg").to_s) { click_button "Add images and video" }
+    # a caption opened before the upload lands closes when the uploaded node replaces it
+    expect(page).to have_css("lexxy-editor figure img[src*='/rails/active_storage/']", wait: 10)
+    find("lexxy-editor figcaption").click
+    find("textarea[aria-label='Image caption']").fill_in(with: "A bike by the bay")
+    click_button "Save"
+
+    expect(page).to have_content("Blog saved!")
+    public_image = blog.reload.public_images.sole
+    expect(blog.body).to include(%(<figure><img class="post-image" src="#{public_image.image_url}" alt="A bike by the bay"></figure>))
+    # back in the editor, from the saved body
+    expect(page).to have_css("lexxy-editor figure img[src='#{public_image.image_url}']")
+
+    visit "/news/#{blog.to_param}"
+    expect(page).to have_css("img.post-image[alt='A bike by the bay']")
   end
 end
