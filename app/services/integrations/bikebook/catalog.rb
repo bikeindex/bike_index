@@ -27,14 +27,6 @@ module Integrations
         attribute :values, default: -> { {} }
       end
 
-      # The model's title, description and image_url, nil for one the catalog hasn't. Raises Unreachable when it isn't
-      # readable?
-      def vehicle(id)
-        raise Unreachable unless readable?
-
-        model(id)&.then { {title: "#{it["manufacturer"]} #{it["model"]}", description: it["description"], image_url: it["stock_photo"]} }
-      end
-
       # The record of a catalog id or citation key, nil for one the catalog hasn't. Raises Unreachable while it doesn't answer
       def model(id) = model_markets(id)&.dig(id)
 

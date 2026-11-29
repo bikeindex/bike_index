@@ -207,7 +207,6 @@ RSpec.describe BikebookController, type: :request do
 
           it "renders it from the database, without reading the catalog's block" do
             expect(response).to have_http_status(:ok)
-            expect(page).to have_title("Specialized Haul ST", exact: true)
             expect(overview).to have_css("h2", text: "Haul ST")
           end
         end

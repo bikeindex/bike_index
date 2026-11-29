@@ -55,14 +55,12 @@ class BikebookController < ApplicationController
 
   private
 
-  # A model picked alone is its own page, canonically without the search's other params. Read from its BikebookModel,
-  # or the catalog for one without, as a manufacturer Bike Index doesn't have
+  # A model picked alone is its own page, canonically without the search's other params
   def render_vehicle(id)
     @page_url = "#{bikebook_url}?vehicle_models=#{id}"
-    model = BikebookModel.where(catalog_id: Integrations::Bikebook::Catalog.base_id(id)).pick(:data)&.dig(id) ||
-      Integrations::Bikebook::Catalog.model(id) || fail(ActiveRecord::RecordNotFound)
+    model = BikebookModel.record(id) || fail(ActiveRecord::RecordNotFound)
     @page_image = model["stock_photo"]
-    overview = Pages::Bikebook::ModelOverview::Component.new(model:, vocabulary_file: Integrations::Bikebook::Catalog.vocabulary)
+    overview = Pages::Bikebook::ModelOverview::Component.new(model:)
     @page_description = overview.description
     render_page(overview.title, overview:)
   rescue Integrations::Bikebook::Catalog::Unreachable
