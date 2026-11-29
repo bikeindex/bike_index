@@ -5660,6 +5660,10 @@ es:
             como 97201 o T6E 2A4.
           telephone_format: Introduce un número de teléfono de al menos 7 dígitos.
           website_format: Introduce una dirección web, como por ejemplo.com.
+        persist_unsaved:
+          revert: Volver a la versión guardada
+          unsaved_changes: Tienes cambios sin guardar. Se guardan en el navegador,
+            incluso si se recarga la página.
       alerts:
         base:
           error: Error

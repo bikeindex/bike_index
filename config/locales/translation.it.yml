@@ -5667,6 +5667,10 @@ it:
             come 97201 o T6E 2A4
           telephone_format: Inserisci un numero di telefono di almeno 7 cifre
           website_format: Inserisci un sito web, ad esempio example.com
+        persist_unsaved:
+          revert: Ripristina la versione salvata
+          unsaved_changes: Sono presenti modifiche non salvate. Queste vengono salvate
+            nel browser, anche ricaricando la pagina.
       alerts:
         base:
           error: Errore

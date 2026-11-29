@@ -5576,6 +5576,10 @@ nl:
             zoals 97201 of T6E 2A4.
           telephone_format: Voer een telefoonnummer in met minimaal 7 cijfers.
           website_format: Voer een website in, bijvoorbeeld example.com.
+        persist_unsaved:
+          revert: Terugkeren naar de opgeslagen versie
+          unsaved_changes: Je hebt niet-opgeslagen wijzigingen. Deze worden wel in
+            de browser opgeslagen, zelfs na het opnieuw laden van de pagina.
       alerts:
         base:
           error: Fout

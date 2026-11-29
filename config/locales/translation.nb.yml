@@ -5410,6 +5410,10 @@ nb:
             tall, for eksempel 97201 eller T6E 2A4
           telephone_format: Skriv inn et telefonnummer med minst 7 sifre
           website_format: Skriv inn et nettsted, som for eksempel.com
+        persist_unsaved:
+          revert: Gå tilbake til lagret versjon
+          unsaved_changes: Du har ulagrede endringer. De lagres i nettleseren, selv
+            om du laster inn på nytt.
       alerts:
         base:
           error: Feil
