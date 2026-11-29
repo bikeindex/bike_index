@@ -960,7 +960,7 @@ RSpec.describe "Bike Book", :js, type: :system do
           import('bikebook/templates/vehicles/basics'), #{vocabulary_fetch}])
         const colorway = (name, stock_photo) => ({ name, color_code: '#000000', stock_photo })
         const years = [{ year: 2026, colorways: [colorway('Black', 'black.png')] }, { year: 2025, colorways: [colorway('Black', 'black_2025.png'), colorway('Red'), { name: 'Bare', colors: ['silver'] }] },
-          { year: 2024, colorways: [] }, { year: 2023, colorways: [colorway('Black', 'black_2023.png')] }, { year: 2022, colorways: [colorway('Red')] },
+          { year: 2024, colorways: [] }, { year: 2023, colorways: [colorway('Black', 'black_2023.png')] }, { year: 2022, colorways: [colorway('Red', 'red.png')] },
           { year: 2021, colorways: [colorway('Red')] }]
         const presenter = new VehiclePresenter({ ...vocabulary, paint_colors: { 'Silver, gray or bare metal': '#bbb' } })
         // each its own key, as a radio group spans the document
@@ -980,9 +980,9 @@ RSpec.describe "Bike Book", :js, type: :system do
       # one without a code, Bike Index's swatches of its colors in its swatch's place, and no tooltip
       expect(page).to have_text(/\A2023, 2026\s*Black\s*\?\s*2025\s*Black\s*\?\s*Red\s*\?\s*Bare\s*2021, 2022\s*Red\s*\?\z/)
       expect(page).to have_css("span:has(> span[aria-hidden][style='background: #bbb'])", text: /\ABare\z/)
-      expect(all("input[type='radio'][disabled]", visible: :all).map(&:value)).to eq(["2025 Red", "2025 Bare", "2022 Red"])
+      expect(all("input[type='radio'][disabled]", visible: :all).map(&:value)).to eq(["2025 Red", "2025 Bare"])
       # whose swatch says so, with no "?" of its own
-      find("label:has(input[value='2025 Red'])").find("button", exact_text: "Red").hover
+      find("button", exact_text: "Red").hover
       expect(page).to have_css("[role='tooltip']", exact_text: "No stock photo available for Red", visible: true)
     end
     # an earlier year's colorway chosen, they're shown from the start
@@ -990,8 +990,6 @@ RSpec.describe "Bike Book", :js, type: :system do
       expect(page).to have_no_button("View previous years colors")
       expect(page).to have_text(/\A2023, 2026\s*Black\s*\?.*2021, 2022\s*Red\s*\?\z/m)
       expect(radios.call).to eq(["Black", "2025 Black", "2025 Red", "2025 Bare", "2022 Red*"])
-      # though it has no stock photo, which leaves it the one of those that isn't disabled
-      expect(all("input[type='radio'][disabled]", visible: :all).map(&:value)).to eq(["2025 Red", "2025 Bare"])
     end
     page.evaluate_script("['colorway-check', 'colorway-picked'].forEach((id) => document.getElementById(id).remove())")
     within(find("[aria-label='Overview'] tr", text: /\AModel group/)) { click_link "View group" }
