@@ -311,6 +311,7 @@ RSpec.describe CustomerMailer, type: :mailer do
       expect(mail.from).to eq(["contact@bikeindex.org"])
       expect(mail.to).to eq([user.email])
       expect(mail.tag).to eq "newsletter"
+      expect(mail.message_stream).to eq "default-newsletter"
       expect(mail.body.encoded).to match "unsubscribe"
       expect(mail.body.encoded).to match "binx-header-banner" # shared blue banner header, not the old logo
       expect(mail.body.encoded).to_not match "email_assets/logo.png"
