@@ -8,6 +8,7 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
   end
 
   describe "perform" do
+    before { ActionMailer::Base.deliveries = [] }
     let!(:user_no_newsletter) { FactoryBot.create(:user_confirmed) }
     let!(:user_unconfirmed) { FactoryBot.create(:user, notification_newsletters: true) }
     let!(:user_sent) { FactoryBot.create(:user_confirmed, notification_newsletters: true) }
@@ -21,12 +22,9 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
     end
 
     it "emails the subscribed users who haven't been sent it, once" do
-      ActionMailer::Base.deliveries = []
       expect do
-        Sidekiq::Testing.inline! do
-          described_class.perform_async(mail_snippet.id)
-          described_class.perform_async(mail_snippet.id)
-        end
+        described_class.new.perform(mail_snippet.id)
+        described_class.new.perform(mail_snippet.id)
       end.to change(Notification, :count).by 1
 
       expect(ActionMailer::Base.deliveries.count).to eq 1
@@ -41,9 +39,8 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
       let!(:notification_failed) { Notification.create(user:, notifiable: mail_snippet, kind: :newsletter, delivery_status: :delivery_failure) }
 
       it "sends it with that notification" do
-        ActionMailer::Base.deliveries = []
         expect do
-          Sidekiq::Testing.inline! { described_class.perform_async(mail_snippet.id) }
+          described_class.new.perform(mail_snippet.id)
         end.to_not change(Notification, :count)
 
         expect(ActionMailer::Base.deliveries.map(&:to)).to eq([[user.email]])
@@ -55,10 +52,9 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
       let(:kind) { :welcome }
 
       it "raises" do
-        ActionMailer::Base.deliveries = []
         expect do
-          Sidekiq::Testing.inline! { described_class.perform_async(mail_snippet.id) }
-        end.to raise_error(ArgumentError, /not newsletter/)
+          described_class.new.perform(mail_snippet.id)
+        end.to raise_error(ActiveRecord::RecordNotFound)
         expect(ActionMailer::Base.deliveries).to be_empty
       end
     end

@@ -7,16 +7,13 @@ module EmailJobs
     sidekiq_options queue: "low_priority", retry: 1
 
     def build_enumerator(mail_snippet_id, cursor:)
-      @mail_snippet = MailSnippet.find(mail_snippet_id)
-      raise ArgumentError, "MailSnippet #{mail_snippet_id} is #{@mail_snippet.kind}, not newsletter" unless @mail_snippet.newsletter?
+      @mail_snippet = MailSnippet.newsletter.find(mail_snippet_id)
 
       active_record_records_enumerator(users_to_send, cursor:)
     end
 
-    # Reuses a notification an earlier attempt left unsettled; track_email skips a settled one
     def each_iteration(user, *)
-      notification = user.notifications.newsletter.where(notifiable: @mail_snippet).last ||
-        Notification.create(user:, kind: :newsletter, notifiable: @mail_snippet)
+      notification = user.notifications.newsletter.find_or_create_by(notifiable: @mail_snippet)
 
       Notifications::Deliver.track_email(notification) do
         CustomerMailer.newsletter(user:, mail_snippet: @mail_snippet).deliver_now
