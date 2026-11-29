@@ -264,6 +264,14 @@ RSpec.describe BikebookController, type: :request do
     end
   end
 
+  describe "repeated slashes" do
+    it "redirects to the path with single slashes, keeping the query's" do
+      get "http://www.example.com//bikebook?search=1&vehicle_models=m/segway/2025/gt3-pro&return_to=https://bikeindex.org"
+      expect(response).to redirect_to("/bikebook?search=1&vehicle_models=m/segway/2025/gt3-pro&return_to=https://bikeindex.org")
+      expect(response).to have_http_status(:moved_permanently)
+    end
+  end
+
   describe "up" do
     before { stub_bikebook_catalog }
 
