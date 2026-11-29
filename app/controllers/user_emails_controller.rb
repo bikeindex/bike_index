@@ -14,6 +14,8 @@ class UserEmailsController < ApplicationController
 
     if @user_email.confirm(params[:confirmation_token])
       flash[:success] = translation(:email_confirmed, user_email: @user_email.email)
+      # Set when the address was added from a claim link, to finish the claim
+      return if return_to_if_present
     elsif @user_email.confirmed?
       flash[:notice] = translation(:already_confirmed, user_email: @user_email.email)
     else

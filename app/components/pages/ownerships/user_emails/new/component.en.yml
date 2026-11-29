@@ -1,0 +1,16 @@
+---
+en:
+  components:
+    pages:
+      ownerships:
+        user_emails:
+          new:
+            add_email_and_send_confirmation: Add email and send confirmation
+            add_email_to_your_account: Add %{email} to your account?
+            signed_in_as: >-
+              You're signed in as %{current_email}, but this %{bike_type} was sent
+              to %{email}.
+            what_happens: >-
+              We'll add %{email} to your account and send it a confirmation email.
+              Once you click the link in that email, this %{bike_type} will be claimed
+              by your account.

@@ -2004,6 +2004,11 @@ en:
           make sense.
         you_claimed_it: Looks like this is your %{bike_type}! Good work, you just
           claimed it.
+      user_emails:
+        create:
+          confirmation_sent: >-
+            We sent a confirmation email to %{email}. Click the link in it to finish
+            claiming this %{bike_type}.
     public_images:
       create:
         cannot_create: Whoops! We can't let you create that image.

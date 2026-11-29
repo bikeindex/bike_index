@@ -15,7 +15,12 @@ class OwnershipsController < ApplicationController
         redirect_to RegistrationView.path(bike, user: current_user, session:)
       end
     else
-      flash[:error] = translation(:not_your_bike, bike_type: bike.type)
+      flash[:error] = if claim_email_addable?(@ownership)
+        {translation_key: :signed_in_with_other_email, url: new_ownership_user_email_path(@ownership),
+         translation_args: {bike_type: bike.type}}
+      else
+        translation(:not_your_bike, bike_type: bike.type)
+      end
       redirect_to RegistrationView.path(bike, user: current_user, session:)
     end
   end
