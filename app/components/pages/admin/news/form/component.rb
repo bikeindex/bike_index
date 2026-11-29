@@ -4,11 +4,13 @@ module Pages
   module Admin
     module News
       module Form
-        # Pages::Admin::News::Options is the legacy layout's equivalent of the sidebar
+        # A listicle passes its vignette fields as the content, in place of the body.
+        # text_editor: edits the body in Lexxy rather than as markdown
         class Component < ApplicationComponent
-          def initialize(form_builder:, blog:)
+          def initialize(form_builder:, blog:, text_editor: false)
             @form_builder = form_builder
             @blog = blog
+            @text_editor = text_editor
           end
 
           private
@@ -29,7 +31,12 @@ module Pages
           # Lexxy types an <img> already in the body image/*, and drops it unless that's permitted too
           def attachment_types = PublicImage::FILE_CONTENT_TYPES + ["image/*"]
 
-          def status_badge = @blog.published? ? UI::Badge::Component.new(text: "Published", color: :success) : UI::Badge::Component.new(text: "Draft", color: :gray)
+          def images_subtitle
+            pick = "Pick one as the primary image to show it on the homepage."
+            @text_editor ? "Images added in the body are saved here too. #{pick}" : pick
+          end
+
+          def status_badge = UI::Badge::Component.new(**(@blog.published? ? {text: "Published", color: :success} : {text: "Draft"}))
         end
       end
     end

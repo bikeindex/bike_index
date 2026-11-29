@@ -465,8 +465,8 @@ GEM
       letter_opener (~> 1.9)
       railties (>= 6.1)
       rexml
-    lexxy (0.9.31)
-      rails (>= 8.0.2)
+    lexxy (1.0.4)
+      railties (>= 8.0.2)
     lint_roller (1.1.0)
     listen (3.10.0)
       logger
@@ -982,7 +982,7 @@ DEPENDENCIES
   knapsack_pro
   kramdown
   letter_opener_web (~> 3.0)
-  lexxy (~> 0.9)
+  lexxy (~> 1.0.0)
   lograge
   logstash-event
   lookbook
