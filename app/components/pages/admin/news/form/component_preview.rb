@@ -3,7 +3,7 @@
 module Pages
   module Admin
     module News
-      module Options
+      module Form
         class ComponentPreview < ApplicationComponentPreview
           def blog_post
             preview_for(:blog)
@@ -17,14 +17,14 @@ module Pages
 
           private
 
-          # A real Blog: the card reads its author's email and userlink, and links to the
+          # A real Blog: the form reads its author's email and userlink, and links to the
           # post itself
           def preview_for(kind)
             blog = Blog.first
             return missing_notice("blog posts") if blog.blank?
 
             blog.kind = kind
-            render(Pages::Admin::News::Options::Component.new(blog:, form_builder: blog_form(blog)))
+            render(Pages::Admin::News::Form::Component.new(blog:, form_builder: blog_form(blog)))
           end
 
           def blog_form(blog)
