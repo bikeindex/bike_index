@@ -7,8 +7,29 @@ module BlogEditorBody
 
   ATTACHMENT_TAG = ActionText::Attachment.tag_name
 
+  # The markup Lexxy keeps, each tag's attributes matched against the values it keeps. It drops
+  # anything else (iframes, classes, styles, link targets), and saving writes that loss to the body
+  EDITOR_MARKUP = {
+    "a" => {"href" => String, "title" => String},
+    "img" => {"src" => String, "alt" => String, "class" => "post-image"},
+    "li" => {"value" => String},
+    "pre" => {"data-language" => String, "data-highlight-language" => String},
+    "mark" => {"style" => /\A((background-)?color: var\(--highlight(-bg)?-\d+\);\s*)+\z/},
+    "figure" => {"class" => "lexxy-content__table-wrapper"},
+    "th" => {"class" => "lexxy-content__table-cell--header"},
+    **%w[p br h1 h2 h3 h4 h5 h6 strong b em i u s del code ul ol blockquote hr sub sup table thead tbody tr td]
+      .index_with({})
+  }.freeze
+
   # Lexxy would show markdown as literal text
   def to_editor(body) = Kramdown::Document.new(body.to_s, auto_ids: false).to_html
+
+  def editable?(body)
+    Nokogiri::HTML5.fragment(to_editor(body)).css("*").all? do |node|
+      attributes = EDITOR_MARKUP[node.name]
+      attributes && node.attribute_nodes.all? { attributes[it.name] === it.value }
+    end
+  end
 
   # An image the editor uploaded becomes one of the blog's public images, so it's in the image list
   # and can be the primary image. Anything else Lexxy writes is already HTML a post can hold.

@@ -1,5 +1,5 @@
 = render(Pages::Admin::Headers::Nav::Component.new(title: "Editing #{@blog.blog? ? "Blog" : "Info piece"}")) do |nav|
-  - unless @blog.is_listicle
+  - unless @blog.is_listicle || @editor_drops_markup
     - nav.with_item { render(UI::ButtonLink::Component.new(text: @legacy_form ? "New interface" : "Legacy interface", href: edit_admin_news_path(@blog, legacy_form: !@legacy_form), color: :link)) }
   - nav.with_item { render(UI::ButtonLink::Component.new(text: "Delete", href: admin_news_url(@blog), method: :delete, color: :error, size: :sm, confirm: "Are you sure?")) }
 
@@ -18,6 +18,8 @@
 
 
 - if @legacy_form
+  - if @editor_drops_markup
+    = render(UI::Alerts::Base::Component.new(kind: :warning, text: "This post has markup the new interface would drop (embeds, styles, classes or link targets), so it can only be edited here."))
   - url = {action: "update", controller: "news"}
   = form_for [:admin, @blog], :url => url do |f|
     = render(UI::Alerts::ObjectError::Component.new(object: @blog))

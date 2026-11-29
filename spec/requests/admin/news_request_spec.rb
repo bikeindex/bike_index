@@ -61,6 +61,16 @@ RSpec.describe Admin::NewsController, type: :request do
         expect(response.body).to_not include("Legacy interface", "New interface")
       end
     end
+
+    context "with a body the editor would strip" do
+      let(:blog) { FactoryBot.create(:blog, body: %(Watch\n\n<iframe src="https://www.youtube.com/embed/x"></iframe>)) }
+
+      it "only has the legacy form" do
+        get "#{base_url}/#{blog.to_param}/edit", params: {legacy_form: false}
+        expect(response.body).to include("Blog post (in markdown)", "markup the new interface would drop")
+        expect(response.body).to_not include("<lexxy-editor", "Legacy interface", "New interface")
+      end
+    end
   end
 
   describe "update" do
