@@ -29,7 +29,8 @@ class BikebookModelsSyncJob < ScheduledJob
     perform_async if SYNC_ON_BIKE_CREATION && BikebookModel.none? && !enqueued?
   end
 
-  def build_enumerator(cursor:)
+  # manufacturer_slugs is for seeding, which can't wait minutes on every block
+  def build_enumerator(manufacturer_slugs = nil, cursor:)
     return unless (@redlock = renewable_redlock(nil, LOCK_DURATION))
 
     # Before the manifest, as reading a manifest that's expired writes a fresh head too
@@ -37,7 +38,7 @@ class BikebookModelsSyncJob < ScheduledJob
     manifest = Integrations::Bikebook::Catalog.manifest
     @blocks = manifest["blocks"] if manifest.present? && sync_index(manifest["index"])
     # Not from `cursor`: a synced block drops out of stale_files, so a resumed run starts on what's left
-    (@blocks ? stale_files(@blocks) : []).each
+    (@blocks ? stale_files(@blocks, manufacturer_slugs) : []).each
   end
 
   def around_iteration
@@ -46,7 +47,7 @@ class BikebookModelsSyncJob < ScheduledJob
   end
 
   # Past a file the catalog doesn't answer, the rest likely wouldn't either
-  def each_iteration(file)
+  def each_iteration(file, *)
     records = Integrations::Bikebook::Catalog.file_models(file)
     throw :abort if records.nil?
 
@@ -86,8 +87,9 @@ class BikebookModelsSyncJob < ScheduledJob
 
   # A block's file name is a digest of it, so a publish that changes the block renames it. A model the index added to a
   # block already synced has no data_file
-  def stale_files(blocks)
-    BikebookModel.pluck(:catalog_id, :data_file).filter_map do |catalog_id, data_file|
+  def stale_files(blocks, manufacturer_slugs = nil)
+    models = manufacturer_slugs ? BikebookModel.where(manufacturer: Manufacturer.where(slug: manufacturer_slugs)) : BikebookModel
+    models.pluck(:catalog_id, :data_file).filter_map do |catalog_id, data_file|
       blocks[catalog_id[Integrations::Bikebook::Catalog::MODEL_ID, 1]].then { it unless it == data_file }
     end.uniq
   end
