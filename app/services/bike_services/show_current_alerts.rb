@@ -12,7 +12,6 @@ module BikeServices
       token, token_type, matching_notification = notification_for(bike:, params:)
       claim_ownership = claim_ownership_for(bike:, claim_token: params[:t])
 
-      # claim_link even when the ownership has an account, which has no claim_message
       {claim_message: claim_ownership&.claim_message, claim_link: claim_ownership.present?,
        token:, token_type:, matching_notification:,
        recovered_stolen_record: recovered_stolen_record_for(bike:, recovery_link_token:)}

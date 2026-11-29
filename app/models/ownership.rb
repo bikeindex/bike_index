@@ -237,9 +237,7 @@ class Ownership < ApplicationRecord
   # Anyone who's confirmed the address, not just its oldest holder - confirming it onto a
   # second account merges the first in, in the background
   def claimable_by?(passed_user)
-    return false if passed_user.blank?
-
-    passed_user == user || passed_user.user_emails.confirmed.where(email: EmailNormalizer.normalize(owner_email)).exists?
+    passed_user.present? && (passed_user == user || passed_user.confirmed_emails.include?(EmailNormalizer.normalize(owner_email)))
   end
 
   def overridden_by_user_registration?
