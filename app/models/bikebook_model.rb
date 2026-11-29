@@ -41,8 +41,8 @@ class BikebookModel < ApplicationRecord
     (where(catalog_id: Integrations::Bikebook::Catalog.base_id(value)).pick(:name) if value.to_s.match?(Integrations::Bikebook::Catalog::MODEL_ID)) || value
   end
 
-  # The record of a catalog id or citation key from its synced row, else the catalog's, as for a model whose manufacturer
-  # Bike Index doesn't have. nil for one neither has; raises Catalog::Unreachable while the catalog doesn't answer
+  # A model whose manufacturer Bike Index doesn't have has no row. Raises Catalog::Unreachable while the catalog doesn't
+  # answer
   def self.record(id)
     where(catalog_id: Integrations::Bikebook::Catalog.base_id(id)).pick(:data)&.dig(id) || Integrations::Bikebook::Catalog.model(id)
   end

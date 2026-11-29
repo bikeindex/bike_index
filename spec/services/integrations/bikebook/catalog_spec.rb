@@ -53,6 +53,17 @@ RSpec.describe Integrations::Bikebook::Catalog do
     end
   end
 
+  describe "display_names" do
+    it "is nil while any part of the vocabulary doesn't answer, rather than keeping the rest without it" do
+      WebMock.stub_request(:get, "#{described_class::URL}vocabulary.json")
+        .to_return({body: BikebookCatalogHelpers::FIXTURES.join("vocabulary.json").read}, {status: 503})
+
+      expect(described_class.display_names).to be_nil
+      # the minute a failure is kept for, not the week the names would be
+      expect(Rails.cache.read(["bikebook_catalog/display_names", "vocabulary.json"])).to be false
+    end
+  end
+
   describe "vocabulary_dig" do
     it "caches what is at the keys alone" do
       names = described_class.vocabulary_dig("names", "components.type")
@@ -118,8 +129,6 @@ RSpec.describe Integrations::Bikebook::Catalog do
       expect(Rails.cache.exist?(["bikebook_catalog/head", described_class::MANIFEST])).to be false
     end
 
-    let(:block_url) { "#{described_class::URL}models/segway/2025.json" }
-
     it "is cached without its block, and reads neither again" do
       expect(described_class.model("m/segway/2025/gt3-pro")).to include("model" => "GT3 Pro",
         "description" => a_string_starting_with("Experience elite performance"), "stock_photo" => "https://bikebook.bikeindex.org/segway/2025/gt3-pro.png")
@@ -148,7 +157,7 @@ RSpec.describe Integrations::Bikebook::Catalog do
     end
 
     context "with its block unreachable" do
-      before { WebMock.stub_request(:get, block_url).to_return(status: 503) }
+      before { WebMock.stub_request(:get, "#{described_class::URL}models/segway/2025.json").to_return(status: 503) }
 
       it "raises Unreachable" do
         expect { described_class.model("m/segway/2025/gt3-pro") }.to raise_error(described_class::Unreachable)

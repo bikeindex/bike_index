@@ -133,7 +133,6 @@ RSpec.describe BikebookController, type: :request do
         expect(response.headers["X-Robots-Tag"]).to be_nil
         expect(page).to have_title("Segway GT3 Pro", exact: true)
           .and have_css("[data-controller='bikebook--page'][data-bikebook--page-title-value='Bike Book']")
-        # its facts first, which is all a share card shows of a long description
         expect(page).to have_css("meta[property='og:description'][content^='e-Scooter · $2,699.99. Experience elite performance with the Segway GT3 Pro']", visible: :all)
           .and have_css("meta[property='og:image'][content='https://bikebook.bikeindex.org/segway/2025/gt3-pro.png']", visible: :all)
           .and have_css("meta[name='twitter:card'][content='summary_large_image']", visible: :all)
