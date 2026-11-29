@@ -26,7 +26,7 @@ module Pages
 
           def author_needs_personal_page? = @blog.user.userlink.blank?
 
-          def status_badge = @blog.published? ? UI::Badge::Component.new(text: "Published", color: :success) : UI::Badge::Component.new(text: "Draft", color: :gray)
+          def status_badge = UI::Badge::Component.new(**(@blog.published? ? {text: "Published", color: :success} : {text: "Draft"}))
         end
       end
     end

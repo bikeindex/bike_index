@@ -1,3 +1,4 @@
+= render(UI::Header::Component.new(text: tag.span("Listicles are no longer actively maintained. Many things on this page are no longer working.", class: UI::Alerts::Base::Component::TEXT_CLASSES[:error]), tag: :h2))
 #listicle_image
   - @blog.listicles.each do |l|
     - if l.image.present?

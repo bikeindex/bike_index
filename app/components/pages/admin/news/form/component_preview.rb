@@ -17,7 +17,7 @@ module Pages
 
           private
 
-          # A real Blog: the card reads its author's email and userlink, and links to the
+          # A real Blog: the form reads its author's email and userlink, and links to the
           # post itself
           def preview_for(kind)
             blog = Blog.first

@@ -19,6 +19,4 @@
 - persist_data = {controller: "form-persist", form_persist_version_value: @blog.cache_key_with_version, action: "submit->form-persist#clear"}
 = form_for [:admin, @blog], url:, html: {data: (persist_data unless @blog.is_listicle)} do |f|
   = render(Pages::Admin::News::Form::Component.new(form_builder: f, blog: @blog)) do
-    - if @blog.is_listicle
-      = render(UI::Header::Component.new(text: tag.span("Listicles are no longer actively maintained. Many things on this page are no longer working.", class: UI::Alerts::Base::Component::TEXT_CLASSES[:error]), tag: :h2))
-      = render partial: "listicle_form", locals: { f: f }
+    = render partial: "listicle_form", locals: {f:} if @blog.is_listicle

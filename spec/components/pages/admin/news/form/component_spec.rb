@@ -57,7 +57,7 @@ RSpec.describe Pages::Admin::News::Form::Component, type: :component do
   end
 
   context "with a listicle" do
-    let(:blog) { FactoryBot.create(:blog, kind: :listicle) }
+    let(:blog) { FactoryBot.create(:blog, kind: :listicle, is_listicle: true) }
 
     # A listicle can't become an info post, so there's nothing to toggle with
     it "drops the info checkbox and the body, for the content" do
