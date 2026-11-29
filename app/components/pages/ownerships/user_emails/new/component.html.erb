@@ -3,7 +3,7 @@
     <%= render(UI::Header::Component.new(text: translation(".add_email_to_your_account", email:))) %>
 
     <p>
-      <%= translation(".signed_in_as", current_email: @current_user.email, email:, bike_type:) %>
+      <%= translation(".signed_in_as_html", current_email: tag.strong(@current_user.email), email: tag.strong(email), bike_type:) %>
     </p>
 
     <ul class="tw:my-6 tw:max-w-sm tw:list-none tw:p-0">
@@ -12,9 +12,9 @@
 
     <p>
       <% if other_account? %>
-        <%= translation(".what_happens_with_other_account", email:, bike_type:) %>
+        <%= translation(".what_happens_with_other_account_html", email: tag.strong(email), bike_type:) %>
       <% else %>
-        <%= translation(".what_happens", email:, bike_type:) %>
+        <%= translation(".what_happens_html", email: tag.strong(email), bike_type:) %>
       <% end %>
     </p>
 

@@ -7,14 +7,14 @@ en:
           new:
             add_email_and_send_confirmation: Add email and send confirmation
             add_email_to_your_account: Add %{email} to your account?
-            signed_in_as: >-
+            signed_in_as_html: >-
               You're signed in as %{current_email}, but this %{bike_type} was sent
               to %{email}.
-            what_happens: >-
+            what_happens_html: >-
               We'll add %{email} to your account and send it a confirmation email.
               Once you click the link in that email, this %{bike_type} will be claimed
               by your account.
-            what_happens_with_other_account: >-
+            what_happens_with_other_account_html: >-
               %{email} already has its own Bike Index account. We'll add the address
               to your account and send it a confirmation email. Once you click the
               link in that email, that account will be merged into yours, and this

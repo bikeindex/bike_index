@@ -23,6 +23,7 @@ RSpec.describe Ownerships::UserEmailsController, type: :request do
     get new_path
     expect(response.code).to eq("200")
     expect(response.body).to include("Add #{ownership.owner_email} to your account?")
+    expect(response.body).to include("<strong>#{ownership.owner_email}</strong>", "<strong>#{current_user.email}</strong>")
 
     expect {
       post "/ownerships/#{ownership.id}/user_email"
