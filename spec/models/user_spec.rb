@@ -92,6 +92,21 @@ RSpec.describe User, type: :model do
         expect(subject.errors.messages[:password].include?("is too short (minimum is 12 characters)")).to be_truthy
       end
 
+      it "allows at most bcrypt's 72 bytes for the password" do
+        too_long = ["is too long (maximum is 72 characters, slightly fewer if you include accents, non-Latin characters or emoji)"]
+        subject.password = "a" * 72
+        subject.password_confirmation = "a" * 72
+        expect(subject.valid?).to be_truthy
+        subject.password = "a" * 73
+        subject.password_confirmation = "a" * 73
+        expect(subject.valid?).to be_falsey
+        expect(subject.errors.messages[:password]).to eq too_long
+        subject.password = "bike lock " + "é" * 32
+        subject.password_confirmation = subject.password
+        expect(subject.valid?).to be_falsey
+        expect(subject.errors.messages[:password]).to eq too_long
+      end
+
       it "makes sure there is at least one letter" do
         subject.password = "1234567890"
         subject.password_confirmation = "1234567890"
