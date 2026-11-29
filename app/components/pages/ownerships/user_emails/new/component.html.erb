@@ -11,7 +11,7 @@
     </ul>
 
     <p>
-      <% if @other_account %>
+      <% if other_account? %>
         <%= translation(".what_happens_with_other_account", email:, bike_type:) %>
       <% else %>
         <%= translation(".what_happens", email:, bike_type:) %>

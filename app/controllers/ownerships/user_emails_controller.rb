@@ -7,8 +7,7 @@ module Ownerships
     before_action :find_ownership
 
     def new
-      render(Pages::Ownerships::UserEmails::New::Component.new(ownership: @ownership, bike: @bike, current_user:,
-        other_account: User.merged_by_adding_email(@ownership.owner_email, user_id: current_user.id).present?))
+      render(Pages::Ownerships::UserEmails::New::Component.new(ownership: @ownership, bike: @bike, current_user:))
     end
 
     def create

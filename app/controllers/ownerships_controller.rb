@@ -16,7 +16,7 @@ class OwnershipsController < ApplicationController
       end
     else
       flash[:error] = if claim_email_addable?(@ownership)
-        other_account = User.merged_by_adding_email(@ownership.owner_email, user_id: current_user.id).present?
+        other_account = User.merged_by_adding_email(@ownership.owner_email, user_id: current_user.id)
         {translation_key: other_account ? :signed_in_with_other_account : :signed_in_with_other_email,
          url: new_ownership_user_email_path(@ownership), translation_args: {bike_type: bike.type}}
       else

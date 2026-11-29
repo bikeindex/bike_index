@@ -5,12 +5,10 @@ module Pages
     module UserEmails
       module New
         class Component < ApplicationComponent
-          # other_account: the address has an account of its own, which confirming merges in
-          def initialize(ownership:, bike:, current_user:, other_account: false)
+          def initialize(ownership:, bike:, current_user:)
             @ownership = ownership
             @bike = bike
             @current_user = current_user
-            @other_account = other_account
           end
 
           private
@@ -18,6 +16,9 @@ module Pages
           def bike_type = @bike.type
 
           def email = @ownership.owner_email
+
+          # An account of its own, which confirming the address merges in
+          def other_account? = User.merged_by_adding_email(email, user_id: @current_user.id).present?
         end
       end
     end
