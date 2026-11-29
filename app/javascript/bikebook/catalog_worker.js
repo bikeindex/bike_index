@@ -176,9 +176,10 @@ const blockFile = (key) => {
   return fetchJson(new URL(file, base)).catch(async (error) => {
     if (error.status !== 404) throw error
 
-    manifest = await (republished ??= fetchJson(base, { cache: 'no-cache' }).finally(() => { republished = null }))
-    if (!manifest.blocks[key] || manifest.blocks[key] === file) throw error
-    return fetchJson(new URL(manifest.blocks[key], base))
+    if (manifest.blocks[key] === file) manifest = await (republished ??= fetchJson(base, { cache: 'no-cache' }).finally(() => { republished = null }))
+    const renamed = manifest.blocks[key]
+    if (!renamed || renamed === file) throw error
+    return fetchJson(new URL(renamed, base))
   })
 }
 
