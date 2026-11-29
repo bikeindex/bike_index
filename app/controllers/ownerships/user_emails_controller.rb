@@ -28,10 +28,11 @@ module Ownerships
     # Anything else, ownerships#show claims it or says why not
     def find_ownership
       @ownership = Ownership.find(params[:ownership_id])
-      @bike = Bike.unscoped.find_id(@ownership.bike_id)
-      return if claim_email_addable?(@ownership) && !@ownership.claimable_by?(current_user)
+      unless claim_email_addable?(@ownership) && !@ownership.claimable_by?(current_user)
+        return redirect_to(ownership_path(@ownership))
+      end
 
-      redirect_to ownership_path(@ownership)
+      @bike = Bike.unscoped.find_id(@ownership.bike_id)
     end
   end
 end

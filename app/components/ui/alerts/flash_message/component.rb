@@ -20,8 +20,8 @@ module UI
           end
         end
 
-        # A hash flash names a translation in this component's sidecar, the url its link
-        # points at and any translation_args - markup can't go in the flash itself, the cookie is JSON and drops html_safe
+        # A hash flash names a translation in this component's sidecar, its link's url and any
+        # translation_args - markup can't go in the flash itself, the cookie is JSON and drops html_safe
         def text_for(message)
           return message if message.is_a?(String)
           return unless message.is_a?(Hash)
@@ -29,7 +29,7 @@ module UI
           message = message.with_indifferent_access
           key = message[:translation_key]
           link = link_to(translation(".#{key}_link"), message[:url], class: "twlink-underlined")
-          translation(".#{key}_html", link:, **message.fetch(:translation_args, {}).symbolize_keys)
+          translation(".#{key}_html", link:, **message[:translation_args].to_h.symbolize_keys)
         end
       end
     end

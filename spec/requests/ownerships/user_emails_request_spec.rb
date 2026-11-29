@@ -4,7 +4,6 @@ RSpec.describe Ownerships::UserEmailsController, type: :request do
   include_context :request_spec_logged_in_as_user
   let(:ownership) { FactoryBot.create(:ownership) }
   let(:new_path) { "/ownerships/#{ownership.id}/user_email/new" }
-  # RearGearType.fixed is required by bike show, otherwise it raises ReadOnlyError
   before { RearGearType.fixed }
 
   def follow_claim_link
@@ -52,7 +51,7 @@ RSpec.describe Ownerships::UserEmailsController, type: :request do
 
       expect {
         post "/ownerships/#{ownership.id}/user_email"
-      }.to change(UserEmail, :count).by(0)
+      }.not_to change(UserEmail, :count)
       expect(response).to redirect_to("/ownerships/#{ownership.id}")
 
       get "/ownerships/#{ownership.id}"

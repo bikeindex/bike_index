@@ -136,11 +136,10 @@ module ControllerHelpers
     user.confirm(user.confirmation_token)
   end
 
-  # Signed in as someone else after following the claim link - the session holds the
-  # address its token matched. Without an account on it, the address can join theirs
+  # session[:claim_token_email] is the address the claim link's token matched
   def claim_email_addable?(ownership)
     ownership.owner_email.present? && session[:claim_token_email] == ownership.owner_email &&
-      ownership.current && !ownership.claimed? && ownership.user.blank?
+      ownership.claim_message.present?
   end
 
   # Set by the partner linking in, not by us - BikeHub's create-account button sends sign_up
