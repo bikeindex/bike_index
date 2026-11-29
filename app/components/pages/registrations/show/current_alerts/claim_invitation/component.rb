@@ -10,10 +10,13 @@ module Pages
           class Component < ApplicationComponent
             MODAL_ID = "claim-invitation-modal"
 
-            def initialize(bike:, current_user: nil, claim_message: nil, variant: :modal)
+            # claim_link: arrived with the claim token, which an ownership with an account
+            # has no claim_message for - signed in as someone else, it's still theirs to add
+            def initialize(bike:, current_user: nil, claim_message: nil, claim_link: false, variant: :modal)
               @bike = bike
               @current_user = current_user
               @claim_message = claim_message
+              @claim_link = claim_link
               @variant = variant
             end
 
@@ -21,7 +24,7 @@ module Pages
             def render?
               return false if ownership.blank? || @bike.creator_unregistered_parking_notification?
 
-              claimable? || @claim_message.present?
+              claimable? || @claim_message.present? || @claim_link && signed_in?
             end
 
             private

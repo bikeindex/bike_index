@@ -81,15 +81,28 @@ RSpec.describe Ownerships::UserEmailsController, type: :request do
     end
   end
 
-  context "ownership with an account" do
-    let(:ownership) { FactoryBot.create(:ownership, user: FactoryBot.create(:user_confirmed)) }
+  context "ownership with a confirmed account" do
+    let(:owner) { FactoryBot.create(:user_confirmed, email: "owner-account@example.com") }
+    let(:ownership) { FactoryBot.create(:ownership, owner_email: owner.email) }
 
-    it "doesn't offer to add the address" do
+    it "offers the claim, says that account will be merged, and claims before the merge runs" do
+      expect(ownership.user_id).to eq owner.id
       follow_claim_link
+      expect(response.body).to include("/ownerships/#{ownership.id}")
+
       get "/ownerships/#{ownership.id}"
-      expect(flash[:error]).to match(/doesn't appear to be your bike/)
+      expect(flash[:error]).to match(hash_including(translation_key: :signed_in_with_other_account))
       get new_path
-      expect(response).to redirect_to("/ownerships/#{ownership.id}")
+      expect(response.body).to include("that account will be merged into yours")
+
+      post "/ownerships/#{ownership.id}/user_email"
+      user_email = current_user.user_emails.find_by(email: owner.email)
+      post "/user_emails/#{user_email.id}/confirm", params: {confirmation_token: user_email.confirmation_token}
+      follow_redirect!
+      expect(response).to redirect_to(edit_bike_url(ownership.bike))
+      expect(ownership.reload.claimed).to be_truthy
+      expect(ownership.user_id).to eq current_user.id
+      expect(UserJobs::MergeAdditionalEmailJob.jobs.map { it["args"] }).to eq([[user_email.id]])
     end
   end
 end

@@ -3,10 +3,11 @@
 require "rails_helper"
 
 RSpec.describe Pages::Registrations::Show::CurrentAlerts::ClaimInvitation::Component, type: :component do
-  let(:component) { described_class.new(bike:, current_user:, claim_message:) }
+  let(:component) { described_class.new(bike:, current_user:, claim_message:, claim_link:) }
   let(:bike) { FactoryBot.create(:bike, :with_ownership, owner_email: "new-owner@example.com") }
   let(:current_user) { nil }
   let(:claim_message) { nil }
+  let(:claim_link) { false }
 
   context "signed in as someone the ownership is claimable by" do
     let(:current_user) { FactoryBot.create(:user_confirmed, email: "new-owner@example.com") }
@@ -47,6 +48,25 @@ RSpec.describe Pages::Registrations::Show::CurrentAlerts::ClaimInvitation::Compo
       expect(page).to have_no_text("with the email address where you received")
       expect(page).to have_link("Claim bike", href: "/ownerships/#{bike.current_ownership.id}")
       expect(page).to have_no_link("Sign up")
+    end
+  end
+
+  # An ownership with an account has no claim_message
+  context "claim link without a claim message" do
+    let(:claim_link) { true }
+
+    it "does not render signed out" do
+      render_inline(component)
+      expect(page.native.text).to be_blank
+    end
+
+    context "signed in as someone else" do
+      let(:current_user) { FactoryBot.create(:user_confirmed) }
+
+      it "offers the claim button" do
+        render_inline(component)
+        expect(page).to have_link("Claim bike", href: "/ownerships/#{bike.current_ownership.id}")
+      end
     end
   end
 

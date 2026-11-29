@@ -226,15 +226,20 @@ class Ownership < ApplicationRecord
     !skip_email
   end
 
-  def mark_claimed
+  # claimer, since a second account confirming the address holds it before the first merges in
+  def mark_claimed(claimer = nil)
     self.claimed = true
     self.token = nil
-    self.user_id ||= User.fuzzy_email_find(owner_email)&.id
+    self.user_id = claimer&.id || user_id || User.fuzzy_email_find(owner_email)&.id
     save
   end
 
+  # Anyone who's confirmed the address, not just its oldest holder - confirming it onto a
+  # second account merges the first in, in the background
   def claimable_by?(passed_user)
-    passed_user == User.fuzzy_email_find(owner_email) || passed_user == user
+    return false if passed_user.blank?
+
+    passed_user == user || passed_user.user_emails.confirmed.where(email: EmailNormalizer.normalize(owner_email)).exists?
   end
 
   def overridden_by_user_registration?

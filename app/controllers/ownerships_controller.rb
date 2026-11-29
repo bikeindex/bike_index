@@ -7,7 +7,7 @@ class OwnershipsController < ApplicationController
     bike = Bike.unscoped.find_id(@ownership.bike_id)
     if @ownership.claimable_by?(current_user)
       if @ownership.current
-        @ownership.mark_claimed
+        @ownership.mark_claimed(current_user)
         flash[:success] = translation(:you_claimed_it, bike_type: bike.type)
         redirect_to edit_bike_url(bike)
       else
