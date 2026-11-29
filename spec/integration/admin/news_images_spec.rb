@@ -14,7 +14,8 @@ RSpec.describe "Admin news images", :js, type: :system do
   end
 
   it "uploads photos, makes one the primary image, and deletes another" do
-    visit edit_admin_news_path(blog.title_slug)
+    # The visual editor uploads through its own toolbar, so the uploader is only in this one
+    visit edit_admin_news_path(blog.title_slug, legacy_form: true)
 
     expect(page).to have_css("li[id^='image-']", count: 1)
     expect(page).to have_css("#image-#{public_image.id}", text: "Already here")
