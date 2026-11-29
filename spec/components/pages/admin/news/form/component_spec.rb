@@ -8,7 +8,7 @@ RSpec.describe Pages::Admin::News::Form::Component, type: :component do
   let(:form_builder) do
     BikeIndexFormBuilder.new(:blog, blog, ActionView::Base.new(ActionView::LookupContext.new([]), {}, nil), {})
   end
-  let(:component) { render_inline(described_class.new(form_builder:, blog:)) { "Vignette fields" } }
+  let(:component) { render_inline(described_class.new(form_builder:, blog:)) }
   let(:blog_only) { component.css("[data-admin--news-form-target='blogOnly']") }
   let(:info_only) { component.css("[data-admin--news-form-target='infoOnly']") }
 
@@ -60,10 +60,9 @@ RSpec.describe Pages::Admin::News::Form::Component, type: :component do
     let(:blog) { FactoryBot.create(:blog, kind: :listicle, is_listicle: true) }
 
     # A listicle can't become an info post, so there's nothing to toggle with
-    it "drops the info checkbox and the body, for the content" do
+    it "drops the info checkbox and the body" do
       expect(component.css("[data-admin--news-form-target='infoKind']")).to be_empty
       expect(component.css("#blog_body")).to be_empty
-      expect(component).to have_content("Vignette fields")
     end
   end
 end

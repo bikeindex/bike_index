@@ -43,12 +43,7 @@
       <%= render(UI::Header::Component.new(text: "Images", tag: :h3,
         subtitle: "Pick one as the primary image to show it on the homepage.")) %>
 
-      <label
-        class="
-          tw:mb-2 tw:inline-flex tw:cursor-pointer tw:items-center tw:gap-1
-          tw:text-sm
-        "
-      >
+      <label class="twlabel tw:mb-2 tw:flex tw:items-center tw:gap-2">
         <%= @form_builder.radio_button :index_image_id, 0 %> No primary image
       </label>
 
