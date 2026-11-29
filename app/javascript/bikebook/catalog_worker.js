@@ -17,6 +17,7 @@ let similarity = null
 let comparison = null
 let lastSimilar = null
 let opened = null
+let republished = null
 let started = null
 let comparisonFetch = null
 const blocks = new Map()
@@ -26,7 +27,7 @@ const sold = new Map()
 // A stalled download never fails on its own. The wait restarts with each part, as the index takes most of a minute on 3G
 const STALL_TIMEOUT = 30000
 
-const fetchJson = async (url) => {
+const fetchJson = async (url, init) => {
   const stalled = new AbortController()
   let timeout
   const waiting = () => {
@@ -35,8 +36,8 @@ const fetchJson = async (url) => {
   }
   waiting()
   try {
-    const response = await fetch(url, { signal: stalled.signal })
-    if (!response.ok) throw new Error(`${url} answered ${response.status}`)
+    const response = await fetch(url, { ...init, signal: stalled.signal })
+    if (!response.ok) throw Object.assign(new Error(`${url} answered ${response.status}`), { status: response.status })
     return await new Response(response.body.pipeThrough(new TransformStream({
       transform: (chunk, stream) => {
         waiting()
@@ -161,12 +162,24 @@ const withYearRecords = (vehicle) => vehicle.years
 // A failed fetch is forgotten, so the next ask tries again
 const block = (key) => {
   if (!blocks.has(key)) {
-    blocks.set(key, fetchJson(new URL(manifest.blocks[key], base)).then(({ models }) => Object.fromEntries(Object.entries(models).map(([id, data]) => [id, withYearRecords(data)])), (error) => {
+    blocks.set(key, blockFile(key).then(({ models }) => Object.fromEntries(Object.entries(models).map(([id, data]) => [id, withYearRecords(data)])), (error) => {
       blocks.delete(key)
       throw error
     }))
   }
   return blocks.get(key)
+}
+
+// A publish deletes the blocks it renames, which a manifest read before it still names
+const blockFile = (key) => {
+  const file = manifest.blocks[key]
+  return fetchJson(new URL(file, base)).catch(async (error) => {
+    if (error.status !== 404) throw error
+
+    manifest = await (republished ??= fetchJson(base, { cache: 'no-cache' }).finally(() => { republished = null }))
+    if (!manifest.blocks[key] || manifest.blocks[key] === file) throw error
+    return fetchJson(new URL(manifest.blocks[key], base))
+  })
 }
 
 const blockData = async (id) => manifest.blocks[blockKey(id)] && (await block(blockKey(id)))[id]

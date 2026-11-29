@@ -2505,6 +2505,22 @@ RSpec.describe "Bike Book", :js, type: :system do
     block.pop(timeout: 10).fallback
     expect(page).to have_css("#vehicle-viewers", text: "Sinch 2.5", wait: 10)
     expect(page).to have_no_css(failed)
+
+    # a block a publish has since renamed, read from where the republished manifest names
+    renamed = hold_bikebook_catalog_file("models/bianchi/2026.*")
+    republished = hold_bikebook_catalog_file(Integrations::Bikebook::Catalog::MANIFEST)
+    type_into(vehicle_field, "arcadex")
+    retry_on_detach { find(vehicle_option, text: "Bianchi Arcadex ALU YVBL4").click }
+    renamed.pop(timeout: 10).fulfill(**not_found)
+    manifest = JSON.parse(BikebookCatalogHelpers::FIXTURES.join(Integrations::Bikebook::Catalog::MANIFEST).read)
+    manifest["blocks"]["bianchi/2026"] = "models/bianchi/2026.v2.json"
+    json = {status: 200, headers: {"access-control-allow-origin" => "*", "content-type" => "application/json"}}
+    republished.pop(timeout: 10).fulfill(**json, body: manifest.to_json)
+    renamed_request = renamed.pop(timeout: 10)
+    expect(renamed_request.request.url).to end_with("models/bianchi/2026.v2.json")
+    renamed_request.fulfill(**json, body: BikebookCatalogHelpers::FIXTURES.join("models/bianchi/2026.json").read)
+    expect(page).to have_css("#vehicle-viewers", text: "Arcadex ALU YVBL4", wait: 10)
+    expect(page).to have_no_css(failed)
   end
 
   it "keeps the search and its filters while the catalog loads, and says so when it doesn't" do
