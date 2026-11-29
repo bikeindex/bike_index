@@ -26,16 +26,19 @@ RSpec.describe Admin::NewsController, type: :request do
   describe "edit" do
     let!(:public_image) { FactoryBot.create(:public_image, imageable: blog) }
 
-    it "renders, with the uploader holding the images the blog already has" do
+    it "renders the blog's images, with an uploader only in the markdown interface" do
       get "#{base_url}/#{blog.to_param}/edit"
       expect(response.status).to eq(200)
       expect(response).to render_template(:edit)
-      expect(response.body).to include("data-ui--forms--files--upload-multiple-target=\"list\"")
-      # what PublicImagesController#create finds the blog back by - its id, since to_param is the slug
-      expect(response.body).to include("data-ui--forms--files--upload-multiple-params-value=\"{&quot;blog_id&quot;:#{blog.id},&quot;without_snippet&quot;:true}\"")
       expect(response.body).to include("id=\"image-#{public_image.id}\"")
-      # the visual editor embeds images itself
-      expect(response.body).to_not include("ENTER YOUR TEXT HERE")
+      # the visual editor uploads and embeds images itself
+      expect(response.body).to_not include("data-controller=\"ui--forms--files--upload-multiple\"", "ENTER YOUR TEXT HERE")
+
+      get "#{base_url}/#{blog.to_param}/edit", params: {legacy_form: true}
+      expect(response.body).to include("id=\"image-#{public_image.id}\"", "ENTER YOUR TEXT HERE",
+        "data-ui--forms--files--upload-multiple-target=\"list\"")
+      # what PublicImagesController#create finds the blog back by - its id, since to_param is the slug
+      expect(response.body).to include("data-ui--forms--files--upload-multiple-params-value=\"{&quot;blog_id&quot;:#{blog.id}}\"")
     end
 
     it "toggles to the legacy form, and remembers it" do
@@ -44,7 +47,7 @@ RSpec.describe Admin::NewsController, type: :request do
       expect(response.body).to_not include("Blog post (in markdown)")
 
       get "#{base_url}/#{blog.to_param}/edit", params: {legacy_form: true}
-      expect(response.body).to include("Visual editor", "Blog post (in markdown)", "ENTER YOUR TEXT HERE")
+      expect(response.body).to include("Visual editor", "Blog post (in markdown)")
 
       get "#{base_url}/#{blog.to_param}/edit"
       expect(response.body).to include("Visual editor")

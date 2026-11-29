@@ -27,7 +27,7 @@ module Pages
 
           def author_needs_personal_page? = @blog.user.userlink.blank?
 
-          def images_subtitle = "#{"Images added in the body are saved here too. " if @text_editor}Pick one as the primary image to show it on the homepage."
+          def images_subtitle = "#{"Images added in the body are saved here. " if @text_editor}Pick one as the primary image to show it on the homepage."
 
           def status_badge = UI::Badge::Component.new(**(@blog.published? ? {text: "Published", color: :success} : {text: "Draft"}))
         end

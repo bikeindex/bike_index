@@ -67,12 +67,15 @@
         <%= @form_builder.radio_button :index_image_id, 0 %> No primary image
       </label>
 
-      <% unless @blog.is_listicle %>
+      <%# The visual editor uploads through its own toolbar %>
+      <% if @text_editor %>
+        <%= tag.ul(render(partial: "public_images/admin_public_image", collection: @blog.public_images.with_attached_file,
+          as: :public_image, locals: {without_snippet: true}), class: "twwiderow") %>
+      <% elsif !@blog.is_listicle %>
         <%= render(UI::Forms::Files::UploadMultiple::Component.new(url: public_images_path, file_param: "public_image[image]",
-          params: {blog_id: @blog.id, without_snippet: @text_editor}, accept: ImageUploader.permitted_extensions,
+          params: {blog_id: @blog.id}, accept: ImageUploader.permitted_extensions,
           list_html_options: {class: "twwiderow tw:mb-4"})) do %>
-          <%= render partial: "public_images/admin_public_image", collection: @blog.public_images.with_attached_file, as: :public_image,
-            locals: {without_snippet: @text_editor} %>
+          <%= render partial: "public_images/admin_public_image", collection: @blog.public_images.with_attached_file, as: :public_image %>
         <% end %>
       <% end %>
     <% end %>
