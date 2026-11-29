@@ -10,11 +10,9 @@ export const colorway = (presenter, { name, color_code: hex, colors }, photoless
     ? array(colors).map((color) => presenter.paintSwatch(color))
     : [html`<span class="tw:inline-block tw:h-3 tw:w-3 tw:rounded-full tw:border tw:border-gray-300 tw:dark:border-gray-600"
       style=${`background-color: ${hex}`}></span>`]
-  const named = join(compact([...swatches, label]))
-  const shown = photoless
-    ? tooltip({ content: html`<span class="tw:inline-flex tw:items-baseline tw:gap-1">${named}</span>`, body: html`No stock photo available for ${label}` })
-    : named
-  if (blank(hex)) return html`<span class="tw:inline-flex tw:items-baseline tw:gap-1">${shown}</span>`
+  const named = html`<span class="tw:inline-flex tw:items-baseline tw:gap-1">${join(compact([...swatches, label]))}</span>`
+  const shown = photoless ? tooltip({ content: named, body: html`No stock photo available for ${label}` }) : named
+  if (blank(hex)) return shown
 
   const lines = compact([html`Code: <code>${hex}</code>`, present(colors) ? join(['Colors: ', join(array(colors).map((color) => presenter.paintColor(color)), ', ')]) : null])
   return html`<span class="tw:inline-flex tw:items-baseline tw:gap-1">${shown}${tooltip({ body: join(lines.map((line) => html`<span class="tw:block">${line}</span>`)) })}</span>`

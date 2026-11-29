@@ -331,21 +331,20 @@ function group ({ model: id, market, scope }) {
   }
 }
 
-// `models` that `keep` keeps, unless that's none
 // The `models` passing every one of `requirements`, or where they're fewer than `count`, those passing all but the fewest
 // that reach it, the last listed relaxed first. Short of it either way, those relaxing them leaves the most of
 const relaxed = (models, requirements, count) => {
   const failed = models.map((model) => requirements.reduce((bits, passes, index) => passes(model) ? bits : bits | 1 << index, 0))
+  // tallied by which requirements they fail, as there are far fewer of those than models
+  const tally = [...Map.groupBy(failed, (bits) => bits)]
+  const keeps = (bits) => tally.reduce((sum, [fails, each]) => fails & ~bits ? sum : sum + each.length, 0)
   const size = (bits) => bits.toString(2).replaceAll('0', '').length
-  let most = []
-  for (const bits of Array.from({ length: 2 ** requirements.length }, (_, each) => each).sort((a, b) => size(a) - size(b) || b - a)) {
-    const kept = models.filter((_, index) => !(failed[index] & ~bits))
-    if (kept.length >= count) return kept
-    if (kept.length > most.length) most = kept
-  }
-  return most
+  const subsets = [...Array(2 ** requirements.length).keys()].sort((a, b) => size(a) - size(b) || b - a)
+  const best = subsets.find((bits) => keeps(bits) >= count) ?? subsets.reduce((most, bits) => keeps(bits) > keeps(most) ? bits : most)
+  return models.filter((_, index) => !(failed[index] & ~best))
 }
 
+// `models` that `keep` keeps, unless that's none
 const narrow = (models, keep) => (kept => kept.length ? kept : models)(models.filter(keep))
 
 // Whether `a` wins at the first rank the two differ at

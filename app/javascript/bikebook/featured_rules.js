@@ -1,5 +1,5 @@
 // What the page features with nothing picked, from the models the filters leave. Each pick is the model ranking first
-// by `preferences`, then by which `quotas` it helps meet, of those passing every requirement. A quota narrows a pick to
+// by `preferences`, then by which `quotas` it helps meet, of those the requirements leave. A quota narrows a pick to
 // its models once the picks left are all it still needs, the first quotas first, and one with no models left gives way
 
 export const COUNT = 12

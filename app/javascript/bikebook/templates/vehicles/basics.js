@@ -63,7 +63,7 @@ const colors = (presenter, vehicle, key, picked) => {
   // a toggle scrolling out to its cell's edges where one's name is wider than it
   const toggle = (each, year) => html`<div class="twgutter-bleed tw:overflow-x-auto tw:[--gutter:--spacing(2.5)]">${radioButtonGroup({
     name: `colorway-${key}`,
-    entries: each.map((one, index) => ({ value: colorwayValue(one, index, year), label: colorway(presenter, one, blank(one.stock_photo)), disabled: blank(one.stock_photo) })),
+    entries: each.map((one, index) => (disabled => ({ value: colorwayValue(one, index, year), label: colorway(presenter, one, disabled), disabled }))(blank(one.stock_photo))),
     selected,
     attributes: { 'data-action': 'change->bikebook--page#pickColorway', 'data-bikebook--page-vehicle-param': key }
   })}</div>`

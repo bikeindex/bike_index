@@ -15,8 +15,9 @@ const entries = (data) => colorwayYears(data).flatMap(({ year, colorways }, year
 
 // Of its colorways with a stock photo, the `picked` one, else the one its stock photo shows, else the newest
 export const chosenColorway = (data, picked) => {
-  const all = entries(data).filter(({ colorway }) => present(colorway.stock_photo))
-  return all.find(({ value }) => value === picked) ?? all.find(({ colorway }) => colorway.stock_photo === data.stock_photo) ?? all[0]
+  const photographed = entries(data).filter(({ colorway }) => present(colorway.stock_photo))
+  return photographed.find(({ value }) => value === picked) ?? photographed.find(({ colorway }) => colorway.stock_photo === data.stock_photo) ??
+    photographed[0]
 }
 
 // `data` showing its chosen colorway's photo, where it has one
