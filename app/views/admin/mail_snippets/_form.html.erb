@@ -57,5 +57,5 @@
   <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :body, kind: :text_area, required: @mail_snippet.new_record?,
     wrapper_class: "", html_options: {placeholder: "Body", rows: 5})) %>
 
-  <%= render "/shared/form_persist_unsaved" %>
+  <%= render(UI::Forms::PersistUnsaved::Component.new) %>
 <% end %>
