@@ -952,14 +952,15 @@ RSpec.describe "Bike Book", :js, type: :system do
     expect(tip.all("span.tw\\:block").map { it.text.squish }).to eq(["Code: #545056", "Colors: Black"])
     expect(tip).to have_css("code", exact_text: "#545056").and have_css("span[aria-hidden][style='background: #000']", visible: :all)
     # one colorway its newest year chosen alone, and behind a link that hides itself once it shows them, each paint's
-    # years, the years that share one together, 2023 with 2026, and each earlier paint to choose too
+    # years, the years that share one together, 2023 with 2026, and each earlier paint to choose too, but one without a
+    # stock photo
     page.evaluate_script(<<~JS)
       (async () => {
         const [{ render }, { VehiclePresenter }, { basics }, vocabulary] = await Promise.all([import('lit-html'), import('bikebook/vehicle_presenter'),
           import('bikebook/templates/vehicles/basics'), #{vocabulary_fetch}])
-        const colorway = (name) => ({ name, color_code: '#000000' })
-        const years = [{ year: 2026, colorways: [colorway('Black')] }, { year: 2025, colorways: [colorway('Black'), colorway('Red'), { name: 'Bare', colors: ['silver'] }] },
-          { year: 2024, colorways: [] }, { year: 2023, colorways: [{ ...colorway('Black'), stock_photo: 'black_2023.png' }] }, { year: 2022, colorways: [colorway('Red')] },
+        const colorway = (name, stock_photo) => ({ name, color_code: '#000000', stock_photo })
+        const years = [{ year: 2026, colorways: [colorway('Black', 'black.png')] }, { year: 2025, colorways: [colorway('Black', 'black_2025.png'), colorway('Red'), { name: 'Bare', colors: ['silver'] }] },
+          { year: 2024, colorways: [] }, { year: 2023, colorways: [colorway('Black', 'black_2023.png')] }, { year: 2022, colorways: [colorway('Red', 'red.png')] },
           { year: 2021, colorways: [colorway('Red')] }]
         const presenter = new VehiclePresenter({ ...vocabulary, paint_colors: { 'Silver, gray or bare metal': '#bbb' } })
         // each its own key, as a radio group spans the document
@@ -979,6 +980,10 @@ RSpec.describe "Bike Book", :js, type: :system do
       # one without a code, Bike Index's swatches of its colors in its swatch's place, and no tooltip
       expect(page).to have_text(/\A2023, 2026\s*Black\s*\?\s*2025\s*Black\s*\?\s*Red\s*\?\s*Bare\s*2021, 2022\s*Red\s*\?\z/)
       expect(page).to have_css("span:has(> span[aria-hidden][style='background: #bbb'])", text: /\ABare\z/)
+      expect(all("input[type='radio'][disabled]", visible: :all).map(&:value)).to eq(["2025 Red", "2025 Bare"])
+      # whose swatch says so, with no "?" of its own
+      find("button", exact_text: "Red").hover
+      expect(page).to have_css("[role='tooltip']", exact_text: "No stock photo available for Red", visible: true)
     end
     # an earlier year's colorway chosen, they're shown from the start
     within(find("#colorway-picked tr", text: /\AColorway/).find("td")) do
