@@ -4,7 +4,7 @@ module EmailJobs
   class NewsletterJob < ApplicationJob
     include Sidekiq::IterableJob
 
-    sidekiq_options queue: "low_priority", retry: 1
+    sidekiq_options queue: "low_priority"
 
     def build_enumerator(mail_snippet_id, cursor:)
       @mail_snippet = MailSnippet.newsletter.find(mail_snippet_id)

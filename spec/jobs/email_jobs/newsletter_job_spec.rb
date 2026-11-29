@@ -11,7 +11,7 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
     before { ActionMailer::Base.deliveries = [] }
     let!(:user_no_newsletter) { FactoryBot.create(:user_confirmed) }
     let!(:user_unconfirmed) { FactoryBot.create(:user, notification_newsletters: true) }
-    let!(:user_sent) { FactoryBot.create(:user_confirmed, notification_newsletters: true) }
+    let(:user_sent) { FactoryBot.create(:user_confirmed, notification_newsletters: true) }
     let!(:notification) { Notification.create(user: user_sent, notifiable: mail_snippet, kind: :newsletter, delivery_status: :delivery_success) }
     let!(:notification_other_newsletter) do
       Notification.create(user:, notifiable: FactoryBot.create(:mail_snippet, kind: :newsletter), kind: :newsletter, delivery_status: :delivery_success)
