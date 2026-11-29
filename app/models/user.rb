@@ -137,11 +137,11 @@ class User < ApplicationRecord
   validates_with UserNameValidator
   validates :password,
     presence: true,
-    length: {within: 12..72},
+    length: {minimum: 12},
     on: :create
   validates :password,
     confirmation: true,
-    length: {within: 12..72},
+    length: {minimum: 12},
     allow_blank: true,
     on: :update
   validate :preferred_language_is_an_available_locale

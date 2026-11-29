@@ -920,6 +920,11 @@ en:
           must_be_later_than_start_time: must be later than start time
           must_be_present: must be present
         user:
+          attributes:
+            password:
+              password_too_long: >-
+                is too long (maximum is 72 characters, slightly fewer if you include
+                accents, non-Latin characters or emoji)
           email_already_exists: That email is already signed up on Bike Index.
           not_an_available_language: not an available language
       organization:
