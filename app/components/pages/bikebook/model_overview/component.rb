@@ -17,14 +17,14 @@ module Pages
 
         def title = [@model["manufacturer"], @model["model"]].compact_blank.join(" ")
 
-        # For a share card, which shows little past its first line: its years, type, classes and price ahead of the
-        # manufacturer's description. Cached with the fragment's key, as it reads the vocabulary too
+        # For a share card, which shows little past its first line: its years unless it's current, type, classes and price
+        # ahead of the manufacturer's description. Cached with the fragment's key, as it reads the vocabulary too
         def description
           return @model["description"] unless render?
 
           Rails.cache.fetch(["bikebook/model_description", *cache_key, I18n.locale], expires_in: 1.day) do
             amount = price_amount&.then { |symbol, _name, number| "#{symbol}#{ActiveSupport::NumberHelper.number_to_delimited(number)}" }
-            facts = [year_range, vehicle_type, e_vehicle_classes, amount].compact_blank.join(" · ")
+            facts = [(year_range if @model["final_year"]), vehicle_type, e_vehicle_classes, amount].compact_blank.join(" · ")
             [facts.presence&.then { "#{it}." }, @model["description"]].compact_blank.join(" ").truncate(DESCRIPTION_LENGTH, separator: " ")
           end
         end
