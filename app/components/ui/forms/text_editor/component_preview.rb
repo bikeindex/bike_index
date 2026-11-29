@@ -8,7 +8,7 @@ module UI
 
         # Full multi-line editor (the default)
         def default
-          {template: "ui/forms/text_editor/component_preview/default", locals: {size: :default}}
+          {template: "ui/forms/text_editor/component_preview/default", locals: {}}
         end
 
         # Compact single-line editor (size: :single_line)
@@ -19,13 +19,13 @@ module UI
         # Restricted toolbar -- only the buttons listed in toolbar_buttons: are shown
         def custom_toolbar
           {template: "ui/forms/text_editor/component_preview/default",
-           locals: {size: :default, toolbar_buttons: %i[bold italic link undo redo]}}
+           locals: {toolbar_buttons: %i[bold italic link undo redo]}}
         end
 
         # Uploads images by direct upload and embeds them (attachment_types:)
         def with_images
           {template: "ui/forms/text_editor/component_preview/default",
-           locals: {size: :default, attachment_types: %w[image/jpeg image/png]}}
+           locals: {attachment_types: %w[image/jpeg image/png]}}
         end
 
         # @!endgroup

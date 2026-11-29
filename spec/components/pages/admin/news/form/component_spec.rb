@@ -64,7 +64,7 @@ RSpec.describe Pages::Admin::News::Form::Component, type: :component do
     end
 
     it "edits the body in Lexxy, with uploads, and keeps no draft" do
-      expect(component.css("lexxy-editor[name='blog[body]'][attachments='true']").count).to eq 1
+      expect(component.css("lexxy-editor[name='blog[body]'][permitted-attachment-types]").count).to eq 1
       expect(component.css("[data-form-persist-target]")).to be_empty
     end
   end

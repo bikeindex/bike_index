@@ -15,7 +15,7 @@
       <% if @text_editor %>
         <%= render(UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :body, required: true)) do %>
           <%= render(UI::Forms::TextEditor::Component.new(form_builder: @form_builder, attribute: :body, standalone: false,
-            value: BlogEditorBody.to_editor(@blog.body), attachment_types:)) %>
+            value: BlogEditorBody.to_editor(@blog.body), attachment_types: PublicImage::FILE_CONTENT_TYPES)) %>
         <% end %>
       <% elsif !@blog.is_listicle %>
         <div

@@ -50,11 +50,11 @@ RSpec.describe BlogEditorBody do
     end
 
     context "with an image that was already in the body" do
-      let(:attachment) { %(<action-text-attachment url="https://files.bikeindex.org/a.jpg" content-type="image/*" caption=""></action-text-attachment>) }
+      let(:attachment) { %(<action-text-attachment url="https://files.bikeindex.org/a.jpg" alt="A bike" caption="" content-type="image/*"></action-text-attachment>) }
 
-      it "keeps its url" do
+      it "keeps its url and alt" do
         expect(described_class.from_editor(blog, html))
-          .to eq(%(<p>Before</p><figure><img class="post-image" src="https://files.bikeindex.org/a.jpg" alt=""></figure><p>After 1 &lt; 2</p>))
+          .to eq(%(<p>Before</p><figure><img class="post-image" src="https://files.bikeindex.org/a.jpg" alt="A bike"></figure><p>After 1 &lt; 2</p>))
         expect(blog.public_images.count).to eq 0
       end
     end

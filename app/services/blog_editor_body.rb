@@ -45,13 +45,11 @@ module BlogEditorBody
   # private below here
   #
 
-  # Kramdown reads a bare <img> as the start of a paragraph, and escapes the HTML after it
+  # A figure because Kramdown reads a bare <img> as the start of a paragraph, and escapes the HTML
+  # after it. Lexxy reads an existing <img>'s alt into alt, and only the caption field into caption
   def figure(blog, attachment, document)
-    img = Nokogiri::XML::Node.new("img", document)
-    img["class"] = "post-image"
-    img["src"] = image_url(blog, attachment)
-    img["alt"] = attachment["caption"].to_s
-    Nokogiri::XML::Node.new("figure", document).tap { it.add_child(img) }
+    alt = attachment["caption"].presence || attachment["alt"].to_s
+    document.create_element("figure") { it << document.create_element("img", class: "post-image", src: image_url(blog, attachment), alt:) }
   end
 
   # An image already in the body comes back with no sgid, just the url it had

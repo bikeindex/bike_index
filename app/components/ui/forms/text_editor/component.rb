@@ -15,7 +15,7 @@ module UI
         # The compact single-line editor gets a trimmed toolbar unless the caller overrides it.
         SINGLE_LINE_TOOLBAR_BUTTONS = %i[bold italic link undo redo].freeze
 
-        # attachment_types: content types the editor uploads (via direct upload) and embeds; none without
+        # attachment_types: content types the editor uploads and embeds; none without
         def initialize(form_builder:, attribute:, size: :default, toolbar_buttons: nil, value: nil, standalone: true,
           attachment_types: nil)
           raise ArgumentError, "size must be one of #{SIZE.inspect}, got #{size.inspect}" unless SIZE.include?(size)
@@ -44,10 +44,12 @@ module UI
             .merge(@standalone ? {aria: {label: @attribute.to_s.humanize}} : {})
         end
 
+        # Lexxy types an <img> already in the value image/*, and drops it unless that's permitted too
         def attachment_options
           return {attachments: "false"} if @attachment_types.blank?
 
-          {attachments: "true", "permitted-attachment-types": @attachment_types.join(" ")}
+          images = (@attachment_types.any? { it.start_with?("image/") }) ? ["image/*"] : []
+          {"permitted-attachment-types": (@attachment_types | images).join(" ")}
         end
 
         def asset_data

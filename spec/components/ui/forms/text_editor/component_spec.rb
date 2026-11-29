@@ -36,9 +36,11 @@ RSpec.describe UI::Forms::TextEditor::Component, type: :component do
   end
 
   context "attachment_types:" do
-    it "permits uploading those" do
+    it "permits uploading those, and the images already in the value" do
       expect(rendered_component(record, attachment_types: %w[image/png image/jpeg]))
-        .to have_css("lexxy-editor[attachments='true'][permitted-attachment-types='image/png image/jpeg']")
+        .to have_css("lexxy-editor:not([attachments])[permitted-attachment-types='image/png image/jpeg image/*']")
+      expect(rendered_component(record, attachment_types: %w[application/pdf]))
+        .to have_css("lexxy-editor[permitted-attachment-types='application/pdf']")
     end
   end
 
