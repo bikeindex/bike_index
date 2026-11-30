@@ -354,6 +354,17 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "unconfirmed_email?" do
+    let(:user_email) { FactoryBot.create(:user_email, confirmation_token: "token") }
+    let(:user) { user_email.user }
+    it "is true only for the user's own unconfirmed address" do
+      expect(user.unconfirmed_email?(user_email.email)).to be_truthy
+      expect(FactoryBot.create(:user).unconfirmed_email?(user_email.email)).to be_falsey
+      user_email.confirm("token")
+      expect(user.reload.unconfirmed_email?(user_email.email)).to be_falsey
+    end
+  end
+
   describe "set_calculated_attributes" do
     describe "title, urls" do
       it "adds http:// to twitter and website if the url doesn't have it so that the link goes somewhere" do

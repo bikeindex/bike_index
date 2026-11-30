@@ -2001,6 +2001,7 @@ en:
           updated_organization_role: Updated membership for %{user_email}.
     ownerships:
       show:
+        already_claimed: You've already claimed this %{bike_type}.
         no_longer_your_bike: >-
           That used to be your %{bike_type} but isn't anymore! Contact us if this
           doesn't make sense.
@@ -2009,6 +2010,11 @@ en:
           make sense.
         you_claimed_it: Looks like this is your %{bike_type}! Good work, you just
           claimed it.
+      user_emails:
+        create:
+          confirmation_sent: >-
+            A confirmation email is on its way to %{email} (it can take a few minutes
+            to arrive). Click the link in it to finish claiming this %{bike_type}.
     public_images:
       create:
         cannot_create: Whoops! We can't let you create that image.
@@ -2083,6 +2089,8 @@ en:
           %{user_email} has been confirmed and added to your account. It may take
           up to an hour for the attributes from your account to fully merge in, please
           be patient.
+        email_confirmed_without_merge: "%{user_email} has been confirmed and added
+          to your account."
         incorrect_token: Incorrect token for %{user_email}. Try resending the confirmation
           email
       destroy:
@@ -2101,6 +2109,8 @@ en:
         confirm_email_first: You must confirm %{user_email} before making it your
           primary email
         email_has_been_made_primary: "%{user_email} has been made your primary email."
+      redirect_signed_out_confirmation:
+        sign_in_to_confirm: Sign in to add %{user_email} to your account.
       resend_confirmation:
         resend_confirmation: Email confirmation re-sent
     users:
@@ -2144,9 +2154,15 @@ en:
       html:
         click_verify_email_html: Click the <em>Verify email</em> button to merge these
           accounts on BikeIndex.org!
+        click_verify_email_to_add_html: >-
+          Click the <em>Verify email</em> button to add it to their account on BikeIndex.org!
         if_you_didnt_request_this: If you didn't request this merge please reply to
           this email and tell us.
+        if_you_didnt_request_this_addition: If you didn't request this please reply
+          to this email and tell us.
         please_confirm_your_additional_email: Please confirm your additional email
+        user_would_like_to_add: "%{name} would like to add this email to their account
+          (%{email})."
         user_would_like_to_merge: "%{name} would like to merge this email into their
           account (%{email})."
         verify_email: Verify email

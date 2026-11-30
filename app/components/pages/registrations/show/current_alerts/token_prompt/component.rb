@@ -21,7 +21,7 @@ module Pages
                   token_type: current_alerts[:token_type],
                   matching_notification: current_alerts[:matching_notification]),
                 ClaimInvitation::Component.new(bike:, current_user:, variant:,
-                  claim_message: current_alerts[:claim_message])].find(&:render?)
+                  claim_message: current_alerts[:claim_message], claim_link: current_alerts[:claim_link])].find(&:render?)
             end
 
             def initialize(bike:, current_user: nil, current_alerts: {}, variant: :modal)

@@ -45,6 +45,7 @@ class CustomerMailer < ApplicationMailer
   def additional_email_confirmation(user_email)
     @user_email = user_email
     @user = @user_email.user
+    @merging = User.merged_by_adding_email(user_email.email, user_id: user_email.user_id).present?
 
     I18n.with_locale(@user&.preferred_language) do
       mail(to: @user_email.email, tag: __callee__)
