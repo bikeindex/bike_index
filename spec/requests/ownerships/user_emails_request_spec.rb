@@ -50,9 +50,10 @@ RSpec.describe Ownerships::UserEmailsController, type: :request do
 
     post "/user_emails/#{user_email.id}/confirm", params: {confirmation_token: user_email.confirmation_token}
     expect(response).to redirect_to("/ownerships/#{ownership.id}")
-    expect(flash[:notice]).to eq "#{ownership.owner_email} has been confirmed and added to your account."
     follow_redirect!
     expect(response).to redirect_to(edit_bike_url(ownership.bike))
+    expect(flash[:notice]).to eq "#{ownership.owner_email} has been confirmed and added to your account."
+    expect(flash[:success]).to match(/you just claimed it/)
     expect(ownership.reload.claimed).to be_truthy
 
     get claim_path

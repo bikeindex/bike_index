@@ -13,6 +13,7 @@ class OwnershipsController < ApplicationController
           @ownership.mark_claimed(current_user)
           translation(:you_claimed_it, bike_type: bike.type)
         end
+        flash.keep(:notice) # user_emails#confirm redirects here having said the address is confirmed
         redirect_to edit_bike_url(bike)
       else
         flash[:error] = translation(:no_longer_your_bike, bike_type: bike.type)
