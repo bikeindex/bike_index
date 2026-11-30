@@ -49,6 +49,40 @@ RSpec.describe Ownerships::UserEmailsController, type: :request do
     expect(ownership.reload.claimed).to be_truthy
   end
 
+  def add_address(ownership)
+    post "/ownerships/#{ownership.id}/user_email", params: {t: ownership.token}
+    current_user.user_emails.find_by(email: ownership.owner_email)
+  end
+
+  def confirm(user_email)
+    post "/user_emails/#{user_email.id}/confirm", params: {confirmation_token: user_email.confirmation_token}
+  end
+
+  it "finishes each pending claim with its own address, and leaves later redirects alone" do
+    other_ownership = FactoryBot.create(:ownership)
+    first_user_email = add_address(ownership)
+    second_user_email = add_address(other_ownership)
+    expect(session[:return_to]).to be_blank
+
+    confirm(second_user_email)
+    expect(response).to redirect_to("/ownerships/#{other_ownership.id}")
+    confirm(first_user_email)
+    expect(response).to redirect_to("/ownerships/#{ownership.id}")
+    expect(session[:claim_ownership_ids]).to be_blank
+  end
+
+  it "explains how to claim when confirmed in another browser" do
+    user_email = add_address(ownership)
+    reset!
+    confirm(user_email)
+    expect(response).to redirect_to("/my_account/edit")
+    expect(flash[:success]).to eq({translation_key: :email_confirmed_unclaimed, url: "/ownerships/#{ownership.id}",
+                                    translation_args: {user_email: ownership.owner_email, bike_type: "bike"}})
+    follow_redirect!
+    expect(response.body).to include("still needs to be claimed")
+    expect(ownership.reload.claimed).to be_falsey
+  end
+
   context "without the claim token" do
     it "goes to the ownership, which says it isn't theirs" do
       get "/ownerships/#{ownership.id}/user_email/new"

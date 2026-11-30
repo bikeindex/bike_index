@@ -17,8 +17,8 @@ module Ownerships
       else
         UserEmail.add_emails_for_user_id(current_user.id, @ownership.owner_email)
       end
-      # Confirming the address picks this up, so the claim finishes
-      store_return_to(ownership_path(@ownership))
+      # By address, so confirming each one finishes its own claim
+      session[:claim_ownership_ids] = session[:claim_ownership_ids].to_h.merge(@ownership.owner_email => @ownership.id)
       flash[:success] = translation(:confirmation_sent, email: @ownership.owner_email, bike_type: @bike.type)
       redirect_to RegistrationView.path(@bike, user: current_user, session:)
     end

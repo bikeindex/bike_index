@@ -4,6 +4,11 @@ en:
     ui:
       alerts:
         flash_message:
+          email_confirmed_unclaimed_html: >-
+            %{user_email} has been confirmed and added to your account. A %{bike_type}
+            sent to that address still needs to be claimed (claiming only finishes
+            on its own in the browser you started it from): %{link}.
+          email_confirmed_unclaimed_link: claim it now
           signed_in_html: >-
             You're signed in! You can %{link} if you prefer not to sign in via an
             emailed link.

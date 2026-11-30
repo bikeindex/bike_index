@@ -13,8 +13,18 @@ class UserEmailsController < ApplicationController
     return unless request.post?
 
     if @user_email.confirm(params[:confirmation_token])
-      flash[:success] = translation(:email_confirmed, user_email: @user_email.email)
-      return if return_to_if_present
+      claim_ownership_id = session[:claim_ownership_ids].to_h[@user_email.email]
+      session[:claim_ownership_ids] = session[:claim_ownership_ids].to_h.except(@user_email.email)
+      return redirect_to(ownership_path(claim_ownership_id)) if claim_ownership_id.present?
+
+      # Confirmed somewhere other than where the claim was started, so it's not known to be wanted
+      unclaimed = Ownership.current.where(claimed: false, owner_email: @user_email.email).last
+      flash[:success] = if unclaimed&.bike.present?
+        {translation_key: :email_confirmed_unclaimed, url: ownership_path(unclaimed),
+         translation_args: {user_email: @user_email.email, bike_type: unclaimed.bike.type}}
+      else
+        translation(:email_confirmed, user_email: @user_email.email)
+      end
     elsif @user_email.confirmed?
       flash[:notice] = translation(:already_confirmed, user_email: @user_email.email)
     else
