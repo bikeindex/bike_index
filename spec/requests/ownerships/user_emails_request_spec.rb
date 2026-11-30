@@ -32,9 +32,15 @@ RSpec.describe Ownerships::UserEmailsController, type: :request do
     expect {
       post create_path
     }.to change(EmailJobs::AdditionalEmailConfirmationJob.jobs, :size).by(1)
-    expect(flash[:success]).to match(/sent a confirmation email to #{ownership.owner_email}/)
+    expect(flash[:success]).to match(/confirmation email is on its way to #{ownership.owner_email}/)
     user_email = current_user.user_emails.find_by(email: ownership.owner_email)
     expect(user_email.confirmed?).to be_falsey
+
+    # Pending, the claim and the page offer a resend
+    get claim_path
+    expect(flash[:notice]).to match(hash_including(translation_key: :claim_confirmation_pending, url: new_path))
+    get new_path
+    expect(response.body).to include("Confirm #{ownership.owner_email} to claim this bike", "Resend confirmation email")
 
     # Again resends, rather than adding the address twice
     expect {
@@ -44,9 +50,23 @@ RSpec.describe Ownerships::UserEmailsController, type: :request do
 
     post "/user_emails/#{user_email.id}/confirm", params: {confirmation_token: user_email.confirmation_token}
     expect(response).to redirect_to("/ownerships/#{ownership.id}")
+    expect(flash[:notice]).to eq "#{ownership.owner_email} has been confirmed and added to your account."
     follow_redirect!
     expect(response).to redirect_to(edit_bike_url(ownership.bike))
     expect(ownership.reload.claimed).to be_truthy
+
+    get claim_path
+    expect(flash[:success]).to eq "You've already claimed this bike."
+  end
+
+  context "signed out" do
+    let(:current_user) { false }
+
+    it "returns to the add-email page after signing in" do
+      get new_path
+      expect(response).to redirect_to("/session/new")
+      expect(session[:return_to]).to eq new_path
+    end
   end
 
   def add_address(ownership)

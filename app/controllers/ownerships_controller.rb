@@ -7,26 +7,44 @@ class OwnershipsController < ApplicationController
     bike = Bike.unscoped.find_id(@ownership.bike_id)
     if @ownership.claimable_by?(current_user)
       if @ownership.current
-        @ownership.mark_claimed(current_user)
-        flash[:success] = translation(:you_claimed_it, bike_type: bike.type)
+        flash[:success] = if @ownership.claimed?
+          translation(:already_claimed, bike_type: bike.type)
+        else
+          @ownership.mark_claimed(current_user)
+          translation(:you_claimed_it, bike_type: bike.type)
+        end
         redirect_to edit_bike_url(bike)
       else
         flash[:error] = translation(:no_longer_your_bike, bike_type: bike.type)
         redirect_to RegistrationView.path(bike, user: current_user, session:)
       end
     else
-      flash[:error] = if @ownership.claim_token?(params[:t])
-        other_account = User.merged_by_adding_email(@ownership.owner_email, user_id: current_user.id)
-        {translation_key: other_account ? :signed_in_with_other_account : :signed_in_with_other_email,
-         url: new_ownership_user_email_path(@ownership, t: params[:t]), translation_args: {bike_type: bike.type}}
+      if @ownership.claim_token?(params[:t])
+        flash_type = claim_confirmation_pending? ? :notice : :error
+        flash[flash_type] = {translation_key: claim_email_flash_key, translation_args: {bike_type: bike.type},
+                             url: new_ownership_user_email_path(@ownership, t: params[:t])}
       else
-        translation(:not_your_bike, bike_type: bike.type)
+        flash[:error] = translation(:not_your_bike, bike_type: bike.type)
       end
       redirect_to RegistrationView.path(bike, user: current_user, session:)
     end
   end
 
   private
+
+  def claim_confirmation_pending?
+    current_user.user_emails.unconfirmed.where(email: @ownership.owner_email).any?
+  end
+
+  def claim_email_flash_key
+    if claim_confirmation_pending?
+      :claim_confirmation_pending
+    elsif User.merged_by_adding_email(@ownership.owner_email, user_id: current_user.id).present?
+      :signed_in_with_other_account
+    else
+      :signed_in_with_other_email
+    end
+  end
 
   def authenticate_user_and_set_flash
     if @ownership&.bike.blank?

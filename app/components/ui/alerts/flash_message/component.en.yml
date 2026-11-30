@@ -4,6 +4,10 @@ en:
     ui:
       alerts:
         flash_message:
+          claim_confirmation_pending_html: >-
+            We sent a confirmation email to the address that %{bike_type} was sent
+            to. Click the link in it to finish claiming the %{bike_type}, or %{link}.
+          claim_confirmation_pending_link: send it again
           email_confirmed_unclaimed_html: >-
             %{user_email} has been confirmed and added to your account. A %{bike_type}
             sent to that address still needs to be claimed (claiming only finishes

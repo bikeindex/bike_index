@@ -7,6 +7,11 @@ en:
           new:
             add_email_and_send_confirmation: Add email and send confirmation
             add_email_to_your_account: Add %{email} to your account?
+            confirm_email_to_claim: Confirm %{email} to claim this %{bike_type}
+            confirmation_already_sent_html: >-
+              We sent a confirmation email to %{email}. Click the link in it to add
+              the address to your account and claim this %{bike_type}.
+            resend_confirmation_email: Resend confirmation email
             signed_in_as_html: >-
               You're signed in as %{current_email}, but this %{bike_type} was sent
               to %{email}.
