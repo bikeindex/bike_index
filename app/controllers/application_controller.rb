@@ -69,6 +69,7 @@ class ApplicationController < ActionController::Base
     return unless request.get? && path.include?("//")
 
     redirect_to [path.squeeze("/"), query].compact.join("?"), status: :moved_permanently
+  rescue ActionController::Redirecting::OpenRedirectError # a path URI can't parse, eg with a `]`
   end
 
   # Drop a non-scalar `page` (eg the `page[$eq]=2` injection probe) - pagination
