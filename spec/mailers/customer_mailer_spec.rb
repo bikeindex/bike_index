@@ -112,6 +112,17 @@ RSpec.describe CustomerMailer, type: :mailer do
       expect(mail.from).to eq(["contact@bikeindex.org"])
       expect(mail.tag).to eq "additional_email_confirmation"
       expect(mail.deliver_now.text_part.body.to_s).to include(user_email.email).and include("Verify email")
+      expect(mail.text_part.body.to_s).to include("would like to add this email")
+      expect(mail.text_part.body.to_s).not_to include("merge")
+    end
+
+    context "address with an account of its own" do
+      let(:user_email) { FactoryBot.create(:user_email, email: FactoryBot.create(:user).email) }
+
+      it "says the accounts will be merged" do
+        expect(CustomerMailer.additional_email_confirmation(user_email).deliver_now.text_part.body.to_s)
+          .to include("would like to merge this email").and include("merge these accounts")
+      end
     end
   end
 

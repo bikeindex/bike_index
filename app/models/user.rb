@@ -195,6 +195,11 @@ class User < ApplicationRecord
       fuzzy_email_find(email) || fuzzy_unconfirmed_primary_email_find(email)
     end
 
+    # The account that confirming email onto user_id's merges in
+    def merged_by_adding_email(email, user_id:)
+      fuzzy_unconfirmed_primary_email_find(email) || UserEmail.where.not(user_id:).where(email:).first&.user
+    end
+
     def username_friendly_find(str)
       str = Binxtils::InputNormalizer.string(str) if str.is_a?(String)
       return if str.blank?
@@ -269,6 +274,8 @@ class User < ApplicationRecord
   def confirmed_emails
     user_emails.confirmed.pluck(:email)
   end
+
+  def unconfirmed_email?(email) = user_emails.unconfirmed.where(email:).exists?
 
   # The primary address counts before it's confirmed
   def own_emails = [email] + confirmed_emails

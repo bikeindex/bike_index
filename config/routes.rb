@@ -140,7 +140,9 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :ownerships, only: %i[show]
+  resources :ownerships, only: %i[show] do
+    resource :user_email, only: %i[new create], controller: "ownerships/user_emails"
+  end
   resources :sales, only: %i[new create]
 
   resources :stolen_notifications, only: %i[create new]

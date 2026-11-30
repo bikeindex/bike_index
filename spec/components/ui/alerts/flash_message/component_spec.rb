@@ -54,6 +54,18 @@ RSpec.describe UI::Alerts::FlashMessage::Component, type: :component do
     end
   end
 
+  context "with a hash flash value carrying translation_args" do
+    let(:flash) do
+      {"error" => {"translation_key" => "signed_in_with_other_email", "url" => "/ownerships/1/user_email/new",
+                   "translation_args" => {"bike_type" => "tandem"}}}
+    end
+
+    it "interpolates them" do
+      expect(component).to have_text("the email address that tandem was sent to")
+      expect(component).to have_link("add that email address to your current account", href: "/ownerships/1/user_email/new")
+    end
+  end
+
   context "with empty flash" do
     let(:flash) { {} }
 
