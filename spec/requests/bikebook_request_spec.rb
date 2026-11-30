@@ -270,6 +270,14 @@ RSpec.describe BikebookController, type: :request do
       expect(response).to redirect_to("/bikebook?search=1&vehicle_models=m/segway/2025/gt3-pro&return_to=https://bikeindex.org")
       expect(response).to have_http_status(:moved_permanently)
     end
+
+    context "with a path that isn't a valid URI" do
+      it "doesn't redirect" do
+        # rack-test won't parse the path, so it goes in the env
+        get "/news/x", env: {"PATH_INFO" => "//news/x]"}
+        expect(response).to have_http_status(:not_found)
+      end
+    end
   end
 
   describe "up" do
