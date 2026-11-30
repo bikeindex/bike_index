@@ -2454,6 +2454,12 @@ it:
           qualcosa non ti è chiaro.
         you_claimed_it: Sembra proprio che questo sia il tuo %{bike_type}! Ottimo
           lavoro, te lo sei appena aggiudicato.
+        already_claimed: Hai già rivendicato questo %{bike_type}.
+      user_emails:
+        create:
+          confirmation_sent: Un'email di conferma è in arrivo a %{email} (potrebbero
+            essere necessari alcuni minuti). Clicca sul link al suo interno per completare
+            la richiesta di questo %{bike_type}.
     public_images:
       create:
         cannot_create: Ops! Non possiamo permetterti di creare quell'immagine.
@@ -2497,6 +2503,8 @@ it:
           account vengano completamente integrati, ti preghiamo di pazientare."
         incorrect_token: Token errato per %{user_email}. Prova a inviare nuovamente
           l'email di conferma.
+        email_confirmed_without_merge: "%{user_email} è stato confermato e aggiunto
+          al tuo account."
       destroy:
         email_primary: "%{user_email} è il tuo indirizzo email principale e non può
           essere rimosso. Devi impostare un altro indirizzo email come principale
@@ -2515,6 +2523,8 @@ it:
           email principale."
       resend_confirmation:
         resend_confirmation: Conferma via email reinviata
+      redirect_signed_out_confirmation:
+        sign_in_to_confirm: Accedi per aggiungere %{user_email} al tuo account.
     users:
       confirm:
         already_confirmed: Il tuo account utente è già confermato. Effettua il login.
@@ -2645,6 +2655,12 @@ it:
         user_would_like_to_merge: "%{name} vorrebbe unire questa email al proprio
           account (%{email})."
         verify_email: Verifica l'indirizzo email
+        click_verify_email_to_add_html: Fai clic sul pulsante <em>"Verifica email"</em>
+          per aggiungerlo al loro account su BikeIndex.org!
+        if_you_didnt_request_this_addition: Se non hai richiesto questa opzione, ti
+          preghiamo di rispondere a questa email e di comunicarcelo.
+        user_would_like_to_add: "%{name} vorrebbe aggiungere questo indirizzo email
+          al proprio account (%{email})."
       subject: Conferma il tuo indirizzo email aggiuntivo
     admin_contact_stolen_email:
       html:
@@ -5685,6 +5701,26 @@ it:
           signed_up_html: Ti sei registrato a Bike Index! Puoi %{link} se preferisci
             non accedere tramite un link inviato via email.
           signed_up_link: imposta una password per accedere
+          claim_confirmation_pending_html: Abbiamo inviato un'email di conferma all'indirizzo
+            a cui è stato inviato %{bike_type}. Clicca sul link presente nell'email
+            per completare la richiesta di %{bike_type} o %{link}.
+          claim_confirmation_pending_link: invialo di nuovo
+          email_confirmed_unclaimed_html: "%{user_email} è stato confermato e aggiunto
+            al tuo account. La procedura di riscatto si completa automaticamente solo
+            nel browser da cui l'hai avviata, quindi %{bike_type} inviato a quell'indirizzo
+            deve ancora essere riscattato: %{link}."
+          email_confirmed_unclaimed_link: richiedilo ora
+          signed_in_with_other_account_html: Quel %{bike_type} è stato inviato a un
+            indirizzo email che ha già un proprio account Bike Index e tu hai effettuato
+            l'accesso con un account diverso. Puoi %{link} oppure disconnetterti e
+            accedere di nuovo con quell'account.
+          signed_in_with_other_account_link: unisci quell'account al tuo conto corrente
+          signed_in_with_other_email_html: Al momento hai effettuato l'accesso con
+            un indirizzo email diverso da quello a cui è stato inviato il messaggio
+            %{bike_type}. Puoi %{link} oppure disconnetterti e accedere nuovamente
+            con quell'indirizzo email.
+          signed_in_with_other_email_link: aggiungi quell'indirizzo email al tuo account
+            attuale
         object_error:
           error_prevented_this_from_being_saved:
             one: 'L''errore %{count} ha impedito il salvataggio di %{object_name}:'
@@ -9038,6 +9074,26 @@ it:
           view: Visualizzazione
           view_on_the_shop: Visualizza %{name} sul negozio Bike Index (si apre in
             una nuova scheda)
+      ownerships:
+        user_emails:
+          new:
+            add_email_and_send_confirmation: Aggiungi l'indirizzo email e invia la
+              conferma
+            add_email_to_your_account: Aggiungere %{email} al tuo account?
+            confirm_email_to_claim: Conferma %{email} per richiedere questo %{bike_type}
+            confirmation_already_sent_html: Abbiamo inviato un'email di conferma a
+              %{email}. Clicca sul link in essa contenuto per aggiungere l'indirizzo
+              al tuo account e richiedere questo %{bike_type}.
+            resend_confirmation_email: Reinvia l'email di conferma
+            signed_in_as_html: Hai effettuato l'accesso come %{current_email}, ma
+              questo %{bike_type} è stato inviato a %{email}.
+            what_happens_html: Aggiungeremo %{email} al tuo account e ti invieremo
+              un'email di conferma. Una volta cliccato sul link presente in quell'email,
+              %{bike_type} verrà assegnato al tuo account.
+            what_happens_with_other_account_html: "%{email} ha già un proprio account
+              Bike Index. Aggiungeremo l'indirizzo al tuo account e ti invieremo un'email
+              di conferma. Una volta cliccato sul link presente nell'email, quell'account
+              verrà unito al tuo e %{bike_type} verrà rivendicato dal tuo account."
     shared_blocks:
       footer:
         about: Di
