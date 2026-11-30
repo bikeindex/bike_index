@@ -1,4 +1,5 @@
 class UserEmailsController < ApplicationController
+  before_action :redirect_signed_out_confirmation, only: %i[confirm]
   before_action :ensure_user_email_ownership
 
   def resend_confirmation
@@ -67,22 +68,23 @@ class UserEmailsController < ApplicationController
 
   private
 
+  # Only the emailed token reveals which account the address is being added to
+  def redirect_signed_out_confirmation
+    return if current_user.present?
+
+    user_email = UserEmail.unconfirmed.find_by(id: params[:id])
+    return unless user_email.present? && Binxtils::Secure.compare?(params[:confirmation_token], user_email.confirmation_token)
+
+    store_return_to
+    flash[:notice] = translation(:sign_in_to_confirm, user_email: user_email.email)
+    redirect_to(new_session_path(email: user_email.user&.email))
+  end
+
   def ensure_user_email_ownership
-    if current_user.blank? && (linked_user_email = confirmation_link_user_email).present?
-      store_return_to
-      flash[:notice] = translation(:sign_in_to_confirm, user_email: linked_user_email.email)
-      return redirect_to(new_session_path(email: linked_user_email.user&.email))
-    end
     unless current_user && current_user.user_emails.pluck(:id).include?(params[:id].to_i)
       flash[:error] = translation(:you_must_be_signed_in)
       redirect_to(user_root_url) && return
     end
     @user_email = current_user.user_emails.find(params[:id])
-  end
-
-  # Only the emailed token reveals which account the address is being added to
-  def confirmation_link_user_email
-    user_email = UserEmail.unconfirmed.find_by(id: params[:id]) if action_name == "confirm"
-    user_email if user_email.present? && Binxtils::Secure.compare?(params[:confirmation_token], user_email.confirmation_token)
   end
 end

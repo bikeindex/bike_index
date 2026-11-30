@@ -248,7 +248,7 @@ class Ownership < ApplicationRecord
 
   # The token from the claim link - claiming clears it
   def claim_token?(passed_token)
-    current && token.present? && Binxtils::Secure.compare?(passed_token, token)
+    current && Binxtils::Secure.compare?(passed_token, token)
   end
 
   def claim_message

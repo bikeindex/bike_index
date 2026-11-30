@@ -275,6 +275,8 @@ class User < ApplicationRecord
     user_emails.confirmed.pluck(:email)
   end
 
+  def unconfirmed_email?(email) = user_emails.unconfirmed.where(email:).exists?
+
   # The primary address counts before it's confirmed
   def own_emails = [email] + confirmed_emails
 

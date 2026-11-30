@@ -21,9 +21,9 @@ class OwnershipsController < ApplicationController
       end
     else
       if @ownership.claim_token?(params[:t])
-        flash_type = claim_confirmation_pending? ? :notice : :error
-        flash[flash_type] = {translation_key: claim_email_flash_key, translation_args: {bike_type: bike.type},
-                             url: new_ownership_user_email_path(@ownership, t: params[:t])}
+        key = claim_email_flash_key
+        flash[(key == :claim_confirmation_pending) ? :notice : :error] = {translation_key: key,
+          translation_args: {bike_type: bike.type}, url: new_ownership_user_email_path(@ownership, t: params[:t])}
       else
         flash[:error] = translation(:not_your_bike, bike_type: bike.type)
       end
@@ -33,12 +33,8 @@ class OwnershipsController < ApplicationController
 
   private
 
-  def claim_confirmation_pending?
-    current_user.user_emails.unconfirmed.where(email: @ownership.owner_email).any?
-  end
-
   def claim_email_flash_key
-    if claim_confirmation_pending?
+    if current_user.unconfirmed_email?(@ownership.owner_email)
       :claim_confirmation_pending
     elsif User.merged_by_adding_email(@ownership.owner_email, user_id: current_user.id).present?
       :signed_in_with_other_account

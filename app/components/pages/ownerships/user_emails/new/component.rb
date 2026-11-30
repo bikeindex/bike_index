@@ -17,7 +17,7 @@ module Pages
 
           def email = @ownership.owner_email
 
-          def pending? = @current_user.user_emails.unconfirmed.where(email:).any?
+          def pending? = @current_user.unconfirmed_email?(email)
 
           # An account of its own, which confirming the address merges in
           def other_account? = User.merged_by_adding_email(email, user_id: @current_user.id).present?

@@ -21,7 +21,6 @@ module BikeServices
     # private below here
     #
 
-    # Claiming clears the token, so a match is a current, unclaimed ownership
     def claim_ownership_for(bike:, claim_token:)
       bike.current_ownership if bike.current_ownership&.claim_token?(claim_token)
     end

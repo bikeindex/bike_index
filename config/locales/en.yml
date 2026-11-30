@@ -2102,7 +2102,6 @@ en:
           %{user_email} is your only email on file and can't be removed. Please add
           another email if you want to remove this email
       ensure_user_email_ownership:
-        sign_in_to_confirm: Sign in to add %{user_email} to your account.
         you_must_be_signed_in: >-
           You must be signed in with primary email! Email contact@bikeindex.org if
           this doesn't make sense.
@@ -2110,6 +2109,8 @@ en:
         confirm_email_first: You must confirm %{user_email} before making it your
           primary email
         email_has_been_made_primary: "%{user_email} has been made your primary email."
+      redirect_signed_out_confirmation:
+        sign_in_to_confirm: Sign in to add %{user_email} to your account.
       resend_confirmation:
         resend_confirmation: Email confirmation re-sent
     users:
