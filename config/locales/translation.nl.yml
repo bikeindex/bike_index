@@ -2015,6 +2015,12 @@ nl:
           ons op als dit niet logisch is.
         you_claimed_it: Het lijkt erop dat dit jouw %{bike_type} is! Goed gedaan,
           je hebt het net beweerd.
+        already_claimed: Je hebt dit %{bike_type} al geclaimd.
+      user_emails:
+        create:
+          confirmation_sent: Er wordt een bevestigingsmail verzonden naar %{email}
+            (het kan een paar minuten duren voordat deze aankomt). Klik op de link
+            in de e-mail om de aanvraag van %{bike_type} af te ronden.
     user_emails:
       confirm:
         already_confirmed: "%{user_email} is al bevestigd. Het kan een uur duren voordat
@@ -2024,6 +2030,8 @@ nl:
           samengevoegd, even geduld."
         incorrect_token: Onjuist token voor %{user_email}. Probeer de bevestigingsmail
           opnieuw te verzenden
+        email_confirmed_without_merge: "%{user_email} is bevestigd en toegevoegd aan
+          uw account."
       destroy:
         email_removed: "%{user_email} verwijderd."
         email_primary: "%{user_email} is je primaire e-mailadres en kan niet worden
@@ -2040,6 +2048,8 @@ nl:
         email_has_been_made_primary: "%{user_email} is uw primaire e-mailadres gemaakt."
       resend_confirmation:
         resend_confirmation: E-mailbevestiging opnieuw verzonden
+      redirect_signed_out_confirmation:
+        sign_in_to_confirm: Meld u aan om %{user_email} aan uw account toe te voegen.
     users:
       confirm:
         already_confirmed: Uw gebruikersaccount is al bevestigd. Log alsjeblieft in.
@@ -2357,6 +2367,12 @@ nl:
         user_would_like_to_merge: "%{name} wil deze e-mail samenvoegen met hun account
           (%{email})."
         verify_email: Verifieer Email
+        click_verify_email_to_add_html: Klik op de knop <em>'E-mailadres verifiëren'</em>
+          om het toe te voegen aan hun account op BikeIndex.org!
+        if_you_didnt_request_this_addition: Als u dit niet hebt aangevraagd, kunt
+          u op deze e-mail reageren en ons dit laten weten.
+        user_would_like_to_add: "%{name} wil dit e-mailadres toevoegen aan hun account
+          (%{email})."
       subject: Bevestig uw extra e-mailadres
     admin_contact_stolen_email:
       html:
@@ -5594,6 +5610,26 @@ nl:
           signed_up_html: Je hebt je aangemeld voor Bike Index! Je kunt %{link} als
             je liever niet via een link in de e-mail wilt inloggen.
           signed_up_link: Stel een wachtwoord in om in te loggen.
+          claim_confirmation_pending_html: We hebben een bevestigingsmail gestuurd
+            naar het adres waarnaar %{bike_type} is verzonden. Klik op de link in
+            de e-mail om het claimen van %{bike_type} of %{link} af te ronden.
+          claim_confirmation_pending_link: Stuur het opnieuw.
+          email_confirmed_unclaimed_html: "%{user_email} is bevestigd en toegevoegd
+            aan je account. Het claimen wordt pas automatisch voltooid in de browser
+            waarmee je het hebt gestart, dus de %{bike_type} die naar dat adres is
+            verzonden, moet nog worden geclaimd: %{link}."
+          email_confirmed_unclaimed_link: Vraag het nu aan
+          signed_in_with_other_account_html: Dat %{bike_type} is verzonden naar een
+            e-mailadres dat al een eigen Bike Index-account heeft, en u bent ingelogd
+            met een ander account. U kunt %{link} gebruiken, of uitloggen en opnieuw
+            inloggen met dat account.
+          signed_in_with_other_account_link: Voeg dat account samen met je huidige
+            account.
+          signed_in_with_other_email_html: U bent momenteel ingelogd met een ander
+            e-mailadres dan het e-mailadres waarnaar %{bike_type} is verzonden. U
+            kunt %{link} gebruiken of uitloggen en opnieuw inloggen met dat e-mailadres.
+          signed_in_with_other_email_link: Voeg dat e-mailadres toe aan je huidige
+            account.
         object_error:
           error_prevented_this_from_being_saved:
             one: "%{count}-fout verhinderde dat dit %{object_name} werd opgeslagen:"
@@ -8904,6 +8940,26 @@ nl:
           view: Weergave
           view_on_the_shop: Bekijk %{name} in de Bike Index-winkel (opent in een nieuw
             tabblad)
+      ownerships:
+        user_emails:
+          new:
+            add_email_and_send_confirmation: Voeg e-mailadres toe en verstuur de bevestiging.
+            add_email_to_your_account: "%{email} toevoegen aan je account?"
+            confirm_email_to_claim: Bevestig %{email} om dit %{bike_type} te claimen.
+            confirmation_already_sent_html: We hebben een bevestigingsmail naar %{email}
+              gestuurd. Klik op de link in de e-mail om het adres aan je account toe
+              te voegen en dit %{bike_type} te claimen.
+            resend_confirmation_email: Bevestigingsmail opnieuw verzenden
+            signed_in_as_html: Je bent ingelogd als %{current_email}, maar dit %{bike_type}
+              is naar %{email} verzonden.
+            what_happens_html: We voegen %{email} toe aan je account en sturen je
+              een bevestigingsmail. Zodra je op de link in die e-mail klikt, wordt
+              %{bike_type} aan je account gekoppeld.
+            what_happens_with_other_account_html: "%{email} heeft al een eigen Bike
+              Index-account. We voegen het adres toe aan uw account en sturen u een
+              bevestigingsmail. Zodra u op de link in die e-mail klikt, wordt dat
+              account samengevoegd met het uwe en wordt dit %{bike_type} aan uw account
+              gekoppeld."
     shared_blocks:
       footer:
         about: Over
