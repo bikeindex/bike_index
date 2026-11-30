@@ -36,7 +36,6 @@ RSpec.describe Ownerships::UserEmailsController, type: :request do
     user_email = current_user.user_emails.find_by(email: ownership.owner_email)
     expect(user_email.confirmed?).to be_falsey
 
-    # Pending, the claim and the page offer a resend
     get claim_path
     expect(flash[:notice]).to match(hash_including(translation_key: :claim_confirmation_pending, url: new_path))
     get new_path
