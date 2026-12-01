@@ -5,21 +5,14 @@
   <%= render UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :phone, label_text: translation(".phone_number"),
       optional_badge: false, horizontal: true) %>
 
-  <div class="tw:mb-6 tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
-    <div class="tw:max-w-md tw:sm:col-span-2 tw:sm:col-start-2">
-      <%= @form_builder.fields_for :address_record, address_record do |address_form| %>
-        <%= render UI::Forms::AddressGroup::Component.new(form_builder: address_form, required: [:city]) %>
-      <% end %>
-    </div>
-  </div>
+  <%= render UI::Forms::HorizontalRow::Component.new do %>
+    <%= @form_builder.fields_for :address_record, address_record do |address_form| %>
+      <%= render UI::Forms::AddressGroup::Component.new(form_builder: address_form, required: [:city]) %>
+    <% end %>
+  <% end %>
 
-  <div class="tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
-    <div
-      class="
-        tw:flex tw:max-w-md tw:items-baseline tw:gap-2 tw:sm:col-span-2
-        tw:sm:col-start-2
-      "
-    >
+  <%= render UI::Forms::HorizontalRow::Component.new(wrapper_class: "") do %>
+    <div class="tw:flex tw:items-baseline tw:gap-2">
       <div>
         <div
           class="<%= "tw:hidden" unless @organization.show_on_map %>"
@@ -59,5 +52,5 @@
         </div>
       <% end %>
     </div>
-  </div>
+  <% end %>
 </fieldset>

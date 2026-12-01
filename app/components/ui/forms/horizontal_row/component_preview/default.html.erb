@@ -1,0 +1,15 @@
+<%= form_with(url: "#", builder: BikeIndexFormBuilder) do |f| %>
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :name, required: true, horizontal: true)) %>
+
+  <%= render(UI::Forms::HorizontalRow::Component.new) do |row| %>
+    <% row.with_label { "Account" } %> seth@example.com
+  <% end %>
+
+  <%= render(UI::Forms::HorizontalRow::Component.new) do %>
+    <%= render(UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :subscribe, label: "Email me updates")) %>
+  <% end %>
+
+  <%= render(UI::Forms::HorizontalRow::Component.new(wrapper_class: "")) do %>
+    <%= render(UI::Button::Component.new(text: "Save", color: :primary, size: :lg, type: "submit")) %>
+  <% end %>
+<% end %>

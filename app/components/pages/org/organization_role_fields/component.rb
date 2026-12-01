@@ -3,17 +3,19 @@
 module Pages
   module Org
     module OrganizationRoleFields
-      # The role radios, on the invite and edit member pages
       class Component < ApplicationComponent
         def initialize(form_builder:)
           @form_builder = form_builder
         end
 
         def call
-          render(UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :role,
-            label_text: translation(".role_type"), optional_badge: false, horizontal: true)) do
-            render(UI::Forms::RadioButtonGroup::Component.new(name: "#{@form_builder.object_name}[role]", kind: :toggle,
-              selected: @form_builder.object.role || "member", entries: roles))
+          label_id = @form_builder.field_id(:role, :label)
+          render(UI::Forms::HorizontalRow::Component.new) do |row|
+            row.with_label(id: label_id, beside_input: true) { translation(".role_type") }
+            tag.div(role: "radiogroup", "aria-labelledby": label_id) do
+              render(UI::Forms::RadioButtonGroup::Component.new(name: @form_builder.field_name(:role), kind: :toggle,
+                selected: @form_builder.object.role || "member", entries: roles))
+            end
           end
         end
 
@@ -29,7 +31,7 @@ module Pages
 
         def role_label(name, description)
           safe_join([tag.span(name, class: "tw:block tw:text-sm"),
-            tag.span(description, class: "tw:block tw:font-normal tw:whitespace-normal")]).to_s
+            tag.span(description, class: "tw:block tw:font-normal tw:whitespace-normal")])
         end
       end
     end
