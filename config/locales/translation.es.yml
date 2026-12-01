@@ -6310,6 +6310,8 @@ es:
           photos:
             add_photo: Añadir foto
             bike_photo: "%{bike_type} foto"
+            next_photo: Siguiente foto
+            previous_photo: Foto anterior
           primary_colors:
             primary_color:
               one: Color primario

@@ -6042,6 +6042,8 @@ nb:
           photos:
             add_photo: Legg til bilde
             bike_photo: "%{bike_type} bilde"
+            next_photo: Neste bilde
+            previous_photo: Forrige bilde
           primary_colors:
             primary_color:
               one: Primærfarge
