@@ -220,10 +220,12 @@ RSpec.describe UserServices::MenuItemsOrg do
         FactoryBot.create(:organization_with_organization_features, enabled_feature_slugs: ["impound_bikes"])
       end
 
-      it "renders adding an impounded vehicle as disabled, there being nowhere to link" do
+      it "links adding an impounded vehicle to the unregistered notification form" do
         impounded = items.find { |item| item[:key] == :impounded }
 
-        expect(impounded[:children].last).to eq({type: :disabled, label: "Add an Impounded Vehicle"})
+        expect(impounded[:children].last).to eq(link_item("Add an Impounded Vehicle",
+          "/o/#{organization.to_param}/parking_notifications/new?kind=impound_notification",
+          match_params: {kind: "impound_notification"}))
       end
     end
 

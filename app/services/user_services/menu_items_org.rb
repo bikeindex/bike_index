@@ -140,10 +140,8 @@ module UserServices
     end
 
     # Organized routes no impound_records#new, so the unregistered parking notification form
-    # is the only way to add one. Without that feature the design's row renders greyed
+    # is the only way to add one
     def add_impounded_link(organization)
-      return ComponentStructs::Shapes.disabled(translation(:add_an_impounded_vehicle)) unless organization.enabled?("parking_notifications")
-
       ComponentStructs::Shapes.link(translation(:add_an_impounded_vehicle),
         routes.new_organization_parking_notification_path(organization.to_param, kind: "impound_notification"),
         match_params: {kind: "impound_notification"})
