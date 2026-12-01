@@ -1,0 +1,143 @@
+<%= render UI::Header::Component.new(text: translation(".new_export_html", org_name: @organization.name), html_class: "uncap") %>
+
+<%= render UI::Alerts::ObjectError::Component.new(object: @export) %>
+
+<%= form_for @export, url: organization_exports_path(organization_id: @organization.to_param), html: {data: {controller: "org--export-form"}} do |f| %>
+  <%= f.hidden_field :timezone, value: "", class: "hiddenFieldTimezone" %>
+
+  <% if avery? || bike_stickers? %>
+    <div class="tw:mb-6 tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
+      <div class="tw:max-w-md tw:sm:col-span-2 tw:sm:col-start-2">
+        <% if avery? %>
+          <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :avery_export, label: translation(".avery_label_export"),
+              html_options: {data: {"org--export-form-target": "averyCheckbox", action: "org--export-form#update"}}) %>
+        <% else %>
+          <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :assign_bike_codes, label: translation(".assign_bike_stickers"),
+              html_options: {data: {"org--export-form-target": "assignStickersCheckbox", action: "org--export-form#update"}}) %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="tw:hidden" data-org--export-form-target="stickerField">
+      <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :bike_code_start, label_text: translation(".initial_sticker"),
+          optional_badge: false, horizontal: true, html_options: {value: @organization.bike_stickers.next_unclaimed_code&.pretty_code}) do |group| %>
+        <% group.with_helper_text do %>
+          <%= translation(".stickers_assigned_incrementally") %>
+          <%= translation(".leave_blank_to_skip") if avery? %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="tw:mb-6" data-org--export-form-target="hiddenOnAvery">
+    <%= render Pages::Org::Search::ColumnSettings::Component.new(settings:,
+        export_headers: @export.headers.presence || settings.default_export_headers) %>
+  </div>
+
+  <% time_fields.each do |attribute, label_text, trigger| %>
+    <% shown = @export.public_send(attribute).present? %>
+
+    <div
+      class="tw:mb-6 tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3"
+      data-controller="org--field-expander"
+      data-org--export-form-target="hiddenOnOnlyCustom"
+    >
+      <%= f.label attribute, label_text, class: "twlabel tw:sm:pt-2 tw:sm:text-right" %>
+
+      <div class="tw:max-w-md tw:sm:col-span-2">
+        <%= render UI::Button::Component.new(text: trigger, color: :link,
+            html_class: class_names(EXPANDER_CLASSES, "tw:hidden!": shown),
+            data: {"org--field-expander-target": "collapsed", action: "org--field-expander#expand"}) %>
+
+        <div
+          class="<%= "tw:hidden" unless shown %>"
+          data-org--field-expander-target="expanded"
+        >
+          <%= render UI::Forms::Input::Component.new(form_builder: f, attribute:, kind: :datetime_local_field,
+              html_options: {step: 60, data: {"org--field-expander-target": "time"}}) %>
+
+          <div class="tw:text-right">
+            <%= render UI::Button::Component.new(text: translation(".remove"), color: :link, html_class: "tw:text-xs",
+                data: {action: "org--field-expander#collapse"}) %>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <div
+    class="tw:mb-6 tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3"
+    data-controller="org--field-expander"
+  >
+    <%= f.label :custom_bike_ids, translation(".bikes_to_export"), class: "twlabel tw:sm:pt-2 tw:sm:text-right" %>
+
+    <div class="tw:max-w-md tw:sm:col-span-2">
+      <div
+        class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-6 tw:gap-y-1"
+        data-org--export-form-target="hiddenOnOnlyCustom"
+      >
+        <% if @organization.enabled?("show_partial_registrations") %>
+          <%= render UI::Forms::Checkbox::Component.new(name: "include_full_registrations", value: true,
+              checked: @export.partial_registrations != "only", label: translation(".registered_bikes"),
+              class_name: "tw:mb-0", data: {"org--export-form-target": "hiddenOnAvery"}) %>
+
+          <%= render UI::Forms::Checkbox::Component.new(name: "include_partial_registrations", value: true,
+              checked: @export.partial_registrations != false, label: translation(".incomplete_registrations"),
+              class_name: "tw:mb-0", data: {"org--export-form-target": "hiddenOnAvery"},
+              html_options: {data: {"org--export-form-target": "partialCheckbox"}}) %>
+        <% end %>
+
+        <% if @organization.enabled?("impound_bikes") %>
+          <%= render UI::Forms::Checkbox::Component.new(name: "include_impounded_bikes", value: true,
+              checked: @export.impounded_bikes, class_name: "tw:mb-0", data: {"org--export-form-target": "hiddenOnAvery"}) do %>
+            <%= translation(".only_impounded_bikes_html") %>
+          <% end %>
+        <% end %>
+
+        <%= render UI::Button::Component.new(text: translation(".add_specific_bikes"), color: :link,
+            html_class: class_names(EXPANDER_CLASSES, "tw:hidden!": show_custom_bike_ids?),
+            data: {"org--field-expander-target": "collapsed", action: "org--field-expander#expand org--export-form#selectOnlyCustom"}) %>
+      </div>
+
+      <div
+        class="<%= "tw:hidden" unless show_custom_bike_ids? %>"
+        data-org--field-expander-target="expanded"
+      >
+        <%= render UI::Forms::Input::Component.new(form_builder: f, attribute: :custom_bike_ids, kind: :text_area,
+            html_options: {value: @export.custom_bike_ids&.join(", "), placeholder: translation(".custom_bike_ids_placeholder"),
+                           "aria-describedby": "export_custom_bike_ids_helper"}) %>
+
+        <p
+          id="export_custom_bike_ids_helper"
+          class="
+            tw:mt-1 tw:mb-0 tw:text-xs tw:text-gray-500
+            tw:dark:text-gray-400
+          "
+        >
+          <%= translation(".for_example") %>
+          <%= render UI::Code::Inline::Component.new(text: "https://bikeindex.org/bikes/123, https://bikeindex.org/bikes/4567") %>
+          <br>
+          <%= translation(".can_also_be_ids_html", example: render(UI::Code::Inline::Component.new(text: "123, 4567"))) %>
+        </p>
+
+        <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :only_custom_bike_ids, class_name: "tw:mt-3",
+            html_options: {data: {"org--export-form-target": "onlyCustomCheckbox", action: "org--export-form#update"}}) do %>
+          <%= translation(".only_include_specific_bikes_html") %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div data-org--export-form-target="hiddenOnAvery">
+    <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :file_format, label_text: translation(".export_file_format"),
+        optional_badge: false, horizontal: true) do %>
+      <%= render UI::Forms::Select::Component.new(form_builder: f, attribute: :file_format, option_tags: Export::VALID_FILE_FORMATS) %>
+    <% end %>
+  </div>
+
+  <div class="tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
+    <div class="tw:sm:col-span-2 tw:sm:col-start-2">
+      <%= render UI::Button::Component.new(text: translation(".create_export"), color: :primary, size: :lg, type: "submit") %>
+    </div>
+  </div>
+<% end %>

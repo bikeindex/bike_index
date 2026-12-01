@@ -2,6 +2,7 @@ module Organized
   class ExportsController < Organized::BaseController
     before_action :ensure_access_to_exports!
     before_action :find_export, except: %i[index new create]
+    before_action :force_html_response, only: %i[new create]
 
     def index
       @per_page = permitted_per_page
@@ -15,6 +16,7 @@ module Organized
 
     def new
       @export ||= Export.new(permitted_new_parameters)
+      render_new
     end
 
     def create
@@ -36,7 +38,7 @@ module Organized
         end
       else
         flash.now[:error] = error if error
-        render :new
+        render_new
       end
     end
 
@@ -58,6 +60,10 @@ module Organized
     end
 
     private
+
+    def render_new
+      render Pages::Org::NewExport::Component.new(organization: current_organization, export: @export)
+    end
 
     # Returns the error blocking it, if there is one
     def create_avery_export
