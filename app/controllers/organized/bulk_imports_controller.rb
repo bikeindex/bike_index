@@ -46,6 +46,7 @@ module Organized
         render json: {error: @bulk_import.errors.full_messages}
       else
         flash[:error] = translation(:unable_to_create_bulk_import)
+        @active_kind = @bulk_import.kind || permitted_kinds.first
         render action: :new
       end
     end

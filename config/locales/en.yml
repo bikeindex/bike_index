@@ -4295,7 +4295,9 @@ en:
         search_filter_without_empty: Only NOT empty imports
         search_filter_without_errors: Only imports without errors
       new:
-        choose_file: Choose file...
+        address_or_intersection: Address or intersection
+        ascend_bikes: Ascend bikes
+        bikes_with_their_owner: Bikes with their owner
         correct_actual_image_url_html: '<span class="text-success">Correct</span>:
           actual image url'
         create_duplicates_enabled_html: >-
@@ -4306,12 +4308,17 @@ en:
           Create duplicates - add registrations when a row matches an existing registration's
           serial and owner email <span class="less-strong">(off by default)</span>
         csv_file_with_bikes: CSV File with bikes
+        csv_file_with_impounded_bikes: CSV File with impounded bikes
+        department_city: Department & city
+        description_of_the_incident: Description of the incident
         doing_an_import: >-
           Doing an import for the first time? Try importing a sample of your CSV with
           just 1 or 2 rows, and replace the email with your own email - so if the
           bikes don't import correctly, you can make adjustments and delete the bikes,
           without having to delete a large number of bikes.
         example_csv_with_all_options: example CSV with all optional columns
+        example_impounded_csv_with_all_optional_columns: example impounded CSV with
+          all optional columns
         for_best_results: For best results, put quotes around all the cells.
         if_only_some_of_your_bikes_html: >-
           If only some of your bikes have values in optional columns, leave the cell
@@ -4321,26 +4328,60 @@ en:
           If you are including "photo_url" make sure the url is of the image itself.
           If it's of a webpage with the photo on it, <em>the photo import will not
           work</em>. Examples:
+        import_kinds: Import kinds
+        importing: Importing %{kind}
         importing_stickers_html: >-
           If you are importing stickers along with bikes, stickers will only be assigned
           if the sticker code is found and can be assigned.
+        impounded_at_example: (e.g. if including time, "%{time}")
+        impounded_at_format_html: >-
+          <code>impounded_at</code> should be formatted <strong>YYYY-MM-DD</strong>
+          - %{link}
+        impounded_bikes: Impounded bikes
+        impounded_headers_are_different_html: These headers <em>are different from</em>
+          importing "bikes with their owner"
+        impounded_required_headers_are_html: >-
+          The required headers for <em>impounded imports</em> are <code>manufacturer</code>,
+          <code>model</code>, <code>color</code>, <code>serial</code> and <code>impounded_at</code>.
         incorrect_image_on_webpage_html: '<span class="text-danger"">INCORRECT</span>:
           image on webpage'
         look_at_example_csv_and_html: Look at %{link_to_example_csv}, and also our
+        look_at_impounded_examples_html: Look at %{example_link} and also our %{all_options_link}
         must_have_required_headers_html: Your CSV <em>must</em> have our required
           headers.
+        note: 'Note:'
         notes_on_successfully_importing: 'Notes on successfully importing:'
         optional_additions: 'Optional additions:'
         our_example_csv_here: our example CSV here
+        our_example_impounded_csv_here: our example impounded CSV here
+        police_report: 'Police report #'
         register_bikes_from_a_csv: Register bikes from a CSV
         required_headers_are_html: >-
           The required headers are <code>manufacturer</code>, <code>model</code>,
           <code>color</code>, <code>email</code> and <code>serial</code>.
+        show_phone_police: Show to verified law enforcement partners
+        show_phone_shops: Show to bike shop users
+        show_phone_users: Show phone to logged in users
+        stolen_bikes: Stolen bikes
+        stolen_import_intended_for_html: >-
+          This is intended for importing multiple bikes that were stolen at the same
+          time and place - something that's unfortunately become more common recently.
+          <em>Stolen imports</em> all get the stolen attributes entered in the form
+          below. If you want to import bikes with different stolen information, please
+          contact %{email_link}.
+        stolen_new_registrations: >-
+          New registrations will be created for all of the bikes. No emails will be
+          sent on registration.
         this_will_not_work: this will not work!
         upload_and_begin_import: Upload and begin import
         we_support_a_few_additional: >-
           We support a few additional, optional columns. You do not have to include
           them unless you want to.
+        when_was_it_stolen_at: When was it stolen
+        where_was_it_stolen: Where was it stolen?
+        without_a_valid_report_number_html: >-
+          Without a valid report number, your bike won't be included in partner searches
+          by <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline</a>
         you_must_upload_a_dot_csv_html: You must upload a <code>.CSV</code>
         your_headers_must_match_html: >-
           Your headers must match our headers <em>exactly</em> - for example if you
