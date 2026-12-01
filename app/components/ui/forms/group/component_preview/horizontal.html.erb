@@ -1,0 +1,9 @@
+<%= form_with(url: "#", builder: BikeIndexFormBuilder) do |f| %>
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :name, required: true, horizontal: true)) %>
+
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :email, horizontal: true)) do |group| %>
+    <% group.with_helper_text { "where notifications are sent" } %>
+
+    <%= render(UI::Forms::Email::Component.new(form_builder: f, html_options: {"aria-describedby" => group.helper_text_id})) %>
+  <% end %>
+<% end %>

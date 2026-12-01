@@ -17,8 +17,9 @@ module UI
         # required_toggleable: the answer is decided in the browser, so the label renders
         # both markers with the inactive one hidden - it can't be rebuilt from JS. They're
         # [data-required-marker] and [data-optional-marker] for whichever controller flips them
+        # horizontal: the label sits beside the field from sm up, in a third of the row
         def initialize(attribute:, form_builder: nil, kind: :text_field, label_text: nil, required: false,
-          required_toggleable: false, optional_badge: true, wrapper_class: "tw:mb-4", html_options: {})
+          required_toggleable: false, optional_badge: true, horizontal: false, wrapper_class: nil, html_options: {})
           @form_builder = form_builder
           @attribute = attribute
           @kind = Input::Component.validate_kind!(kind)
@@ -26,7 +27,8 @@ module UI
           @required = required
           @required_toggleable = required_toggleable
           @optional_badge = optional_badge
-          @wrapper_class = wrapper_class
+          @horizontal = horizontal
+          @wrapper_class = wrapper_class || (horizontal ? "tw:mb-6" : "tw:mb-4")
           @html_options = html_options
         end
 
@@ -47,6 +49,14 @@ module UI
           content.present?
         end
 
+        def wrapper_classes
+          return @wrapper_class unless @horizontal
+
+          "#{@wrapper_class} tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3"
+        end
+
+        def label_class = @horizontal ? "twlabel tw:sm:pt-2 tw:sm:text-right" : "twlabel"
+
         def input_html_options
           return @html_options unless helper_text?
 
@@ -55,9 +65,9 @@ module UI
 
         def label_markup
           if @form_builder
-            @form_builder.label(@attribute, label_content, class: "twlabel")
+            @form_builder.label(@attribute, label_content, class: label_class)
           else
-            label_tag(@attribute, label_content, class: "twlabel")
+            label_tag(@attribute, label_content, class: label_class)
           end
         end
 
