@@ -103,8 +103,8 @@ async function load ({ rulesUrl, similarityUrl: similarityModule }) {
     // own changes the same
     chance: Math.random()
   }))
-  // a market variant is its base's row under its own id and markets
-  const variants = models.flatMap((model) => model.variants.map(({ id, markets }) => [{ ...model, id, markets, variants: [] }, model]))
+  // a market variant is its base's row under its own id, markets and price
+  const variants = models.flatMap((model) => model.variants.map((variant) => [{ ...model, ...variant, variants: [] }, model]))
   bases = new Map(variants.map(([variant, model]) => [variant.id, model]))
   byId = new Map([...models, ...variants.map(([variant]) => variant)].map((model) => [model.id, model]))
   // the index labels the out of class markers, which the vocabulary has no record of: "Out of class in California"
