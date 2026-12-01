@@ -4,6 +4,7 @@ module Organized
     before_action :ensure_access_to_hot_sheet!
     before_action :set_current_hot_sheet_configuration
     before_action :ensure_valid_hot_sheet_configuration!, only: [:show]
+    before_action :force_html_response, only: [:edit]
 
     def show
       @current = params[:day].blank?
@@ -13,6 +14,7 @@ module Organized
     end
 
     def edit
+      render_edit
     end
 
     def update
@@ -23,12 +25,15 @@ module Organized
         end
         redirect_back(fallback_location: organization_root_url)
       else
-        flash[:error] = @hot_sheet_configuration.errors.full_messages.to_sentence
-        render :edit
+        render_edit
       end
     end
 
     private
+
+    def render_edit
+      render Pages::Org::HotSheetSettings::Component.new(organization: current_organization, hot_sheet_configuration: @hot_sheet_configuration)
+    end
 
     def ensure_valid_hot_sheet_configuration!
       return true if current_organization.hot_sheet_viewable?
