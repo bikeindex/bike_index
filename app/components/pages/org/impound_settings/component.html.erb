@@ -46,95 +46,73 @@
 
   <hr class="twhr tw:mb-6">
 
-  <div class="tw:mb-6 tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
-    <%= f.label :email, translation(".impound_email"), class: "twlabel tw:sm:text-right tw:sm:pt-2" %>
+  <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :email, label_text: translation(".impound_email"),
+      optional_badge: false, horizontal: true) do |group| %>
+    <% group.with_helper_text { translation(".impound_email_helper_html") } %>
 
-    <div class="tw:max-w-md tw:sm:col-span-2">
-      <%= render UI::Forms::Email::Component.new(form_builder: f, attribute: :email,
-          html_options: {placeholder: @organization.auto_user&.email, "aria-describedby": "impound_email_helper"}) %>
+    <%= render UI::Forms::Email::Component.new(form_builder: f, attribute: :email,
+        html_options: {placeholder: @organization.auto_user&.email, "aria-describedby": group.helper_text_id}) %>
+  <% end %>
 
-      <p
-        id="impound_email_helper"
-        class="tw:mt-1 tw:mb-0 tw:text-xs tw:text-gray-500 tw:dark:text-gray-400"
+  <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :display_id_prefix, label_text: translation(".id_prefix"),
+      optional_badge: false, horizontal: true) do |group| %>
+    <% group.with_helper_text do %>
+      <%= translation(".id_prefix_numbering_html", example: render(UI::Code::Inline::Component.new(text: "{prefix}1", small: true))) %>
+    <% end %>
+
+    <%= render UI::Forms::Input::Component.new(form_builder: f, attribute: :display_id_prefix,
+        html_options: {"aria-describedby": group.helper_text_id,
+                       data: {"org--impound-settings-target": "prefix", action: "input->org--impound-settings#preview"}}) %>
+
+    <div
+      class="
+        tw:mt-3 tw:flex tw:items-center tw:gap-2 tw:rounded-sm tw:border
+        tw:border-gray-200 tw:bg-gray-50 tw:px-3 tw:py-2.5 tw:text-sm
+        tw:dark:border-gray-700 tw:dark:bg-gray-800
+      "
+    >
+      <span><%= translation(".next_id") %></span>
+
+      <strong data-org--impound-settings-target="nextId">
+        <%= render UI::Code::Inline::Component.new(text: next_id) %>
+      </strong>
+
+      <span
+        class="tw:ml-auto tw:hidden"
+        data-org--impound-settings-target="unsaved"
       >
-        <%= translation(".impound_email_helper_html") %>
-      </p>
+        <%= render UI::Badge::Component.new(text: translation(".unsaved"), color: :warning, size: :xs) %>
+      </span>
     </div>
-  </div>
 
-  <div class="tw:mb-6 tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
-    <%= f.label :display_id_prefix, translation(".id_prefix"), class: "twlabel tw:sm:text-right tw:sm:pt-2" %>
-
-    <div class="tw:max-w-md tw:sm:col-span-2">
-      <%= render UI::Forms::Input::Component.new(form_builder: f, attribute: :display_id_prefix,
-          html_options: {"aria-describedby": "impound_prefix_helper",
-                         data: {"org--impound-settings-target": "prefix", action: "input->org--impound-settings#preview"}}) %>
-
+    <% if other_prefixes.any? %>
       <p
-        id="impound_prefix_helper"
-        class="tw:mt-1 tw:mb-0 tw:text-xs tw:text-gray-500 tw:dark:text-gray-400"
-      >
-        <%= translation(".id_prefix_numbering_html", example: render(UI::Code::Inline::Component.new(text: "{prefix}1", small: true))) %>
-      </p>
-
-      <div
         class="
-          tw:mt-3 tw:flex tw:items-center tw:gap-2 tw:rounded-sm tw:border
-          tw:border-gray-200 tw:bg-gray-50 tw:px-3 tw:py-2.5 tw:text-sm
-          tw:dark:border-gray-700 tw:dark:bg-gray-800
+          tw:mt-2 tw:mb-0 tw:flex tw:flex-wrap tw:items-center tw:gap-1.5
+          tw:text-xs tw:text-gray-500 tw:dark:text-gray-400
         "
       >
-        <span><%= translation(".next_id") %></span>
+        <%= translation(".previous_prefixes") %>
 
-        <strong data-org--impound-settings-target="nextId">
-          <%= render UI::Code::Inline::Component.new(text: next_id) %>
-        </strong>
-
-        <span
-          class="tw:ml-auto tw:hidden"
-          data-org--impound-settings-target="unsaved"
-        >
-          <%= render UI::Badge::Component.new(text: translation(".unsaved"), color: :warning, size: :xs) %>
-        </span>
-      </div>
-
-      <% if other_prefixes.any? %>
-        <p
-          class="
-            tw:mt-2 tw:mb-0 tw:flex tw:flex-wrap tw:items-center tw:gap-1.5
-            tw:text-xs tw:text-gray-500 tw:dark:text-gray-400
-          "
-        >
-          <%= translation(".previous_prefixes") %>
-
-          <% other_prefixes.each do |prefix| %>
-            <%= render UI::Button::Component.new(text: prefix.presence || translation(".no_prefix"), color: :secondary,
-              size: :sm, title: translation(".use_this_prefix"),
-              data: {action: "org--impound-settings#use", "org--impound-settings-prefix-param": prefix}) %>
-          <% end %>
-        </p>
-      <% end %>
-    </div>
-  </div>
-
-  <div class="tw:mb-6 tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
-    <%= f.label :expiration_period_days, translation(".expiration"), class: "twlabel tw:sm:text-right tw:sm:pt-2" %>
-
-    <div class="tw:max-w-md tw:sm:col-span-2">
-      <div class="tw:w-40">
-        <%= render UI::Forms::Input::Component.new(form_builder: f, attribute: :expiration_period_days,
-            kind: :number_field, suffix: translation(".days"),
-            html_options: {step: 1, min: 0, "aria-describedby": "impound_expiration_helper"}) %>
-      </div>
-
-      <p
-        id="impound_expiration_helper"
-        class="tw:mt-1 tw:mb-0 tw:text-xs tw:text-gray-500 tw:dark:text-gray-400"
-      >
-        <%= translation(".expiration_vehicles_helper_html") %>
+        <% other_prefixes.each do |prefix| %>
+          <%= render UI::Button::Component.new(text: prefix.presence || translation(".no_prefix"), color: :secondary,
+            size: :sm, title: translation(".use_this_prefix"),
+            data: {action: "org--impound-settings#use", "org--impound-settings-prefix-param": prefix}) %>
+        <% end %>
       </p>
+    <% end %>
+  <% end %>
+
+  <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :expiration_period_days, label_text: translation(".expiration"),
+      optional_badge: false, horizontal: true) do |group| %>
+    <% group.with_helper_text { translation(".expiration_vehicles_helper_html") } %>
+
+    <div class="tw:w-40">
+      <%= render UI::Forms::Input::Component.new(form_builder: f, attribute: :expiration_period_days,
+          kind: :number_field, suffix: translation(".days"),
+          html_options: {step: 1, min: 0, "aria-describedby": group.helper_text_id}) %>
     </div>
-  </div>
+  <% end %>
 
   <div class="tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
     <div class="tw:sm:col-span-2 tw:sm:col-start-2">

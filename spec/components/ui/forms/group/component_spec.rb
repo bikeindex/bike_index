@@ -53,6 +53,15 @@ RSpec.describe UI::Forms::Group::Component, type: :component do
     expect(component).to have_css("label", text: "optional")
   end
 
+  context "horizontal" do
+    let(:component) { render_inline(described_class.new(form_builder:, attribute:, horizontal: true)) }
+
+    it "puts the label beside the field" do
+      expect(component).to have_css("div.tw\\:sm\\:grid.tw\\:mb-6 > label.tw\\:sm\\:text-right[for='user_name']")
+      expect(component).to have_css("div.tw\\:sm\\:grid > div.tw\\:sm\\:col-span-2 > input[name='user[name]']")
+    end
+  end
+
   context "with custom label" do
     let(:label_text) { "Display Name" }
 

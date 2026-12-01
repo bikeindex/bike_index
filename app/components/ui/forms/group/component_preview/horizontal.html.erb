@@ -1,0 +1,32 @@
+<%= form_with(url: "#", builder: BikeIndexFormBuilder) do |f| %>
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :name, required: true, horizontal: true)) %>
+
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :email, horizontal: true)) do |group| %>
+    <% group.with_helper_text { "where notifications are sent" } %>
+
+    <%= render(UI::Forms::Email::Component.new(form_builder: f, html_options: {"aria-describedby" => group.helper_text_id})) %>
+  <% end %>
+
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :website, kind: :website_field, horizontal: true)) %>
+
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :frame_material, horizontal: true)) do %>
+    <%= render(UI::Forms::Select::Component.new(form_builder: f, attribute: :frame_material,
+      option_tags: [["Aluminum", "aluminum"], ["Steel", "steel"], ["Carbon", "carbon"]],
+      options: {include_blank: "Choose a material"})) %>
+  <% end %>
+
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :state, horizontal: true)) do %>
+    <%= render(UI::Forms::ComboboxState::Component.new(html_options: {form: f, placeholder: "Choose a state"})) %>
+  <% end %>
+
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :expiration_period_days, label_text: "Expiration", horizontal: true)) do %>
+    <div class="tw:w-40">
+      <%= render(UI::Forms::Input::Component.new(form_builder: f, attribute: :expiration_period_days, kind: :number_field, suffix: "days")) %>
+    </div>
+  <% end %>
+
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :description, kind: :text_area, horizontal: true,
+      html_options: {rows: 4})) do |group| %>
+    <% group.with_label_note { "shown on the public page" } %>
+  <% end %>
+<% end %>
