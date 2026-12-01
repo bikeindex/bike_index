@@ -351,6 +351,18 @@ RSpec.describe Organized::ExportsController, type: :request do
         expect(export.options["partial_registrations"]).to be_falsey
         expect(OrganizationExportJob).to have_enqueued_sidekiq_job(export.id)
       end
+      context "law enforcement organization" do
+        let!(:current_organization) { FactoryBot.create(:organization_with_organization_features, kind: :law_enforcement, enabled_feature_slugs:) }
+        it "records the event" do
+          Sidekiq::Job.clear_all
+          post(base_url, params: {export: valid_attrs})
+          expect(response).to redirect_to exports_root_path
+          expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
+          expect(UserEvent.last).to have_attributes(kind: "export", user_id: current_user.id,
+            organization_id: current_organization.id, bike_id: nil)
+        end
+      end
+
       context "with partial export" do
         let(:enabled_feature_slugs) { %w[csv_exports show_partial_registrations] }
         it "creates with partial only export" do

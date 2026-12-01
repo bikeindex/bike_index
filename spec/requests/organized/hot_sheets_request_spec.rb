@@ -35,6 +35,17 @@ RSpec.describe Organized::HotSheetsController, type: :request do
         expect(assigns(:current)).to be_truthy
         expect(assigns(:day)).to be_blank
       end
+      context "law enforcement organization" do
+        let(:current_organization) { FactoryBot.create(:organization_with_organization_features, :in_nyc, kind: :law_enforcement, enabled_feature_slugs: ["hot_sheet"]) }
+        it "records the event" do
+          Sidekiq::Job.clear_all
+          get base_url
+          expect(response.status).to eq(200)
+          expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
+          expect(UserEvent.last).to have_attributes(kind: "hot_sheet_view", user_id: current_user.id,
+            organization_id: current_organization.id, bike_id: nil)
+        end
+      end
       context "current hot_sheet" do
         let!(:hot_sheet) { FactoryBot.create(:hot_sheet, organization: current_organization) }
         it "renders" do

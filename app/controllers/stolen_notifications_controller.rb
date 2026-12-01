@@ -12,6 +12,7 @@ class StolenNotificationsController < ApplicationController
     if !@bike.contact_owner?(current_user)
       flash[:error] = translation(:unauthorized)
     elsif @stolen_notification.save
+      record_user_event(:stolen_notification, organization: current_organization, bike_id: @bike.id)
       flash[:success] = translation(:thanks)
     else
       flash[:error] = translation(:failure)

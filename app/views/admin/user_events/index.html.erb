@@ -1,0 +1,62 @@
+<% rendered_chart = nil %>
+
+<% if @render_chart %>
+  <% rendered_chart = capture do %>
+    <% kinds = matching_user_events.distinct.pluck(:kind).sort %>
+    <% counts_by_kind = kinds.map { |kind| {name: kind, data: time_range_counts(collection: matching_user_events.where(kind:))} } %>
+
+    <%= render(UI::Chart::Component.new(series: counts_by_kind, time_range: @time_range, stacked: true)) %>
+  <% end %>
+<% end %>
+
+<% table_view = capture do %>
+  <div
+    data-controller="update-cached-sortable-links"
+    data-update-cached-sortable-links-base-url-value="<%= url_for(sort_state.search_params) %>"
+  >
+    <%= render(UI::Table::Base::Component.new(records: @user_events, render_sortable: true, sort_state:,
+          cache_key: cache_fragment_name("admin_user_events"),
+          cache_records: ->(user_event) { [user_event.user, user_event.organization, user_event.bike] })) do |table| %>
+      <% table.column(sortable: "created_at") do |user_event| %>
+        <%= render UI::Time::Component.new(time: user_event.created_at, format: :localize_time_precise_seconds) %>
+      <% end %>
+
+      <% table.column(sortable: "kind") do |user_event| %>
+        <%= render(UI::Code::Inline::Component.new(text: user_event.kind, word_break: false)) %>
+        <%= link_to search_emoji, url_for(sort_state.search_params.merge(search_kind: user_event.kind)), class: "display-sortable-link tw:text-sm" %>
+      <% end %>
+
+      <% table.column(sortable: "organization_id") do |user_event| %>
+        <%= render Atoms::Admin::TableCells::Organization::Component.new(organization: user_event.organization, organization_id: user_event.organization_id, search_url: url_for(sort_state.search_params.merge(organization_id: user_event.organization_id)), render_search: true, short_name: true) %>
+      <% end %>
+
+      <% table.column(sortable: "user_id") do |user_event| %>
+        <%= render Atoms::Admin::TableCells::User::Component.new(sort_state:, user: user_event.user, render_search: true, user_id: user_event.user_id) %>
+      <% end %>
+
+      <% table.column(sortable: "bike_id") do |user_event| %>
+        <% if user_event.bike_id.present? %>
+          <%= render Atoms::Admin::TableCells::Bike::Component.new(bike: user_event.bike, bike_id: user_event.bike_id, search_url: url_for(sort_state.search_params.merge(search_bike_id: user_event.bike_id)), render_search: true) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+
+<%= render(Pages::Admin::IndexSkeleton::Component.new(
+  index: admin_index_state,
+  collection: @user_events,
+  viewing: "Law enforcement events",
+  rendered_chart:,
+  table_view:,
+)) do |skeleton| %>
+  <% skeleton.with_nav_item do %>
+    <%= render(UI::Dropdown::Component.new(name: @kind == "all" ? "All kinds" : @kind, button_size: :sm, active: @kind != "all")) do |dropdown| %>
+      <% dropdown.with_entry_item { render UI::ActiveLink::Component.new(text: "All kinds", path: url_for(sortable_search_params.merge(search_kind: nil)), match_params: {search_kind: nil}) } %>
+
+      <% UserEvent.kinds.keys.each do |kind| %>
+        <% dropdown.with_entry_item { render UI::ActiveLink::Component.new(text: kind, path: url_for(sortable_search_params.merge(search_kind: @kind == kind ? nil : kind)), match_params: {search_kind: kind}) } %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

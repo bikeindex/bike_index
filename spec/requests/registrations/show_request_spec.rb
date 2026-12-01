@@ -431,6 +431,35 @@ RSpec.describe "RegistrationsController#show", type: :request do
     end
   end
 
+  context "law enforcement viewer" do
+    let(:organization) { FactoryBot.create(:organization, kind: :law_enforcement) }
+    let(:current_user) { FactoryBot.create(:organization_user, organization:) }
+    let(:bike) { FactoryBot.create(:bike, :with_ownership_claimed) }
+    let(:bike_sticker) { FactoryBot.create(:bike_sticker_claimed, bike:, user: bike.reload.user) }
+    it "records the view, and the sticker scan" do
+      Sidekiq::Job.clear_all
+      get "#{base_url}/#{bike.id}"
+      expect(response.status).to eq(200)
+      get "#{base_url}/#{bike.id}", params: {scanned_id: bike_sticker.code}
+      expect(response.status).to eq(200)
+      expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 2
+      expect(UserEvent.order(:id).pluck(:kind, :user_id, :organization_id, :bike_id)).to eq([
+        ["registration_view", current_user.id, organization.id, bike.id],
+        ["sticker_scan", current_user.id, organization.id, bike.id]
+      ])
+    end
+
+    context "not a law enforcement organization" do
+      let(:organization) { FactoryBot.create(:organization) }
+      it "doesn't record" do
+        Sidekiq::Job.clear_all
+        get "#{base_url}/#{bike.id}"
+        expect(response.status).to eq(200)
+        expect(CreateUserEventJob.jobs.count).to eq 0
+      end
+    end
+  end
+
   context "admin panel" do
     let(:organization) { FactoryBot.create(:organization) }
     let(:bike) { FactoryBot.create(:bike_organized, :with_ownership_claimed, creation_organization: organization) }

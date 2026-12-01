@@ -316,6 +316,19 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
         end
       end
 
+      context "law enforcement organization" do
+        let(:current_organization) { FactoryBot.create(:organization_with_organization_features, kind: :law_enforcement, enabled_feature_slugs:) }
+        it "records the event" do
+          FactoryBot.create(:state_new_york)
+          Sidekiq::Job.clear_all
+          post(base_url, params: {organization_id: current_organization.to_param, parking_notification: parking_notification_params})
+          expect(flash[:success]).to be_present
+          expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
+          expect(UserEvent.last).to have_attributes(kind: "parking_notification", user_id: current_user.id,
+            organization_id: current_organization.id, bike_id: bike.id)
+        end
+      end
+
       it "creates" do
         FactoryBot.create(:state_new_york)
         expect(current_organization.enabled?("parking_notifications")).to be_truthy

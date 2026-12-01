@@ -165,6 +165,7 @@ module Pages
             {title: "Sales", path: admin_sales_path},
             {title: "Logged bike searches", path: admin_logged_searches_path},
             {title: "Organization statuses", path: admin_organization_statuses_path},
+            {title: "Law enforcement events", path: admin_user_events_path},
             {title: "Config: Email Domains", path: admin_email_domains_path},
             {title: "Config: Email Bans", path: admin_email_bans_path},
             {title: "Config: Scheduled Jobs", path: admin_scheduled_jobs_path, exact: true},

@@ -365,6 +365,13 @@ module ControllerHelpers
 
   private
 
+  # Law enforcement usage only, for now. A job because show actions run in the reading role
+  def record_user_event(kind, organization:, bike_id: nil)
+    return if current_user.blank? || current_user.superuser? || !organization&.law_enforcement?
+
+    CreateUserEventJob.perform_async(kind.to_s, current_user.id, organization.id, bike_id, Time.current.to_i)
+  end
+
   # For a bike the user can't see: a registration merged into its shop's POS registration sends its links to the
   # same page of that one, if they can see it
   def redirect_merged_bike_or_not_found(bike)

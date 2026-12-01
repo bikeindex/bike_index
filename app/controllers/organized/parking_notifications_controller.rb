@@ -63,6 +63,9 @@ module Organized
         else
           flash[:success] = translation(:successfully_created, bike_type: @parking_notification.bike.type)
         end
+        if @parking_notification.persisted?
+          record_user_event(:parking_notification, organization: current_organization, bike_id: @parking_notification.bike_id)
+        end
       end
       if @redirect_location.present?
         redirect_to @redirect_location
