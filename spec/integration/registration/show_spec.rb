@@ -47,27 +47,31 @@ RSpec.describe "Viewing a registration", :js, type: :system do
 
     before do
       FactoryBot.create(:public_image, imageable: bike)
-      FactoryBot.create(:public_image, imageable: bike, image_path: "spec/fixtures/bike.jpg")
+      FactoryBot.create(:public_image, imageable: bike)
     end
 
     it "steps through them with the arrow buttons and keys, stopping at the ends" do
       visit registration_path(bike)
       wait_for_stimulus("registrations--show--photos")
-      find("[data-registrations--show--photos-target='main']").hover
-      expect(page).to have_css("li:first-child #{current_thumbnail}")
-      expect(page).to have_no_css("button[aria-label='Previous photo']")
-
-      find("button[aria-label='Next photo']").click
+      # Before hovering, while the buttons are transparent
+      find("body").send_keys(:right)
       expect(page).to have_css("li:nth-child(2) #{current_thumbnail}")
+
+      find("[data-registrations--show--photos-target='main']").hover
       expect(page).to have_css("button[aria-label='Previous photo']")
       expect(page).to have_no_css("button[aria-label='Next photo']")
 
-      # Past either end, a key does nothing - so the next one moves back
-      find("body").send_keys(:right, :left)
+      find("button[aria-label='Previous photo']").click
       expect(page).to have_css("li:first-child #{current_thumbnail}")
+      expect(page).to have_css("button[aria-label='Next photo']")
+      expect(page).to have_no_css("button[aria-label='Previous photo']")
 
+      # Past either end, a key does nothing - so the next one moves back
       find("body").send_keys(:left, :right)
       expect(page).to have_css("li:nth-child(2) #{current_thumbnail}")
+
+      find("body").send_keys(:right, :left)
+      expect(page).to have_css("li:first-child #{current_thumbnail}")
     end
   end
 

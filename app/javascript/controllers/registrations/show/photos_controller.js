@@ -6,7 +6,7 @@ import { collapse } from 'utils/collapse_utils'
 // the clicked [data-registrations--show--photos-target=thumbnail], points the
 // enclosing link at the selected photo's original, and marks the selected
 // thumbnail aria-current. The stock photo, the last thumbnail, shows its badge over the large photo.
-// previous/next (the arrow buttons and keys) step through the thumbnails, each button hidden at its end.
+// The arrow buttons and keys step through the thumbnails, without wrapping.
 // A broken main image drops its enclosing link so it isn't clickable.
 export default class extends Controller {
   static targets = ['main', 'link', 'thumbnail', 'stockBadge', 'previousButton', 'nextButton']
@@ -32,7 +32,7 @@ export default class extends Controller {
 
   // An arrow key typed into a field moves its cursor, not the gallery
   step (event, offset) {
-    if (event.target.closest?.('input, textarea, select, [contenteditable]')) return
+    if (event.target.closest('input, textarea, select, [contenteditable]')) return
 
     const current = this.thumbnailTargets.findIndex((el) => el.getAttribute('aria-current') === 'true')
     const thumbnail = this.thumbnailTargets[current + offset]
@@ -50,8 +50,9 @@ export default class extends Controller {
     if (this.hasStockBadgeTarget) collapse(thumbnail.dataset.stock === 'true' ? 'show' : 'hide', this.stockBadgeTarget, 0)
 
     const index = this.thumbnailTargets.indexOf(thumbnail)
-    if (this.hasPreviousButtonTarget) collapse(index === 0 ? 'hide' : 'show', this.previousButtonTarget, 0)
-    if (this.hasNextButtonTarget) collapse(index === this.thumbnailTargets.length - 1 ? 'hide' : 'show', this.nextButtonTarget, 0)
+    // Not collapse(): it reads the unhovered buttons' opacity-0 as already hidden
+    this.previousButtonTarget.classList.toggle('tw:hidden!', index === 0)
+    this.nextButtonTarget.classList.toggle('tw:hidden!', index === this.thumbnailTargets.length - 1)
   }
 
   // A broken main image drops its enclosing link: without an href an <a> isn't a

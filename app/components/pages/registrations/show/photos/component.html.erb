@@ -25,11 +25,10 @@
         </a>
 
         <% if photos.many? %>
-          <%= render(UI::Button::Component.new(html_class: "#{STEP_BUTTON_CLASSES} tw:left-2 tw:hidden!", aria: {label: translation(".previous_photo")}, data: {action: "registrations--show--photos#previous", "registrations--show--photos-target": "previousButton"})) do %>
-            <%= render(UI::IconChevron::Component.new(direction: :left, size: :md, html_class: "tw:size-6!")) %>
-          <% end %>
-          <%= render(UI::Button::Component.new(html_class: "#{STEP_BUTTON_CLASSES} tw:right-2", aria: {label: translation(".next_photo")}, data: {action: "registrations--show--photos#next", "registrations--show--photos-target": "nextButton"})) do %>
-            <%= render(UI::IconChevron::Component.new(direction: :right, size: :md, html_class: "tw:size-6!")) %>
+          <% [[:previous, :left, translation(".previous_photo"), "tw:left-2 tw:hidden!"], [:next, :right, translation(".next_photo"), "tw:right-2"]].each do |action, direction, aria_label, side| %>
+            <%= render(UI::Button::Component.new(html_class: "tw:absolute tw:top-1/2 tw:-translate-y-1/2 tw:rounded-full! tw:p-3! tw:opacity-0 tw:transition! tw:group-hover:opacity-100 tw:focus-visible:opacity-100 #{side}", aria: {label: aria_label}, data: {action: "registrations--show--photos##{action}", "registrations--show--photos-target": "#{action}Button"})) do %>
+              <%= render(UI::IconChevron::Component.new(direction:, html_class: "tw:size-6!")) %>
+            <% end %>
           <% end %>
         <% end %>
       </div>

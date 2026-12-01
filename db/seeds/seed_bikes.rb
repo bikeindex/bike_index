@@ -467,6 +467,6 @@ rm_bike.current_ownership.mark_claimed
   File.open(Rails.root.join("db/seeds/images", filename)) { |file| public_image.image = file }
   public_image.save!
 end
-puts "  Created Riese & Müller Load4 with #{rm_bike.components.count} components"
+puts "  Created Riese & Müller Load4"
 
 puts "Bikes seeded successfully!"
