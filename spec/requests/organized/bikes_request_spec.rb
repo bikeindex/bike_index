@@ -225,17 +225,6 @@ RSpec.describe Organized::BikesController, type: :request do
         expect(parking_notification.accuracy).to eq 14.2
         expect(parking_notification.retrieval_link_token).to be_blank
       end
-      context "law enforcement organization" do
-        let(:current_organization) { FactoryBot.create(:organization_with_organization_features, kind: :law_enforcement, enabled_feature_slugs:) }
-        it "records the event" do
-          Sidekiq::Job.clear_all
-          post base_url, params: {bike: bike_params, parking_notification:}
-          expect(flash[:success]).to match(/tricycle/i)
-          expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
-          expect(UserEvent.last).to have_attributes(kind: "parking_notification", user_id: current_user.id,
-            organization_id: current_organization.id, bike_id: b_param.reload.created_bike_id)
-        end
-      end
       context "failure" do
         it "rerenders, adds errors" do
           expect(ParkingNotification.count).to eq 0

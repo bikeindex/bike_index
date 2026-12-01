@@ -19,15 +19,11 @@
 #  index_user_events_on_user_id          (user_id)
 #
 class UserEvent < AnalyticsRecord
+  # Only actions that leave no record of their own - a parking notification or an export is already one
   KIND_ENUM = {
     registration_view: 0,
     sticker_scan: 1,
-    organization_message: 2,
-    stolen_notification: 3,
-    parking_notification: 4,
-    hot_sheet_view: 5,
-    export: 6,
-    impound_update: 7
+    hot_sheet_view: 2
   }.freeze
 
   enum :kind, KIND_ENUM

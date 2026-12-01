@@ -36,18 +36,6 @@ RSpec.describe Organized::OrganizationMessagesController, type: :request do
       expect(Notification.notifications_sent_or_received_by(current_user)).to include(notification)
     end
 
-    context "law enforcement organization" do
-      let(:current_organization) { FactoryBot.create(:organization_with_organization_features, kind: :law_enforcement, enabled_feature_slugs: %w[unstolen_notifications]) }
-      it "records the event" do
-        Sidekiq::Job.clear_all
-        post(base_url, params:)
-        expect(flash[:success]).to be_present
-        expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
-        expect(UserEvent.last).to have_attributes(kind: "organization_message", user_id: current_user.id,
-          organization_id: current_organization.id, bike_id: bike.id)
-      end
-    end
-
     context "bike not registered with the organization" do
       let(:bike) { FactoryBot.create(:bike, :with_ownership_claimed, user: owner) }
       it "doesn't create" do

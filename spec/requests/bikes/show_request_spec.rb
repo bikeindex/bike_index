@@ -945,8 +945,8 @@ RSpec.describe "BikesController#show", type: :request do
     end
   end
 
-  context "law enforcement viewer" do
-    let(:organization) { FactoryBot.create(:organization, kind: :law_enforcement) }
+  context "organization member viewer" do
+    let(:organization) { FactoryBot.create(:organization) }
     let(:current_user) { FactoryBot.create(:organization_user, organization:) }
     it "records the view" do
       Sidekiq::Job.clear_all

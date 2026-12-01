@@ -42,7 +42,6 @@ module Organized
       @impound_record_update = @impound_record.impound_record_updates.new(permitted_parameters)
       is_valid_kind = @impound_record.update_kinds.include?(@impound_record_update.kind)
       if @impound_record.update_kinds.include?(@impound_record_update.kind) && @impound_record_update.save
-        record_user_event(:impound_update, organization: current_organization, bike_id: @impound_record.bike_id)
         flash[:success] = "Recorded #{@impound_record_update.kind_humanized}"
         redirect_to organization_impound_record_path(@impound_record.display_id, organization_id: current_organization.to_param)
       else
@@ -153,7 +152,6 @@ module Organized
 
           impound_record.impound_record_updates.create(permitted_parameters)
         }
-        successful.each { record_user_event(:impound_update, organization: current_organization, bike_id: it.bike_id) }
         flash[:success] = "Updated #{successful.count} impound record"
       end
       redirect_back(fallback_location: organization_impound_records_path(organization_id: current_organization.to_param))

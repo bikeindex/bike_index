@@ -231,18 +231,6 @@ RSpec.describe Organized::ImpoundRecordsController, type: :request do
       expect(impound_record_update.user).to eq current_user
       expect(impound_record_update.processed?).to be_truthy
     end
-    context "law enforcement organization" do
-      let(:current_organization) { FactoryBot.create(:organization_with_organization_features, kind: :law_enforcement, enabled_feature_slugs:) }
-      it "records the event" do
-        Sidekiq::Testing.fake!
-        Sidekiq::Job.clear_all
-        patch("#{base_url}/#{impound_record.display_id}", params: {impound_record_update: update_params})
-        expect(response).to redirect_to "#{base_url}/#{impound_record.display_id}"
-        expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
-        expect(UserEvent.last).to have_attributes(kind: "impound_update", user_id: current_user.id,
-          organization_id: current_organization.id, bike_id: bike.id)
-      end
-    end
     context "retrieved_by_owner" do
       let(:kind) { "retrieved_by_owner" }
       it "returns to user" do
@@ -557,20 +545,6 @@ RSpec.describe Organized::ImpoundRecordsController, type: :request do
           expect(ImpoundRecordUpdate.count).to eq 2
           user_note = [current_user.id, "some note here"]
           expect(ImpoundRecordUpdate.pluck(:user_id, :notes)).to eq([user_note, user_note])
-        end
-      end
-      context "law enforcement organization" do
-        let(:current_organization) { FactoryBot.create(:organization_with_organization_features, kind: :law_enforcement, enabled_feature_slugs:) }
-        it "records an event per record" do
-          Sidekiq::Testing.fake!
-          Sidekiq::Job.clear_all
-          patch "#{base_url}/multi_update", params: {
-            ids: "#{impound_record.id}, #{impound_record2.id}",
-            impound_record_update: {kind: "retrieved_by_owner", notes: "some note here"}
-          }
-          expect(flash[:success]).to be_present
-          expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 2
-          expect(UserEvent.pluck(:kind, :bike_id)).to match_array([["impound_update", bike.id], ["impound_update", bike2.id]])
         end
       end
       context "no records updated" do
