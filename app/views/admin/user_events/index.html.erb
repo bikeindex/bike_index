@@ -2,7 +2,7 @@
 
 <% if @render_chart %>
   <% rendered_chart = capture do %>
-    <% counts_by_kind = UserEvent.kinds.keys.map { |kind| {name: kind.humanize, data: UI::Chart::Component.time_range_counts(collection: matching_user_events.where(kind:), time_range: @time_range)} } %>
+    <% counts_by_kind = (@kind == "all" ? UserEvent.kinds.keys : [@kind]).map { |kind| {name: kind.humanize, data: UI::Chart::Component.time_range_counts(collection: matching_user_events.where(kind:), time_range: @time_range)} } %>
 
     <%= render(UI::Chart::Component.new(series: counts_by_kind, time_range: @time_range, stacked: true)) %>
   <% end %>

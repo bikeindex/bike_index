@@ -16,6 +16,8 @@ RSpec.describe Admin::UserEventsController, type: :request do
       get base_url, params: {search_kind: "export", render_chart: true}
       expect(response.status).to eq(200)
       expect(assigns(:user_events).pluck(:id)).to eq([user_event_export.id])
+      expect(response.body).to include("&quot;name&quot;:&quot;Export&quot;").or include('"name":"Export"')
+      expect(response.body).not_to match(/name(&quot;|"):(&quot;|")Registration view/)
 
       get base_url, params: {organization_id: user_event.organization_id}
       expect(assigns(:user_events).pluck(:id)).to eq([user_event.id])
