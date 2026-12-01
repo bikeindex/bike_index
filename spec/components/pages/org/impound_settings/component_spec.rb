@@ -15,6 +15,8 @@ RSpec.describe Pages::Org::ImpoundSettings::Component, type: :component do
     expect(form.at_css("[data-org--impound-settings-target=nextId]").text.strip).to eq "BB-1"
     expect(form.at_css("[data-org--impound-settings-target=unsaved]")["class"]).to include "tw:hidden"
     expect(form["data-controller"]).to eq "org--impound-settings"
+    expect(form["data-org--impound-settings-override-value"]).to be_nil
+    expect(form.css("button[data-action='org--impound-settings#use']").map(&:text).map(&:strip)).to eq ["no prefix"]
     expect(component).to_not have_text "Impound location"
     expect(component).to_not have_text "Bulk import"
   end
@@ -26,11 +28,20 @@ RSpec.describe Pages::Org::ImpoundSettings::Component, type: :component do
       ImpoundRecord.where(display_id_prefix: "2025-").update_all(display_id_integer: 7)
     end
 
-    it "offers them as buttons that fill in the prefix" do
+    it "offers the ones other than the current prefix as buttons that fill it in" do
       buttons = form.css("button[data-action='org--impound-settings#use']")
-      expect(buttons.map { it["data-org--impound-settings-prefix-param"] }).to match_array(%w[2025- BB-])
-      expect(component).to have_text "no prefix"
-      expect(JSON.parse(form["data-org--impound-settings-next-ids-value"])).to include("2025-" => 8, "BB-" => 2)
+      expect(buttons.map { it["data-org--impound-settings-prefix-param"] }).to match_array(["2025-", ""])
+      expect(JSON.parse(form["data-org--impound-settings-next-ids-value"])).to eq("2025-" => 8, "BB-" => 2)
+      expect(form.at_css("[data-org--impound-settings-target=nextId]").text.strip).to eq "BB-2"
+    end
+
+    context "with a display_id_next_integer" do
+      before { impound_configuration.update(display_id_next_integer: 1212) }
+
+      it "previews it for every prefix" do
+        expect(form["data-org--impound-settings-override-value"]).to eq "1212"
+        expect(form.at_css("[data-org--impound-settings-target=nextId]").text.strip).to eq "BB-1212"
+      end
     end
   end
 
@@ -40,7 +51,7 @@ RSpec.describe Pages::Org::ImpoundSettings::Component, type: :component do
 
     it "links to set locations, and bulk import" do
       expect(component).to have_link "Set impound locations", href: "/o/#{organization.to_param}/manage/locations"
-      expect(component).to have_link "Import impounded bikes", href: "/o/#{organization.to_param}/bulk_imports/new?kind=impounded"
+      expect(component).to have_link "Import impounded vehicles", href: "/o/#{organization.to_param}/bulk_imports/new?kind=impounded"
     end
 
     context "with a default location" do

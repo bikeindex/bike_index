@@ -19,7 +19,7 @@ module UI
           postal_code_field: {pattern: Geocodeable::POSTAL_CODE_REGEX, autocomplete: "postal-code"}
         }.transform_values { it.merge(pattern: it[:pattern].source.delete_prefix("\\A").delete_suffix("\\z")) }.freeze
 
-        PREFIX_CLASS = "tw:flex tw:items-center tw:whitespace-nowrap tw:rounded-l-sm tw:border tw:border-r-0 " \
+        ADDON_CLASS = "tw:flex tw:items-center tw:whitespace-nowrap tw:border " \
           "tw:border-gray-200 tw:bg-gray-100 tw:px-2.5 tw:text-gray-500 " \
           "tw:dark:border-gray-700 tw:dark:bg-gray-800 tw:dark:text-gray-400"
 
@@ -30,21 +30,27 @@ module UI
           raise ArgumentError, "unknown kind #{kind.inspect}, expected one of: #{KINDS.join(", ")}"
         end
 
-        def initialize(form_builder:, attribute:, kind: :text_field, required: false, prefix: nil, html_options: {})
+        def initialize(form_builder:, attribute:, kind: :text_field, required: false, prefix: nil, suffix: nil, html_options: {})
           @form_builder = form_builder
           @attribute = attribute
           @kind = self.class.validate_kind!(kind)
           @prefix = prefix.presence
+          @suffix = suffix.presence
           @html_options = KIND_OPTIONS.fetch(@kind, {}).merge(format_options, html_options).merge(
-            {class: ["twinput", ("tw:rounded-l-none" if @prefix), html_options[:class]].compact.join(" ")},
+            {class: ["twinput", ("tw:rounded-l-none" if @prefix), ("tw:min-w-0 tw:rounded-r-none" if @suffix),
+              html_options[:class]].compact.join(" ")},
             (required ? {required: true} : {})
           )
         end
 
         def call
-          return field unless @prefix
+          return field unless @prefix || @suffix
 
-          tag.div(safe_join([tag.span(@prefix, class: PREFIX_CLASS), field]), class: "tw:flex")
+          tag.div(safe_join([
+            (tag.span(@prefix, class: "#{ADDON_CLASS} tw:rounded-l-sm tw:border-r-0") if @prefix),
+            field,
+            (tag.span(@suffix, class: "#{ADDON_CLASS} tw:rounded-r-sm tw:border-l-0") if @suffix)
+          ].compact), class: "tw:flex")
         end
 
         private

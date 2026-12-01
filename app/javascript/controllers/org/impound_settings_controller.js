@@ -1,18 +1,20 @@
 import { Controller } from '@hotwired/stimulus'
 
 // Connects to data-controller='org--impound-settings'
-// Without JS the form works as before, showing the saved next ID
+// Without JS the form shows the saved next ID
 export default class extends Controller {
   static targets = ['prefix', 'nextId', 'unsaved']
-  static values = { savedPrefix: String, nextIds: Object }
+  static values = { savedPrefix: String, nextIds: Object, override: Number }
 
   connect () {
     this.preview()
   }
 
   preview () {
-    const prefix = this.prefixTarget.value
-    this.nextIdTarget.querySelector('code').textContent = `${prefix}${this.nextIdsValue[prefix] ?? 1}`
+    // The server saves a blank prefix as none
+    const prefix = this.prefixTarget.value.trim() ? this.prefixTarget.value : ''
+    const next = Object.hasOwn(this.nextIdsValue, prefix) ? this.nextIdsValue[prefix] : 1
+    this.nextIdTarget.querySelector('code').textContent = `${prefix}${this.hasOverrideValue ? this.overrideValue : next}`
     this.unsavedTarget.classList.toggle('tw:hidden', prefix === this.savedPrefixValue)
   }
 

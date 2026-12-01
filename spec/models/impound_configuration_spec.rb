@@ -22,11 +22,15 @@ RSpec.describe ImpoundConfiguration, type: :model do
   describe "next_display_id_integers" do
     let(:impound_configuration) { FactoryBot.create(:impound_configuration, display_id_prefix: "c8s") }
     let(:organization) { impound_configuration.organization }
-    it "continues each prefix that's been used, and sets the current prefix's own next" do
-      expect(impound_configuration.next_display_id_integers).to eq({"c8s" => 1})
+    it "continues each prefix that's been used, sharing one sequence for nil and blank" do
+      expect(impound_configuration.next_display_id_integers).to eq({})
       organization.impound_records.create(display_id_prefix: "old-", display_id_integer: 12, bike: FactoryBot.create(:bike))
       organization.impound_records.create(display_id_integer: 4, bike: FactoryBot.create(:bike))
-      expect(impound_configuration.next_display_id_integers).to eq({"old-" => 13, "c8s" => 5})
+      FactoryBot.create(:impound_record, organization:).update_columns(display_id_prefix: nil, display_id_integer: 40)
+      FactoryBot.create(:impound_record, organization:).update_columns(display_id_prefix: "", display_id_integer: 3)
+      expect(impound_configuration.next_display_id_integers).to eq({"old-" => 13, "c8s" => 5, "" => 41})
+      impound_configuration.update(display_id_prefix: nil)
+      expect(impound_configuration.calculated_display_id_next).to eq "41"
     end
   end
 
@@ -40,7 +44,7 @@ RSpec.describe ImpoundConfiguration, type: :model do
       expect(impound_record1.display_id).to eq "12"
       expect(impound_configuration.calculated_display_id_next_integer).to eq 13
       expect(impound_configuration.calculated_display_id_next).to eq "13"
-      expect(impound_configuration.previous_prefixes).to eq([])
+      expect(impound_configuration.next_display_id_integers).to eq({"" => 13})
     end
     context "with display_id_prefix" do
       let(:impound_configuration) { FactoryBot.create(:impound_configuration, display_id_prefix: "c8s") }
@@ -57,7 +61,7 @@ RSpec.describe ImpoundConfiguration, type: :model do
         expect(impound_record2.display_id).to eq "c8s100"
         expect(impound_configuration.calculated_display_id_next_integer).to eq 101
         expect(impound_configuration.calculated_display_id_next).to eq "c8s101"
-        expect(impound_configuration.previous_prefixes).to eq(["c8s"])
+        expect(impound_configuration.next_display_id_integers).to eq({"c8s" => 101})
       end
     end
     context "with display_id_next_integer" do
@@ -74,7 +78,7 @@ RSpec.describe ImpoundConfiguration, type: :model do
         expect(impound_configuration.reload.calculated_display_id_next_integer).to eq 1213
         expect(impound_configuration.calculated_display_id_next).to eq "A1213"
         expect(impound_configuration.display_id_next_integer).to eq nil
-        expect(impound_configuration.previous_prefixes).to eq(["A"])
+        expect(impound_configuration.next_display_id_integers).to eq({"A" => 1213})
       end
     end
   end

@@ -30,28 +30,21 @@ class ImpoundConfiguration < ApplicationRecord
     expiration_period_days.present?
   end
 
-  # May do something different in the future
-  def previous_prefixes
-    organization.impound_records.distinct.pluck(:display_id_prefix).reject(&:blank?)
-  end
-
-  # Keyed by prefix, "" for none; a prefix with no records starts at 1
+  # Keyed by every prefix that's been used, "" for none. A blank prefix's display_id
+  # is the bare integer either way, so nil and "" share a sequence
   def next_display_id_integers
-    nexts = ImpoundRecord.where(organization_id:).where.not(display_id_integer: nil).group(:display_id_prefix)
-      .maximum(:display_id_integer).to_h { |prefix, integer| [prefix.to_s, integer + 1] }
-    nexts.merge(display_id_prefix.to_s => display_id_next_integer || nexts.fetch(display_id_prefix.to_s, 1))
+    ImpoundRecord.where(organization_id:).where.not(display_id_integer: nil)
+      .group("COALESCE(display_id_prefix, '')").maximum(:display_id_integer).transform_values { it + 1 }
   end
 
   def calculated_display_id_next
     "#{display_id_prefix}#{calculated_display_id_next_integer}"
   end
 
+  # TODO: display_id_next_integer input needs to be validated
+  # currently, in ProcessImpoundUpdatesJob it's removed if it's been used
   def calculated_display_id_next_integer
-    # TODO: display_id_next_integer input needs to be validated
-    # currently, in ProcessImpoundUpdatesJob it's removed if it's been used
-    return display_id_next_integer if display_id_next_integer.present?
-
-    last_display_id_integer + 1
+    display_id_next_integer || next_display_id_integers.fetch(display_id_prefix.to_s, 1)
   end
 
   def set_calculated_attributes
@@ -76,12 +69,5 @@ class ImpoundConfiguration < ApplicationRecord
     return ImpoundRecord.none unless expiration?
 
     impound_records.active.where("impound_records.created_at < ?", expired_before)
-  end
-
-  private
-
-  def last_display_id_integer
-    ImpoundRecord.where(organization_id: organization_id, display_id_prefix: display_id_prefix)
-      .where.not(display_id_integer: nil).maximum(:display_id_integer) || 0
   end
 end
