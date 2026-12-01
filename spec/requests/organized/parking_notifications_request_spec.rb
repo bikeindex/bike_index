@@ -519,6 +519,17 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
       bike.reload
       expect(bike.status).to eq "status_with_owner"
     end
+    context "law enforcement organization" do
+      let(:current_organization) { FactoryBot.create(:organization_with_organization_features, kind: :law_enforcement, enabled_feature_slugs:) }
+      it "records the event" do
+        Sidekiq::Job.clear_all
+        post base_url, params: {organization_id: current_organization.to_param, kind: "mark_retrieved", ids: parking_notification_initial.id}
+        expect(parking_notification_initial.reload.retrieved_by).to eq current_user
+        expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
+        expect(UserEvent.last).to have_attributes(kind: "parking_notification", user_id: current_user.id,
+          organization_id: current_organization.id, bike_id: bike.id)
+      end
+    end
     context "mark_retrieved" do
       it "marks the parking_notification retrieved" do
         bike.reload

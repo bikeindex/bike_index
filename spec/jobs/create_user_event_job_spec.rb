@@ -11,4 +11,21 @@ RSpec.describe CreateUserEventJob, type: :job do
     expect(UserEvent.last).to have_attributes(kind: "hot_sheet_view", user_id: user.id, organization_id: 12, bike_id: nil)
     expect(UserEvent.last.created_at).to be_within(1).of time
   end
+
+  context "registration_view" do
+    let(:bike_id) { 42 }
+    let!(:user_event) { FactoryBot.create(:user_event, kind: "registration_view", user:, bike_id:, created_at: time - 59.minutes) }
+
+    it "skips a view of the same bike within the period" do
+      expect {
+        described_class.new.perform("registration_view", user.id, 12, bike_id, time.to_i)
+        described_class.new.perform("registration_view", user.id, 12, 43, time.to_i)
+        described_class.new.perform("sticker_scan", user.id, 12, bike_id, time.to_i)
+      }.to change(UserEvent, :count).by 2
+      user_event.update(created_at: time - 61.minutes)
+      expect {
+        described_class.new.perform("registration_view", user.id, 12, bike_id, time.to_i)
+      }.to change(UserEvent, :count).by 1
+    end
+  end
 end

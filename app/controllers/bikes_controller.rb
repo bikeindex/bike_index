@@ -28,6 +28,8 @@ class BikesController < Bikes::BaseController
 
     if params[:scanned_id].present?
       @bike_sticker = BikeSticker.lookup_with_fallback(params[:scanned_id], organization_id: params[:organization_id], user: current_user)
+    else
+      record_user_event(:registration_view, organization: passive_organization, bike_id: @bike.id)
     end
     @show_for_sale = show_for_sale?(@bike)
     find_token
@@ -64,6 +66,7 @@ class BikesController < Bikes::BaseController
 
   def scanned
     @bike_sticker = BikeSticker.lookup_with_fallback(scanned_id, organization_id: params[:organization_id], user: current_user)
+    record_user_event(:sticker_scan, organization: passive_organization, bike_id: @bike_sticker.bike_id) if @bike_sticker.present?
     if @bike_sticker.blank?
       flash[:error] = translation(:unable_to_find_sticker, scanned_id: params[:scanned_id])
       redirect_to user_root_url

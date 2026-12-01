@@ -516,6 +516,21 @@ RSpec.describe BikesController, type: :request do
       end
     end
 
+    context "law enforcement scanner" do
+      let(:organization) { FactoryBot.create(:organization, kind: :law_enforcement) }
+      let(:current_user) { FactoryBot.create(:organization_user, organization:) }
+      let(:bike) { FactoryBot.create(:bike) }
+      let!(:bike_sticker) { FactoryBot.create(:bike_sticker, code: "XD934292", organization:, bike:) }
+      it "records the scan" do
+        Sidekiq::Job.clear_all
+        get "/bikes/scanned/XD934292"
+        expect(response).to redirect_to registration_path(bike, scanned_id: "XD934292")
+        expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
+        expect(UserEvent.last).to have_attributes(kind: "sticker_scan", user_id: current_user.id,
+          organization_id: organization.id, bike_id: bike.id)
+      end
+    end
+
     context "sticker with no bike" do
       let(:current_user) { FactoryBot.create(:user_confirmed) }
       let!(:bike_sticker_unclaimed) { FactoryBot.create(:bike_sticker, organization:, code: "D0900") }

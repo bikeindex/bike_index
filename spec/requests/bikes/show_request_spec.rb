@@ -945,6 +945,19 @@ RSpec.describe "BikesController#show", type: :request do
     end
   end
 
+  context "law enforcement viewer" do
+    let(:organization) { FactoryBot.create(:organization, kind: :law_enforcement) }
+    let(:current_user) { FactoryBot.create(:organization_user, organization:) }
+    it "records the view" do
+      Sidekiq::Job.clear_all
+      get "#{base_url}/#{bike.id}"
+      expect(response).to render_template(:show)
+      expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
+      expect(UserEvent.last).to have_attributes(kind: "registration_view", user_id: current_user.id,
+        organization_id: organization.id, bike_id: bike.id)
+    end
+  end
+
   context "bike_id too large for the column" do
     it "responds with not found" do
       get "#{base_url}/57549641769762268311552"

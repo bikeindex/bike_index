@@ -153,6 +153,7 @@ module Organized
 
           impound_record.impound_record_updates.create(permitted_parameters)
         }
+        successful.each { record_user_event(:impound_update, organization: current_organization, bike_id: it.bike_id) }
         flash[:success] = "Updated #{successful.count} impound record"
       end
       redirect_back(fallback_location: organization_impound_records_path(organization_id: current_organization.to_param))

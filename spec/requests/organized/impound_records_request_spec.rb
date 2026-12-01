@@ -559,6 +559,20 @@ RSpec.describe Organized::ImpoundRecordsController, type: :request do
           expect(ImpoundRecordUpdate.pluck(:user_id, :notes)).to eq([user_note, user_note])
         end
       end
+      context "law enforcement organization" do
+        let(:current_organization) { FactoryBot.create(:organization_with_organization_features, kind: :law_enforcement, enabled_feature_slugs:) }
+        it "records an event per record" do
+          Sidekiq::Testing.fake!
+          Sidekiq::Job.clear_all
+          patch "#{base_url}/multi_update", params: {
+            ids: "#{impound_record.id}, #{impound_record2.id}",
+            impound_record_update: {kind: "retrieved_by_owner", notes: "some note here"}
+          }
+          expect(flash[:success]).to be_present
+          expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 2
+          expect(UserEvent.pluck(:kind, :bike_id)).to match_array([["impound_update", bike.id], ["impound_update", bike2.id]])
+        end
+      end
       context "no records updated" do
         it "flash error" do
           expect {

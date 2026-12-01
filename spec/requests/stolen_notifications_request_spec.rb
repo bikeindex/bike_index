@@ -49,13 +49,24 @@ RSpec.describe StolenNotificationsController, type: :request do
       end
       context "law enforcement organization" do
         let(:organization) { FactoryBot.create(:organization, kind: :law_enforcement) }
+        let(:current_user) { FactoryBot.create(:organization_user, organization:) }
         it "records the event" do
           Sidekiq::Job.clear_all
-          post(base_url, params: {organization_id: organization.id, stolen_notification: stolen_notification_attributes})
+          post(base_url, params: {stolen_notification: stolen_notification_attributes})
           expect(flash[:success]).to be_present
           expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
           expect(UserEvent.last).to have_attributes(kind: "stolen_notification", user_id: current_user.id,
             organization_id: organization.id, bike_id: bike.id)
+        end
+
+        context "user isn't a member" do
+          let(:current_user) { FactoryBot.create(:user_confirmed) }
+          it "doesn't record" do
+            Sidekiq::Job.clear_all
+            post(base_url, params: {organization_id: organization.id, stolen_notification: stolen_notification_attributes})
+            expect(flash[:success]).to be_present
+            expect(CreateUserEventJob.jobs.count).to eq 0
+          end
         end
       end
       context "unstolen notification direct" do

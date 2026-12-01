@@ -100,6 +100,7 @@ module Organized
           flash[:error] = @b_param.bike_errors.to_sentence
           iframe_redirect_params[:b_param_id_token] = @b_param.id_token
         elsif @bike.parking_notifications.any? # Bike created successfully
+          record_user_event(:parking_notification, organization: current_organization, bike_id: @bike.id)
           flash[:success] = "Parking notification created for #{@bike.type}"
         else # Bike created successfully
           flash[:success] = "#{@bike.type_titleize} Created"

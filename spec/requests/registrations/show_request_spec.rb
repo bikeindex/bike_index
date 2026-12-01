@@ -436,17 +436,17 @@ RSpec.describe "RegistrationsController#show", type: :request do
     let(:current_user) { FactoryBot.create(:organization_user, organization:) }
     let(:bike) { FactoryBot.create(:bike, :with_ownership_claimed) }
     let(:bike_sticker) { FactoryBot.create(:bike_sticker_claimed, bike:, user: bike.reload.user) }
-    it "records the view, and the sticker scan" do
+    it "records the view once, and leaves a scan to bikes#scanned" do
       Sidekiq::Job.clear_all
+      get "#{base_url}/#{bike.id}"
+      expect(response.status).to eq(200)
       get "#{base_url}/#{bike.id}"
       expect(response.status).to eq(200)
       get "#{base_url}/#{bike.id}", params: {scanned_id: bike_sticker.code}
       expect(response.status).to eq(200)
-      expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 2
-      expect(UserEvent.order(:id).pluck(:kind, :user_id, :organization_id, :bike_id)).to eq([
-        ["registration_view", current_user.id, organization.id, bike.id],
-        ["sticker_scan", current_user.id, organization.id, bike.id]
-      ])
+      expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
+      expect(UserEvent.last).to have_attributes(kind: "registration_view", user_id: current_user.id,
+        organization_id: organization.id, bike_id: bike.id)
     end
 
     context "not a law enforcement organization" do
