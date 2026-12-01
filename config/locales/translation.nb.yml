@@ -4449,10 +4449,6 @@ nb:
           av klistremerket? Dette vil fjerne historikken over tildelingen av disse
           klistremerkene. Dette kan ikke angres.
         stickers_initially_assigned: Klistremerker opprinnelig tildelt, men
-    manage_impoundings:
-      edit:
-        impound_settings_html: Administrer <em>%{org_name}</em> lagringsinnstillinger
-        save: Lagre
     manages:
       location_fields:
         address: Adresse
@@ -5847,6 +5843,41 @@ nb:
             registration: Registrering
             source: Kilde
             unfinished: Uferdig
+        impound_settings:
+          bulk_import: Masseimport
+          days: dager
+          default_vehicle_location_html: Kjøretøy beslaglegges med lokasjoner. Standardlokasjonen
+            er %{name}.
+          expiration: Utløp
+          expiration_vehicles_helper_html: Hvis organisasjonen din automatisk fjerner
+            eller auksjonerer bort kjøretøy etter en viss tidsperiode, angi perioden
+            her. <em>La stå tomt for aldri å utløpe.</em>
+          id_prefix: ID-prefiks
+          id_prefix_numbering_html: Bruk dette for å få ID-er i Bike Index til å samsvare
+            med et eksternt system, eller rotere hvert år. Et nytt prefiks starter
+            på %{example}; et tidligere prefiks fortsetter der det slapp.
+          import_impounded_vehicles: Import av beslaglagte kjøretøy
+          impound_email: Beslaglegg e-post
+          impound_email_helper_html: E-postadressen varsler om beslag (og krav, hvis
+            aktivert) sendes fra. <em>Hvis tom, brukes standard organisasjons-e-postadresse.</em>
+          impound_location: Beslagsplassering
+          impound_settings_html: "<em>%{org_name}</em> beslagsinnstillinger"
+          next_id: ID for neste beslagspost
+          no_prefix: ingen prefiks
+          previous_prefixes: 'Tidligere prefikser:'
+          public_page: Offentlig tilgjengelig side for beslag
+          public_page_vehicles_helper_html: Hvis avkrysset, vil %{link} være tilgjengelig
+            for alle. <em>Serienumre vises aldri for beslaglagte kjøretøy, så de kan
+            brukes til å bekrefte eierskap.</em>
+          public_search: Offentlig søk
+          save: Lagre
+          set_locations: Angi beslagssteder
+          subtitle: Hvordan beslaglagte kjøretøy blir funnet, nummerert, kontaktet
+            og utløpt.
+          unsaved: Ulagret
+          update_locations: Oppdater steder
+          upload_csv_of_vehicles: Last opp CSV-fil med beslaglagte kjøretøy
+          use_this_prefix: Bruk dette prefikset
       registrations:
         show:
           bike_details:
@@ -6042,6 +6073,8 @@ nb:
           photos:
             add_photo: Legg til bilde
             bike_photo: "%{bike_type} bilde"
+            next_photo: Neste bilde
+            previous_photo: Forrige bilde
           primary_colors:
             primary_color:
               one: Primærfarge

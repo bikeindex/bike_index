@@ -6,9 +6,10 @@ import { collapse } from 'utils/collapse_utils'
 // the clicked [data-registrations--show--photos-target=thumbnail], points the
 // enclosing link at the selected photo's original, and marks the selected
 // thumbnail aria-current. The stock photo, the last thumbnail, shows its badge over the large photo.
+// The arrow buttons and keys step through the thumbnails, without wrapping.
 // A broken main image drops its enclosing link so it isn't clickable.
 export default class extends Controller {
-  static targets = ['main', 'link', 'thumbnail', 'stockBadge']
+  static targets = ['main', 'link', 'thumbnail', 'stockBadge', 'previousButton', 'nextButton']
 
   connect () {
     // The error event may have fired before this controller connected
@@ -18,7 +19,27 @@ export default class extends Controller {
   }
 
   select (event) {
-    const thumbnail = event.currentTarget
+    this.show(event.currentTarget)
+  }
+
+  previous (event) {
+    this.step(event, -1)
+  }
+
+  next (event) {
+    this.step(event, 1)
+  }
+
+  // An arrow key typed into a field moves its cursor, not the gallery
+  step (event, offset) {
+    if (event.target.closest('input, textarea, select, [contenteditable]')) return
+
+    const current = this.thumbnailTargets.findIndex((el) => el.getAttribute('aria-current') === 'true')
+    const thumbnail = this.thumbnailTargets[current + offset]
+    if (thumbnail) this.show(thumbnail)
+  }
+
+  show (thumbnail) {
     this.mainTarget.src = thumbnail.dataset.largeUrl
     this.mainTarget.alt = thumbnail.dataset.photoAlt
     if (this.hasLinkTarget) {
@@ -27,6 +48,11 @@ export default class extends Controller {
     }
     this.thumbnailTargets.forEach((el) => el.setAttribute('aria-current', el === thumbnail))
     if (this.hasStockBadgeTarget) collapse(thumbnail.dataset.stock === 'true' ? 'show' : 'hide', this.stockBadgeTarget, 0)
+
+    const index = this.thumbnailTargets.indexOf(thumbnail)
+    // Not collapse(): it reads the unhovered buttons' opacity-0 as already hidden
+    this.previousButtonTarget.classList.toggle('tw:hidden!', index === 0)
+    this.nextButtonTarget.classList.toggle('tw:hidden!', index === this.thumbnailTargets.length - 1)
   }
 
   // A broken main image drops its enclosing link: without an href an <a> isn't a

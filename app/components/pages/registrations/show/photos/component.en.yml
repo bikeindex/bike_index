@@ -7,3 +7,5 @@ en:
           photos:
             add_photo: Add photo
             bike_photo: "%{bike_type} photo"
+            next_photo: Next photo
+            previous_photo: Previous photo

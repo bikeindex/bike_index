@@ -4147,10 +4147,6 @@ nl:
           met een eigenaars-e-mailadres van %{email}.
         send_self_registration_email_to_html: Stuur een e-mail voor aanmeldingen naar
           %{email}
-    manage_impoundings:
-      edit:
-        impound_settings_html: Beheer <em>%{org_name}</em> inbeslagname-instellingen
-        save: Opslaan
     impound_records:
       index:
         impound_records: Inbeslagnamegegevens
@@ -6033,6 +6029,45 @@ nl:
             registration: Registratie
             source: Bron
             unfinished: Onvoltooid
+        impound_settings:
+          bulk_import: Bulk import
+          days: dagen
+          default_vehicle_location_html: Voertuigen worden in beslag genomen met een
+            locatie. De standaardlocatie is %{name}.
+          expiration: Vervaldatum
+          expiration_vehicles_helper_html: Als uw organisatie voertuigen na een bepaalde
+            periode automatisch verwijdert of veilt, kunt u hier de periode invoeren.
+            <em>Laat dit veld leeg als de periode nooit verloopt.</em>
+          id_prefix: ID-voorvoegsel
+          id_prefix_numbering_html: Gebruik dit om ID's in Bike Index te laten overeenkomen
+            met een extern systeem, of om ze jaarlijks te laten rouleren. Een nieuw
+            voorvoegsel begint bij %{example}; een vorig voorvoegsel loopt door waar
+            het geëindigd was.
+          import_impounded_vehicles: Inbeslaggenomen voertuigen importeren
+          impound_email: Inbeslagname e-mail
+          impound_email_helper_html: E-mailadressen voor meldingen over inbeslagname
+            (en claims, indien ingeschakeld) worden vanaf dit adres verzonden. <em>Indien
+            dit adres leeg is, wordt het standaard e-mailadres van de organisatie
+            gebruikt.</em>
+          impound_location: inbeslagname locatie
+          impound_settings_html: "<em>%{org_name}</em> instellingen voor inbeslagname"
+          next_id: Volgend inbeslagname-ID
+          no_prefix: geen voorvoegsel
+          previous_prefixes: 'Vorige voorvoegsels:'
+          public_page: Openbaar toegankelijke pagina voor inbeslagname
+          public_page_vehicles_helper_html: Indien aangevinkt, is %{link} voor iedereen
+            toegankelijk. <em>Serienummers worden nooit weergegeven voor in beslag
+            genomen voertuigen, zodat ze gebruikt kunnen worden voor verificatie van
+            het eigendom.</em>
+          public_search: Openbaar zoeken
+          save: Opslaan
+          set_locations: Stel inbeslagnamelocaties in
+          subtitle: Hoe in beslag genomen voertuigen worden gevonden, genummerd, gecontacteerd
+            en hoe de geldigheidsduur ervan verloopt.
+          unsaved: Niet opgeslagen
+          update_locations: Locaties bijwerken
+          upload_csv_of_vehicles: Upload een CSV-bestand met in beslag genomen voertuigen.
+          use_this_prefix: Gebruik dit voorvoegsel
       registrations:
         show:
           bike_details:
@@ -6231,6 +6266,8 @@ nl:
           photos:
             add_photo: Foto toevoegen
             bike_photo: "%{bike_type} foto"
+            next_photo: Volgende foto
+            previous_photo: Vorige foto
           primary_colors:
             primary_color:
               one: Primaire kleur

@@ -4666,10 +4666,6 @@ it:
           degli adesivi? Questa operazione rimuoverà la cronologia relativa all'assegnazione
           di questi adesivi. Tale operazione non può essere annullata.
         stickers_initially_assigned: Adesivi inizialmente assegnati, ma
-    manage_impoundings:
-      edit:
-        impound_settings_html: Gestisci le impostazioni di sequestro <em>%{org_name}</em>
-        save: Salva
     manages:
       location_fields:
         address: Indirizzo
@@ -6120,6 +6116,45 @@ it:
             registration: Registrazione
             source: Fonte
             unfinished: Incompiuto
+        impound_settings:
+          bulk_import: Importazione massiva
+          days: giorni
+          default_vehicle_location_html: I veicoli vengono sequestrati e localizzati.
+            La posizione predefinita è %{name}.
+          expiration: Scadenza
+          expiration_vehicles_helper_html: Se la tua organizzazione rimuove o mette
+            all'asta automaticamente i veicoli dopo un certo periodo di tempo, inserisci
+            qui tale periodo. <em>Lascia vuoto per indicare che il periodo non scade
+            mai.</em>
+          id_prefix: Prefisso ID
+          id_prefix_numbering_html: Utilizza questa opzione per far sì che gli ID
+            in Bike Index corrispondano a un sistema esterno o per ruotarli ogni anno.
+            Un nuovo prefisso inizia da %{example}; quello precedente continua da
+            dove si era interrotto.
+          import_impounded_vehicles: Importazione di veicoli sequestrati
+          impound_email: Sequestro email
+          impound_email_helper_html: L'indirizzo email da cui verranno inviate le
+            notifiche di sequestro (e le richieste di rimborso, se abilitate) verrà
+            utilizzato. <em>Se vuoto, verrà utilizzato l'indirizzo email predefinito
+            dell'organizzazione.</em>
+          impound_location: Ubicazione del deposito
+          impound_settings_html: "<em>%{org_name}</em> impostazioni di sequestro"
+          next_id: ID del record di sequestro successivo
+          no_prefix: nessun prefisso
+          previous_prefixes: 'Prefissi precedenti:'
+          public_page: Pagina pubblica relativa ai veicoli sequestrati
+          public_page_vehicles_helper_html: Se selezionata, %{link} sarà accessibile
+            a tutti. <em>I numeri di serie non vengono mai visualizzati per i veicoli
+            sequestrati, quindi possono essere utilizzati per la verifica della proprietà.</em>
+          public_search: Ricerca pubblica
+          save: Salva
+          set_locations: Stabilire le posizioni dei depositi
+          subtitle: Come vengono individuati, numerati, contattati e sequestrati i
+            veicoli.
+          unsaved: Non salvato
+          update_locations: Aggiorna le posizioni
+          upload_csv_of_vehicles: Carica un file CSV con l'elenco dei veicoli sequestrati.
+          use_this_prefix: Utilizzare questo prefisso
       registrations:
         show:
           bike_details:
@@ -6319,6 +6354,8 @@ it:
           photos:
             add_photo: Aggiungi foto
             bike_photo: foto %{bike_type}
+            next_photo: Foto successiva
+            previous_photo: Foto precedente
           primary_colors:
             primary_color:
               one: Colore primario
