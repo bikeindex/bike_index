@@ -132,9 +132,13 @@ RSpec.describe Organized::ManagesController, type: :request do
         Country.united_states # Read replica
         get "#{base_url}/locations"
         expect(response.status).to eq(200)
-        expect(response).to render_template :locations
+        expect(response.media_type).to eq "text/html"
         expect(assigns(:current_organization)).to eq current_organization
         expect(assigns(:page_id)).to eq "organized_manage_locations"
+        # Without a location, it renders a blank one
+        body = Capybara.string(response.body)
+        expect(body).to have_css("input[name='organization[locations_attributes][0][name]'][value='#{current_organization.name}']")
+        expect(body).to have_css("input[name='organization[locations_attributes][0][address_record_attributes][city]'][required]")
       end
     end
 
