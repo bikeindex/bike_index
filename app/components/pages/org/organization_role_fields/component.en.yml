@@ -4,12 +4,12 @@ en:
     pages:
       org:
         organization_role_fields:
+          admin: Admin
           admin_access: Full organization access
-          admin_of_organization: Admin of organization
+          member: Member
           member_access: Organization access, but can not edit organization settings
             or invite new users
           member_no_bikes: Member without bike edit
           member_no_bikes_access: Same access as Member, but can not edit organization
             bikes
-          member_of_organization: Member of organization
           role_type: Role type

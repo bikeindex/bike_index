@@ -13,8 +13,8 @@ module Pages
 
         def roles
           [
-            {value: "admin", label: translation(".admin_of_organization"), description: translation(".admin_access")},
-            {value: "member", label: translation(".member_of_organization"), description: translation(".member_access")},
+            {value: "admin", label: translation(".admin"), description: translation(".admin_access")},
+            {value: "member", label: translation(".member"), description: translation(".member_access")},
             {value: "member_no_bike_edit", label: translation(".member_no_bikes"), description: translation(".member_no_bikes_access")}
           ]
         end

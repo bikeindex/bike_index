@@ -13,7 +13,7 @@ RSpec.describe "Organized sign up", :js, type: :system do
     visit "/o/#{organization.to_param}/users/new"
 
     fill_in "Email you're inviting", with: invited_email
-    choose "Member of organization"
+    choose "Member", exact: true, allow_label_click: true
 
     expect { click_button "Send invitation" }
       .to change(UserJobs::ProcessOrganizationRoleJob.jobs, :count).by(1)
