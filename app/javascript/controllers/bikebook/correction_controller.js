@@ -5,10 +5,8 @@ import { storage } from 'utils/storage'
 const KEY = 'bikebook_correction_dismissed'
 
 // Connects to data-controller='bikebook--correction'
-// The floating button until it's dismissed, which leaves the link at the bottom of the page. Signing in and sending
-// both take the page as it is then, which bikebook--page keeps in the URL
 export default class extends Controller {
-  static targets = ['floating', 'link', 'pageUrl']
+  static targets = ['floating', 'link']
   static values = { modalParam: String }
 
   connect () {
@@ -21,19 +19,12 @@ export default class extends Controller {
     this.linkTarget.focus()
   }
 
+  // The page as it is at the click, which bikebook--page keeps in the URL. Appended rather than set through
+  // URLSearchParams, which would re-encode the slashes in its vehicle_models
   signIn (event) {
+    const { pathname, search } = window.location
     const href = new URL(event.currentTarget.href)
-    href.searchParams.set('return_to', this.#pageUrl(true))
+    href.searchParams.set('return_to', `${pathname}${search}${search ? '&' : '?'}${this.modalParamValue}=1`)
     event.currentTarget.href = href
-  }
-
-  submit () {
-    this.pageUrlTarget.value = this.#pageUrl(false)
-  }
-
-  #pageUrl (modalOpen) {
-    const url = new URL(window.location.href)
-    modalOpen ? url.searchParams.set(this.modalParamValue, '1') : url.searchParams.delete(this.modalParamValue)
-    return modalOpen ? url.pathname + url.search : url.href
   }
 }

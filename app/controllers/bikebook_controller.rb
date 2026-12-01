@@ -38,15 +38,14 @@ class BikebookController < ApplicationController
       status: record ? :ok : :service_unavailable
   end
 
-  # The page it was sent from goes in the report, with the vehicles picked on it named, as they're what's being corrected
   def correction
-    correction = params.require(:correction).permit(:body, :page_url)
-    page_url = url_from(correction[:page_url]) || url_from(request.referer)
+    body = params.dig(:correction, :body)
+    page_url = url_from(request.referer)
     vehicles = page_vehicles(page_url)
     bug_report = BugReport.new(email: current_user.email, from_name: current_user.name, tags: ["bikebook_correction"],
-      subject: ["Bike Book correction", vehicles.map(&:first).join(", ").presence].compact.join(": "), received_at: Time.current,
-      body: [correction[:body], vehicles.map { "#{it.first} (#{it.last})" }.join("\n").presence, page_url].compact_blank.join("\n\n"))
-    if correction[:body].present? && bug_report.save
+      subject: ["Bike Book correction", vehicles.map(&:first).join(", ")].compact_blank.join(": "), received_at: Time.current,
+      body: [body, vehicles.map { "#{it.first} (#{it.last})" }.join("\n"), page_url].compact_blank.join("\n\n"))
+    if body.present? && bug_report.save
       flash[:success] = translation(:thanks_for_the_correction)
     else
       flash[:error] = translation(:correction_failed)
@@ -73,18 +72,13 @@ class BikebookController < ApplicationController
 
   private
 
-  # [title, id] of each model picked on the page, titled by its id while the catalog doesn't answer
+  # [title, id] of each model picked on the page, in the order picked
   def page_vehicles(page_url)
     vehicle_models = Rack::Utils.parse_query(URI(page_url.to_s).query)["vehicle_models"]
-    ids = Integrations::Bikebook::Catalog.vehicle_entries(vehicle_models).map { Integrations::Bikebook::Catalog.vehicle_id(it) }
-      .grep(Integrations::Bikebook::Catalog::MODEL_ID).uniq
-    ids.map { [vehicle_title(it) || it, it] }
-  end
-
-  def vehicle_title(id)
-    Integrations::Bikebook::Catalog.vehicle(id)&.dig(:title)
-  rescue Integrations::Bikebook::Catalog::Unreachable
-    nil
+    ids = Integrations::Bikebook::Catalog.vehicle_entries(vehicle_models)
+      .map { Integrations::Bikebook::Catalog.base_id(Integrations::Bikebook::Catalog.vehicle_id(it)) }
+    BikebookModel.includes(:manufacturer).where(catalog_id: ids.grep(Integrations::Bikebook::Catalog::MODEL_ID))
+      .index_by(&:catalog_id).values_at(*ids.uniq).compact.map { ["#{it.manufacturer.short_name} #{it.name}", it.catalog_id] }
   end
 
   # A model picked alone is its own page, canonically without the search's other params

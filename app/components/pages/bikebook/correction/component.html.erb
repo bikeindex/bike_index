@@ -31,10 +31,7 @@
             <%= translation(".description") %>
           </p>
 
-          <%= form_with scope: :correction, url: bikebook_corrections_path, id: FORM_ID, authenticity_token: false,
-            data: {action: "bikebook--correction#submit"} do |f| %>
-            <%= f.hidden_field :page_url, data: {"bikebook--correction-target": "pageUrl"} %>
-
+          <%= form_with scope: :correction, url: bikebook_corrections_path, id: FORM_ID, authenticity_token: false do |f| %>
             <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :body, kind: :text_area, required: true,
               label_text: translation(".whats_wrong"), html_options: {rows: 5})) %>
 

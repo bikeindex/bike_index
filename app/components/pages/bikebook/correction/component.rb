@@ -14,8 +14,7 @@ module Pages
 
         private
 
-        # Signing in first, back to the page with the form open, which bikebook--correction points at the page as it
-        # is when clicked
+        # Signed out: sign in, then back with the form open; bikebook--correction swaps in the current page on click
         def trigger(text, color:, data: {}, **options)
           return render(UI::Button::Component.new(text:, color:, commandfor: MODAL_ID, command: "show-modal", data:, **options)) if @user
 

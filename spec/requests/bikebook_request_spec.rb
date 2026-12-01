@@ -226,11 +226,11 @@ RSpec.describe BikebookController, type: :request do
   end
 
   describe "correction" do
-    let(:page_url) { "http://www.example.com/bikebook?vehicle_models=m/segway/2025/gt3-pro,m/segway/2025/gt3-pro{size:M}" }
-    let(:correction) { {body: "The GT3 Pro's top speed is 50 mph", page_url:} }
+    let(:page_url) { "http://www.example.com/bikebook?vehicle_models=m/segway/2025/gt3-pro,m/segway/2025/gt3-pro%7Bsize:M%7D" }
+    let(:correction) { {body: "The GT3 Pro's top speed is 50 mph"} }
 
     def post_correction
-      post "/bikebook/corrections", params: {correction:}
+      post "/bikebook/corrections", params: {correction:}, headers: {"HTTP_REFERER" => page_url}
     end
 
     context "signed out" do
@@ -248,7 +248,7 @@ RSpec.describe BikebookController, type: :request do
 
     context "signed in" do
       include_context :request_spec_logged_in_as_user
-      before { stub_bikebook_catalog }
+      before { sync_bikebook_models }
 
       it "files it as the user's, naming the vehicles picked on the page, and goes back there" do
         get "/bikebook"
@@ -262,18 +262,18 @@ RSpec.describe BikebookController, type: :request do
           body: "The GT3 Pro's top speed is 50 mph\n\nSegway GT3 Pro (m/segway/2025/gt3-pro)\n\n#{page_url}")
       end
 
-      context "while the catalog doesn't answer" do
-        before { stub_bikebook_catalog(status: 503) }
+      context "with a model the catalog doesn't have" do
+        let(:page_url) { "http://www.example.com/bikebook?vehicle_models=m/segway/2025/not-a-model,m/segway/2025/gt3-pro" }
 
-        it "names the vehicles by their ids" do
+        it "names only the ones it has" do
           post_correction
 
-          expect(BugReport.last.subject).to eq "Bike Book correction: m/segway/2025/gt3-pro"
+          expect(BugReport.last.subject).to eq "Bike Book correction: Segway GT3 Pro"
         end
       end
 
       context "without a body" do
-        let(:correction) { {body: " ", page_url:} }
+        let(:correction) { {body: " "} }
 
         it "saves nothing, and says so" do
           expect { post_correction }.not_to change(BugReport, :count)
