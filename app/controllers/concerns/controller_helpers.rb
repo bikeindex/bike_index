@@ -365,6 +365,13 @@ module ControllerHelpers
 
   private
 
+  # A job, since show actions run in the reading role
+  def record_user_event(kind, organization:, bike_id: nil)
+    return unless current_user&.member_of?(organization)
+
+    CreateUserEventJob.perform_async(kind.to_s, current_user.id, organization.id, bike_id, Time.current.to_f)
+  end
+
   # For a bike the user can't see: a registration merged into its shop's POS registration sends its links to the
   # same page of that one, if they can see it
   def redirect_merged_bike_or_not_found(bike)
