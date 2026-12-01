@@ -459,12 +459,7 @@ RSpec.describe "RegistrationsController#show", type: :request do
 
     context "superuser" do
       let(:current_user) { FactoryBot.create(:superuser) }
-      it "records only for an organization they're a member of" do
-        get "#{base_url}/#{bike.id}", params: {view_as: organization.to_param}
-        expect(response.status).to eq(200)
-        expect(CreateUserEventJob.jobs.count).to eq 0
-
-        FactoryBot.create(:organization_role_claimed, user: current_user, organization:)
+      it "records for any organization" do
         get "#{base_url}/#{bike.id}", params: {view_as: organization.to_param}
         expect(response.status).to eq(200)
         expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1

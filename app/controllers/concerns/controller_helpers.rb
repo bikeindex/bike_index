@@ -367,8 +367,7 @@ module ControllerHelpers
 
   # A job, since show actions run in the reading role
   def record_user_event(kind, organization:, bike_id: nil)
-    # A superuser counts as a member of every organization, and would credit any they preview
-    return unless current_user&.member_of?(organization, no_superuser_override: true)
+    return unless current_user&.member_of?(organization)
 
     CreateUserEventJob.perform_async(kind.to_s, current_user.id, organization.id, bike_id, Time.current.to_f)
   end
