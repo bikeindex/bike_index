@@ -3,7 +3,7 @@
 module Pages
   module Org
     module OrganizationRoleFields
-      # The role radios, on Pages::Org::InviteUser and Pages::Org::EditUser
+      # The role radios, on the invite and edit member pages
       class Component < ApplicationComponent
         def initialize(form_builder:)
           @form_builder = form_builder
