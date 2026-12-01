@@ -1,11 +1,9 @@
-<%
-  kind_labels = {"organization_import" => t(".bikes_with_their_owner"), "impounded" => t(".impounded_bikes"),
+<% kind_labels = {"organization_import" => t(".bikes_with_their_owner"), "impounded" => t(".impounded_bikes"),
                  "stolen" => t(".stolen_bikes"), "ascend" => t(".ascend_bikes")}
   stolen = @active_kind == "stolen"
   # Duplicates are on by default where skipping one would lose its stolen/impounded data
   allow_duplicate_default = (true unless @active_kind == "organization_import")
-  example_csv_url = "https://raw.githubusercontent.com/bikeindex/bike_index/main/public"
-%>
+  example_csv_url = "https://raw.githubusercontent.com/bikeindex/bike_index/main/public" %>
 
 <%= render UI::Header::Component.new(text: t(".register_bikes_from_a_csv"), html_class: "uncap") %>
 
