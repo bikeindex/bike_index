@@ -370,7 +370,7 @@ module ControllerHelpers
     return if current_user.blank? || current_user.superuser? || !organization&.law_enforcement? ||
       !current_user.member_of?(organization)
 
-    CreateUserEventJob.perform_async(kind.to_s, current_user.id, organization.id, bike_id, Time.current.to_i)
+    CreateUserEventJob.perform_async(kind.to_s, current_user.id, organization.id, bike_id, Time.current.to_f)
   end
 
   # For a bike the user can't see: a registration merged into its shop's POS registration sends its links to the
