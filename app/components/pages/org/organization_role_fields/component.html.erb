@@ -1,11 +1,5 @@
 <%= render UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :role, label_text: translation(".role_type"),
-    optional_badge: false, horizontal: true) do |group| %>
-  <% group.with_helper_text do %>
-    <% roles.each do |role| %>
-      <span class="tw:block"><strong><%= role[:label] %>:</strong> <%= role[:description] %></span>
-    <% end %>
-  <% end %>
-
+    optional_badge: false, horizontal: true) do %>
   <%= render UI::Forms::RadioButtonGroup::Component.new(name: "#{@form_builder.object_name}[role]", kind: :toggle,
-      selected: @form_builder.object.role, entries: roles, html_options: {"aria-describedby": group.helper_text_id}) %>
+      selected: @form_builder.object.role, entries: roles) %>
 <% end %>

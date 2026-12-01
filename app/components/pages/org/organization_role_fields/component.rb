@@ -13,10 +13,15 @@ module Pages
 
         def roles
           [
-            {value: "admin", label: translation(".admin"), description: translation(".admin_access")},
-            {value: "member", label: translation(".member"), description: translation(".member_access")},
-            {value: "member_no_bike_edit", label: translation(".member_no_bikes"), description: translation(".member_no_bikes_access")}
+            {value: "admin", label: role_label(translation(".admin"), translation(".admin_access"))},
+            {value: "member", label: role_label(translation(".member"), translation(".member_access"))},
+            {value: "member_no_bike_edit", label: role_label(translation(".member_no_bikes"), translation(".member_no_bikes_access"))}
           ]
+        end
+
+        def role_label(name, description)
+          safe_join([tag.span(name, class: "tw:block"),
+            tag.span(description, class: "tw:block tw:font-normal tw:whitespace-normal")]).to_s
         end
       end
     end
