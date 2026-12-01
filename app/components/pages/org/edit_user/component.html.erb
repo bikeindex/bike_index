@@ -1,0 +1,38 @@
+<%= render UI::Header::Component.new(text: translation(".edit_organization_role_html", email: @organization_role.invited_email), html_class: "uncap") %>
+
+<div class="tw:mb-4 tw:flex tw:justify-end">
+  <%= render UI::ButtonLink::Component.new(text: translation(".remove_from_organization"), href: role_path,
+      method: :delete, color: :error,
+      confirm: translation(".confirmation", user_name: @organization_role.invited_display_name, org_name: @organization.name)) %>
+</div>
+
+<%= render UI::Table::List::Component.new do |list| %>
+  <% list.with_row(label: translation(".invited"), value: render(UI::Time::Component.new(time: @organization_role.created_at, format: :localize_time_precise))) %>
+
+  <% list.with_row(label: translation(".signed_up")) do %>
+    <% if @organization_role.claimed? %>
+      <%= render UI::Time::Component.new(time: @organization_role.claimed_at, format: :localize_time_precise) %>
+    <% else %>
+      <%= translation(".has_not_signed_up_html", name: @organization_role.invited_display_name) %>
+    <% end %>
+  <% end %>
+
+  <% list.with_row(label: translation(".last_login"), value: render(UI::Time::Component.new(time: user&.last_login_at, format: :localize_time_precise))) %>
+  <% list.with_row(label: translation(".last_login_ip"), value: (render(UI::Code::Inline::Component.new(text: user.last_login_ip)) if user&.last_login_ip.present?)) %>
+<% end %>
+
+<%= form_for @organization_role, as: :organization_role, url: role_path, html: {class: "tw:mt-6"} do |f| %>
+  <div class="tw:mb-6 tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
+    <span class="twlabel tw:sm:text-right"><%= translation(".email") %></span>
+
+    <p class="tw:mb-0 tw:text-sm tw:sm:col-span-2"><%= user&.email %></p>
+  </div>
+
+  <%= render Pages::Org::OrganizationRoleFields::Component.new(form_builder: f) %>
+
+  <div class="tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
+    <div class="tw:sm:col-span-2 tw:sm:col-start-2">
+      <%= render UI::Button::Component.new(text: translation(".update"), color: :primary, size: :lg, type: "submit") %>
+    </div>
+  </div>
+<% end %>

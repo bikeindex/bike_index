@@ -4,6 +4,7 @@ module Organized
 
     before_action :find_organization_role, only: [:edit, :update, :destroy]
     before_action :reject_self_updates, only: [:update, :destroy]
+    before_action :force_html_response, only: %i[new edit]
 
     def index
       per_page = permitted_per_page
@@ -16,6 +17,7 @@ module Organized
     end
 
     def edit
+      render Pages::Org::EditUser::Component.new(organization: current_organization, organization_role: @organization_role)
     end
 
     def update
@@ -33,6 +35,7 @@ module Organized
     def new
       @organization_role ||= OrganizationRole.new(organization_id: current_organization.id)
       @page_errors = @organization_role.errors
+      render_new
     end
 
     def create
@@ -47,7 +50,7 @@ module Organized
             invite_count: multiple_emails_invited.count,
             org_name: current_organization.name,
             remaining_invite_count: current_organization.remaining_invitation_count)
-          render :new
+          render_new
         else
           flash[:success] = translation(:users_invited,
             invite_count: multiple_emails_invited.count,
@@ -63,7 +66,7 @@ module Organized
           org_name: current_organization.name)
         redirect_to current_root_path
       else
-        render :new
+        render_new
       end
     end
 
@@ -78,6 +81,11 @@ module Organized
       return m_organization_roles unless params[:query].present?
 
       m_organization_roles.admin_text_search(params[:query])
+    end
+
+    def render_new
+      render Pages::Org::InviteUser::Component.new(organization: current_organization,
+        organization_role: @organization_role, multiple_emails_invited: params[:multiple_emails_invited])
     end
 
     def current_root_path

@@ -1,0 +1,28 @@
+<div
+  class="tw:mb-6 tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3"
+  role="radiogroup"
+  aria-labelledby="organization_role_role_label"
+>
+  <span id="organization_role_role_label" class="twlabel tw:sm:text-right"><%= translation(".role_type") %></span>
+
+  <div class="tw:max-w-md tw:space-y-3 tw:sm:col-span-2">
+    <% roles.each do |role| %>
+      <label class="twlabel tw:mb-0 tw:flex tw:cursor-pointer tw:items-start tw:gap-2">
+        <%= @form_builder.radio_button :role, role[:value], class: UI::Forms::Checkbox::Component::INPUT_CLASSES %>
+
+        <span>
+          <%= role[:label] %>
+
+          <span
+            class="
+              tw:block tw:text-xs tw:font-normal tw:text-gray-500
+              tw:dark:text-gray-400
+            "
+          >
+            <%= role[:description] %>
+          </span>
+        </span>
+      </label>
+    <% end %>
+  </div>
+</div>

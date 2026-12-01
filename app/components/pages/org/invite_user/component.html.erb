@@ -1,0 +1,60 @@
+<%= render UI::Header::Component.new(text: translation(".invite_user")) %>
+
+<% if @organization.restrict_invitations? %>
+  <p>
+    <%= translation(".you_have_invited_html", users_count: pluralize(number_with_delimiter(@organization.sent_invitation_count), translation(".user"))) %>
+  </p>
+
+  <p>
+    <%= translation(".remaining_invites_html", invitations_count: number_with_delimiter(@organization.remaining_invitation_count)) %>
+  </p>
+<% end %>
+
+<% if @organization.enabled?("passwordless_users") %>
+  <p><%= translation(".automatic_passwordless") %></p>
+
+  <% if @organization.user_email_domain.present? %>
+    <%= render UI::Alerts::Base::Component.new(header: translation(".you_have_a_permitted_domain"), text: permitted_domain_alert_text) %>
+  <% end %>
+<% end %>
+
+<%= form_for @organization_role, as: :organization_role, url: organization_users_path(organization_id: @organization.to_param),
+    html: {class: "tw:mt-6", data: {controller: "org--field-expander"}} do |f| %>
+  <%= render UI::Alerts::ObjectError::Component.new(object: @organization_role, name: translation(".organization_role")) %>
+
+  <div
+    class="<%= "tw:hidden" if display_multi_invite? %>"
+    data-org--field-expander-target="collapsed"
+  >
+    <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :invited_email, label_text: translation(".email_youre_inviting"),
+        optional_badge: false, horizontal: true) do %>
+      <%= render UI::Forms::Email::Component.new(form_builder: f, attribute: :invited_email) %>
+
+      <div class="tw:mt-1">
+        <%= render UI::Button::Component.new(text: translation(".invite_multiple_emails"), color: :link,
+            data: {action: "org--field-expander#expand"}) %>
+      </div>
+    <% end %>
+  </div>
+
+  <div
+    class="<%= "tw:hidden" unless display_multi_invite? %>"
+    data-org--field-expander-target="expanded"
+  >
+    <%= render UI::Forms::Group::Component.new(attribute: :multiple_emails_invited, label_text: translation(".multiple_emails"),
+        optional_badge: false, horizontal: true) do |group| %>
+      <% group.with_label_note { translation(".1_email_per_line") } %>
+
+      <%= text_area_tag :multiple_emails_invited, @multiple_emails_invited, rows: 4, class: "twinput",
+          placeholder: "email1@gmail.com\nemail2@gmail.com\nemail3@gmail.com" %>
+    <% end %>
+  </div>
+
+  <%= render Pages::Org::OrganizationRoleFields::Component.new(form_builder: f) %>
+
+  <div class="tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
+    <div class="tw:sm:col-span-2 tw:sm:col-start-2">
+      <%= render UI::Button::Component.new(text: translation(".send_invitation"), color: :primary, size: :lg, type: "submit") %>
+    </div>
+  </div>
+<% end %>
