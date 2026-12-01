@@ -239,6 +239,7 @@ RSpec.describe Organized::BikesController, type: :request do
       end
 
       context "different auto_user, impound_notification" do
+        let(:enabled_feature_slugs) { %w[impound_bikes] }
         let!(:auto_user) { FactoryBot.create(:organization_user, organization: current_organization) }
         let!(:impound_configuration) { FactoryBot.create(:impound_configuration, organization_id: current_organization.id, public_view: true) }
         let(:parking_notification_abandoned) do
