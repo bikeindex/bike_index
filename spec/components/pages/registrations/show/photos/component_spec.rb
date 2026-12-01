@@ -9,6 +9,7 @@ RSpec.describe Pages::Registrations::Show::Photos::Component, type: :component d
   it "badges the stock photo with its model" do
     expect(component).to have_css("img[src='https://bikebook.bikeindex.org/specialized/2025/haul-st.png']")
     expect(component).to have_text("Stock photo of a 2025 Haul ST")
+    expect(component).to have_no_css("button[aria-label='Next photo']")
   end
 
   context "with a photo of its own" do
@@ -24,6 +25,8 @@ RSpec.describe Pages::Registrations::Show::Photos::Component, type: :component d
       expect(component).to have_css("li:last-child button[aria-label='Stock photo of a 2025 Haul ST']", text: "Stock")
       # Over the large photo once the stock thumbnail is picked
       expect(component).to have_css("[data-registrations--show--photos-target='stockBadge'].tw\\:hidden", text: "Stock photo of a 2025 Haul ST")
+      expect(component).to have_css("button[aria-label='Previous photo']")
+      expect(component).to have_css("button[aria-label='Next photo']")
     end
   end
 end

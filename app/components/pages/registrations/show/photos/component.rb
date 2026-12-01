@@ -5,6 +5,9 @@ module Pages
     module Show
       module Photos
         class Component < ApplicationComponent
+          # Over the large photo, shown on hover. The gallery opens on the first photo, so previous starts hidden
+          STEP_BUTTON_CLASSES = "tw:absolute tw:top-1/2 tw:-translate-y-1/2 tw:rounded-full! tw:p-3! tw:opacity-0 tw:transition! tw:group-hover:opacity-100 tw:focus-visible:opacity-100"
+
           def initialize(bike:, owner: false, title: nil, subtitle: nil)
             @bike = bike
             @owner = owner
