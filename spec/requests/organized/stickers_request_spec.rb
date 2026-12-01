@@ -113,13 +113,15 @@ RSpec.describe Organized::StickersController, type: :request do
           context "when current_organization is the secondary_organization" do
             let!(:bike_sticker) do
               FactoryBot.create(:bike_sticker_claimed, organization: og_organization, code: "zzz999")
-                .tap { |s| s.update!(secondary_organization: current_organization) }
+                .tap { |s| s.update!(secondary_organization: current_organization, created_at: 2.years.ago) }
             end
             it "renders" do
               get "#{base_url}/#{bike_sticker.code}/edit"
               expect(response.media_type).to eq "text/html"
               expect(assigns(:bike_sticker)&.id).to eq bike_sticker.id
               expect(response.body).to include("Remove Bike link", "Sticker assignments")
+              expect(response.body).to include(I18n.l(bike_sticker.claimed_at, format: :convert_time))
+              expect(response.body).not_to include(I18n.l(bike_sticker.created_at, format: :convert_time))
             end
           end
         end
