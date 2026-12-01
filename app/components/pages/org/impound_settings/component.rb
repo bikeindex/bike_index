@@ -3,8 +3,8 @@
 module Pages
   module Org
     module ImpoundSettings
-      # The organization's impound configuration form. The ID prefix field previews the next
-      # record's ID as it's edited, and the previous prefixes fill it in (org--impound-settings).
+      # The ID prefix field previews the next record's ID as it's edited, and the previous
+      # prefixes fill it in (org--impound-settings)
       class Component < ApplicationComponent
         def initialize(organization:, impound_configuration:)
           @organization = organization

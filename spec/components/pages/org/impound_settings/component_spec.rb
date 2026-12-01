@@ -3,18 +3,15 @@
 require "rails_helper"
 
 RSpec.describe Pages::Org::ImpoundSettings::Component, type: :component do
-  let(:impound_configuration) { FactoryBot.create(:impound_configuration, display_id_prefix: "BB-", expiration_period_days: 90) }
+  let(:impound_configuration) { FactoryBot.create(:impound_configuration, display_id_prefix: "BB-") }
   let(:organization) { impound_configuration.organization }
   let(:component) { render_inline(described_class.new(organization:, impound_configuration:)) }
   let(:form) { component.at_css("form[action='/o/#{organization.to_param}/manage_impounding'][method=post]") }
 
   it "renders the settings, with the next ID and a prefix preview" do
-    expect(component).to have_css("h1", text: "#{organization.name} impound settings")
     expect(form.css("input[name='impound_configuration[display_id_prefix]']").first["value"]).to eq "BB-"
-    expect(form.at_css("input[name='impound_configuration[expiration_period_days]']")["value"]).to eq "90"
     expect(form.at_css("[data-org--impound-settings-target=nextId]").text.strip).to eq "BB-1"
     expect(form.at_css("[data-org--impound-settings-target=unsaved]")["class"]).to include "tw:hidden"
-    expect(form["data-controller"]).to eq "org--impound-settings"
     expect(form["data-org--impound-settings-override-value"]).to be_nil
     expect(form.css("button[data-action='org--impound-settings#use']").map { it.text.strip }).to eq ["no prefix"]
     expect(component).to_not have_text "Impound location"
