@@ -38,14 +38,16 @@ class BikebookController < ApplicationController
       status: record ? :ok : :service_unavailable
   end
 
+  # The first model picked is the one its records link to
   def correction
     body = params.dig(:correction, :body)
     page_url = url_from(request.referer)
-    vehicles = page_vehicles(page_url)
-    bug_report = BugReport.new(email: current_user.email, from_name: current_user.name, tags: ["bikebook_correction"],
-      subject: ["Bike Book correction", vehicles.map(&:first).join(", ")].compact_blank.join(": "), received_at: Time.current,
-      body: [body, vehicles.map { "#{it.first} (#{it.last})" }.join("\n"), page_url].compact_blank.join("\n\n"))
-    if body.present? && bug_report.save
+    models = page_models(page_url)
+    names = models.map { "#{it.manufacturer.short_name} #{it.name}" }
+    feedback = Feedback.new(user: current_user, kind: :bikebook_correction, bikebook_model: models.first,
+      title: ["Bike Book correction", names.join(", ")].compact_blank.join(": "), feedback_hash: {page_url:}.compact,
+      body: [body, names.zip(models).map { "#{it.first} (#{it.last.catalog_id})" }.join("\n")].compact_blank.join("\n\n"))
+    if body.present? && feedback.save
       flash[:success] = translation(:thanks_for_the_correction)
     else
       flash[:error] = translation(:correction_failed)
@@ -72,13 +74,13 @@ class BikebookController < ApplicationController
 
   private
 
-  # [title, id] of each model picked on the page, in the order picked
-  def page_vehicles(page_url)
+  # The page's picked models the catalog has, in the order picked
+  def page_models(page_url)
     vehicle_models = Rack::Utils.parse_query(URI(page_url.to_s).query)["vehicle_models"]
     ids = Integrations::Bikebook::Catalog.vehicle_entries(vehicle_models)
       .map { Integrations::Bikebook::Catalog.base_id(Integrations::Bikebook::Catalog.vehicle_id(it)) }
     BikebookModel.includes(:manufacturer).where(catalog_id: ids.grep(Integrations::Bikebook::Catalog::MODEL_ID))
-      .index_by(&:catalog_id).values_at(*ids.uniq).compact.map { ["#{it.manufacturer.short_name} #{it.name}", it.catalog_id] }
+      .index_by(&:catalog_id).values_at(*ids.uniq).compact
   end
 
   # A model picked alone is its own page, canonically without the search's other params

@@ -18,17 +18,19 @@
 #  tags                           :text             default([]), not null, is an Array
 #  created_at                     :datetime         not null
 #  updated_at                     :datetime         not null
+#  bikebook_model_id              :bigint
 #  inbound_email_id               :bigint
 #  message_id                     :text
 #  user_id                        :bigint
 #
 # Indexes
 #
-#  index_bug_reports_on_inbound_email_id  (inbound_email_id)
-#  index_bug_reports_on_receiver          (receiver)
-#  index_bug_reports_on_status            (status)
-#  index_bug_reports_on_tags              (tags) USING gin
-#  index_bug_reports_on_user_id           (user_id)
+#  index_bug_reports_on_bikebook_model_id  (bikebook_model_id)
+#  index_bug_reports_on_inbound_email_id   (inbound_email_id)
+#  index_bug_reports_on_receiver           (receiver)
+#  index_bug_reports_on_status             (status)
+#  index_bug_reports_on_tags               (tags) USING gin
+#  index_bug_reports_on_user_id            (user_id)
 #
 # Foreign Keys
 #
@@ -54,6 +56,7 @@ class BugReport < ApplicationRecord
   enum :status, STATUS_ENUM
 
   belongs_to :user
+  belongs_to :bikebook_model, -> { with_deleted }
   has_many :reply_notifications, -> { bug_report_reply.order(:id) }, as: :notifiable, class_name: "Notification"
   belongs_to :inbound_email, class_name: "ActionMailbox::InboundEmail"
 
@@ -183,6 +186,7 @@ class BugReport < ApplicationRecord
     self.email = EmailNormalizer.normalize(email)
     self.receiver = EmailNormalizer.normalize(receiver)
     self.user_id ||= User.fuzzy_email_find(email)&.id
+    self.bikebook_model_id ||= Feedback.where(id: feedback_id).pick(:bikebook_model_id) if new_record? && tags.include?(FEEDBACK_TAG)
     # booleans snapshot the sender's status - re-taken only when the sender changes, so an
     # ordinary update keeps the snapshot from when the report came in
     return unless user_id_changed? && user.present?

@@ -93,6 +93,21 @@ RSpec.describe BugReportsMailbox do
       expect(BugReport.last.tags).to eq %w[feedback]
     end
 
+    context "for a Bike Book correction" do
+      let(:bikebook_model) do
+        BikebookModel.create!(catalog_id: "m/segway/2025/gt3-pro", manufacturer: FactoryBot.create(:manufacturer),
+          name: "GT3 Pro", model_slug: "gt3-pro", first_year: 2025)
+      end
+      let(:feedback) do
+        Feedback.create!(user:, kind: :bikebook_correction, bikebook_model:, title: "Bike Book correction: GT3 Pro", body: "Wrong top speed")
+      end
+
+      it "links the report to the feedback's model" do
+        receive_inbound_email_from_source(AdminMailer.feedback_notification_email(feedback).to_s)
+        expect(BugReport.last).to have_attributes(tags: %w[feedback], bikebook_model_id: bikebook_model.id)
+      end
+    end
+
     context "from someone else" do
       let(:sender) { "sender@example.com" }
 

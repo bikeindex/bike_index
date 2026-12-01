@@ -13,11 +13,13 @@
 #  title              :string(255)
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
+#  bikebook_model_id  :bigint
 #  mailchimp_datum_id :bigint
 #  user_id            :integer
 #
 # Indexes
 #
+#  index_feedbacks_on_bikebook_model_id   (bikebook_model_id)
 #  index_feedbacks_on_mailchimp_datum_id  (mailchimp_datum_id)
 #  index_feedbacks_on_user_id             (user_id)
 #
@@ -35,13 +37,15 @@ class Feedback < ApplicationRecord
     lead_for_bike_shop: 9,
     lead_for_city: 10,
     lead_for_school: 11,
-    lead_for_law_enforcement: 12
+    lead_for_law_enforcement: 12,
+    bikebook_correction: 13
   }.freeze
 
   enum :kind, KIND_ENUM
 
   belongs_to :user
   belongs_to :mailchimp_datum
+  belongs_to :bikebook_model, -> { with_deleted }
 
   validates_presence_of :email, :title
   validates_presence_of :body, unless: :lead?
