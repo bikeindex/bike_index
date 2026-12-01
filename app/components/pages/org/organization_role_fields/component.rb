@@ -9,6 +9,14 @@ module Pages
           @form_builder = form_builder
         end
 
+        def call
+          render(UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :role,
+            label_text: translation(".role_type"), optional_badge: false, horizontal: true)) do
+            render(UI::Forms::RadioButtonGroup::Component.new(name: "#{@form_builder.object_name}[role]", kind: :toggle,
+              selected: @form_builder.object.role || "member", entries: roles))
+          end
+        end
+
         private
 
         def roles
