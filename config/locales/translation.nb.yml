@@ -4449,55 +4449,6 @@ nb:
           av klistremerket? Dette vil fjerne historikken over tildelingen av disse
           klistremerkene. Dette kan ikke angres.
         stickers_initially_assigned: Klistremerker opprinnelig tildelt, men
-    manages:
-      location_fields:
-        address: Adresse
-        location_name: Stedsnavn
-        name: Navn
-        phone_number: Telefonnummer
-        remove: Fjern plassering
-      locations:
-        add_location: Legg til plassering
-        bike_index_partner_map: Bike Index partner kart
-        display_org_on_map_html: Vis <em>%{org_name}</em> på %{map_link}
-        location_settings_html: "<em>%{org_name}</em> plasseringsinnstillinger"
-        save: Lagre
-      show:
-        abbreviation: Forkortelse
-        contact_to_update_html: Kontakt %{link} for å oppdatere forkortelsen
-        delete_organization: Slett organisasjon
-        i_would_like_to_terminate_my_account: Jeg ønsker å avslutte kontoen min med
-          Bike Index
-        name: Navn
-        org_email_address_html: E-postadresse <em>%{org_name}</em> sykkelregistreringer
-          vil bli sendt fra
-        org_settings: "%{org_name} profilinnstillinger"
-        organization_logo: Organisasjonslogo
-        organization_type: Organisasjonstype
-        registration_email: E-post for registrering
-        removal_confirmation: Er du sikker på at du vil fjerne %{org_name} fra Bike
-          Index?
-        select_email: Velg e-post
-        send_emails_directly: Send e-poster direkte til uavhentede sykkeleiere.
-        square_image: Bruk et firkantet bilde for best resultat
-        stolen_emails: Stjålne e-poster
-        unclaimed_registration_definition: Registreringer der brukeren ikke har en
-          Bike Index-konto ennå, er "ikke gjort krav på"
-        update: Oppdater
-        when_checked_go_direct: Når det er merket av, går stjålne e-poster med "Jeg
-          fant sykkelen din" direkte til eierne av sykkelen som ikke er gjort krav
-          på.
-        why_no_direct_by_default: Som standard sendes e-poster til sykler som ikke
-          er gjort krav på, til organisasjonen din for å gjennomgå og videresende
-          til sluttbrukeren, fordi disse brukerne ikke har meldt seg på Bike Index-varsler.
-        send_self_registration_email_includes_unregistered: Dette inkluderer uregistrerte
-          varsler.
-        send_self_registration_email_note: Som standard sender ikke Bike Index lenger
-          e-post når et kjøretøy registreres til organisasjonens registrerings-e-postadresse.
-          Kryss av i denne boksen hvis du vil motta e-post for registreringer med
-          eierens e-postadresse %{email}.
-        send_self_registration_email_to_html: Send e-post for registreringer sendt
-          til %{email}
     stickers:
       edit:
         bike: Sykkel
@@ -5572,14 +5523,6 @@ nb:
           reprocess_instruction: Gå tilbake hit og klikk på knappen «behandle importen
             på nytt» nedenfor
           unknown_ascend_name: Ukjent Ascend-navn
-        location_address_fields:
-          address: Adresse
-          choose_country: Velg land
-          city: By
-          postal_code: postnummer
-          region: Region/provins
-          state: Stat
-          street: gate
         parking_notification_details:
           address: Adresse
           bike: Sykkel
@@ -5878,6 +5821,54 @@ nb:
           update_locations: Oppdater steder
           upload_csv_of_vehicles: Last opp CSV-fil med beslaglagte kjøretøy
           use_this_prefix: Bruk dette prefikset
+        location_fields:
+          location_name: Stedsnavn
+          phone_number: Telefonnummer
+          remove: Fjern plassering
+        manage_locations:
+          add_location: Legg til plassering
+          bike_index_partner_map: Bike Index partner kart
+          display_org_on_map_html: Vis <em>%{org_name}</em> på %{map_link}
+          location_settings_html: "<em>%{org_name}</em> plasseringsinnstillinger"
+          save: Lagre
+        profile_settings:
+          abbreviation: Forkortelse
+          contact_to_update_html: Kontakt %{link} for å oppdatere forkortelsen
+          contact_to_update_name_html: Kontakt %{link} for å endre navn eller organisasjonstype
+          delete_organization: Slett organisasjon
+          i_would_like_to_terminate_my_account: Jeg ønsker å avslutte kontoen min
+            med Bike Index
+          location: plassering
+          name: Navn
+          org_email_address_html: E-postadresse <em>%{org_name}</em> sykkelregistreringer
+            vil bli sendt fra
+          org_settings: "%{org_name} profilinnstillinger"
+          organization_logo: Organisasjonslogo
+          organization_type: Organisasjonstype
+          registration_email: E-post for registrering
+          removal_confirmation: Er du sikker på at du vil fjerne %{org_name} fra Bike
+            Index?
+          select_email: Velg e-post
+          send_emails_directly: Send e-poster direkte til uavhentede sykkeleiere.
+          send_self_registration_email_includes_unregistered: Dette inkluderer uregistrerte
+            varsler.
+          send_self_registration_email_note: Som standard sender ikke Bike Index lenger
+            e-post når et kjøretøy registreres til organisasjonens registrerings-e-postadresse.
+            Kryss av i denne boksen hvis du vil motta e-post for registreringer med
+            eierens e-postadresse %{email}.
+          send_self_registration_email_to_html: Send e-post for registreringer sendt
+            til %{email}
+          square_image: Bruk et firkantet bilde for best resultat
+          stolen_emails: Stjålne e-poster
+          unclaimed_registration_definition: Registreringer der brukeren ikke har
+            en Bike Index-konto ennå, er "ikke gjort krav på"
+          update: Oppdater
+          when_checked_go_direct: Når det er merket av, går stjålne e-poster med "Jeg
+            fant sykkelen din" direkte til eierne av sykkelen som ikke er gjort krav
+            på.
+          why_no_direct_by_default: Som standard sendes e-poster til sykler som ikke
+            er gjort krav på, til organisasjonen din for å gjennomgå og videresende
+            til sluttbrukeren, fordi disse brukerne ikke har meldt seg på Bike Index-varsler.
       registrations:
         show:
           bike_details:

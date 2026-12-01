@@ -4650,58 +4650,6 @@ es:
           de pegatinas? Esto eliminará el historial de asignación de estas pegatinas.
           Esta acción es irreversible."
         stickers_initially_assigned: Pegatinas asignadas inicialmente, pero
-    manages:
-      location_fields:
-        address: DIRECCIÓN
-        location_name: Nombre del lugar
-        name: Nombre
-        phone_number: Número de teléfono
-        remove: Eliminar ubicación
-      locations:
-        add_location: Agregar ubicación
-        bike_index_partner_map: Mapa de socios de Bike Index
-        display_org_on_map_html: Mostrar <em>%{org_name}</em> en %{map_link}
-        location_settings_html: "<em>%{org_name}</em> configuración de ubicación"
-        save: Ahorrar
-      show:
-        abbreviation: Abreviatura
-        contact_to_update_html: Contacte con %{link} para actualizar la abreviatura.
-        delete_organization: Eliminar organización
-        i_would_like_to_terminate_my_account: Me gustaría cancelar mi cuenta en Bike
-          Index.
-        name: Nombre
-        org_email_address_html: Los registros de bicicletas se enviarán desde la dirección
-          de correo electrónico <em>%{org_name}</em>
-        org_settings: "%{org_name} configuración del perfil"
-        organization_logo: Logotipo de la organización
-        organization_type: Tipo de organización
-        registration_email: Correo electrónico de registro
-        removal_confirmation: "¿Estás seguro de que quieres eliminar %{org_name} del
-          Índice de Bicicletas?"
-        select_email: Seleccione correo electrónico
-        send_emails_directly: Enviar correos electrónicos directamente a los propietarios
-          de bicicletas no reclamadas.
-        square_image: Para obtener mejores resultados, utilice una imagen cuadrada.
-        stolen_emails: Correos electrónicos robados
-        unclaimed_registration_definition: Los registros en los que el usuario aún
-          no tiene una cuenta de Bike Index se consideran "no reclamados".
-        update: Actualizar
-        when_checked_go_direct: Cuando se activa la opción "Encontré tu bicicleta",
-          los correos electrónicos de alerta de robo con el mensaje "Encontré tu bicicleta"
-          se envían directamente a los propietarios de la bicicleta no reclamada.
-        why_no_direct_by_default: Por defecto, los correos electrónicos sobre bicicletas
-          no reclamadas se envían a su organización para su revisión y posterior reenvío
-          al usuario final, ya que dichos usuarios no han optado por recibir notificaciones
-          del Índice de Bicicletas.
-        send_self_registration_email_includes_unregistered: Esto incluye las notificaciones
-          no registradas.
-        send_self_registration_email_note: Por defecto, Bike Index ya no envía correos
-          electrónicos cuando se registra un vehículo con la dirección de correo electrónico
-          de registro de su organización. Marque esta casilla si desea recibir correos
-          electrónicos para los registros con una dirección de correo electrónico
-          del propietario de %{email}.
-        send_self_registration_email_to_html: Enviar correo electrónico para inscripciones
-          enviadas a %{email}
     stickers:
       edit:
         bike: Bicicleta
@@ -5827,14 +5775,6 @@ es:
           reprocess_instruction: Regrese aquí y haga clic en el botón "Reprocesar
             importación" que aparece a continuación.
           unknown_ascend_name: Nombre de Ascend desconocido
-        location_address_fields:
-          address: DIRECCIÓN
-          choose_country: Elige un país
-          city: Ciudad
-          postal_code: Código Postal
-          region: Región/Provincia
-          state: Estado
-          street: Calle
         parking_notification_details:
           address: DIRECCIÓN
           bike: Bicicleta
@@ -6145,6 +6085,59 @@ es:
           update_locations: Actualizar ubicaciones
           upload_csv_of_vehicles: Sube un archivo CSV con la lista de vehículos incautados.
           use_this_prefix: Utilice este prefijo
+        location_fields:
+          location_name: Nombre del lugar
+          phone_number: Número de teléfono
+          remove: Eliminar ubicación
+        manage_locations:
+          add_location: Agregar ubicación
+          bike_index_partner_map: Mapa de socios de Bike Index
+          display_org_on_map_html: Mostrar <em>%{org_name}</em> en %{map_link}
+          location_settings_html: "<em>%{org_name}</em> configuración de ubicación"
+          save: Ahorrar
+        profile_settings:
+          abbreviation: Abreviatura
+          contact_to_update_html: Contacte con %{link} para actualizar la abreviatura.
+          contact_to_update_name_html: Contacte con %{link} para cambiar el nombre
+            o el tipo de organización.
+          delete_organization: Eliminar organización
+          i_would_like_to_terminate_my_account: Me gustaría cancelar mi cuenta en
+            Bike Index.
+          location: Ubicación
+          name: Nombre
+          org_email_address_html: Los registros de bicicletas se enviarán desde la
+            dirección de correo electrónico <em>%{org_name}</em>
+          org_settings: "%{org_name} configuración del perfil"
+          organization_logo: Logotipo de la organización
+          organization_type: Tipo de organización
+          registration_email: Correo electrónico de registro
+          removal_confirmation: "¿Estás seguro de que quieres eliminar %{org_name}
+            del Índice de Bicicletas?"
+          select_email: Seleccione correo electrónico
+          send_emails_directly: Enviar correos electrónicos directamente a los propietarios
+            de bicicletas no reclamadas.
+          send_self_registration_email_includes_unregistered: Esto incluye las notificaciones
+            no registradas.
+          send_self_registration_email_note: Por defecto, Bike Index ya no envía correos
+            electrónicos cuando se registra un vehículo con la dirección de correo
+            electrónico de registro de su organización. Marque esta casilla si desea
+            recibir correos electrónicos para los registros con una dirección de correo
+            electrónico del propietario de %{email}.
+          send_self_registration_email_to_html: Enviar correo electrónico para inscripciones
+            enviadas a %{email}
+          square_image: Para obtener mejores resultados, utilice una imagen cuadrada.
+          stolen_emails: Correos electrónicos robados
+          unclaimed_registration_definition: Los registros en los que el usuario aún
+            no tiene una cuenta de Bike Index se consideran "no reclamados".
+          update: Actualizar
+          when_checked_go_direct: Cuando se activa la opción "Encontré tu bicicleta",
+            los correos electrónicos de alerta de robo con el mensaje "Encontré tu
+            bicicleta" se envían directamente a los propietarios de la bicicleta no
+            reclamada.
+          why_no_direct_by_default: Por defecto, los correos electrónicos sobre bicicletas
+            no reclamadas se envían a su organización para su revisión y posterior
+            reenvío al usuario final, ya que dichos usuarios no han optado por recibir
+            notificaciones del Índice de Bicicletas.
       registrations:
         show:
           bike_details:
