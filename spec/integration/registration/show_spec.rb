@@ -53,7 +53,7 @@ RSpec.describe "Viewing a registration", :js, type: :system do
     it "steps through them with the arrow buttons and keys, stopping at the ends" do
       visit registration_path(bike)
       wait_for_stimulus("registrations--show--photos")
-      # Before hovering, while the buttons are transparent
+      # Before any hover: a transparent button once read as already hidden, so never got hidden
       find("body").send_keys(:right)
       expect(page).to have_css("li:nth-child(2) #{current_thumbnail}")
 
