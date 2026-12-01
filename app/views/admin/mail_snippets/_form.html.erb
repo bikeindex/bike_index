@@ -50,5 +50,12 @@
   <% end %>
 <% end %>
 
-<%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :subject)) %>
-<%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :body, kind: :text_area, required: @mail_snippet.new_record?, html_options: {placeholder: "Body", rows: 5})) %>
+<%# The draft leaves kind out: restoring it wouldn't swap the fields the server rendered for it %>
+<%= tag.div(class: "tw:mb-4", data: {form_persist_target: "scope", action: "input->form-persist#save"}) do %>
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :subject)) %>
+
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :body, kind: :text_area, required: @mail_snippet.new_record?,
+    wrapper_class: "", html_options: {placeholder: "Body", rows: 5})) %>
+
+  <%= render(UI::Forms::PersistUnsaved::Component.new) %>
+<% end %>

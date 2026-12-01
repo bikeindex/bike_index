@@ -140,7 +140,9 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :ownerships, only: %i[show]
+  resources :ownerships, only: %i[show] do
+    resource :user_email, only: %i[new create], controller: "ownerships/user_emails"
+  end
   resources :sales, only: %i[new create]
 
   resources :stolen_notifications, only: %i[create new]
@@ -379,6 +381,7 @@ Rails.application.routes.draw do
     resources :bug_reports, only: %i[index show update] do
       collection do
         post :assign_tags
+        post :email
         # Selection chips for the tags combobox on the show page
         post :tag_chips
       end
@@ -533,6 +536,7 @@ Rails.application.routes.draw do
       member { post :resend_incomplete_email }
     end
     resources :model_audits, only: %i[index create show]
+    resources :education_course_acknowledgments, only: %i[index]
     resources :exports, except: %i[edit]
     resources :bulk_imports, only: %i[index show new create]
     resources :emails, only: %i[index show edit update]

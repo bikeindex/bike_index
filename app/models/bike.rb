@@ -620,7 +620,7 @@ class Bike < ApplicationRecord
   def authorize_and_claim_for_user(passed_user)
     return authorized?(passed_user) unless claimable_by?(passed_user)
 
-    current_ownership.mark_claimed
+    current_ownership.mark_claimed(passed_user)
     authorized?(passed_user)
   end
 

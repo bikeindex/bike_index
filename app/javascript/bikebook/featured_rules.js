@@ -1,5 +1,5 @@
 // What the page features with nothing picked, from the models the filters leave. Each pick is the model ranking first
-// by `preferences`, then by which `quotas` it helps meet, of those passing every requirement. A quota narrows a pick to
+// by `preferences`, then by which `quotas` it helps meet, of those the requirements leave. A quota narrows a pick to
 // its models once the picks left are all it still needs, the first quotas first, and one with no models left gives way
 
 export const COUNT = 12
@@ -19,14 +19,16 @@ const priced = (min, max = Infinity) => ({ msrp_cents: cents }) => cents > min &
 const local = ({ market }) => CURRENCIES[market] ?? 'USD'
 const riders = (rider) => ({ target_riders: targets }) => Boolean(targets?.includes(rider))
 
-// Each leaves out the models it fails, unless that would leave none. `legalEbike` is whether a model is an e-bike in a
-// class legal where the visitor is: their state's in the US, the market's e-bike law elsewhere
+// Each leaves out the models it fails, but where together they leave fewer than COUNT, the fewest that reach it are
+// relaxed, the last listed first. `legalEbike` is whether a model is an e-bike in a class legal where the visitor is:
+// their state's in the US, the market's e-bike law elsewhere
 export const requirements = [
   // an incomplete model's listed photo is often missing
   ({ photo, incomplete }) => Boolean(photo) && !incomplete,
   ({ msrp_cents: cents }) => cents >= MIN_PRICE_CENTS,
   ({ vehicle_type: type }) => CYCLE_TYPES.includes(type),
   (model, { legalEbike }) => !model.electric || (legalEbike(model) && !model.e_vehicle_classifications?.includes('evc/out-of-class')),
+  ({ model_configuration: configuration }) => configuration === 'complete',
   ({ target_riders: targets }) => !targets?.includes('kid'),
   ({ primary_activity: activity }) => !activity?.startsWith('bmx'),
   // the market's currency, else the dollar, as the quotas' prices are in it

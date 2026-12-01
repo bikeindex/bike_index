@@ -17,6 +17,7 @@ let similarity = null
 let comparison = null
 let lastSimilar = null
 let opened = null
+let republished = null
 let started = null
 let comparisonFetch = null
 const blocks = new Map()
@@ -26,7 +27,7 @@ const sold = new Map()
 // A stalled download never fails on its own. The wait restarts with each part, as the index takes most of a minute on 3G
 const STALL_TIMEOUT = 30000
 
-const fetchJson = async (url) => {
+const fetchJson = async (url, init) => {
   const stalled = new AbortController()
   let timeout
   const waiting = () => {
@@ -35,8 +36,8 @@ const fetchJson = async (url) => {
   }
   waiting()
   try {
-    const response = await fetch(url, { signal: stalled.signal })
-    if (!response.ok) throw new Error(`${url} answered ${response.status}`)
+    const response = await fetch(url, { ...init, signal: stalled.signal })
+    if (!response.ok) throw Object.assign(new Error(`${url} answered ${response.status}`), { status: response.status })
     return await new Response(response.body.pipeThrough(new TransformStream({
       transform: (chunk, stream) => {
         waiting()
@@ -161,12 +162,25 @@ const withYearRecords = (vehicle) => vehicle.years
 // A failed fetch is forgotten, so the next ask tries again
 const block = (key) => {
   if (!blocks.has(key)) {
-    blocks.set(key, fetchJson(new URL(manifest.blocks[key], base)).then(({ models }) => Object.fromEntries(Object.entries(models).map(([id, data]) => [id, withYearRecords(data)])), (error) => {
+    blocks.set(key, blockFile(key).then(({ models }) => Object.fromEntries(Object.entries(models).map(([id, data]) => [id, withYearRecords(data)])), (error) => {
       blocks.delete(key)
       throw error
     }))
   }
   return blocks.get(key)
+}
+
+// A publish deletes the blocks it renames, which a manifest read before it still names
+const blockFile = (key) => {
+  const file = manifest.blocks[key]
+  return fetchJson(new URL(file, base)).catch(async (error) => {
+    if (error.status !== 404) throw error
+
+    if (manifest.blocks[key] === file) manifest = await (republished ??= fetchJson(base, { cache: 'no-cache' }).finally(() => { republished = null }))
+    const renamed = manifest.blocks[key]
+    if (!renamed || renamed === file) throw error
+    return fetchJson(new URL(renamed, base))
+  })
 }
 
 const blockData = async (id) => manifest.blocks[blockKey(id)] && (await block(blockKey(id)))[id]
@@ -254,7 +268,7 @@ function featured ({ params, legalClasses }) {
   const { COUNT, requirements, preferences, quotas, maximums } = rules
   const legalEbike = (model) => !legalClasses.length || legalClasses.some((propulsion) => propelled(model, propulsion, params.jurisdiction))
   const filtered = models.filter(filter(params))
-  const candidates = requirements.reduce((models, requirement) => narrow(models, (model) => requirement(model, { legalEbike, params })), filtered)
+  const candidates = relaxed(filtered, requirements.map((requirement) => (model) => requirement(model, { legalEbike, params })), COUNT)
     .toSorted((a, b) => a.chance - b.chance)
   const count = Math.min(COUNT, candidates.length)
   // a share's models and the others each at least their part of the picks
@@ -315,6 +329,19 @@ function group ({ model: id, market, scope }) {
     manufacturer: model.manufacturer_name,
     years: [...years].sort(([a], [b]) => b - a).map(([year, models]) => ({ year, models }))
   }
+}
+
+// The `models` passing every one of `requirements`, or where they're fewer than `count`, those passing all but the fewest
+// that reach it, the last listed relaxed first. Short of it either way, those relaxing them leaves the most of
+const relaxed = (models, requirements, count) => {
+  const failed = models.map((model) => requirements.reduce((bits, passes, index) => passes(model) ? bits : bits | 1 << index, 0))
+  // tallied by which requirements they fail, as there are far fewer of those than models
+  const tally = [...Map.groupBy(failed, (bits) => bits)]
+  const keeps = (bits) => tally.reduce((sum, [fails, each]) => fails & ~bits ? sum : sum + each.length, 0)
+  const size = (bits) => bits.toString(2).replaceAll('0', '').length
+  const subsets = [...Array(2 ** requirements.length).keys()].sort((a, b) => size(a) - size(b) || b - a)
+  const best = subsets.find((bits) => keeps(bits) >= count) ?? subsets.reduce((most, bits) => keeps(bits) > keeps(most) ? bits : most)
+  return models.filter((_, index) => !(failed[index] & ~best))
 }
 
 // `models` that `keep` keeps, unless that's none

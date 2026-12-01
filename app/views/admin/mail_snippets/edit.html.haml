@@ -2,7 +2,7 @@
   = render(Pages::Admin::Headers::Nav::Component.new(title: "Edit Snippet"))
 
 = render(UI::Container::Component.new(alignment: :left)) do
-  = form_for [:admin, @mail_snippet] do |f|
+  = form_for [:admin, @mail_snippet], html: {data: {controller: "form-persist", form_persist_version_value: @mail_snippet.cache_key_with_version, action: "submit->form-persist#clear"}} do |f|
     = render partial: 'form', locals: { f: f }
 
     = render(UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :is_enabled, label: "Enabled?", class_name: "tw:mb-4"))

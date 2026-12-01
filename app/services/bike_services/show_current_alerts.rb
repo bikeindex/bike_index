@@ -10,8 +10,9 @@ module BikeServices
     # shows once. The rest arrive as query params, and survive the bikes#show redirect
     def find(bike:, params:, recovery_link_token: nil)
       token, token_type, matching_notification = notification_for(bike:, params:)
+      claim_ownership = claim_ownership_for(bike:, claim_token: params[:t])
 
-      {claim_message: claim_message_for(bike:, claim_token: params[:t]),
+      {claim_message: claim_ownership&.claim_message, claim_link: claim_ownership.present?,
        token:, token_type:, matching_notification:,
        recovered_stolen_record: recovered_stolen_record_for(bike:, recovery_link_token:)}
     end
@@ -20,11 +21,8 @@ module BikeServices
     # private below here
     #
 
-    def claim_message_for(bike:, claim_token:)
-      ownership = bike.current_ownership
-      return if ownership.blank? || !Binxtils::Secure.compare?(claim_token, ownership.token)
-
-      ownership.claim_message
+    def claim_ownership_for(bike:, claim_token:)
+      bike.current_ownership if bike.current_ownership&.claim_token?(claim_token)
     end
 
     # [token, token_type, notification] — each branch owns the param it reads
@@ -47,6 +45,6 @@ module BikeServices
       StolenRecord.find_matching_token(bike_id: bike.id, recovery_link_token:)
     end
 
-    conceal :claim_message_for, :notification_for, :recovered_stolen_record_for
+    conceal :claim_ownership_for, :notification_for, :recovered_stolen_record_for
   end
 end
