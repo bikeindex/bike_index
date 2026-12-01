@@ -5,7 +5,6 @@ module Organized
     before_action :ensure_access_to_bike_stickers! # Because this checks ensure_admin
     before_action :find_bike_sticker, only: %i[edit update]
     before_action :ensure_sticker_for_current_organization, only: %i[edit update]
-    before_action :force_html_response, only: %i[edit]
 
     def index
       @per_page = permitted_per_page
@@ -18,8 +17,6 @@ module Organized
     end
 
     def edit
-      render Pages::Org::EditSticker::Component.new(bike_sticker: @bike_sticker, organization: current_organization,
-        display_dev_info: display_dev_info?)
     end
 
     # This is exactly the same as BikeStickersController#update - except the redirect is different

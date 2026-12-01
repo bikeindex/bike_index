@@ -1,48 +1,54 @@
+<% organization = current_organization %>
+<% sticker_path = organization_sticker_path(id: @bike_sticker.code, organization_id: organization.to_param) %>
+
 <div class="tw:mb-6 tw:flex tw:flex-wrap tw:items-start tw:justify-between tw:gap-4">
   <%= render UI::Header::Component.new(html_class: "tw:mb-0") do %>
-    <%= translation(".edit_sticker") %>
+    <%= t(".edit_sticker") %>
     <strong><%= @bike_sticker.pretty_code %></strong>
   <% end %>
 
   <% if @bike_sticker.bike_id.present? %>
-    <%= render UI::ButtonLink::Component.new(href: sticker_path(bike_id: nil), text: translation(".remove_bike_link"),
-        method: :put, color: :error) %>
+    <%= render UI::ButtonLink::Component.new(href: organization_sticker_path(id: @bike_sticker.code, organization_id: organization.to_param, bike_id: nil),
+        text: t(".remove_bike_link"), method: :put, color: :error) %>
   <% end %>
 </div>
 
 <%= render(UI::Table::List::Component.new) do |list| %>
-  <% list.with_row(label: translation(".sticker"), value: @bike_sticker.pretty_code) %>
-  <% list.with_row(label: translation(".claimed"), value: (render(UI::Time::Component.new(time: @bike_sticker.created_at)) if @bike_sticker.claimed_at.present?)) %>
+  <% list.with_row(label: t(".sticker"), value: @bike_sticker.pretty_code) %>
+  <% list.with_row(label: t(".claimed"), value: (render(UI::Time::Component.new(time: @bike_sticker.created_at)) if @bike_sticker.claimed_at.present?)) %>
 
-  <% list.with_row(label: translation(".bike")) do %>
+  <% list.with_row(label: t(".bike")) do %>
     <% if @bike_sticker.claimed? %>
-      <%= link_to(helpers.organized_bike_text(@bike_sticker.bike), organization_bike_path(@bike_sticker.bike), class: "twlink") %>
+      <%= link_to(organized_bike_text(@bike_sticker.bike), bike_path(@bike_sticker.bike, organization_id: organization.to_param), class: "twlink") %>
     <% elsif @bike_sticker.bike_id.present? %>
-      <span class="tw:text-red-600 tw:dark:text-red-400"><%= translation(".bike_is_unavailable") %></span>
+      <span class="tw:text-red-600 tw:dark:text-red-400"><%= t(".bike_is_unavailable") %></span>
     <% else %>
-      <strong><%= translation(".unclaimed") %></strong>
+      <strong><%= t(".unclaimed") %></strong>
     <% end %>
   <% end %>
 
-  <% list.with_row(label: translation(".claimed_by"), value: @bike_sticker.user&.display_name) %>
+  <% list.with_row(label: t(".claimed_by"), value: @bike_sticker.user&.display_name) %>
 
-  <% list.with_row(label: translation(".previous_bike"), if: @bike_sticker.previous_bike_id) do %>
-    <%= link_to(previous_bike_label, organization_bike_path(@bike_sticker.previous_bike_id), class: "twlink") %>
+  <% list.with_row(label: t(".previous_bike"), if: @bike_sticker.previous_bike_id) do %>
+    <% previous_bike_label = Bike.find_by_id(@bike_sticker.previous_bike_id)&.title_string || @bike_sticker.previous_bike_id %>
+    <%= link_to(previous_bike_label, bike_path(@bike_sticker.previous_bike_id, organization_id: organization.to_param), class: "twlink") %>
   <% end %>
 <% end %>
 
 <hr class="twhr tw:my-6">
 
 <%= form_for @bike_sticker, url: sticker_path do |f| %>
-  <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :bike_id, label_text: translation(".bike_id_or_url"),
+  <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :bike_id, label_text: t(".bike_id_or_url"),
       required: true, optional_badge: false, horizontal: true) %>
 
   <div class="tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
     <div class="tw:sm:col-span-2 tw:sm:col-start-2">
-      <%= render UI::Button::Component.new(text: translation(".update"), color: :primary, size: :lg, type: "submit") %>
+      <%= render UI::Button::Component.new(text: t(".update"), color: :primary, size: :lg, type: "submit") %>
     </div>
   </div>
 <% end %>
+
+<% bike_sticker_updates = @bike_sticker.bike_sticker_updates %>
 
 <div class="tw:mt-10 tw:opacity-70">
   <hr class="twhr tw:mb-6">
@@ -52,14 +58,13 @@
   <% if bike_sticker_updates.none? %>
     <p>No updates</p>
   <% else %>
-    <% organization = @organization %>
-    <% display_dev_info = @display_dev_info %>
-    <% bike_is_unavailable = translation(".bike_is_unavailable") %>
-    <%= render(UI::Table::Base::Component.new(records: bike_sticker_updates)) do |table| %>
+    <% show_dev_info = display_dev_info? %>
+    <% bike_is_unavailable = t(".bike_is_unavailable") %>
+    <%= render(UI::Table::Base::Component.new(records: bike_sticker_updates.reorder(created_at: :desc))) do |table| %>
       <% table.column(label: "Time") do |bike_sticker_update| %>
         <%= render(UI::Time::Component.new(time: bike_sticker_update.created_at, format: :localize_time_precise)) %>
 
-        <% if display_dev_info %>
+        <% if show_dev_info %>
           <span class="only-dev-visible"><%= render(UI::Code::Inline::Component.new(text: bike_sticker_update.id, small: true)) %></span>
         <% end %>
       <% end %>
