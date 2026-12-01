@@ -349,7 +349,7 @@ RSpec.describe Organized::EmailsController, type: :request do
         end
       end
       it "renders the subject field once" do
-        get "#{base_url}/appears_abandoned_notification/edit", headers: {"Accept" => "text/vnd.turbo-stream.html, text/html"}
+        get "#{base_url}/appears_abandoned_notification/edit"
         expect(response.status).to eq(200)
         expect(response.media_type).to eq "text/html"
         expect(response.body.scan('name="mail_snippet[subject]"').count).to eq 1

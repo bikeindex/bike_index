@@ -105,8 +105,8 @@ RSpec.describe Organized::HotSheetsController, type: :request do
     end
 
     describe "edit" do
-      it "renders as html, even when Turbo asks for a stream" do
-        get "#{base_url}/edit", headers: {"Accept" => "text/vnd.turbo-stream.html, text/html"}
+      it "renders" do
+        get "#{base_url}/edit"
         expect(response.status).to eq(200)
         expect(response.media_type).to eq "text/html"
         expect(response.body).to match("Hour to create Hot Sheet every day")

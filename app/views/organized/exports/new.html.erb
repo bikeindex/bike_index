@@ -1,7 +1,4 @@
-<%#
-  org--export-form shows the fields that apply to the kind of export checked. An Avery
-  export assigns stickers unless the initial sticker is left blank
-%>
+<%# An Avery export assigns stickers unless the initial sticker is left blank %>
 <% avery = current_organization.enabled?("avery_export") %>
 <% bike_stickers = current_organization.enabled?("bike_stickers") %>
 <% settings = ComponentStructs::OrgSearchSettings.new(organization: current_organization) %>

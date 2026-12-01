@@ -86,10 +86,7 @@
       <% stolen_record = StolenRecord.new(phone: current_user.current_user_phone, date_stolen: Binxtils::TimeParser.round(Time.current)) %>
 
       <%= fields_for :stolen_record, stolen_record do |srecord| %>
-        <%#
-          A wall-clock time only means something alongside the zone it was entered in.
-          Blank without JavaScript, which reads it back in the zone the field rendered in
-        %>
+        <%# Blank without JavaScript, which reads the time in the zone the field rendered in %>
         <%= srecord.hidden_field :timezone, value: "", class: "hiddenFieldTimezone" %>
 
         <%= render UI::Forms::Group::Component.new(form_builder: srecord, attribute: :date_stolen, kind: :datetime_local_field,

@@ -8,7 +8,7 @@
   <%= render UI::Alerts::Base::Component.new(kind: :warning, text: t(".not_normally_viewable")) %>
 <% end %>
 
-<div data-controller="org--email-settings">
+<div data-controller="org--field-expander">
   <% if @object.present? %>
     <div class="twwiderow">
       <%= render UI::Table::List::Component.new do |list| %>
@@ -90,7 +90,7 @@
 
         <%= render UI::Forms::Input::Component.new(form_builder: f, attribute: :body, kind: :text_area,
             html_options: {rows: 4, maxlength: @object.max_body_length, placeholder: t(".custom_text"),
-                           "aria-describedby": group.helper_text_id, data: {action: "org--email-settings#outdate"}}) %>
+                           "aria-describedby": group.helper_text_id, data: {action: "org--field-expander#expand"}}) %>
       <% end %>
 
       <% if @kind == "other_parking_notification" %>
@@ -132,7 +132,7 @@
         html_class: "uncap tw:mt-10 tw:mb-1! tw:text-yellow-700 tw:dark:text-yellow-400") %>
     <p class="tw:mt-0"><%= t(".need_impounded_record_html") %></p>
   <% else %>
-    <div data-org--email-settings-target="preview">
+    <div data-org--field-expander-target="collapsed">
       <%= render UI::Header::Component.new(text: t(".preview_of_email_sent"), tag: :h3, html_class: "uncap tw:mt-6") %>
 
       <div
@@ -153,7 +153,7 @@
       </div>
     </div>
 
-    <div class="tw:hidden" data-org--email-settings-target="outdated">
+    <div class="tw:hidden" data-org--field-expander-target="expanded">
       <%= render UI::Header::Component.new(text: t(".save_to_see_preview"), tag: :h3, html_class: "uncap tw:mt-6") %>
     </div>
   <% end %>
