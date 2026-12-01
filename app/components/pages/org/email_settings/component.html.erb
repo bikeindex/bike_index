@@ -6,7 +6,7 @@
 
 <div data-controller="org--email-settings">
   <% if @mail_snippet.present? %>
-    <div class="tw:gap-x-8 tw:md:grid tw:md:grid-cols-2">
+    <div class="twwiderow">
       <%= render UI::Table::List::Component.new do |list| %>
         <% list.with_row(label: translation(".created")) do %>
           <% if created_at.present? %>
