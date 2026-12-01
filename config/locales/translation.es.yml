@@ -4650,10 +4650,6 @@ es:
           de pegatinas? Esto eliminará el historial de asignación de estas pegatinas.
           Esta acción es irreversible."
         stickers_initially_assigned: Pegatinas asignadas inicialmente, pero
-    manage_impoundings:
-      edit:
-        impound_settings_html: Administrar la configuración de retención <em>%{org_name}</em>
-        save: Ahorrar
     manages:
       location_fields:
         address: DIRECCIÓN
@@ -6112,6 +6108,43 @@ es:
             registration: Registro
             source: Fuente
             unfinished: Inconcluso
+        impound_settings:
+          bulk_import: Importación a granel
+          days: días
+          default_vehicle_location_html: Los vehículos se incautan con ubicaciones.
+            La ubicación predeterminada es %{name}.
+          expiration: Vencimiento
+          expiration_vehicles_helper_html: Si su organización retira o subasta automáticamente
+            los vehículos después de un cierto período de tiempo, ingrese el período
+            aquí. <em>Deje este espacio en blanco para que no caduquen.</em>
+          id_prefix: prefijo de identificación
+          id_prefix_numbering_html: Utilice esto para que los identificadores en Bike
+            Index coincidan con un sistema externo o para rotarlos anualmente. Un
+            nuevo prefijo comienza en %{example}; uno anterior continúa donde lo dejó.
+          import_impounded_vehicles: Importación de vehículos incautados
+          impound_email: Correo electrónico de depósito
+          impound_email_helper_html: Las notificaciones de embargo (y las reclamaciones,
+            si están habilitadas) se enviarán desde esta dirección de correo electrónico.
+            <em>Si se deja en blanco, se utilizará la dirección de correo electrónico
+            predeterminada de la organización.</em>
+          impound_location: Ubicación del depósito de vehículos
+          impound_settings_html: "<em>%{org_name}</em> configuración de retención"
+          next_id: ID del siguiente registro de incautación
+          no_prefix: sin prefijo
+          previous_prefixes: 'Prefijos anteriores:'
+          public_page: Página de depósito de vehículos accesible al público
+          public_page_vehicles_helper_html: Si se marca, %{link} será accesible para
+            todos. <em>Los números de serie nunca se muestran para los vehículos incautados,
+            por lo que pueden utilizarse para verificar la propiedad.</em>
+          public_search: Búsqueda pública
+          save: Ahorrar
+          set_locations: Establecer ubicaciones de depósito
+          subtitle: Cómo se localizan, numeran, contactan y dan de baja los vehículos
+            incautados.
+          unsaved: No guardado
+          update_locations: Actualizar ubicaciones
+          upload_csv_of_vehicles: Sube un archivo CSV con la lista de vehículos incautados.
+          use_this_prefix: Utilice este prefijo
       registrations:
         show:
           bike_details:
