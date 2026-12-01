@@ -49,11 +49,7 @@ module UI
           content.present?
         end
 
-        def wrapper_classes
-          return @wrapper_class unless @horizontal
-
-          "#{@wrapper_class} tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3"
-        end
+        def wrapper_classes = @horizontal ? "#{@wrapper_class} tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3" : @wrapper_class
 
         def label_class = @horizontal ? "twlabel tw:sm:pt-2 tw:sm:text-right" : "twlabel"
 

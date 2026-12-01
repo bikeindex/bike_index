@@ -3,9 +3,7 @@
   data-controller="ui--forms--legacy-form-well--address-record"
   data-ui--forms--legacy-form-well--address-record-us-id-value="<%= Country.united_states_id %>"
 >
-  <% if @show_label %>
-    <%= @builder.label :street, translation(:address) %>
-  <% end %>
+  <%= @builder.label :street, translation(:address) %>
 
   <%= @builder.text_field :street, placeholder: translation(:street), class: "form-control" %>
   <%= @builder.text_field :city, required: true, placeholder: translation(:city), class: "form-control" %>

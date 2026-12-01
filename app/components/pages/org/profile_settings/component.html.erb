@@ -57,7 +57,7 @@
     <div class="tw:mb-6 tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
       <span class="twlabel tw:sm:text-right">Lightspeed POS</span>
 
-      <div class="tw:sm:col-span-2">
+      <div class="tw:max-w-md tw:sm:col-span-2">
         <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :lightspeed_register_with_phone,
             label: "Add phone to registrations") %>
 
