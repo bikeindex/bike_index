@@ -4556,44 +4556,6 @@ en:
         find_an_impound_record: Find an impound record
         impound_records: Impound Records
         search_impound_records: Search impound records
-    manage_impoundings:
-      edit:
-        bulk_import: Bulk import
-        days: days
-        default_vehicle_location_html: Vehicles are impounded with locations. The
-          default location is %{name}.
-        expiration: Expiration
-        expiration_vehicles_helper_html: >-
-          If your organization automatically removes or auctions vehicles after a
-          certain time period, enter the period here. <em>Leave blank to never expire.</em>
-        id_prefix: ID prefix
-        id_prefix_numbering_html: >-
-          Use this to make IDs in Bike Index match an external system, or rotate every
-          year. A new prefix starts at %{example}; a previous one continues where
-          it left off.
-        import_impounded_vehicles: Import impounded vehicles
-        impound_email: Impound email
-        impound_email_helper_html: >-
-          Email address impound notifications (and claims, if enabled) will be sent
-          from. <em>If blank, uses the default organization email.</em>
-        impound_location: Impound location
-        impound_settings_html: "<em>%{org_name}</em> impound settings"
-        next_id: Next impound record ID
-        no_prefix: no prefix
-        previous_prefixes: 'Previous prefixes:'
-        public_page: Publicly accessible impound page
-        public_page_vehicles_helper_html: >-
-          If checked, %{link} will be accessible by everyone. <em>Serials are never
-          displayed for impounded vehicles, so they can be used for verification of
-          ownership.</em>
-        public_search: Public search
-        save: Save
-        set_locations: Set impound locations
-        subtitle: How impounded vehicles are found, numbered, contacted and expired.
-        unsaved: Unsaved
-        update_locations: Update locations
-        upload_csv_of_vehicles: Upload a CSV of impounded vehicles
-        use_this_prefix: Use this prefix
     registrations:
       index:
         find_a_registration: Find a registration
