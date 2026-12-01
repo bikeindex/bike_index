@@ -16,7 +16,7 @@ RSpec.describe Pages::Org::ImpoundSettings::Component, type: :component do
     expect(form.at_css("[data-org--impound-settings-target=unsaved]")["class"]).to include "tw:hidden"
     expect(form["data-controller"]).to eq "org--impound-settings"
     expect(form["data-org--impound-settings-override-value"]).to be_nil
-    expect(form.css("button[data-action='org--impound-settings#use']").map(&:text).map(&:strip)).to eq ["no prefix"]
+    expect(form.css("button[data-action='org--impound-settings#use']").map { it.text.strip }).to eq ["no prefix"]
     expect(component).to_not have_text "Impound location"
     expect(component).to_not have_text "Bulk import"
   end

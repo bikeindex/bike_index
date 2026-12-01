@@ -37,8 +37,8 @@ module UI
           @prefix = prefix.presence
           @suffix = suffix.presence
           @html_options = KIND_OPTIONS.fetch(@kind, {}).merge(format_options, html_options).merge(
-            {class: ["twinput", ("tw:rounded-l-none" if @prefix), ("tw:min-w-0 tw:rounded-r-none" if @suffix),
-              html_options[:class]].compact.join(" ")},
+            {class: ["twinput", ("tw:min-w-0" if @prefix || @suffix), ("tw:rounded-l-none" if @prefix),
+              ("tw:rounded-r-none" if @suffix), html_options[:class]].compact.join(" ")},
             (required ? {required: true} : {})
           )
         end

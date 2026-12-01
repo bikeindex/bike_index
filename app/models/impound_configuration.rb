@@ -43,8 +43,8 @@ class ImpoundConfiguration < ApplicationRecord
 
   # TODO: display_id_next_integer input needs to be validated
   # currently, in ProcessImpoundUpdatesJob it's removed if it's been used
-  def calculated_display_id_next_integer
-    display_id_next_integer || next_display_id_integers.fetch(display_id_prefix.to_s, 1)
+  def calculated_display_id_next_integer(next_integers = next_display_id_integers)
+    display_id_next_integer || next_integers.fetch(display_id_prefix.to_s, 1)
   end
 
   def set_calculated_attributes

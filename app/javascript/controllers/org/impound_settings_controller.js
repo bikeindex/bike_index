@@ -13,8 +13,8 @@ export default class extends Controller {
   preview () {
     // The server saves a blank prefix as none
     const prefix = this.prefixTarget.value.trim() ? this.prefixTarget.value : ''
-    const next = Object.hasOwn(this.nextIdsValue, prefix) ? this.nextIdsValue[prefix] : 1
-    this.nextIdTarget.querySelector('code').textContent = `${prefix}${this.hasOverrideValue ? this.overrideValue : next}`
+    const next = this.hasOverrideValue ? this.overrideValue : Object.hasOwn(this.nextIdsValue, prefix) ? this.nextIdsValue[prefix] : 1
+    this.nextIdTarget.querySelector('code').textContent = `${prefix}${next}`
     this.unsavedTarget.classList.toggle('tw:hidden', prefix === this.savedPrefixValue)
   }
 

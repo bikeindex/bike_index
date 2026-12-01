@@ -19,11 +19,7 @@ module Pages
 
         def other_prefixes = (next_ids.keys | [""]) - [saved_prefix]
 
-        # Matches calculated_display_id_next, off next_ids rather than another query
-        def next_id
-          prefix = @impound_configuration.display_id_prefix.to_s
-          "#{prefix}#{@impound_configuration.display_id_next_integer || next_ids.fetch(prefix, 1)}"
-        end
+        def next_id = "#{@impound_configuration.display_id_prefix}#{@impound_configuration.calculated_display_id_next_integer(next_ids)}"
       end
     end
   end
