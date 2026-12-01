@@ -72,6 +72,7 @@ RSpec.describe Organized::UsersController, type: :request do
         expect(response.media_type).to eq "text/html"
         expect(response.body).to include("Invite user")
         expect(response.body).to include("multiple_emails_invited")
+        expect(Capybara.string(response.body)).to have_checked_field("organization_role_role_member", visible: :all)
       end
       context "passwordless_users with a permitted domain" do
         let(:current_organization) do
@@ -97,6 +98,7 @@ RSpec.describe Organized::UsersController, type: :request do
           expect(response.media_type).to eq "text/html"
           expect(response.body).to include(organization_role.user.email)
           expect(response.body).to include("organization_role_role_member")
+          expect(Capybara.string(response.body)).to have_checked_field("organization_role_role_#{organization_role.role}", visible: :all)
         end
       end
     end

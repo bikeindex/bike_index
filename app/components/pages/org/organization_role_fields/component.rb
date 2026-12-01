@@ -20,7 +20,7 @@ module Pages
         end
 
         def role_label(name, description)
-          safe_join([tag.span(name, class: "tw:block"),
+          safe_join([tag.span(name, class: "tw:block tw:text-sm"),
             tag.span(description, class: "tw:block tw:font-normal tw:whitespace-normal")]).to_s
         end
       end
