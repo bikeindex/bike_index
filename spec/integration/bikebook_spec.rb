@@ -841,8 +841,9 @@ RSpec.describe "Bike Book", :js, type: :system do
     type_into(vehicle_field, "haul")
     expect(page).to have_css(vehicle_option, count: 1).and have_css("#{vehicle_option}[data-value='m/specialized/2025/haul-st@CA']")
     expect(page).to have_no_css(vehicle_option, text: "(CA)")
-    # beside its activity, whether it's electric
+    # beside its activity, whether it's electric, and its own price
     expect(find(vehicle_option)).to have_css("span", exact_text: "⚡")
+      .and have_css("span[title='Canadian Dollar']").and have_text("3,599.99")
     # nor a maker's sold elsewhere, where it sells its own
     type_into(vehicle_field, "cascade 3")
     expect(page).to have_css(vehicle_option, count: 1).and have_css("#{vehicle_option}[data-value='m/polygon/2018/cascade-3']")
