@@ -39,11 +39,62 @@ RSpec.describe Organized::ManageImpoundingsController, type: :request do
     end
 
     describe "edit" do
-      it "renders" do
+      let(:impound_configuration) { FactoryBot.create(:impound_configuration, display_id_prefix: "BB-") }
+      let(:form) { Capybara.string(response.body).find("form[action='/o/#{current_organization.to_param}/manage_impounding']") }
+
+      it "renders the settings, with the next ID and a prefix preview" do
         get "#{base_url}/edit"
         expect(response.status).to eq(200)
         expect(response.body).to match(/impound settings/i)
         expect(assigns(:current_organization)).to eq current_organization
+        expect(form).to have_field("impound_configuration[display_id_prefix]", with: "BB-")
+        expect(form).to have_css("[data-org--impound-settings-target=nextId]", text: "BB-1")
+        expect(form).to have_css("[data-org--impound-settings-target=unsaved].tw\\:hidden", visible: :all)
+        expect(form["data-org--impound-settings-override-value"]).to be_nil
+        expect(form.all("button[data-action='org--impound-settings#use']").map { it.text.strip }).to eq ["no prefix"]
+        expect(response.body).to_not include "Impound location"
+        expect(response.body).to_not include "Bulk import"
+      end
+
+      context "with previous prefixes" do
+        before do
+          FactoryBot.create(:impound_record, organization: current_organization, display_id_prefix: "2025-")
+          FactoryBot.create(:impound_record, organization: current_organization)
+          ImpoundRecord.where(display_id_prefix: "2025-").update_all(display_id_integer: 7)
+        end
+
+        it "offers the ones other than the current prefix as buttons that fill it in" do
+          get "#{base_url}/edit"
+          buttons = form.all("button[data-action='org--impound-settings#use']")
+          expect(buttons.map { it["data-org--impound-settings-prefix-param"] }).to match_array(["2025-", ""])
+          expect(JSON.parse(form["data-org--impound-settings-next-ids-value"])).to eq("2025-" => 8, "BB-" => 2)
+          expect(form).to have_css("[data-org--impound-settings-target=nextId]", text: "BB-2")
+        end
+
+        context "with a display_id_next_integer" do
+          before { impound_configuration.update(display_id_next_integer: 1212) }
+
+          it "previews it for every prefix" do
+            get "#{base_url}/edit"
+            expect(form["data-org--impound-settings-override-value"]).to eq "1212"
+            expect(form).to have_css("[data-org--impound-settings-target=nextId]", text: "BB-1212")
+          end
+        end
+      end
+
+      context "with feature gates" do
+        let(:current_organization) { FactoryBot.create(:organization_with_organization_features, enabled_feature_slugs: %w[impound_bikes impound_bikes_locations show_bulk_import_impound]) }
+        let(:impound_configuration) { current_organization.fetch_impound_configuration }
+        it "links to set locations, and bulk import, then names the default location" do
+          get "#{base_url}/edit"
+          expect(Capybara.string(response.body)).to have_link "Set impound locations", href: "/o/#{current_organization.to_param}/manage/locations"
+          expect(Capybara.string(response.body)).to have_link "Import impounded vehicles", href: "/o/#{current_organization.to_param}/bulk_imports/new?kind=impounded"
+
+          location = FactoryBot.create(:location, organization: current_organization, impound_location: true, default_impound_location: true)
+          get "#{base_url}/edit"
+          expect(Capybara.string(response.body)).to have_css("strong", text: location.name)
+          expect(Capybara.string(response.body)).to have_link "Update locations"
+        end
       end
       context "organization doesn't have access" do
         let(:current_organization) { FactoryBot.create(:organization) }
