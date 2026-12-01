@@ -6231,6 +6231,8 @@ nl:
           photos:
             add_photo: Foto toevoegen
             bike_photo: "%{bike_type} foto"
+            next_photo: Volgende foto
+            previous_photo: Vorige foto
           primary_colors:
             primary_color:
               one: Primaire kleur
