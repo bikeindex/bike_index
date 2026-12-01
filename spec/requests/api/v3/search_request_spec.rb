@@ -1,10 +1,10 @@
 require "rails_helper"
 
 RSpec.describe "Search API V3", type: :request do
+  before { Rails.cache.clear }
   let(:manufacturer) { FactoryBot.create(:manufacturer) }
   let(:color) { FactoryBot.create(:color) }
   describe "/" do
-    before { Rails.cache.clear }
     let!(:bike) { FactoryBot.create(:bike, manufacturer: manufacturer) }
     let!(:bike2) { FactoryBot.create(:stolen_bike, manufacturer: manufacturer) }
     let(:query_params) { {query_items: [manufacturer.search_id]} }
@@ -219,8 +219,6 @@ RSpec.describe "Search API V3", type: :request do
   end
 
   describe "/count" do
-    before { Rails.cache.clear }
-
     context "incorrect stolenness value" do
       it "returns an error message" do
         get "/api/v3/search/count", params: {stolenness: "something else", format: :json}
