@@ -133,18 +133,14 @@ module UserServices
              routes.organization_impound_claims_path(organization_id: organization.to_param),
              section: true)
          end),
-        add_impounded_link(organization)
+        # Organized routes no impound_records#new, so the unregistered parking notification form
+        # is the only way to add one
+        ComponentStructs::Shapes.link(translation(:add_an_impounded_vehicle),
+          routes.new_organization_parking_notification_path(organization.to_param, kind: "impound_notification"),
+          match_params: {kind: "impound_notification"})
       ]
 
       ComponentStructs::Shapes.group(:impounded, translation(:impounded_vehicles), "impound", children)
-    end
-
-    # Organized routes no impound_records#new, so the unregistered parking notification form
-    # is the only way to add one
-    def add_impounded_link(organization)
-      ComponentStructs::Shapes.link(translation(:add_an_impounded_vehicle),
-        routes.new_organization_parking_notification_path(organization.to_param, kind: "impound_notification"),
-        match_params: {kind: "impound_notification"})
     end
 
     def parking_group(organization)
@@ -283,7 +279,7 @@ module UserServices
 
     conceal :build_items, :organization_sections, :super_admin_link, :ambassador_items,
       :registrations_group, :registrations_links, :add_registration_link, :impounded_group,
-      :add_impounded_link, :parking_group, :bulk_group, :lightspeed_link, :messaging_link, :e_vehicles_group, :graduated_link,
+      :parking_group, :bulk_group, :lightspeed_link, :messaging_link, :e_vehicles_group, :graduated_link,
       :hot_sheet_link, :reports_link, :info_link, :settings_group, :org_root, :enabled_link, :translation, :routes
   end
 end
