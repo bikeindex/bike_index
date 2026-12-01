@@ -1,0 +1,31 @@
+---
+en:
+  components:
+    pages:
+      org:
+        new_export:
+          add_specific_bikes: Add specific bikes to export
+          assign_bike_stickers: Assign bike stickers
+          avery_label_export: Avery Label Export
+          bikes_to_export: Bikes to export
+          can_also_be_ids_html: "(can also be just the IDs - e.g. for the above: %{example})"
+          create_export: Create export
+          custom_bike_ids_placeholder: >-
+            Put the Bike Index URLs for specific additional bikes to include in this
+            export. Separate with newlines or commas
+          export_file_format: Export file format
+          for_example: 'For example:'
+          incomplete_registrations: Incomplete registrations
+          initial_sticker: 'Initial Sticker #'
+          leave_blank_to_skip: Leave blank to skip assigning stickers to bikes
+          new_export_html: "<em>%{org_name}</em> new export"
+          only_impounded_bikes_html: "<em>Only</em> impounded bikes"
+          only_include_specific_bikes_html: "<em>Only</em> include specific bikes"
+          registered_after: Registered after
+          registered_before: Registered before
+          registered_bikes: Registered bikes
+          remove: remove
+          set_after_time: Set after time
+          set_before_time: Set before time
+          stickers_assigned_incrementally: Starting with given input, stickers will
+            be incrementally assigned to bikes.
