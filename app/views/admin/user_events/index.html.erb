@@ -26,7 +26,7 @@
       <% end %>
 
       <% table.column(sortable: "organization_id") do |user_event| %>
-        <%= render Atoms::Admin::TableCells::Organization::Component.new(organization: user_event.organization, organization_id: user_event.organization_id, search_url: url_for(sort_state.search_params.merge(organization_id: user_event.organization_id)), render_search: true, short_name: true) %>
+        <%= render Atoms::Admin::TableCells::Organization::Component.new(organization: user_event.organization, organization_id: user_event.organization_id, sort_state:, render_search: true, short_name: true) %>
       <% end %>
 
       <% table.column(sortable: "user_id") do |user_event| %>
@@ -34,9 +34,7 @@
       <% end %>
 
       <% table.column(sortable: "bike_id") do |user_event| %>
-        <% if user_event.bike_id.present? %>
-          <%= render Atoms::Admin::TableCells::Bike::Component.new(bike: user_event.bike, bike_id: user_event.bike_id, search_url: url_for(sort_state.search_params.merge(search_bike_id: user_event.bike_id)), render_search: true) %>
-        <% end %>
+        <%= render Atoms::Admin::TableCells::Bike::Component.new(bike: user_event.bike, bike_id: user_event.bike_id, sort_state:, render_search: true) %>
       <% end %>
     <% end %>
   </div>

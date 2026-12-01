@@ -34,11 +34,6 @@ RSpec.describe Organized::HotSheetsController, type: :request do
         expect(assigns(:hot_sheet).current?).to be_truthy
         expect(assigns(:current)).to be_truthy
         expect(assigns(:day)).to be_blank
-      end
-      it "records the event" do
-        Sidekiq::Job.clear_all
-        get base_url
-        expect(response.status).to eq(200)
         expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
         expect(UserEvent.last).to have_attributes(kind: "hot_sheet_view", user_id: current_user.id,
           organization_id: current_organization.id, bike_id: nil)

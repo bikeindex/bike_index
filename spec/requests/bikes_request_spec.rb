@@ -517,12 +517,10 @@ RSpec.describe BikesController, type: :request do
     end
 
     context "organization member scanner" do
-      let(:organization) { FactoryBot.create(:organization) }
       let(:current_user) { FactoryBot.create(:organization_user, organization:) }
       let(:bike) { FactoryBot.create(:bike) }
       let!(:bike_sticker) { FactoryBot.create(:bike_sticker, code: "XD934292", organization:, bike:) }
       it "records the scan" do
-        Sidekiq::Job.clear_all
         get "/bikes/scanned/XD934292"
         expect(response).to redirect_to registration_path(bike, scanned_id: "XD934292")
         expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1

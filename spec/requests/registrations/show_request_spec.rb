@@ -437,7 +437,6 @@ RSpec.describe "RegistrationsController#show", type: :request do
     let(:bike) { FactoryBot.create(:bike, :with_ownership_claimed) }
     let(:bike_sticker) { FactoryBot.create(:bike_sticker_claimed, bike:, user: bike.reload.user) }
     it "records the view once, and leaves a scan to bikes#scanned" do
-      Sidekiq::Job.clear_all
       get "#{base_url}/#{bike.id}"
       expect(response.status).to eq(200)
       get "#{base_url}/#{bike.id}"
@@ -452,7 +451,6 @@ RSpec.describe "RegistrationsController#show", type: :request do
     context "user without an organization" do
       let(:current_user) { FactoryBot.create(:user_confirmed) }
       it "doesn't record" do
-        Sidekiq::Job.clear_all
         get "#{base_url}/#{bike.id}"
         expect(response.status).to eq(200)
         expect(CreateUserEventJob.jobs.count).to eq 0
@@ -462,7 +460,6 @@ RSpec.describe "RegistrationsController#show", type: :request do
     context "superuser" do
       let(:current_user) { FactoryBot.create(:superuser) }
       it "doesn't record" do
-        Sidekiq::Job.clear_all
         get "#{base_url}/#{bike.id}", params: {view_as: organization.to_param}
         expect(response.status).to eq(200)
         expect(CreateUserEventJob.jobs.count).to eq 0

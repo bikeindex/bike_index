@@ -28,13 +28,12 @@ class BikesController < Bikes::BaseController
 
     if params[:scanned_id].present?
       @bike_sticker = BikeSticker.lookup_with_fallback(params[:scanned_id], organization_id: params[:organization_id], user: current_user)
-    else
-      record_user_event(:registration_view, organization: passive_organization, bike_id: @bike.id)
     end
     @show_for_sale = show_for_sale?(@bike)
     find_token
     respond_to do |format|
       format.html do
+        record_user_event(:registration_view, organization: passive_organization, bike_id: @bike.id) if params[:scanned_id].blank?
         ActiveRecord::Associations::Preloader.new(records: [@bike], associations: {public_images: {file_attachment: :blob}}).call
         render :show
       end

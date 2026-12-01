@@ -16,8 +16,8 @@ RSpec.describe Admin::UserEventsController, type: :request do
       get base_url, params: {search_kind: "hot_sheet_view", render_chart: true}
       expect(response.status).to eq(200)
       expect(assigns(:user_events).pluck(:id)).to eq([user_event_hot_sheet.id])
-      expect(response.body).to include("&quot;name&quot;:&quot;Hot sheet view&quot;").or include('"name":"Hot sheet view"')
-      expect(response.body).not_to match(/name(&quot;|"):(&quot;|")Registration view/)
+      expect(response.body).to include('"name":"Hot sheet view"')
+      expect(response.body).not_to include('"name":"Registration view"')
 
       get base_url, params: {organization_id: user_event.organization_id}
       expect(assigns(:user_events).pluck(:id)).to eq([user_event.id])
