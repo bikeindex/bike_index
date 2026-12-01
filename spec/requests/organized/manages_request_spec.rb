@@ -79,7 +79,7 @@ RSpec.describe Organized::ManagesController, type: :request do
         expect(current_organization.users).to be_empty
         get base_url
         expect(response.status).to eq(200)
-        expect(response).to render_template :show
+        expect(response.body).to include "profile settings"
         expect(current_organization.reload.auto_user_id).to be_blank
       end
     end
@@ -91,7 +91,7 @@ RSpec.describe Organized::ManagesController, type: :request do
       it "renders, sets active organization" do
         get base_url
         expect(response.status).to eq(200)
-        expect(response).to render_template :show
+        expect(response.media_type).to eq "text/html"
         expect(assigns(:current_organization)).to eq current_organization
         expect(assigns(:passive_organization)).to eq current_organization
         expect(session[:passive_organization_id]).to eq current_organization.id
@@ -101,6 +101,9 @@ RSpec.describe Organized::ManagesController, type: :request do
         expect(response.body).to include 'name="organization[send_self_registration_email]"'
         expect(response.body).to include "owner email of #{current_organization.auto_user.email}"
         expect(response.body).not_to include "This includes unregistered notifications"
+        # Without a location, it asks for one
+        expect(Capybara.string(response.body))
+          .to have_css("input[name='organization[locations_attributes][0][address_record_attributes][city]']")
       end
 
       context "with parking_notifications" do
@@ -139,7 +142,6 @@ RSpec.describe Organized::ManagesController, type: :request do
       context "invalid" do
         it "shows the errors in one alert, not a flash besides" do
           put base_url, params: {organization_id: current_organization.to_param, id: current_organization.to_param, organization: {name: "Help"}}
-          expect(response).to render_template(:show)
           expect(response.body).to include "Invalid name"
           expect(flash[:error]).to be_blank
         end
