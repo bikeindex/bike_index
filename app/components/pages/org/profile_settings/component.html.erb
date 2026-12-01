@@ -83,7 +83,7 @@
       <div class="tw:max-w-md tw:sm:col-span-2">
         <%= f.fields_for :locations do |location_form| %>
           <%= location_form.fields_for :address_record do |address_form| %>
-            <%= render UI::Forms::AddressGroup::Component.new(form_builder: address_form, required: true) %>
+            <%= render UI::Forms::AddressGroup::Component.new(form_builder: address_form, required: [:city]) %>
           <% end %>
         <% end %>
       </div>
