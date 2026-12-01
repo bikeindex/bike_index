@@ -1,0 +1,57 @@
+---
+en:
+  components:
+    pages:
+      org:
+        email_settings:
+          ask_support: Ask Bike Index support for help
+          cant_preview_email: Can't preview email
+          created: Created
+          custom_alert_message: Custom alert message to add to stolen bikes
+          custom_email_subject: Custom email subject
+          custom_html_message: Custom HTML message to add to the email
+          custom_text: Custom text
+          customizations_wont_show_up_unless_checked: customizations won't show up
+            unless checked
+          edit_html: Edit <em>%{kind}</em>
+          edit_the_email: Edit the email
+          edit_the_stolen_message: Edit the stolen message
+          email_for_preview_only: email for preview only
+          email_preview: Email preview
+          enabled: Enabled
+          enabled_question: Enabled?
+          'false': 'false'
+          html_is_required_html: >-
+            <strong>HTML is required</strong> to do <em>any</em> formatting (for instance
+            line breaks).
+          impound_claims_not_enabled: Impound claims are not currently enabled
+          last_updated: Last updated
+          max_length_html: 'max length: <strong>%{length}</strong> characters'
+          message_wont_show_up_unless_checked: message won't show up unless checked
+          need_help_with_html_html: Need help with HTML? Check out %{tutorial_link}
+            - or email %{email_link}.
+          need_impounded_record_html: >-
+            You have to have an <em>impounded record</em> to be able to see a preview
+            of an impounded claim email
+          not_created: not created
+          not_customizable_directly: Not customizable directly
+          not_normally_viewable: >-
+            This email isn't normally viewable by normal users, it isn't part of the
+            organizations permitted viewable kinds
+          other_parking_notification_html: >-
+            Parking Notifications of type <strong>Other</strong> (like this one) don't
+            include a "picked up the bike" link
+          preview_of_email_sent: 'Preview of email sent:'
+          publicly_accessible_impound_page: publicly accessible impound page
+          report_url: URL to make a stolen bike report in your jurisdiction
+          report_url_helper: shown to all users who report a stolen bike
+          save: Save
+          save_to_see_preview: Save the email to see the preview
+          stolen_bikes_registered_through: Stolen Bikes registered through your organization
+            will see this message
+          stolen_bikes_within_html: >-
+            Stolen bikes within <em>%{radius}</em> of your organization will see this
+            message
+          this_tutorial: this tutorial
+          to_turn_on_impound_claims_html: To turn on impound claims, you must enable
+            the %{link}

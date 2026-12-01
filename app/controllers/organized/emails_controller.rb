@@ -3,6 +3,7 @@ module Organized
     skip_before_action :ensure_admin!, only: [:show]
     before_action :ensure_member!, only: [:show]
     before_action :find_mail_snippets, only: [:show, :edit, :update]
+    before_action :force_html_response, only: :edit
 
     def index
     end
@@ -27,6 +28,7 @@ module Organized
           kind: @kind, organization: @organization, params: params
         )
       end
+      render_edit
     end
 
     def update
@@ -35,13 +37,18 @@ module Organized
         redirect_to edit_organization_email_path(@kind, organization_id: current_organization.to_param)
       else
         flash[:error] = "Unable to update your custom email - #{@object.errors.full_messages}"
-        render :edit
+        render_edit
       end
     end
 
     helper_method :viewable_email_kinds
 
     private
+
+    def render_edit
+      render Pages::Org::EmailSettings::Component.new(organization: current_organization, kind: @kind, mail_snippet: @object,
+        viewable: viewable_email_kinds.include?(@kind), impound_claim: @impound_claim)
+    end
 
     def mail_snippets
       current_organization.mail_snippets.where(kind: MailSnippet.organization_message_kinds)
