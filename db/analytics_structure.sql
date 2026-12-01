@@ -387,6 +387,20 @@ CREATE INDEX index_strava_requests_pending_on_integration_id_request_type ON pub
 
 
 --
+-- Name: index_user_events_on_bike_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_user_events_on_bike_id ON public.user_events USING btree (bike_id);
+
+
+--
+-- Name: index_user_events_on_created_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_user_events_on_created_at ON public.user_events USING btree (created_at);
+
+
+--
 -- Name: index_user_events_on_organization_id; Type: INDEX; Schema: public; Owner: -
 --
 

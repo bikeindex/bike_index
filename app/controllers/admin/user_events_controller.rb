@@ -14,11 +14,11 @@ module Admin
     private
 
     def sortable_columns
-      %w[created_at kind organization_id user_id bike_id].freeze
+      %w[created_at kind organization_id user_id bike_id]
     end
 
     def earliest_period_date
-      UserEvent.minimum(:created_at) || Time.current - 1.day
+      Time.at(1795996800) # 2026-11-30 - user events added
     end
 
     def matching_user_events

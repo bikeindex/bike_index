@@ -365,7 +365,7 @@ module ControllerHelpers
 
   private
 
-  # Law enforcement usage only, for now. A job because show actions run in the reading role
+  # A job, since show actions run in the reading role
   def record_user_event(kind, organization:, bike_id: nil)
     return if current_user.blank? || current_user.superuser? || !organization&.law_enforcement?
 

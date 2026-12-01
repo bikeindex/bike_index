@@ -13,6 +13,8 @@
 #
 # Indexes
 #
+#  index_user_events_on_bike_id          (bike_id)
+#  index_user_events_on_created_at       (created_at)
 #  index_user_events_on_organization_id  (organization_id)
 #  index_user_events_on_user_id          (user_id)
 #
