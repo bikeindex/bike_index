@@ -255,6 +255,10 @@ it:
         user:
           email_already_exists: L'e-mail è già registrata su Bike Index.
           not_an_available_language: non è una lingua disponibile
+          attributes:
+            password:
+              password_too_long: è troppo lungo (il massimo è 72 caratteri, leggermente
+                meno se si includono accenti, caratteri non latini o emoji)
         marketplace_listing:
           address_required: 'L''ubicazione è obbligatoria: si prega di impostare almeno
             una città'
@@ -2450,6 +2454,12 @@ it:
           qualcosa non ti è chiaro.
         you_claimed_it: Sembra proprio che questo sia il tuo %{bike_type}! Ottimo
           lavoro, te lo sei appena aggiudicato.
+        already_claimed: Hai già rivendicato questo %{bike_type}.
+      user_emails:
+        create:
+          confirmation_sent: Un'email di conferma è in arrivo a %{email} (potrebbero
+            essere necessari alcuni minuti). Clicca sul link al suo interno per completare
+            la richiesta di questo %{bike_type}.
     public_images:
       create:
         cannot_create: Ops! Non possiamo permetterti di creare quell'immagine.
@@ -2493,6 +2503,8 @@ it:
           account vengano completamente integrati, ti preghiamo di pazientare."
         incorrect_token: Token errato per %{user_email}. Prova a inviare nuovamente
           l'email di conferma.
+        email_confirmed_without_merge: "%{user_email} è stato confermato e aggiunto
+          al tuo account."
       destroy:
         email_primary: "%{user_email} è il tuo indirizzo email principale e non può
           essere rimosso. Devi impostare un altro indirizzo email come principale
@@ -2511,6 +2523,8 @@ it:
           email principale."
       resend_confirmation:
         resend_confirmation: Conferma via email reinviata
+      redirect_signed_out_confirmation:
+        sign_in_to_confirm: Accedi per aggiungere %{user_email} al tuo account.
     users:
       confirm:
         already_confirmed: Il tuo account utente è già confermato. Effettua il login.
@@ -2641,6 +2655,12 @@ it:
         user_would_like_to_merge: "%{name} vorrebbe unire questa email al proprio
           account (%{email})."
         verify_email: Verifica l'indirizzo email
+        click_verify_email_to_add_html: Fai clic sul pulsante <em>"Verifica email"</em>
+          per aggiungerlo al loro account su BikeIndex.org!
+        if_you_didnt_request_this_addition: Se non hai richiesto questa opzione, ti
+          preghiamo di rispondere a questa email e di comunicarcelo.
+        user_would_like_to_add: "%{name} vorrebbe aggiungere questo indirizzo email
+          al proprio account (%{email})."
       subject: Conferma il tuo indirizzo email aggiuntivo
     admin_contact_stolen_email:
       html:
@@ -5170,7 +5190,6 @@ it:
       lightspeed_integration_panel: Pannello di integrazione Lightspeed
       manage_users: Gestisci utenti
       messaging: Messaggistica
-      model_audits: Audit dei veicoli elettrici
       multi_search: Ricerca multipla
       org_dashboard: "%{org_name} Dashboard"
       org_locations: "%{org_name} posizioni"
@@ -5195,6 +5214,10 @@ it:
       registration_form_settings: Impostazioni del modulo di registrazione
       education_courses: Corsi di formazione
       org_information: "%{org_name} Informazioni"
+      audits: Audit
+      e_vehicles: Veicoli elettrici
+      ebike_rules: Regolamento sulle e-bike
+      education_acknowledgments: Ringraziamenti per l'istruzione
     organization_signup:
       address_required: Inserisci l'indirizzo completo dell'organizzazione.
       email_required: È richiesto un indirizzo email valido
@@ -5208,6 +5231,9 @@ it:
         altro nome oppure contatta support@bikeindex.org se è il tuo.'
       name_too_short: Il nome dell'organizzazione deve essere composto da almeno due
         lettere o numeri.
+      phone_invalid: Inserisci un numero di telefono valido
+      postal_code_invalid: Inserisci un codice postale valido
+      website_invalid: Inserisci un sito web valido, ad esempio example.com
   theft_alert_plans:
     theft_alert_plan:
       days: Giorni
@@ -5652,6 +5678,15 @@ it:
           state: Stato
         combobox:
           no_matches: Nessuna partita
+        input:
+          postal_code_format: Inserisci un codice postale di almeno 3 lettere o numeri,
+            come 97201 o T6E 2A4
+          telephone_format: Inserisci un numero di telefono di almeno 7 cifre
+          website_format: Inserisci un sito web, ad esempio example.com
+        persist_unsaved:
+          revert: Ripristina la versione salvata
+          unsaved_changes: Sono presenti modifiche non salvate. Queste vengono salvate
+            nel browser, anche ricaricando la pagina.
       alerts:
         base:
           error: Errore
@@ -5666,6 +5701,26 @@ it:
           signed_up_html: Ti sei registrato a Bike Index! Puoi %{link} se preferisci
             non accedere tramite un link inviato via email.
           signed_up_link: imposta una password per accedere
+          claim_confirmation_pending_html: Abbiamo inviato un'email di conferma all'indirizzo
+            a cui è stato inviato %{bike_type}. Clicca sul link presente nell'email
+            per completare la richiesta di %{bike_type} o %{link}.
+          claim_confirmation_pending_link: invialo di nuovo
+          email_confirmed_unclaimed_html: "%{user_email} è stato confermato e aggiunto
+            al tuo account. La procedura di riscatto si completa automaticamente solo
+            nel browser da cui l'hai avviata, quindi %{bike_type} inviato a quell'indirizzo
+            deve ancora essere riscattato: %{link}."
+          email_confirmed_unclaimed_link: richiedilo ora
+          signed_in_with_other_account_html: Quel %{bike_type} è stato inviato a un
+            indirizzo email che ha già un proprio account Bike Index e tu hai effettuato
+            l'accesso con un account diverso. Puoi %{link} oppure disconnetterti e
+            accedere di nuovo con quell'account.
+          signed_in_with_other_account_link: unisci quell'account al tuo conto corrente
+          signed_in_with_other_email_html: Al momento hai effettuato l'accesso con
+            un indirizzo email diverso da quello a cui è stato inviato il messaggio
+            %{bike_type}. Puoi %{link} oppure disconnetterti e accedere nuovamente
+            con quell'indirizzo email.
+          signed_in_with_other_email_link: aggiungi quell'indirizzo email al tuo account
+            attuale
         object_error:
           error_prevented_this_from_being_saved:
             one: 'L''errore %{count} ha impedito il salvataggio di %{object_name}:'
@@ -6045,6 +6100,26 @@ it:
             qr_code: codice QR
             set_a_password: Imposta una password
             your_public_registration_link: Il tuo link di registrazione pubblica
+        education_course_acknowledgments:
+          index:
+            acknowledged: Riconosciuto
+            all: Tutti
+            course: Corso
+            for_everyone_start_html: Il corso generale di formazione sui veicoli elettrici
+              è iniziato %{time}. Prima di allora, gli utenti non avevano seguito
+              alcun corso di formazione.
+            header: Ringraziamenti per la formazione sui veicoli elettrici
+            matching_count_html: "%{count} ringraziamenti corrispondenti"
+            organization_start_html: Il corso di formazione sui veicoli elettrici
+              %{organization_name} è iniziato %{time}. Prima di allora, gli utenti
+              non avevano seguito alcun corso di formazione.
+            organization_started_html: Il corso di formazione sui veicoli elettrici
+              %{organization_name} è iniziato %{time}.
+            owner_email: Email del proprietario
+            registered: Registrato
+            registration: Registrazione
+            source: Fonte
+            unfinished: Incompiuto
       registrations:
         show:
           bike_details:
@@ -6244,6 +6319,8 @@ it:
           photos:
             add_photo: Aggiungi foto
             bike_photo: foto %{bike_type}
+            next_photo: Foto successiva
+            previous_photo: Foto precedente
           primary_colors:
             primary_color:
               one: Colore primario
@@ -6616,10 +6693,9 @@ it:
             update_listing: Aggiorna l'elenco
           bike_alerts:
             add_it_now: Aggiungilo ora!
-            generally_connect_to_org: Alcune delle tue bici sono associate a %{org_name},
-              ma questa no. In genere, dovresti collegare tutte le tue bici a %{org_name}
-              -
             ignore_this_suggestion: Ignora questo suggerimento
+            connect_to_org: Alcune delle tue registrazioni sono collegate a %{org_name},
+              ma %{bike_title} no. In generale, dovresti collegarle tutte a %{org_name}.
           add_a_lock: "+ Aggiungi un lucchetto"
           add_a_lock_empty: Aggiungi un lucchetto
           bike_index_is_free: Bike Index è gratuito grazie al contributo di ciclisti
@@ -8075,7 +8151,6 @@ it:
           field_message: C'è qualcos'altro che dovremmo sapere?
           field_name: Il tuo nome
           field_role: Il tuo ruolo
-          phone_hint: Un numero di telefono, con le sue cifre
           request_name: richiesta
           submit_text: Parliamone
           title: Contattaci per una prova gratuita
@@ -9001,6 +9076,26 @@ it:
           view: Visualizzazione
           view_on_the_shop: Visualizza %{name} sul negozio Bike Index (si apre in
             una nuova scheda)
+      ownerships:
+        user_emails:
+          new:
+            add_email_and_send_confirmation: Aggiungi l'indirizzo email e invia la
+              conferma
+            add_email_to_your_account: Aggiungere %{email} al tuo account?
+            confirm_email_to_claim: Conferma %{email} per richiedere questo %{bike_type}
+            confirmation_already_sent_html: Abbiamo inviato un'email di conferma a
+              %{email}. Clicca sul link in essa contenuto per aggiungere l'indirizzo
+              al tuo account e richiedere questo %{bike_type}.
+            resend_confirmation_email: Reinvia l'email di conferma
+            signed_in_as_html: Hai effettuato l'accesso come %{current_email}, ma
+              questo %{bike_type} è stato inviato a %{email}.
+            what_happens_html: Aggiungeremo %{email} al tuo account e ti invieremo
+              un'email di conferma. Una volta cliccato sul link presente in quell'email,
+              %{bike_type} verrà assegnato al tuo account.
+            what_happens_with_other_account_html: "%{email} ha già un proprio account
+              Bike Index. Aggiungeremo l'indirizzo al tuo account e ti invieremo un'email
+              di conferma. Una volta cliccato sul link presente nell'email, quell'account
+              verrà unito al tuo e %{bike_type} verrà rivendicato dal tuo account."
     shared_blocks:
       footer:
         about: Di

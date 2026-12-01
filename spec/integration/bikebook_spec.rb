@@ -110,7 +110,7 @@ RSpec.describe "Bike Book", :js, type: :system do
     # the search is an unusable placeholder until the catalog loads
     expect(page).to have_no_css("[inert]", wait: 10)
 
-    # Nothing picked shows how it works, until it's dismissed, which outlasts a reload
+    # Nothing picked shows how it works, until it's dismissed, which a reload undoes
     tips = "[aria-label='How to use Bike Book']"
     expect(page).to have_css(tips).and have_link("Trek Marlin 5 vs Specialized Rockhopper Sport", href: %r{vehicle_models=m/trek/2026/marlin-5-gen-3,})
     # and, filtered or not, some of the catalog to start from, cheapest first: each a cycle but a unicycle or trike (so no
@@ -145,8 +145,12 @@ RSpec.describe "Bike Book", :js, type: :system do
     # which a filter changes in place
     check "Human powered (Acoustic)"
     expect(page).to have_text("15 models match your filters.")
-    expect(featured_ids).to eq %w[m/gravity/2026/swift-21-ltd]
-    # the one the rules leave, which no rotation changes
+    # the Gravity Swift alone passing every rule, the fewest of them relaxed to make up 12, which leaves out the three in
+    # another currency or unpriced
+    expect(page).to have_css("[aria-label='Models to compare'] a", count: 12)
+    expect(featured_ids).to include("m/gravity/2026/swift-21-ltd", "m/kris-holm/2023/kh36", "m/commencal-bikes/2025/ramones-24-revoshift")
+    expect(featured_ids.grep(%r{bianchi|polygon/2018|fuse-four})).to be_empty
+    # and with no others to draw, nothing to rotate
     expect(page).to have_no_button("rotate samples")
     # and the same ones again as it's undone
     uncheck "Human powered (Acoustic)"
@@ -155,14 +159,11 @@ RSpec.describe "Bike Book", :js, type: :system do
     check "Human powered (Acoustic)"
     expect(page).to have_text("15 models match your filters.")
     find("button[aria-label='Dismiss tips']").click
-    expect(page).to have_no_css(tips).and have_text(/nothing selected yet/i)
-    # focus moves to what replaced the button pressed
-    expect(page).to have_css("button:focus", exact_text: "Show tips")
-    visit bikebook_path
-    expect(page).to have_text(/nothing selected yet/i, wait: 10)
     expect(page).to have_no_css(tips)
-    click_on "Show tips"
-    expect(page).to have_css("#{tips}:focus")
+    # and stays gone as a filter re-renders what's under it
+    uncheck "Human powered (Acoustic)"
+    expect(page).to have_text("39 models to compare.")
+    expect(page).to have_no_css(tips)
     visit bikebook_path
     expect(page).to have_css(tips, wait: 10)
     asked.clear
@@ -456,12 +457,12 @@ RSpec.describe "Bike Book", :js, type: :system do
     # under its frame, weight limits, wheels, brakes, suspension and drivetrain
     headings = find("section[aria-label='Aventón Level 2 Step-Through components']").all("h2").map { it.text.downcase }
     expect(headings.first(6)).to eq(["frame", "weight limits", "wheels", "brakes", "suspension", "drivetrain"])
-    # each row level with the other card's, its blank standing in where only the other has the component. Read two
-    # frames on, as bikebook--align-rows sizes them in the frame after the cards render
+    # each row level with the other card's, its blank standing in where only the other has the component. Read once
+    # bikebook--align-rows has sized every row, which can be well after the cards render: its module is fetched then
+    expect(page).to have_no_css("section[aria-label$=' components'] [data-align-row]:not([style*='height'])", wait: 10)
     tops = page.evaluate_script(<<~JS)
-      new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(
-        [...document.querySelectorAll("section[aria-label$=' components']")].map((card) => [...card.querySelectorAll('[data-align-row]')]
-          .map((row) => [row.dataset.alignRow, Math.round(row.getBoundingClientRect().top)]))))))
+      [...document.querySelectorAll("section[aria-label$=' components']")].map((card) => [...card.querySelectorAll('[data-align-row]')]
+        .map((row) => [row.dataset.alignRow, Math.round(row.getBoundingClientRect().top)]))
     JS
     expect(tops.first.map(&:first)).to eq(tops.last.map(&:first))
     expect(page).to have_css("section[aria-label$=' components'] tbody tr", exact_text: "")
@@ -840,8 +841,9 @@ RSpec.describe "Bike Book", :js, type: :system do
     type_into(vehicle_field, "haul")
     expect(page).to have_css(vehicle_option, count: 1).and have_css("#{vehicle_option}[data-value='m/specialized/2025/haul-st@CA']")
     expect(page).to have_no_css(vehicle_option, text: "(CA)")
-    # beside its activity, whether it's electric
+    # beside its activity, whether it's electric, and its own price
     expect(find(vehicle_option)).to have_css("span", exact_text: "⚡")
+      .and have_css("span[title='Canadian Dollar']").and have_text("3,599.99")
     # nor a maker's sold elsewhere, where it sells its own
     type_into(vehicle_field, "cascade 3")
     expect(page).to have_css(vehicle_option, count: 1).and have_css("#{vehicle_option}[data-value='m/polygon/2018/cascade-3']")
@@ -955,14 +957,15 @@ RSpec.describe "Bike Book", :js, type: :system do
     expect(tip.all("span.tw\\:block").map { it.text.squish }).to eq(["Code: #545056", "Colors: Black"])
     expect(tip).to have_css("code", exact_text: "#545056").and have_css("span[aria-hidden][style='background: #000']", visible: :all)
     # one colorway its newest year chosen alone, and behind a link that hides itself once it shows them, each paint's
-    # years, the years that share one together, 2023 with 2026, and each earlier paint to choose too
+    # years, the years that share one together, 2023 with 2026, and each earlier paint to choose too, but one without a
+    # stock photo
     page.evaluate_script(<<~JS)
       (async () => {
         const [{ render }, { VehiclePresenter }, { basics }, vocabulary] = await Promise.all([import('lit-html'), import('bikebook/vehicle_presenter'),
           import('bikebook/templates/vehicles/basics'), #{vocabulary_fetch}])
-        const colorway = (name) => ({ name, color_code: '#000000' })
-        const years = [{ year: 2026, colorways: [colorway('Black')] }, { year: 2025, colorways: [colorway('Black'), colorway('Red'), { name: 'Bare', colors: ['silver'] }] },
-          { year: 2024, colorways: [] }, { year: 2023, colorways: [{ ...colorway('Black'), stock_photo: 'black_2023.png' }] }, { year: 2022, colorways: [colorway('Red')] },
+        const colorway = (name, stock_photo) => ({ name, color_code: '#000000', stock_photo })
+        const years = [{ year: 2026, colorways: [colorway('Black', 'black.png')] }, { year: 2025, colorways: [colorway('Black', 'black_2025.png'), colorway('Red'), { name: 'Bare', colors: ['silver'] }] },
+          { year: 2024, colorways: [] }, { year: 2023, colorways: [colorway('Black', 'black_2023.png')] }, { year: 2022, colorways: [colorway('Red', 'red.png')] },
           { year: 2021, colorways: [colorway('Red')] }]
         const presenter = new VehiclePresenter({ ...vocabulary, paint_colors: { 'Silver, gray or bare metal': '#bbb' } })
         // each its own key, as a radio group spans the document
@@ -982,6 +985,10 @@ RSpec.describe "Bike Book", :js, type: :system do
       # one without a code, Bike Index's swatches of its colors in its swatch's place, and no tooltip
       expect(page).to have_text(/\A2023, 2026\s*Black\s*\?\s*2025\s*Black\s*\?\s*Red\s*\?\s*Bare\s*2021, 2022\s*Red\s*\?\z/)
       expect(page).to have_css("span:has(> span[aria-hidden][style='background: #bbb'])", text: /\ABare\z/)
+      expect(all("input[type='radio'][disabled]", visible: :all).map(&:value)).to eq(["2025 Red", "2025 Bare"])
+      # whose swatch says so, with no "?" of its own
+      find("button", exact_text: "Red").hover
+      expect(page).to have_css("[role='tooltip']", exact_text: "No stock photo available for Red", visible: true)
     end
     # an earlier year's colorway chosen, they're shown from the start
     within(find("#colorway-picked tr", text: /\AColorway/).find("td")) do
@@ -1079,7 +1086,7 @@ RSpec.describe "Bike Book", :js, type: :system do
     visit bikebook_path(price_max: 3000, vehicle_type: "cargo-rear")
     expect(page).to have_text("3 models match your filters.", wait: 10)
     # under the tips' card, over what they leave, as there are fewer than a page of them
-    expect(page).to have_css("[data-bikebook--tips-target='prompt'] + p", text: "3 models match your filters.")
+    expect(page).to have_css("[data-bikebook--tips-target='tips'] + p", text: "3 models match your filters.")
     featured = find("[aria-label='Models to compare']")
     expect(featured_ids).to eq %w[m/aventon/2024/abound-sr m/aventon/2025/abound-lr m/specialized/2025/haul-st]
     click_on "Search them"
@@ -1185,6 +1192,18 @@ RSpec.describe "Bike Book", :js, type: :system do
     expect(page).to have_current_path(/[?&]price_dir=desc\b/)
     expect(page).to have_css("[aria-label='Models to compare']") { (listed = featured_prices) == listed.sort.reverse }
     expect(featured_ids).to match_array(picks)
+
+    # a frame left out while there are a dozen complete bikes, even the only women's model
+    index = JSON.parse(BikebookCatalogHelpers::FIXTURES.join("index.json").read)
+    index["models"].find { it["id"] == "m/gravity/2026/swift-21-ltd" }["model_configuration"] = "frame"
+    page.driver.with_playwright_page do |playwright_page|
+      playwright_page.context.route("#{Integrations::Bikebook::Catalog::URL}index.json", ->(route, _request) {
+        route.fulfill(status: 200, headers: {"access-control-allow-origin" => "*", "content-type" => "application/json"}, body: index.to_json)
+      })
+    end
+    visit bikebook_path
+    expect(page).to have_css("[aria-label='Models to compare'] a", count: 12, wait: 10)
+    expect(featured_ids).not_to include("m/gravity/2026/swift-21-ltd")
   end
 
   it "keeps each compared vehicle's size in the URL, the others the first's by name, else nearest it for its riders or by top tube, unless picked" do
@@ -2117,7 +2136,7 @@ RSpec.describe "Bike Book", :js, type: :system do
     visit bikebook_path(classifications: "evc/us/class-3")
     expect(page).to have_css("#classification-cards h3", exact_text: "Class 3", wait: 10)
     expect(page).to have_css(".hw-combobox__chip", text: "US Class 3").and have_css("[aria-label='Models to compare'] a", minimum: 1)
-      .and have_text(/models to compare\. Search them/).and have_no_css("[aria-label='How to use Bike Book']").and have_no_text("Nothing selected yet")
+      .and have_text(/models to compare\. Search them/).and have_no_css("[aria-label='How to use Bike Book']")
     expect(page).to have_current_path("/bikebook?classifications=evc/us/class-3&search=1")
 
     # a model that isn't complete says what it is in a badge after its name, in its option and its title
@@ -2507,6 +2526,22 @@ RSpec.describe "Bike Book", :js, type: :system do
     click_on "Try again"
     block.pop(timeout: 10).fallback
     expect(page).to have_css("#vehicle-viewers", text: "Sinch 2.5", wait: 10)
+    expect(page).to have_no_css(failed)
+
+    # a block a publish has since renamed, read from where the republished manifest names
+    renamed = hold_bikebook_catalog_file("models/bianchi/2026.*")
+    republished = hold_bikebook_catalog_file(Integrations::Bikebook::Catalog::MANIFEST)
+    type_into(vehicle_field, "arcadex")
+    retry_on_detach { find(vehicle_option, text: "Bianchi Arcadex ALU YVBL4").click }
+    renamed.pop(timeout: 10).fulfill(**not_found)
+    manifest = JSON.parse(BikebookCatalogHelpers::FIXTURES.join(Integrations::Bikebook::Catalog::MANIFEST).read)
+    manifest["blocks"]["bianchi/2026"] = "models/bianchi/2026.v2.json"
+    json = {status: 200, headers: {"access-control-allow-origin" => "*", "content-type" => "application/json"}}
+    republished.pop(timeout: 10).fulfill(**json, body: manifest.to_json)
+    renamed_request = renamed.pop(timeout: 10)
+    expect(renamed_request.request.url).to end_with("models/bianchi/2026.v2.json")
+    renamed_request.fulfill(**json, body: BikebookCatalogHelpers::FIXTURES.join("models/bianchi/2026.json").read)
+    expect(page).to have_css("#vehicle-viewers", text: "Arcadex ALU YVBL4", wait: 10)
     expect(page).to have_no_css(failed)
   end
 

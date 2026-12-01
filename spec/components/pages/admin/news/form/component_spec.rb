@@ -2,7 +2,7 @@
 
 require "rails_helper"
 
-RSpec.describe Pages::Admin::News::Options::Component, type: :component do
+RSpec.describe Pages::Admin::News::Form::Component, type: :component do
   let(:blog) { FactoryBot.create(:blog, info_kind:) }
   let(:info_kind) { false }
   let(:form_builder) do
@@ -15,8 +15,10 @@ RSpec.describe Pages::Admin::News::Options::Component, type: :component do
   it "wires the info checkbox to both groups" do
     expect(component.css("[data-controller='admin--news-form']").count).to eq 1
     expect(component.css("[data-admin--news-form-target='infoKind']").count).to eq 1
-    expect(blog_only.count).to eq 5
+    expect(blog_only.count).to eq 3
     expect(info_only.count).to eq 1
+    expect(component.css("[data-form-persist-target='scope'] textarea#blog_body").count).to eq 1
+    expect(component).to have_content("Draft")
   end
 
   context "with a blog post" do
@@ -54,12 +56,26 @@ RSpec.describe Pages::Admin::News::Options::Component, type: :component do
     end
   end
 
+  context "with the text editor" do
+    let(:component) do
+      render_in_view_context(blog) do |blog|
+        form_for(blog, url: "#") { render(Pages::Admin::News::Form::Component.new(form_builder: it, blog:, text_editor: true)) }
+      end
+    end
+
+    it "edits the body in Lexxy, with uploads, and keeps no draft" do
+      expect(component.css("lexxy-editor[name='blog[body]'][permitted-attachment-types]").count).to eq 1
+      expect(component.css("[data-form-persist-target]")).to be_empty
+    end
+  end
+
   context "with a listicle" do
-    let(:blog) { FactoryBot.create(:blog, kind: :listicle) }
+    let(:blog) { FactoryBot.create(:blog, kind: :listicle, is_listicle: true) }
 
     # A listicle can't become an info post, so there's nothing to toggle with
-    it "drops the info checkbox" do
+    it "drops the info checkbox and the body" do
       expect(component.css("[data-admin--news-form-target='infoKind']")).to be_empty
+      expect(component.css("#blog_body")).to be_empty
     end
   end
 end

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Admin::OrganizationRolesController, type: :request do
-  base_url = "/admin/organization_roles/"
+  base_url = "/admin/organization_roles"
 
   include_context :request_spec_logged_in_as_superuser
 

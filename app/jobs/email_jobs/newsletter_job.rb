@@ -2,41 +2,29 @@
 
 module EmailJobs
   class NewsletterJob < ApplicationJob
-    sidekiq_options queue: "low_priority", retry: 1
+    include Sidekiq::IterableJob
 
-    class << self
-      def enqueue_for(mail_snippet_id, limit: 1_000)
-        users_to_send(mail_snippet_id).limit(limit).pluck(:id)
-          .each { |id| EmailJobs::NewsletterJob.perform_async(id, mail_snippet_id) }
-      end
+    sidekiq_options queue: "low_priority"
 
-      def users_to_send(mail_snippet_id)
-        User.confirmed.valid_only.where(notification_newsletters: true)
-          .where.not(id: Notification.settled.newsletter.where(notifiable_id: mail_snippet_id).select(:user_id))
+    def build_enumerator(mail_snippet_id, cursor:)
+      @mail_snippet = MailSnippet.newsletter.find(mail_snippet_id)
+
+      active_record_records_enumerator(users_to_send, cursor:)
+    end
+
+    def each_iteration(user, *)
+      notification = user.notifications.newsletter.find_or_create_by(notifiable: @mail_snippet)
+
+      Notifications::Deliver.track_email(notification) do
+        CustomerMailer.newsletter(user:, mail_snippet: @mail_snippet).deliver_now
       end
     end
 
-    def perform(user_id, mail_snippet_id, force_send = false)
-      user = User.find_by(id: user_id)
-      mail_snippet = MailSnippet.newsletter.find(mail_snippet_id)
-      return if user.blank? || mail_snippet.blank?
+    private
 
-      unless force_send
-        return unless user.notification_newsletters
-
-        notifications = user.notifications.newsletter.where(notifiable_id: mail_snippet_id)
-
-        # If we sent already, don't send again
-        return false if notifications.settled.any?
-
-        notification = notifications.last
-      end
-
-      notification ||= Notification.create(user_id: user.id, kind: :newsletter, notifiable: mail_snippet)
-
-      Notifications::Deliver.track_email(notification) do
-        CustomerMailer.newsletter(user:, mail_snippet:).deliver_now
-      end
+    def users_to_send
+      User.confirmed.valid_only.where(notification_newsletters: true)
+        .where.not(id: Notification.settled.newsletter.where(notifiable: @mail_snippet).select(:user_id))
     end
   end
 end

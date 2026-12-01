@@ -111,12 +111,29 @@ RSpec.describe UserEmailsController, type: :request do
       end
     end
 
+    context "signed out, from the emailed link" do
+      it "goes to sign in with the account's email filled in, and comes back" do
+        get "#{base_url}/#{user_email.id}/confirm", params: {confirmation_token: user_email.confirmation_token}
+        expect(response).to redirect_to(new_session_path(email: user.email))
+        expect(flash[:notice]).to match(/Sign in to add #{user_email.email}/)
+        expect(session[:return_to]).to eq "#{base_url}/#{user_email.id}/confirm?confirmation_token=#{user_email.confirmation_token}"
+      end
+
+      # Ids are sequential, so the token is what proves the link came from the email
+      it "doesn't reveal the account's email for a wrong token" do
+        get "#{base_url}/#{user_email.id}/confirm", params: {confirmation_token: "wrong"}
+        expect(response.location).not_to include(CGI.escape(user.email))
+        expect(flash[:error]).to match(/signed in with primary email/)
+      end
+    end
+
     context "no user, no email_id" do
-      it "does not enqueue a job and sets the flash (and does not break)" do
+      it "does not enqueue a job, and sends them to sign in" do
         expect {
           post "#{base_url}/#{user_email.id}/confirm", params: {confirmation_token: user_email.confirmation_token}
         }.to change(EmailJobs::AdditionalEmailConfirmationJob.jobs, :size).by 0
-        expect(flash[:error]).to match(/signed in with primary email/)
+        expect(response).to redirect_to(new_session_path(email: user.email))
+        expect(user_email.reload.confirmed?).to be_falsey
       end
     end
   end

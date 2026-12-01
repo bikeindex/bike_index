@@ -252,6 +252,10 @@ nb:
         user:
           email_already_exists: Den e-posten er allerede registrert på Bike Index.
           not_an_available_language: ikke et tilgjengelig språk
+          attributes:
+            password:
+              password_too_long: er for langt (maksimalt 72 tegn, litt færre hvis
+                du inkluderer aksenter, ikke-latinske tegn eller emoji)
         marketplace_listing:
           address_required: Plassering er obligatorisk – vennligst angi minst én by
           condition_required: Betingelse er påkrevd
@@ -2399,6 +2403,12 @@ nb:
           dette ikke gir mening.
         you_claimed_it: Ser ut som dette er din %{bike_type}! Bra jobbet, du hevdet
           det nettopp.
+        already_claimed: Du har allerede gjort krav på dette %{bike_type}.
+      user_emails:
+        create:
+          confirmation_sent: En bekreftelses-e-post er på vei til %{email} (det kan
+            ta noen minutter før den kommer frem). Klikk på lenken i den for å fullføre
+            kravet på denne %{bike_type}.
     public_images:
       create:
         cannot_create: Oops! Vi kan ikke la deg lage det bildet.
@@ -2441,6 +2451,8 @@ nb:
           slått sammen. Vær tålmodig."
         incorrect_token: Feil token for %{user_email}. Prøv å sende e-postbekreftelsen
           på nytt
+        email_confirmed_without_merge: "%{user_email} er bekreftet og lagt til kontoen
+          din."
       destroy:
         email_primary: "%{user_email} er din primære e-postadresse og kan ikke fjernes.
           Du må gjøre en annen e-post til din primære e-postadresse før du fjerner
@@ -2458,6 +2470,8 @@ nb:
         email_has_been_made_primary: "%{user_email} har blitt din primære e-postadresse."
       resend_confirmation:
         resend_confirmation: E-postbekreftelse sendt på nytt
+      redirect_signed_out_confirmation:
+        sign_in_to_confirm: Logg inn for å legge til %{user_email} på kontoen din.
     users:
       confirm:
         already_confirmed: Brukerkontoen din er allerede bekreftet. Vennligst Logg
@@ -2580,6 +2594,12 @@ nb:
         user_would_like_to_merge: "%{name} ønsker å slå sammen denne e-posten til
           kontoen deres (%{email})."
         verify_email: Verifiser e-post
+        click_verify_email_to_add_html: Klikk på <em>Bekreft e-post</em> -knappen
+          for å legge den til kontoen deres på BikeIndex.org!
+        if_you_didnt_request_this_addition: Hvis du ikke ba om dette, kan du svare
+          på denne e-posten og gi oss beskjed.
+        user_would_like_to_add: "%{name} ønsker å legge til denne e-postadressen i
+          kontoen sin (%{email})."
       subject: Bekreft den ekstra e-posten din
     admin_contact_stolen_email:
       html:
@@ -4929,7 +4949,6 @@ nb:
       lightspeed_integration_panel: Lightspeed-integrasjonspanel
       manage_users: Administrer brukere
       messaging: Meldinger
-      model_audits: E-kjøretøyrevisjon
       multi_search: Multisøk
       org_dashboard: "%{org_name} Dashboard"
       org_locations: "%{org_name} steder"
@@ -4954,6 +4973,10 @@ nb:
       registration_form_settings: Innstillinger for registreringsskjema
       education_courses: Utdanningskurs
       org_information: "%{org_name} Informasjon"
+      audits: Revisjoner
+      e_vehicles: Elbiler
+      ebike_rules: Regler for elsykkel
+      education_acknowledgments: Utdanningsanerkjennelser
     organization_signup:
       address_required: Vennligst skriv inn organisasjonens fullstendige adresse
       email_required: En gyldig e-postadresse er nødvendig
@@ -4966,6 +4989,9 @@ nb:
         – navnene må være forskjellige innenfor de første 30 tegnene. Velg et annet
         navn, eller kontakt support@bikeindex.org hvis det er ditt.
       name_too_short: Organisasjonsnavnet må inneholde minst to bokstaver eller tall
+      phone_invalid: Vennligst skriv inn et gyldig telefonnummer
+      postal_code_invalid: Vennligst skriv inn et gyldig postnummer
+      website_invalid: Vennligst skriv inn et gyldig nettsted, som for eksempel.com
   theft_alert_plans:
     theft_alert_plan:
       days: Dager
@@ -5395,6 +5421,15 @@ nb:
           state: Stat
         combobox:
           no_matches: Ingen treff
+        input:
+          postal_code_format: Skriv inn et postnummer på minst tre bokstaver eller
+            tall, for eksempel 97201 eller T6E 2A4
+          telephone_format: Skriv inn et telefonnummer med minst 7 sifre
+          website_format: Skriv inn et nettsted, som for eksempel.com
+        persist_unsaved:
+          revert: Gå tilbake til lagret versjon
+          unsaved_changes: Du har ulagrede endringer. De lagres i nettleseren, selv
+            om du laster inn på nytt.
       alerts:
         base:
           error: Feil
@@ -5409,6 +5444,25 @@ nb:
           signed_up_html: Du har registrert deg for Bike Index! Du kan %{link} hvis
             du ikke ønsker å logge inn via en lenke tilsendt på e-post.
           signed_up_link: angi et passord for å logge på
+          claim_confirmation_pending_html: Vi sendte en bekreftelses-e-post til adressen
+            som %{bike_type} ble sendt til. Klikk på lenken i den for å fullføre kravet
+            på %{bike_type} eller %{link}.
+          claim_confirmation_pending_link: send den igjen
+          email_confirmed_unclaimed_html: "%{user_email} er bekreftet og lagt til
+            kontoen din. Kravet fullføres bare automatisk i nettleseren du startet
+            det fra, så %{bike_type} som ble sendt til den adressen må fortsatt kreves:
+            %{link}."
+          email_confirmed_unclaimed_link: kreve det nå
+          signed_in_with_other_account_html: Den %{bike_type} ble sendt til en e-postadresse
+            som allerede har sin egen Bike Index-konto, og du er logget på med en
+            annen. Du kan enten %{link} eller logge ut og logge på igjen med den kontoen.
+          signed_in_with_other_account_link: slå sammen den kontoen med din nåværende
+            konto
+          signed_in_with_other_email_html: Du er for øyeblikket logget på med en annen
+            e-postadresse enn e-postadressen som %{bike_type} ble sendt til. Du kan
+            enten %{link} eller logge ut og logge på igjen med den e-postadressen.
+          signed_in_with_other_email_link: legg til den e-postadressen i den nåværende
+            kontoen din
         object_error:
           error_prevented_this_from_being_saved:
             one: 'Feilen %{count} forhindret at denne %{object_name} ble lagret:'
@@ -5775,6 +5829,24 @@ nb:
             qr_code: QR-kode
             set_a_password: Angi et passord
             your_public_registration_link: Din offentlige registreringslenke
+        education_course_acknowledgments:
+          index:
+            acknowledged: Anerkjent
+            all: Alle
+            course: Kurs
+            for_everyone_start_html: Det generelle opplæringskurset for elbiler startet
+              %{time}. Før det tok ikke brukerne noe opplæringskurs.
+            header: Takk til opplæring i elbiler
+            matching_count_html: "%{count} samsvarende takksigelser"
+            organization_start_html: "%{organization_name}-kurset i elbiler startet
+              %{time}. Før det tok ikke brukerne noen opplæringskurs."
+            organization_started_html: "%{organization_name}-kurset i elbiler startet
+              %{time}."
+            owner_email: E-post eier
+            registered: Registrert
+            registration: Registrering
+            source: Kilde
+            unfinished: Uferdig
       registrations:
         show:
           bike_details:
@@ -5970,6 +6042,8 @@ nb:
           photos:
             add_photo: Legg til bilde
             bike_photo: "%{bike_type} bilde"
+            next_photo: Neste bilde
+            previous_photo: Forrige bilde
           primary_colors:
             primary_color:
               one: Primærfarge
@@ -6329,10 +6403,9 @@ nb:
             update_listing: Oppdater oppføring
           bike_alerts:
             add_it_now: Legg det til nå!
-            generally_connect_to_org: Noen av syklene dine er assosiert med %{org_name},
-              men denne er det ikke. Vanligvis bør du koble alle syklene dine til
-              %{org_name} -
             ignore_this_suggestion: Ignorer dette forslaget
+            connect_to_org: Noen av registreringene dine er koblet til %{org_name},
+              men ikke %{bike_title}. Generelt sett bør du koble alle til %{org_name}.
           add_a_lock: "+ Legg til en lås"
           add_a_lock_empty: Legg til en lås
           bike_index_is_free: Bike Index er gratis fordi syklister som deg bidrar.
@@ -7684,7 +7757,6 @@ nb:
           field_message: Noe annet vi burde vite?
           field_name: Navnet ditt
           field_role: Din rolle
-          phone_hint: Et telefonnummer, med sifrene
           request_name: forespørsel
           submit_text: La oss prate
           title: Kontakt oss for en gratis prøveperiode
@@ -8529,6 +8601,26 @@ nb:
         product:
           view: Utsikt
           view_on_the_shop: Vis %{name} i Bike Index-butikken (åpnes i en ny fane)
+      ownerships:
+        user_emails:
+          new:
+            add_email_and_send_confirmation: Legg til e-postadresse og send bekreftelse
+            add_email_to_your_account: Legge til %{email} på kontoen din?
+            confirm_email_to_claim: Bekreft %{email} for å kreve denne %{bike_type}
+            confirmation_already_sent_html: Vi sendte en bekreftelses-e-post til %{email}.
+              Klikk på lenken i den for å legge til adressen i kontoen din og gjøre
+              krav på denne %{bike_type}.
+            resend_confirmation_email: Send bekreftelses-e-post på nytt
+            signed_in_as_html: Du er logget på som %{current_email}, men denne %{bike_type}
+              ble sendt til %{email}.
+            what_happens_html: Vi legger til %{email} i kontoen din og sender den
+              en bekreftelses-e-post. Når du klikker på lenken i e-posten, vil denne
+              %{bike_type} bli gjort krav på av kontoen din.
+            what_happens_with_other_account_html: "%{email} har allerede sin egen
+              Bike Index-konto. Vi legger til adressen i kontoen din og sender den
+              en bekreftelses-e-post. Når du klikker på lenken i e-posten, blir den
+              kontoen slått sammen med din, og denne %{bike_type}-kontoen vil bli
+              gjort krav på av kontoen din."
     shared_blocks:
       footer:
         about: Om

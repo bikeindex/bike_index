@@ -1,4 +1,5 @@
 class UserEmailsController < ApplicationController
+  before_action :redirect_signed_out_confirmation, only: %i[confirm]
   before_action :ensure_user_email_ownership
 
   def resend_confirmation
@@ -12,8 +13,29 @@ class UserEmailsController < ApplicationController
   def confirm
     return unless request.post?
 
+    # Before confirming, which enqueues the merge
+    merging = User.merged_by_adding_email(@user_email.email, user_id: @user_email.user_id).present?
     if @user_email.confirm(params[:confirmation_token])
-      flash[:success] = translation(:email_confirmed, user_email: @user_email.email)
+      confirmed = if merging
+        translation(:email_confirmed, user_email: @user_email.email)
+      else
+        translation(:email_confirmed_without_merge, user_email: @user_email.email)
+      end
+      claim_ownership_id = session[:claim_ownership_ids].to_h[@user_email.email]
+      session[:claim_ownership_ids] = session[:claim_ownership_ids].to_h.except(@user_email.email)
+      if claim_ownership_id.present?
+        flash[:notice] = confirmed
+        return redirect_to(ownership_path(claim_ownership_id))
+      end
+
+      # Confirmed somewhere other than where the claim was started, so it's not known to be wanted
+      unclaimed = Ownership.current.where(claimed: false, owner_email: @user_email.email).last
+      flash[:success] = if unclaimed&.bike.present?
+        {translation_key: :email_confirmed_unclaimed, url: ownership_path(unclaimed),
+         translation_args: {user_email: @user_email.email, bike_type: unclaimed.bike.type}}
+      else
+        confirmed
+      end
     elsif @user_email.confirmed?
       flash[:notice] = translation(:already_confirmed, user_email: @user_email.email)
     else
@@ -45,6 +67,18 @@ class UserEmailsController < ApplicationController
   end
 
   private
+
+  # Only the emailed token reveals which account the address is being added to
+  def redirect_signed_out_confirmation
+    return if current_user.present?
+
+    user_email = UserEmail.unconfirmed.find_by(id: params[:id])
+    return unless user_email.present? && Binxtils::Secure.compare?(params[:confirmation_token], user_email.confirmation_token)
+
+    store_return_to
+    flash[:notice] = translation(:sign_in_to_confirm, user_email: user_email.email)
+    redirect_to(new_session_path(email: user_email.user&.email))
+  end
 
   def ensure_user_email_ownership
     unless current_user && current_user.user_emails.pluck(:id).include?(params[:id].to_i)
