@@ -130,6 +130,14 @@ RSpec.describe UI::Forms::Input::Component, type: :component do
     end
   end
 
+  context "with a suffix" do
+    let(:component) { render_inline(described_class.new(form_builder:, attribute:, suffix: "days", html_options:)) }
+
+    it "renders it after the field, squaring the field's right corners" do
+      expect(component).to have_css("div[class~='tw:flex'] > input.twinput[class~='tw:rounded-r-none'] + span", text: "days")
+    end
+  end
+
   context "when required" do
     let(:component) { render_inline(described_class.new(form_builder:, attribute:, kind:, required: true)) }
 
