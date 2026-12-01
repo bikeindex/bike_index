@@ -4424,18 +4424,6 @@ en:
           with owner email or name
         search_registrations: Search registrations
     stickers:
-      edit:
-        bike: Bike
-        bike_id_or_url: Bike ID / URL
-        bike_is_unavailable: Bike is unavailable - it was probably deleted
-        claimed: Claimed
-        claimed_by: Claimed by
-        edit_sticker: Edit Sticker
-        previous_bike: Previous Bike
-        remove_bike_link: Remove Bike link
-        sticker: Sticker
-        unclaimed: Unclaimed
-        update: Update
       index:
         added_html: Added <small class="convertTimezone"></small>
         all: All
