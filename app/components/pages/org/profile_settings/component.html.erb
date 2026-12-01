@@ -4,7 +4,13 @@
 
 <%= form_for @organization, url: organization_manage_path(id: @organization.id, organization_id: @organization.to_param) do |f| %>
   <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :name, label_text: translation(".name"),
-      required: true, horizontal: true) %>
+      required: true, horizontal: true, html_options: {disabled: identity_locked?}) do |group| %>
+    <% if identity_locked? %>
+      <% group.with_helper_text do %>
+        <%= translation(".contact_to_update_name_html", link: link_to("gavin@bikeindex.org", "mailto:gavin@bikeindex.org", class: "twlink")) %>
+      <% end %>
+    <% end %>
+  <% end %>
 
   <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :short_name, label_text: translation(".abbreviation"),
       optional_badge: false, horizontal: true, html_options: {disabled: @organization.block_short_name_edit?}) do |group| %>
@@ -48,7 +54,8 @@
   <% unless Organization.admin_required_kinds.include?(@organization.kind) %>
     <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :kind, label_text: translation(".organization_type"),
         optional_badge: false, horizontal: true) do %>
-      <%= render UI::Forms::Select::Component.new(form_builder: f, attribute: :kind, option_tags: kind_options) %>
+      <%= render UI::Forms::Select::Component.new(form_builder: f, attribute: :kind, option_tags: kind_options,
+        html_options: {disabled: identity_locked?}) %>
     <% end %>
   <% end %>
 

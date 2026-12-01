@@ -6,6 +6,8 @@ en:
         profile_settings:
           abbreviation: Abbreviation
           contact_to_update_html: Contact %{link} to update abbreviation
+          contact_to_update_name_html: Contact %{link} to change the name or organization
+            type
           delete_organization: Delete organization
           i_would_like_to_terminate_my_account: I would like to terminate my account
             with Bike Index

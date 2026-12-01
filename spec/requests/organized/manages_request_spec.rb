@@ -104,6 +104,29 @@ RSpec.describe Organized::ManagesController, type: :request do
         # Without a location, it asks for one
         expect(Capybara.string(response.body))
           .to have_css("input[name='organization[locations_attributes][0][address_record_attributes][city]']")
+        expect(Capybara.string(response.body)).to have_css("input[name='organization[name]']:not([disabled])")
+        expect(Capybara.string(response.body)).to have_css("select[name='organization[kind]']:not([disabled])")
+      end
+
+      context "created more than a month ago" do
+        before { current_organization.update_column :created_at, 5.weeks.ago }
+
+        it "disables the name and type" do
+          get base_url
+          expect(response.status).to eq(200)
+          expect(Capybara.string(response.body)).to have_css("input[name='organization[name]'][disabled]")
+          expect(Capybara.string(response.body)).to have_css("select[name='organization[kind]'][disabled]")
+          expect(response.body).to include "to change the name or organization type"
+        end
+      end
+
+      context "paid" do
+        before { FactoryBot.create(:invoice_with_payment, organization: current_organization) }
+
+        it "disables the name" do
+          get base_url
+          expect(Capybara.string(response.body)).to have_css("input[name='organization[name]'][disabled]")
+        end
       end
 
       context "with parking_notifications" do
