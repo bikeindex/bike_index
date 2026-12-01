@@ -53,9 +53,11 @@
       <% end %>
     <% end %>
 
-    <%= link_to t(".new_import"),
-      new_organization_bulk_import_path(organization_id: current_organization.to_param),
-      class: "btn btn-primary ml-2" %>
+    <% if form_kinds.any? %>
+      <%= link_to t(".new_import"),
+        new_organization_bulk_import_path(organization_id: current_organization.to_param),
+        class: "btn btn-primary ml-2" %>
+    <% end %>
   </div>
 </div>
 

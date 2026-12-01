@@ -4296,7 +4296,6 @@ en:
         search_filter_without_errors: Only imports without errors
       new:
         address_or_intersection: Address or intersection
-        ascend_bikes: Ascend bikes
         bikes_with_their_owner: Bikes with their owner
         correct_actual_image_url_html: '<span class="text-success">Correct</span>:
           actual image url'

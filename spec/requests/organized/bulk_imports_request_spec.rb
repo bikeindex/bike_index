@@ -116,6 +116,9 @@ RSpec.describe Organized::BulkImportsController, type: :request do
             expect(response).to render_template :index
             expect(assigns(:current_organization)).to eq current_organization
             expect(assigns(:permitted_kinds)).to eq(["ascend"])
+            expect(response.body).to_not include("New import")
+            get "#{base_url}/new"
+            expect(response).to redirect_to(base_url)
           end
         end
         context "show_bulk_import_impound" do
@@ -359,6 +362,19 @@ RSpec.describe Organized::BulkImportsController, type: :request do
               expect(stolen_record2.date_stolen.to_i).to be_within(1).of 1649804400 # 2022-04-12 18:00 CT
               expect(stolen_record2.proof_of_ownership).to be_truthy
               expect(stolen_record2.receive_notifications).to be_truthy
+            end
+            it "re-renders a failed create with the submitted stolen attributes" do
+              expect {
+                post base_url, params: {bulk_import: {kind: "stolen"}, stolen_record: stolen_record_params}
+              }.to_not change(BulkImport, :count)
+              expect(response.status).to eq(200)
+              form = Capybara.string(response.body)
+              expect(form).to have_field("stolen_record[phone]", with: "2223335555")
+              expect(form).to have_field("stolen_record[city]", with: "San Francisco")
+              expect(form).to have_field("stolen_record[theft_description]", with: "Someone something")
+              expect(form).to have_field("stolen_record[police_report_number]", with: "333444")
+              expect(form).to have_checked_field("stolen_record[phone_for_police]", visible: :all)
+              expect(form).to have_no_checked_field("stolen_record[phone_for_shops]", visible: :all)
             end
             context "with legacy stolen attribute names" do
               let(:legacy_stolen_record_params) do

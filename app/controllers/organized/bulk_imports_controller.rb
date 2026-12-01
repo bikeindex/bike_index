@@ -26,8 +26,10 @@ module Organized
     end
 
     def new
+      return redirect_to(organization_bulk_imports_path(organization_id: current_organization.to_param)) if form_kinds.none?
+
       @permitted_kinds = permitted_kinds
-      @active_kind = @permitted_kinds.include?(params[:kind]) ? params[:kind] : @permitted_kinds.first
+      @active_kind = form_kinds.include?(params[:kind]) ? params[:kind] : form_kinds.first
       @bulk_import ||= BulkImport.new(kind: @active_kind)
     end
 
@@ -45,13 +47,13 @@ module Organized
       elsif @is_api
         render json: {error: @bulk_import.errors.full_messages}
       else
-        flash[:error] = translation(:unable_to_create_bulk_import)
-        @active_kind = @bulk_import.kind || permitted_kinds.first
+        flash.now[:error] = translation(:unable_to_create_bulk_import)
+        @active_kind = form_kinds.include?(@bulk_import.kind) ? @bulk_import.kind : form_kinds.first
         render action: :new
       end
     end
 
-    helper_method :available_bulk_imports, :permitted_kinds
+    helper_method :available_bulk_imports, :permitted_kinds, :form_kinds
 
     private
 
@@ -125,6 +127,11 @@ module Organized
         permitted_kinds = %w[organization_import impounded stolen]
       end
       @permitted_kinds = permitted_kinds
+    end
+
+    # Ascend imports only come through the API
+    def form_kinds
+      permitted_kinds - ["ascend"]
     end
 
     def permitted_parameters
