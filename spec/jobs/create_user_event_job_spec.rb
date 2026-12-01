@@ -12,20 +12,24 @@ RSpec.describe CreateUserEventJob, type: :job do
     expect(UserEvent.last.created_at).to be_within(0.001).of time
   end
 
-  context "registration_view" do
-    let(:bike_id) { 42 }
-    let!(:user_event) { FactoryBot.create(:user_event, kind: "registration_view", user:, bike_id:, created_at: time - 59.minutes) }
+  context "deduped kinds" do
+    let(:organization_id) { 12 }
+    let!(:view) { FactoryBot.create(:user_event, kind: "registration_view", user:, organization_id:, bike_id: 42, created_at: time - 59.minutes) }
+    let!(:hot_sheet_view) { FactoryBot.create(:user_event, kind: "hot_sheet_view", user:, organization_id:, created_at: time - 59.minutes) }
 
-    it "skips a view of the same bike within the period" do
+    it "skips a repeat within the period" do
       expect {
-        described_class.new.perform("registration_view", user.id, 12, bike_id, time.to_f)
-        described_class.new.perform("registration_view", user.id, 12, 43, time.to_f)
-        described_class.new.perform("sticker_scan", user.id, 12, bike_id, time.to_f)
+        described_class.new.perform("registration_view", user.id, organization_id, 42, time.to_f)
+        described_class.new.perform("hot_sheet_view", user.id, organization_id, nil, time.to_f)
+        described_class.new.perform("registration_view", user.id, organization_id, 43, time.to_f)
+        described_class.new.perform("hot_sheet_view", user.id, 13, nil, time.to_f)
+        described_class.new.perform("sticker_scan", user.id, organization_id, 42, time.to_f)
+      }.to change(UserEvent, :count).by 3
+      [view, hot_sheet_view].each { it.update(created_at: time - 61.minutes) }
+      expect {
+        described_class.new.perform("registration_view", user.id, organization_id, 42, time.to_f)
+        described_class.new.perform("hot_sheet_view", user.id, organization_id, nil, time.to_f)
       }.to change(UserEvent, :count).by 2
-      user_event.update(created_at: time - 61.minutes)
-      expect {
-        described_class.new.perform("registration_view", user.id, 12, bike_id, time.to_f)
-      }.to change(UserEvent, :count).by 1
     end
   end
 end
