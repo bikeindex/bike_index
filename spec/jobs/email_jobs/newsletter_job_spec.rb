@@ -48,6 +48,24 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
       end
     end
 
+    context "with a user subscribed on mailchimp" do
+      let(:user_mailchimp) { FactoryBot.create(:user_confirmed, notification_newsletters: true) }
+      let!(:mailchimp_datum) do
+        FactoryBot.create(:payment, user: user_mailchimp, kind: "donation")
+        MailchimpDatum.find_or_create_for(user_mailchimp)
+      end
+
+      it "sends to them unless skipping mailchimp subscribed" do
+        expect(mailchimp_datum.reload.subscribed?).to be_truthy
+
+        described_class.new.perform(mail_snippet.id, true)
+        expect(ActionMailer::Base.deliveries.map(&:to)).to eq([[user.email]])
+
+        described_class.new.perform(mail_snippet.id)
+        expect(ActionMailer::Base.deliveries.map(&:to)).to eq([[user.email], [user_mailchimp.email]])
+      end
+    end
+
     context "with a mail snippet that isn't a newsletter" do
       let(:kind) { :welcome }
 

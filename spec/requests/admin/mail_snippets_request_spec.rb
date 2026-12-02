@@ -48,6 +48,25 @@ RSpec.describe Admin::MailSnippetsController, type: :request do
     end
   end
 
+  describe "show" do
+    let(:mail_snippet) { FactoryBot.create(:mail_snippet, kind: :custom) }
+
+    it "redirects to edit" do
+      get "#{base_url}/#{mail_snippet.id}"
+      expect(response).to redirect_to(edit_admin_mail_snippet_url(mail_snippet))
+    end
+
+    context "with a newsletter" do
+      let(:mail_snippet) { FactoryBot.create(:mail_snippet, kind: :newsletter, body: "<p>Some news</p>") }
+
+      it "renders the email" do
+        get "#{base_url}/#{mail_snippet.id}"
+        expect(response.status).to eq 200
+        expect(response.body).to include("<p>Some news</p>", "unsubscribe")
+      end
+    end
+  end
+
   describe "edit" do
     let(:mail_snippet) { FactoryBot.create(:mail_snippet, kind: :custom) }
 
@@ -59,6 +78,26 @@ RSpec.describe Admin::MailSnippetsController, type: :request do
       kind_display = "#{MailSnippet.kind_humanized("custom")} - in #{MailSnippet.organization_email_for("custom")} emails"
       expect(parsed_body).to have_css("[data-hw-combobox-prefilled-display-value='#{kind_display}']")
       expect(rendered_kind_value).to eq "custom"
+      expect(parsed_body).not_to have_css("iframe")
+    end
+
+    context "with a newsletter" do
+      let(:mail_snippet) { FactoryBot.create(:mail_snippet, kind: :newsletter) }
+
+      it "renders the email preview" do
+        get "#{base_url}/#{mail_snippet.id}/edit"
+        expect(parsed_body).to have_css("[data-page-preview-target='preview'] iframe[src='#{admin_mail_snippet_path(mail_snippet)}']")
+      end
+    end
+
+    context "with an image" do
+      let!(:public_image) { FactoryBot.create(:public_image, imageable: mail_snippet) }
+
+      it "renders the images, with an uploader" do
+        get "#{base_url}/#{mail_snippet.id}/edit"
+        expect(response.body).to include("id=\"image-#{public_image.id}\"", "ENTER YOUR TEXT HERE",
+          "data-ui--forms--files--upload-multiple-params-value=\"{&quot;mail_snippet_id&quot;:#{mail_snippet.id}}\"")
+      end
     end
 
     context "with a stolen_notification_oauth snippet" do
