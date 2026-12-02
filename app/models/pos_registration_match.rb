@@ -141,6 +141,9 @@ class PosRegistrationMatch < ApplicationRecord
     recorded
   end
 
+  # For a merge that was wrong, from the console. Raises if it can't be undone
+  def unmerge! = BikeJobs::UnmergePosRegistrationJob.new.perform(id)
+
   # Reasons are only added, so a recorded stolen veto is never cleared
   def add_review_reasons!(reasons, **attributes)
     update!(review_reasons: self.class.ordered_reasons(review_reasons + reasons), **attributes)
