@@ -4295,7 +4295,8 @@ en:
         search_filter_without_empty: Only NOT empty imports
         search_filter_without_errors: Only imports without errors
       new:
-        choose_file: Choose file...
+        address_or_intersection: Address or intersection
+        bikes_with_their_owner: Bikes with their owner
         correct_actual_image_url_html: '<span class="text-success">Correct</span>:
           actual image url'
         create_duplicates_enabled_html: >-
@@ -4306,12 +4307,17 @@ en:
           Create duplicates - add registrations when a row matches an existing registration's
           serial and owner email <span class="less-strong">(off by default)</span>
         csv_file_with_bikes: CSV File with bikes
+        csv_file_with_impounded_bikes: CSV File with impounded bikes
+        department_city: Department & city
+        description_of_the_incident: Description of the incident
         doing_an_import: >-
           Doing an import for the first time? Try importing a sample of your CSV with
           just 1 or 2 rows, and replace the email with your own email - so if the
           bikes don't import correctly, you can make adjustments and delete the bikes,
           without having to delete a large number of bikes.
         example_csv_with_all_options: example CSV with all optional columns
+        example_impounded_csv_with_all_optional_columns: example impounded CSV with
+          all optional columns
         for_best_results: For best results, put quotes around all the cells.
         if_only_some_of_your_bikes_html: >-
           If only some of your bikes have values in optional columns, leave the cell
@@ -4321,26 +4327,60 @@ en:
           If you are including "photo_url" make sure the url is of the image itself.
           If it's of a webpage with the photo on it, <em>the photo import will not
           work</em>. Examples:
+        import_kinds: Import kinds
+        importing: Importing %{kind}
         importing_stickers_html: >-
           If you are importing stickers along with bikes, stickers will only be assigned
           if the sticker code is found and can be assigned.
+        impounded_at_example: (e.g. if including time, "%{time}")
+        impounded_at_format_html: >-
+          <code>impounded_at</code> should be formatted <strong>YYYY-MM-DD</strong>
+          - %{link}
+        impounded_bikes: Impounded bikes
+        impounded_headers_are_different_html: These headers <em>are different from</em>
+          importing "bikes with their owner"
+        impounded_required_headers_are_html: >-
+          The required headers for <em>impounded imports</em> are <code>manufacturer</code>,
+          <code>model</code>, <code>color</code>, <code>serial</code> and <code>impounded_at</code>.
         incorrect_image_on_webpage_html: '<span class="text-danger"">INCORRECT</span>:
           image on webpage'
         look_at_example_csv_and_html: Look at %{link_to_example_csv}, and also our
+        look_at_impounded_examples_html: Look at %{example_link} and also our %{all_options_link}
         must_have_required_headers_html: Your CSV <em>must</em> have our required
           headers.
+        note: 'Note:'
         notes_on_successfully_importing: 'Notes on successfully importing:'
         optional_additions: 'Optional additions:'
         our_example_csv_here: our example CSV here
+        our_example_impounded_csv_here: our example impounded CSV here
+        police_report: 'Police report #'
         register_bikes_from_a_csv: Register bikes from a CSV
         required_headers_are_html: >-
           The required headers are <code>manufacturer</code>, <code>model</code>,
           <code>color</code>, <code>email</code> and <code>serial</code>.
+        show_phone_police: Show to verified law enforcement partners
+        show_phone_shops: Show to bike shop users
+        show_phone_users: Show phone to logged in users
+        stolen_bikes: Stolen bikes
+        stolen_import_intended_for_html: >-
+          This is intended for importing multiple bikes that were stolen at the same
+          time and place - something that's unfortunately become more common recently.
+          <em>Stolen imports</em> all get the stolen attributes entered in the form
+          below. If you want to import bikes with different stolen information, please
+          contact %{email_link}.
+        stolen_new_registrations: >-
+          New registrations will be created for all of the bikes. No emails will be
+          sent on registration.
         this_will_not_work: this will not work!
         upload_and_begin_import: Upload and begin import
         we_support_a_few_additional: >-
           We support a few additional, optional columns. You do not have to include
           them unless you want to.
+        when_was_it_stolen_at: When was it stolen
+        where_was_it_stolen: Where was it stolen?
+        without_a_valid_report_number_html: >-
+          Without a valid report number, your bike won't be included in partner searches
+          by <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline</a>
         you_must_upload_a_dot_csv_html: You must upload a <code>.CSV</code>
         your_headers_must_match_html: >-
           Your headers must match our headers <em>exactly</em> - for example if you
@@ -4358,6 +4398,59 @@ en:
           save space
         matched_count: Rows matching existing registrations
         progress: Progress
+    emails:
+      edit:
+        ask_support: Ask Bike Index support for help
+        cant_preview_email: Can't preview email
+        created: Created
+        custom_alert_message: Custom alert message to add to stolen bikes
+        custom_email_subject: Custom email subject
+        custom_html_message: Custom HTML message to add to the email
+        custom_text: Custom text
+        customizations_wont_show_up_unless_checked: customizations won't show up unless
+          checked
+        edit_html: Edit <em>%{kind}</em>
+        edit_the_email: Edit the email
+        edit_the_stolen_message: Edit the stolen message
+        email_for_preview_only: email for preview only
+        email_preview: Email preview
+        enabled: Enabled
+        enabled_question: Enabled?
+        'false': 'false'
+        html_is_required_html: >-
+          <strong>HTML is required</strong> to do <em>any</em> formatting (for instance
+          line breaks).
+        impound_claims_not_enabled: Impound claims are not currently enabled
+        last_updated: Last updated
+        max_length_html: 'max length: <strong>%{length}</strong> characters'
+        message_wont_show_up_unless_checked: message won't show up unless checked
+        need_help_with_html_html: Need help with HTML? Check out %{tutorial_link}
+          - or email %{email_link}.
+        need_impounded_record_html: >-
+          You have to have an <em>impounded record</em> to be able to see a preview
+          of an impounded claim email
+        not_created: not created
+        not_customizable_directly: Not customizable directly
+        not_normally_viewable: >-
+          This email isn't normally viewable by normal users, it isn't part of the
+          organizations permitted viewable kinds
+        other_parking_notification_html: >-
+          Parking Notifications of type <strong>Other</strong> (like this one) don't
+          include a "picked up the bike" link
+        preview_of_email_sent: 'Preview of email sent:'
+        publicly_accessible_impound_page: publicly accessible impound page
+        report_url: URL to make a stolen bike report in your jurisdiction
+        report_url_helper: shown to all users who report a stolen bike
+        save: Save
+        save_to_see_preview: Save the email to see the preview
+        stolen_bikes_registered_through: Stolen Bikes registered through your organization
+          will see this message
+        stolen_bikes_within_html: >-
+          Stolen bikes within <em>%{radius}</em> of your organization will see this
+          message
+        this_tutorial: this tutorial
+        to_turn_on_impound_claims_html: To turn on impound claims, you must enable
+          the %{link}
     exports:
       index:
         bikes_in_export: Registrations in export
@@ -4376,6 +4469,32 @@ en:
         stickers_title: Assigned stickers
         stickers_unassigned: stickers unassigned
         stickers_undone_title: Stickers were assigned, then the assignment was undone
+      new:
+        add_specific_bikes: Add specific bikes to export
+        assign_bike_stickers: Assign bike stickers
+        avery_label_export: Avery Label Export
+        bikes_to_export: Bikes to export
+        can_also_be_ids_html: "(can also be just the IDs - e.g. for the above: %{example})"
+        create_export: Create export
+        custom_bike_ids_placeholder: >-
+          Put the Bike Index URLs for specific additional bikes to include in this
+          export. Separate with newlines or commas
+        export_file_format: Export file format
+        for_example: 'For example:'
+        incomplete_registrations: Incomplete registrations
+        initial_sticker: 'Initial Sticker #'
+        leave_blank_to_skip: Leave blank to skip assigning stickers to bikes
+        new_export_html: "<em>%{org_name}</em> new export"
+        only_impounded_bikes_html: "<em>Only</em> impounded bikes"
+        only_include_specific_bikes_html: "<em>Only</em> include specific bikes"
+        registered_after: Registered after
+        registered_before: Registered before
+        registered_bikes: Registered bikes
+        remove: remove
+        set_after_time: Set after time
+        set_before_time: Set before time
+        stickers_assigned_incrementally: Starting with given input, stickers will
+          be incrementally assigned to bikes.
       show:
         avery_export: Avery Export
         bikes_exported: Bikes exported
@@ -4412,6 +4531,25 @@ en:
           Are you sure you want to undo the sticker assignment? This will remove the
           history of having assigned these stickers. This can not be undone.
         view_avery_labels: View Avery Labels
+    hot_sheets:
+      edit:
+        add_a_location: Add a location
+        add_location_to_enable_html: "%{link} to be able to enable Hot Sheet"
+        choose_timezone: Choose timezone
+        enabled: Enabled
+        enabled_question: Enabled?
+        generates_at: Generates at
+        hot_sheet_configuration_html: "<em>Stolen Bike Hot Sheet</em> Configuration"
+        hour_to_create: Hour to create Hot Sheet every day
+        in_km: in km
+        in_miles: in miles
+        no_base_location: Organization does not have a base location
+        not_on: 'false'
+        recipients: Recipients
+        save: Save
+        search_radius: Search Radius
+        timezone: Timezone
+        twenty_four_hour_clock: 24 hour clock
     impound_records:
       index:
         find_an_impound_record: Find an impound record
@@ -4508,16 +4646,6 @@ en:
         user: user
         you_have_a_permitted_domain: You have a permitted domain
         you_have_invited_html: 'You have invited: <strong>%{users_count}</strong>'
-      organization_role_fields:
-        admin_access: Full organization access
-        admin_of_organization: Admin of organization
-        member_access: Organization access, but can not edit organization settings
-          or invite new users
-        member_no_bikes: Member without bike edit
-        member_no_bikes_access: Same access as Member, but can not edit organization
-          bikes
-        member_of_organization: Member of organization
-        role_type: Role type
   organized_mailer:
     custom_message:
       subject: "%{org_name} - the location of your %{mnfg_name}"

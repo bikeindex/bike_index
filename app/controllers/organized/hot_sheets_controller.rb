@@ -23,7 +23,6 @@ module Organized
         end
         redirect_back(fallback_location: organization_root_url)
       else
-        flash[:error] = @hot_sheet_configuration.errors.full_messages.to_sentence
         render :edit
       end
     end

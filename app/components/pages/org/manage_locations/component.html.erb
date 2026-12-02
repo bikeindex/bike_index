@@ -7,15 +7,13 @@
   <%= hidden_field_tag :locations_page, true %>
 
   <% unless @organization.lock_show_on_map %>
-    <div class="tw:mb-6 tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
-      <div class="tw:sm:col-span-2 tw:sm:col-start-2">
-        <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :show_on_map,
-            html_options: {data: {"org--manage-locations-target": "showOnMap", action: "org--manage-locations#updateVisibility"}}) do %>
-          <%= translation(".display_org_on_map_html", org_name: @organization.name,
-              map_link: link_to(translation(".bike_index_partner_map"), where_path, target: "_blank", class: "twlink")) %>
-        <% end %>
-      </div>
-    </div>
+    <%= render UI::Forms::HorizontalRow::Component.new do %>
+      <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :show_on_map,
+          html_options: {data: {"org--manage-locations-target": "showOnMap", action: "org--manage-locations#updateVisibility"}}) do %>
+        <%= translation(".display_org_on_map_html", org_name: @organization.name,
+            map_link: link_to(translation(".bike_index_partner_map"), where_path, target: "_blank", class: "twlink")) %>
+      <% end %>
+    <% end %>
   <% end %>
 
   <%= render UI::Forms::NestedFields::Component.new(form_builder: f, association: :locations,
@@ -24,9 +22,7 @@
       obj_attrs: {organization_id: @organization.id, name: @organization.name}, add_label: translation(".add_location"),
       class_name: "tw:flex tw:flex-col", add_class_name: "tw:mb-6 tw:sm:ml-[calc((100%_-_4rem)/3_+_2rem)]") %>
 
-  <div class="tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3">
-    <div class="tw:sm:col-span-2 tw:sm:col-start-2">
-      <%= render UI::Button::Component.new(text: translation(".save"), color: :primary, size: :lg, type: "submit") %>
-    </div>
-  </div>
+  <%= render UI::Forms::HorizontalRow::Component.new(wrapper_class: "") do %>
+    <%= render UI::Button::Component.new(text: translation(".save"), color: :primary, size: :lg, type: "submit") %>
+  <% end %>
 <% end %>
