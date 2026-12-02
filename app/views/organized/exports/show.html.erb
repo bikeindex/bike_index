@@ -4,9 +4,7 @@
       <%= t(".exports") %>
 
       <% if @export.finished? %>
-        <small>
-          <%= render(UI::ButtonLink::Component.new(text: t(".download_export"), href: @export.file.url, html_class: "tw:float-right")) %>
-        </small>
+        <%= render(UI::ButtonLink::Component.new(text: t(".download_export"), href: @export.file.url, html_class: "tw:float-right")) %>
       <% end %>
     <% end %>
   </div>

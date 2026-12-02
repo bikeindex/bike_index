@@ -8,7 +8,6 @@
 
 - if @suggested_activities.present?
   = render(UI::Header::Component.new(text: t(".suggested_activities"), tag: :h2))
-  - organization = current_organization
   = render(UI::Table::Base::Component.new(records: @suggested_activities, classes: "tw:[&_td_p]:inline")) do |table|
     - table.column(label: t(".activity")) do |task|
       %strong= task.title
@@ -17,7 +16,7 @@
     - table.column(label: t(".actions"), classes: "ambassador-toggle") do |task|
       - if task.is_a?(AmbassadorTaskAssignment)
         = render(UI::ButtonLink::Component.new(text: task.completed? ? "Mark Pending" : "Mark Complete", color: :primary, method: :put,
-          href: organization_ambassador_task_assignment_url(organization, task), params: {completed: !task.completed?}))
+          href: organization_ambassador_task_assignment_path(current_organization, task), params: {completed: !task.completed?}))
 
 - if @completed_activities.present?
   = render(UI::Header::Component.new(text: t(".completed_activities"), tag: :h2))
