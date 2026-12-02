@@ -13,7 +13,7 @@ module UI
       # A grid class_name gets an extra cell it didn't ask for: the insertion target is an
       # empty span, so leave the grid's row gap off or it opens above the add button.
       #
-      # A block renders above the records, inside the controller - without an add_label, that's
+      # A block renders below the records, inside the controller - without an add_label, that's
       # where the caller puts its own trigger actioning `#add`.
       class Component < ApplicationComponent
         CONTROLLER = "ui--forms--nested-fields"
