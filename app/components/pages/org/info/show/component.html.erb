@@ -82,15 +82,15 @@
         "
         data-ui--collapse-target="content"
       >
-        <%= image_tag(qr_code_path, alt: translation(".qr_code_alt"), width: 140, height: 140,
-            class: "tw:size-35 tw:rounded-sm tw:bg-white") %>
+        <%= image_tag(qr_code_path, alt: translation(".qr_code_alt"), width: 140, height: 140, loading: :lazy,
+            class: "tw:rounded-sm tw:bg-white") %>
 
         <div class="tw:flex tw:max-w-sm tw:flex-col tw:gap-2">
           <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">
             <%= translation(".qr_code_description") %>
           </p>
 
-          <%= link_to translation(".download_qr_code"), qr_code_path, class: "twlink tw:font-semibold", target: "_blank", rel: "noopener" %>
+          <%= link_to translation(".download_qr_code"), qr_code_path, class: "twlink tw:font-semibold", target: "_blank" %>
         </div>
       </div>
 
