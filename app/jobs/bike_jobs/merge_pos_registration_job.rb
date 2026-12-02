@@ -130,11 +130,15 @@ module BikeJobs
 
       ids = rows.map(&:first)
       relation.klass.unscoped.where(id: ids).update_all(updates)
-      rows.each { |id, *values| record_change(relation.klass.table_name, id, columns.zip(values).to_h) }
+      rows.each { |id, *values| record_change(relation.klass.table_name, id, columns.zip(values).to_h, updates) }
       ids
     end
 
-    def record_change(table, id, before) = @changes << {"table" => table, "id" => id, "before" => before.stringify_keys}
+    # after is what an undo checks is still there, so a row changed since isn't overwritten. Times aren't compared
+    def record_change(table, id, before, after)
+      @changes << {"table" => table, "id" => id, "before" => before.stringify_keys,
+                   "after" => after.reject { |_column, value| value.is_a?(Time) }.stringify_keys}
+    end
 
     # Graduated (deleted) memberships come too, since a graduated notification's renewal link restores its membership
     def merge_bike_organizations(bike, pos_bike)
@@ -146,7 +150,7 @@ module BikeJobs
       bike_organizations.select { it.bike_id == bike.id }.each do |bike_organization|
         pos_bike_organization = pos_bike_organizations[bike_organization.organization_id]
         if pos_bike_organization.blank? || (pos_bike_organization.deleted? && !bike_organization.deleted?)
-          record_change("bike_organizations", bike_organization.id, bike_id: bike.id)
+          record_change("bike_organizations", bike_organization.id, {bike_id: bike.id}, {bike_id: pos_bike.id})
           bike_organization.update_columns(bike_id: pos_bike.id)
         else
           # The moved graduated notifications graduate the kept bike from the organization
@@ -167,14 +171,15 @@ module BikeJobs
       specification = bike.vehicle_specification
       return if specification.blank?
 
-      (pos_bike.vehicle_specification || pos_bike.build_vehicle_specification)
-        .update!(specification.slice(:bikebook_model_id, :bikebook_market).compact)
+      pos_specification = pos_bike.vehicle_specification || pos_bike.build_vehicle_specification
+      pos_specification.update!(specification.slice(:bikebook_model_id, :bikebook_market).compact)
+      @created["vehicle_specifications"] << pos_specification.id if pos_specification.previously_new_record?
       specification.destroy!
     end
 
     def merge_attributes(bike, pos_bike)
       if bike.address_set_manually && bike.address_record.present?
-        record_change("address_records", bike.address_record_id, bike_id: bike.address_record.bike_id)
+        record_change("address_records", bike.address_record_id, {bike_id: bike.address_record.bike_id}, {bike_id: pos_bike.id})
         bike.address_record.update!(bike_id: pos_bike.id)
         pos_bike.assign_attributes(address_record_id: bike.address_record_id, address_set_manually: true)
       end
@@ -184,7 +189,8 @@ module BikeJobs
       owner_ownership = bike.current_ownership
       pos_ownership = pos_bike.current_ownership
       if owner_ownership&.address_record.present? && owner_ownership.address_record.bike_id != pos_bike.id
-        record_change("address_records", owner_ownership.address_record_id, bike_id: owner_ownership.address_record.bike_id)
+        record_change("address_records", owner_ownership.address_record_id, {bike_id: owner_ownership.address_record.bike_id},
+          {bike_id: pos_bike.id})
         owner_ownership.address_record.update!(bike_id: pos_bike.id)
       end
       pos_ownership.update!(claimed: true, token: nil, user_id: bike.user_id, owner_email: bike.user&.email || pos_ownership.owner_email,

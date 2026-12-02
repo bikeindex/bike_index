@@ -63,10 +63,15 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
         expect(record["vehicle_specifications"]["bike"]).to include("id" => vehicle_specification.id, "bikebook_market" => "CA")
         expect(record["vehicle_specifications"]["pos_bike"]).to include("bikebook_market" => "US")
         expect(record["changes"]).to include(
-          *[public_image, private_image].map { {"table" => "public_images", "id" => it.id, "before" => {"imageable_id" => bike.id}} },
-          *[component, customer_contact, notification].map { {"table" => it.class.table_name, "id" => it.id, "before" => {"bike_id" => bike.id}} },
-          {"table" => "bike_stickers", "id" => bike_sticker.id, "before" => {"bike_id" => bike.id, "previous_bike_id" => nil}},
-          {"table" => "bike_organizations", "id" => bike_organization.id, "before" => {"bike_id" => bike.id}}
+          *[public_image, private_image].map do
+            {"table" => "public_images", "id" => it.id, "before" => {"imageable_id" => bike.id}, "after" => {"imageable_id" => pos_bike.id}}
+          end,
+          *[component, customer_contact, notification].map do
+            {"table" => it.class.table_name, "id" => it.id, "before" => {"bike_id" => bike.id}, "after" => {"bike_id" => pos_bike.id}}
+          end,
+          {"table" => "bike_stickers", "id" => bike_sticker.id, "before" => {"bike_id" => bike.id, "previous_bike_id" => nil},
+           "after" => {"bike_id" => pos_bike.id, "previous_bike_id" => bike.id}},
+          {"table" => "bike_organizations", "id" => bike_organization.id, "before" => {"bike_id" => bike.id}, "after" => {"bike_id" => pos_bike.id}}
         )
         expect(record["created"]).to eq("bike_sticker_updates" => [BikeStickerUpdate.last.id])
       end
