@@ -9,8 +9,7 @@ en:
             associated_with_org_html: Registrations from this link are associated
               with <strong>%{org_name}</strong>.
             continue_where_you_were: Continue where you were
-            copied: Copied
-            copy_link: Copy link
+            copy_registration_link: Copy registration link
             download_qr_code: Download QR code
             has_paid_functionality: Your organization has paid functionality.
             invite_your_team: Invite your team
@@ -19,7 +18,6 @@ en:
             no_password_yet: You sign in with emailed links for now.
             org_is_active: "%{name} is active"
             organization_set_up_next_steps: Organization set up next steps
-            qr_code: QR code
             qr_code_alt: QR code for registration link
             qr_code_description: >-
               Scanning this code opens the registration link. Print it on flyers or
