@@ -46,29 +46,27 @@
     <% end %>
   </div>
 
-  <%= render UI::Card::Component.new(additional_classes: "tw:mt-10 tw:p-7!") do %>
-    <div class="tw:flex tw:flex-col tw:gap-4">
-      <%= render UI::Header::Component.new(text: translation(".your_public_registration_link"), tag: :h2, html_class: "uncap tw:mt-0! tw:mb-0!") %>
+  <%= render UI::Card::Component.new(additional_classes: "tw:mt-10 tw:flex tw:flex-col tw:gap-4 tw:p-7!") do %>
+    <%= render UI::Header::Component.new(text: translation(".your_public_registration_link"), tag: :h2, html_class: "uncap tw:mt-0! tw:mb-0!") %>
 
-      <%= render Atoms::CopyableCode::Component.new(value: registration_url, label: translation(".copy_registration_link"), large: true) %>
+    <%= render Atoms::CopyableCode::Component.new(value: registration_url, label: translation(".copy_registration_link"), large: true) %>
 
-      <%= render UI::Card::Component.new(additional_classes: "tw:flex tw:flex-wrap tw:items-center tw:gap-5") do %>
-        <%= image_tag(qr_code_path, alt: translation(".qr_code_alt"), width: 140, height: 140, loading: :lazy,
-            class: "tw:rounded-sm tw:bg-white") %>
+    <%= render UI::Card::Component.new(additional_classes: "tw:flex tw:flex-wrap tw:items-center tw:gap-5") do %>
+      <%= image_tag(qr_code_path, alt: translation(".qr_code_alt"), width: 140, height: 140, loading: :lazy,
+          class: "tw:rounded-sm tw:bg-white") %>
 
-        <div class="tw:flex tw:max-w-sm tw:flex-col tw:gap-2">
-          <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">
-            <%= translation(".qr_code_description") %>
-          </p>
+      <div class="tw:flex tw:max-w-sm tw:flex-col tw:gap-2">
+        <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">
+          <%= translation(".qr_code_description") %>
+        </p>
 
-          <%= link_to translation(".download_qr_code"), qr_code_path, class: "twlink tw:font-semibold", target: "_blank" %>
-        </div>
-      <% end %>
+        <%= link_to translation(".download_qr_code"), qr_code_path, class: "twlink tw:font-semibold", target: "_blank" %>
+      </div>
+    <% end %>
 
-      <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">
-        <%= translation(".associated_with_org_html", org_name: @organization.name) %>
-      </p>
-    </div>
+    <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">
+      <%= translation(".associated_with_org_html", org_name: @organization.name) %>
+    </p>
   <% end %>
 
   <% if new_passwordless_user? %>
