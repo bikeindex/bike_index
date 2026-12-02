@@ -4526,8 +4526,6 @@ it:
         errors: Errori
         kind: Tipo
         new_import: Nuova importazione
-        org_ascend_imports_html: "<em>%{org_name}</em> Importazioni Ascend"
-        org_bulk_imports_html: "<em>%{org_name}</em> Importazioni in blocco"
         progress: Progresso
         registrations: Iscrizioni
         impounded: sequestro importazione
@@ -4536,6 +4534,8 @@ it:
         search_filter_with_errors: Solo importazioni con errori
         search_filter_without_empty: Solo importazioni NON vuote
         search_filter_without_errors: Solo importazioni senza errori
+        org_ascend_imports_html: "<em>%{org_name}</em> Importazioni Ascend"
+        org_bulk_imports_html: "<em>%{org_name}</em> Importazioni in blocco"
       new:
         correct_actual_image_url_html: '<span class="text-success">Corretto</span>
           : URL effettivo dell''immagine'
@@ -4646,7 +4646,6 @@ it:
         download: Scaricamento
         export: Esportazione
         new_export: Nuova Esportazione
-        org_exports_html: "%{org_name} Esportazioni"
         progress: Progresso
         stickers_assigned: Adesivi assegnati?
         stickers: adesivi
@@ -4657,6 +4656,7 @@ it:
           stati rimossi
         stickers_undone_title: Sono stati assegnati degli adesivi, poi l'assegnazione
           è stata annullata.
+        org_exports_html: "%{org_name} Esportazioni"
       show:
         avery_export: Avery Export
         bikes_exported: Biciclette esportate
@@ -5243,7 +5243,6 @@ it:
     menu_items_org:
       add_an_impounded_vehicle: Aggiungi un veicolo sequestrato
       ascend_imports: Ascend Imports
-      bulk_import_and_export: Importazione ed esportazione all'ingrosso
       bulk_imports: Importazioni alla rinfusa
       discuss: Discutere
       exports: Esportazioni
@@ -5284,6 +5283,7 @@ it:
       e_vehicles: Veicoli elettrici
       ebike_rules: Regolamento sulle e-bike
       education_acknowledgments: Ringraziamenti per l'istruzione
+      bulk_import_and_export: Importazione ed esportazione all'ingrosso
     organization_signup:
       address_required: Inserisci l'indirizzo completo dell'organizzazione.
       email_required: È richiesto un indirizzo email valido

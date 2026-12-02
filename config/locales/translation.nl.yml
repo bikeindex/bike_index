@@ -3863,8 +3863,6 @@ nl:
         creator: Schepper
         errors: fouten
         new_import: Nieuwe import
-        org_ascend_imports_html: "<em>%{org_name}</em> Importeren <em>ascenderen</em>"
-        org_bulk_imports_html: "<em>%{org_name} Bulkimport</em>"
         progress: Vooruitgang
         kind: Soort
         registrations: Registraties
@@ -3874,6 +3872,8 @@ nl:
         search_filter_with_errors: Alleen importen met fouten
         search_filter_without_empty: Alleen NIET-lege imports
         search_filter_without_errors: Alleen importen zonder fouten
+        org_ascend_imports_html: "<em>%{org_name}</em> Ascend Imports"
+        org_bulk_imports_html: "<em>%{org_name}</em> Bulkimporten"
       new:
         correct_actual_image_url_html: '<span class="text-success">Juist</span> :
           werkelijke afbeeldings-URL'
@@ -3986,7 +3986,6 @@ nl:
         download: te downloaden
         export: Exporteren
         new_export: Nieuwe export
-        org_exports_html: "%{org_name} Exporteert"
         progress: Vooruitgang
         stickers_assigned: Stickers toegewezen?
         stickers: stickers
@@ -3997,6 +3996,7 @@ nl:
           toegewezen.
         stickers_undone_title: Er werden stickers uitgedeeld, maar die toewijzing
           werd vervolgens weer ongedaan gemaakt.
+        org_exports_html: "%{org_name} Exporteren"
       show:
         avery_export: Avery Export
         bikes_exported: Fietsen geëxporteerd
@@ -4497,7 +4497,6 @@ nl:
     menu_items_org:
       add_an_impounded_vehicle: Voeg een in beslag genomen voertuig toe
       ascend_imports: Opvoer importeren
-      bulk_import_and_export: Import en export van grote hoeveelheden
       bulk_imports: Bulkinvoer
       discuss: Bespreken
       exports: Uitvoer
@@ -4538,6 +4537,7 @@ nl:
       e_vehicles: Elektrische voertuigen
       ebike_rules: Regels voor e-bikes
       education_acknowledgments: Erkenningen met betrekking tot onderwijs
+      bulk_import_and_export: Import en export van grote hoeveelheden
     organization_signup:
       address_required: Voer het volledige adres van de organisatie in.
       email_required: Een geldig e-mailadres is vereist.

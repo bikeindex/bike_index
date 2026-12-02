@@ -4513,8 +4513,6 @@ es:
         errors: Errores
         kind: Amable
         new_import: Nueva importación
-        org_ascend_imports_html: "<em>%{org_name}</em> Importaciones de Ascend"
-        org_bulk_imports_html: "<em>%{org_name}</em> Importaciones a granel"
         progress: Progreso
         registrations: Registros
         impounded: confiscar importación
@@ -4523,6 +4521,8 @@ es:
         search_filter_with_errors: Solo importaciones con errores
         search_filter_without_empty: Solo importaciones NO vacías
         search_filter_without_errors: Solo importaciones sin errores
+        org_ascend_imports_html: "<em>%{org_name}</em> Importaciones de Ascend"
+        org_bulk_imports_html: "<em>%{org_name}</em> Importaciones a granel"
       new:
         correct_actual_image_url_html: '<span class="text-success">Correcto</span>
           : URL de la imagen real'
@@ -4629,7 +4629,6 @@ es:
         download: Descargar
         export: Exportar
         new_export: Nueva exportación
-        org_exports_html: "%{org_name} Exportaciones"
         progress: Progreso
         stickers_assigned: "¿Pegatinas asignadas?"
         stickers: pegatinas
@@ -4639,6 +4638,7 @@ es:
         stickers_removed_title: Las pegatinas asignadas por esta exportación no fueron
           asignadas.
         stickers_undone_title: Se asignaron las pegatinas y luego se deshizo la asignación.
+        org_exports_html: "%{org_name} Exportaciones"
       show:
         avery_export: Exportación de Avery
         bikes_exported: Bicicletas exportadas
@@ -5229,7 +5229,6 @@ es:
     menu_items_org:
       add_an_impounded_vehicle: Agregar un vehículo incautado
       ascend_imports: Importaciones Ascend
-      bulk_import_and_export: Importación y exportación a granel
       bulk_imports: Importaciones a granel
       discuss: Conversar
       exports: Exportaciones
@@ -5270,6 +5269,7 @@ es:
       e_vehicles: Vehículos eléctricos
       ebike_rules: Normativa para bicicletas eléctricas
       education_acknowledgments: Agradecimientos en materia de educación
+      bulk_import_and_export: Importación y exportación a granel
     organization_signup:
       address_required: Por favor, introduzca la dirección completa de la organización.
       email_required: Se requiere un correo electrónico válido.

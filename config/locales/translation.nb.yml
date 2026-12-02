@@ -4315,8 +4315,6 @@ nb:
         errors: Feil
         kind: Snill
         new_import: Ny import
-        org_ascend_imports_html: "<em>%{org_name}</em> Stigende import"
-        org_bulk_imports_html: "<em>%{org_name}</em> Bulkimport"
         progress: Framgang
         registrations: Registreringer
         impounded: beslaglegge import
@@ -4325,6 +4323,8 @@ nb:
         search_filter_with_errors: Kun import med feil
         search_filter_without_empty: Kun IKKE tomme importer
         search_filter_without_errors: Kun import uten feil
+        org_ascend_imports_html: "<em>%{org_name}</em> Ascend-importer"
+        org_bulk_imports_html: "<em>%{org_name}</em> Masseimport"
       new:
         correct_actual_image_url_html: '<span class="text-success">Riktig</span> :
           faktisk bilde-url'
@@ -4426,7 +4426,6 @@ nb:
         download: nedlasting
         export: Eksport
         new_export: Ny eksport
-        org_exports_html: "%{org_name} Eksporter"
         progress: Framgang
         stickers_assigned: Tildelt klistremerker?
         stickers: klistremerker
@@ -4437,6 +4436,7 @@ nb:
           ble ikke lenger tilordnet
         stickers_undone_title: Klistremerker ble tildelt, deretter ble tildelingen
           angret
+        org_exports_html: "%{org_name} Eksporter"
       show:
         avery_export: Avery Export
         bikes_exported: Sykler eksportert
@@ -4995,7 +4995,6 @@ nb:
     menu_items_org:
       add_an_impounded_vehicle: Legg til et beslaglagt kjøretøy
       ascend_imports: Ascend Import
-      bulk_import_and_export: Import og eksport av store mengder
       bulk_imports: Bulk import
       discuss: Diskutere
       exports: Eksport
@@ -5036,6 +5035,7 @@ nb:
       e_vehicles: Elbiler
       ebike_rules: Regler for elsykkel
       education_acknowledgments: Utdanningsanerkjennelser
+      bulk_import_and_export: Import og eksport av store mengder
     organization_signup:
       address_required: Vennligst skriv inn organisasjonens fullstendige adresse
       email_required: En gyldig e-postadresse er nødvendig
