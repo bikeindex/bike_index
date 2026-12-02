@@ -4526,8 +4526,6 @@ it:
         errors: Errori
         kind: Tipo
         new_import: Nuova importazione
-        org_ascend_imports_html: "<em>%{org_name}</em> Importazioni Ascend"
-        org_bulk_imports_html: "<em>%{org_name}</em> Importazioni in blocco"
         progress: Progresso
         registrations: Iscrizioni
         impounded: sequestro importazione
@@ -4536,6 +4534,8 @@ it:
         search_filter_with_errors: Solo importazioni con errori
         search_filter_without_empty: Solo importazioni NON vuote
         search_filter_without_errors: Solo importazioni senza errori
+        ascend_imports: Ascend Imports
+        bulk_imports: Importazioni alla rinfusa
       new:
         correct_actual_image_url_html: '<span class="text-success">Corretto</span>
           : URL effettivo dell''immagine'
@@ -4646,7 +4646,6 @@ it:
         download: Scaricamento
         export: Esportazione
         new_export: Nuova Esportazione
-        org_exports_html: "%{org_name} Esportazioni"
         progress: Progresso
         stickers_assigned: Adesivi assegnati?
         stickers: adesivi
@@ -4657,6 +4656,7 @@ it:
           stati rimossi
         stickers_undone_title: Sono stati assegnati degli adesivi, poi l'assegnazione
           è stata annullata.
+        exports: Esportazioni
       show:
         avery_export: Avery Export
         bikes_exported: Biciclette esportate
@@ -5243,7 +5243,6 @@ it:
     menu_items_org:
       add_an_impounded_vehicle: Aggiungi un veicolo sequestrato
       ascend_imports: Ascend Imports
-      bulk_import_and_export: Importazione ed esportazione all'ingrosso
       bulk_imports: Importazioni alla rinfusa
       discuss: Discutere
       exports: Esportazioni
@@ -5284,6 +5283,7 @@ it:
       e_vehicles: Veicoli elettrici
       ebike_rules: Regolamento sulle e-bike
       education_acknowledgments: Ringraziamenti per l'istruzione
+      bulk_imports_and_exports: Importazioni ed esportazioni di merci alla rinfusa
     organization_signup:
       address_required: Inserisci l'indirizzo completo dell'organizzazione.
       email_required: È richiesto un indirizzo email valido
@@ -6141,8 +6141,6 @@ it:
               sono associate a <strong>%{org_name}</strong> .
             continue_where_you_were: Continua da dove eri
             copy_registration_link: Copia il link di registrazione
-            get_qr_code_html: Ottieni un %{qr_code_link} che apre il collegamento
-              quando viene scansionato.
             has_paid_functionality: La tua organizzazione dispone di funzionalità
               a pagamento.
             invite_your_team: Invita la tua squadra
@@ -6151,9 +6149,13 @@ it:
             no_password_yet: Per ora, l'accesso avviene tramite link inviati via email.
             org_is_active: "%{name} è attivo"
             organization_set_up_next_steps: Prossimi passi per la definizione dell'organizzazione
-            qr_code: codice QR
             set_a_password: Imposta una password
             your_public_registration_link: Il tuo link di registrazione pubblica
+            download_qr_code: Scarica il codice QR
+            qr_code_alt: Codice QR per il link di registrazione
+            qr_code_description: Scansionando questo codice si aprirà il link per
+              la registrazione. Stampatelo su volantini o affiggetelo nei parcheggi
+              per biciclette.
         education_course_acknowledgments:
           index:
             acknowledged: Riconosciuto
@@ -6265,6 +6267,10 @@ it:
             non reclamate vengono inviate alla vostra organizzazione per essere esaminate
             e inoltrate all'utente finale, poiché tali utenti non hanno attivato le
             notifiche di Bike Index.
+          organization: Organizzazione
+          profile: Profilo
+          profile_description: Come appare la tua organizzazione su Bike Index.
+          registrations: Iscrizioni
         organization_role_fields:
           admin: Amministratore
           admin_access: Accesso completo all'organizzazione
@@ -6308,6 +6314,8 @@ it:
             recovered: Riparato
             stolen: Rubata
             stolen_from: Rubato da %{location}
+        page_header:
+          title_html: "%{org_name} %{page}"
       registrations:
         show:
           bike_details:
