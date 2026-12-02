@@ -4319,29 +4319,26 @@ en:
         example_impounded_csv_with_all_optional_columns: example impounded CSV with
           all optional columns
         for_best_results: For best results, put quotes around all the cells.
+        headers_must_match_exactly_html: >-
+          Your headers must match our headers <em>exactly</em> - for example if you
+          have %{header} as a header, the import will not work.
         if_only_some_of_your_bikes_html: >-
           If only some of your bikes have values in optional columns, leave the cell
           blank for the ones that don't have it (e.g. rather than putting <em>unknown</em>
           or <em>n/a</em>).
-        if_you_are_including_photo_url_html: >-
-          If you are including "photo_url" make sure the url is of the image itself.
-          If it's of a webpage with the photo on it, <em>the photo import will not
-          work</em>. Examples:
         import_kinds: Import kinds
         importing: Importing %{kind}
         importing_stickers_html: >-
           If you are importing stickers along with bikes, stickers will only be assigned
           if the sticker code is found and can be assigned.
-        impounded_at_example: (e.g. if including time, "%{time}")
-        impounded_at_format_html: >-
-          <code>impounded_at</code> should be formatted <strong>YYYY-MM-DD</strong>
-          - %{link}
+        impounded_at_formatted_html: "%{impounded_at} should be formatted <strong>YYYY-MM-DD</strong>
+          - %{link}"
+        impounded_at_time_example_html: "(e.g. if including time, %{time})"
         impounded_bikes: Impounded bikes
         impounded_headers_are_different_html: These headers <em>are different from</em>
           importing "bikes with their owner"
-        impounded_required_headers_are_html: >-
-          The required headers for <em>impounded imports</em> are <code>manufacturer</code>,
-          <code>model</code>, <code>color</code>, <code>serial</code> and <code>impounded_at</code>.
+        impounded_required_headers_html: The required headers for <em>impounded imports</em>
+          are %{headers}.
         incorrect_image_on_webpage_html: '<span class="text-danger"">INCORRECT</span>:
           image on webpage'
         look_at_example_csv_and_html: Look at %{link_to_example_csv}, and also our
@@ -4353,11 +4350,13 @@ en:
         optional_additions: 'Optional additions:'
         our_example_csv_here: our example CSV here
         our_example_impounded_csv_here: our example impounded CSV here
+        photo_url_must_be_the_image_html: >-
+          If you are including %{photo_url} make sure the url is of the image itself.
+          If it's of a webpage with the photo on it, <em>the photo import will not
+          work</em>. Examples:
         police_report: 'Police report #'
         register_bikes_from_a_csv: Register bikes from a CSV
-        required_headers_are_html: >-
-          The required headers are <code>manufacturer</code>, <code>model</code>,
-          <code>color</code>, <code>email</code> and <code>serial</code>.
+        required_headers_html: The required headers are %{headers}.
         show_phone_police: Show to verified law enforcement partners
         show_phone_shops: Show to bike shop users
         show_phone_users: Show phone to logged in users
@@ -4381,10 +4380,7 @@ en:
         without_a_valid_report_number_html: >-
           Without a valid report number, your bike won't be included in partner searches
           by <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline</a>
-        you_must_upload_a_dot_csv_html: You must upload a <code>.CSV</code>
-        your_headers_must_match_html: >-
-          Your headers must match our headers <em>exactly</em> - for example if you
-          have 'serial #' as a header, the import will not work.
+        you_must_upload_a_csv_html: You must upload a %{csv}
       show:
         ascend_import: Ascend import
         bulk_import: Bulk import
