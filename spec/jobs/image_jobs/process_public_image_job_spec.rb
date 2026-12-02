@@ -29,6 +29,13 @@ RSpec.describe ImageJobs::ProcessPublicImageJob, type: :job do
     image.get_typeof("n-pages").zero? ? 1 : image.get("n-pages")
   end
 
+  def direct_upload(data, **metadata)
+    blob = ActiveStorage::Blob.create_before_direct_upload!(filename: "bike.jpg", content_type: "image/jpeg",
+      byte_size: data.bytesize, checksum: Digest::MD5.base64digest(data), metadata:)
+    blob.service.upload(blob.key, StringIO.new(data), checksum: blob.checksum)
+    PublicImage.create!(imageable: bike, file: blob.signed_id)
+  end
+
   it "strips exif, generates the variants and marks the blob" do
     expect(exif_fields(File.binread(Rails.root.join(image_path)))).to be_present
     expect(public_image.file_needs_processing?).to be_truthy
@@ -56,12 +63,7 @@ RSpec.describe ImageJobs::ProcessPublicImageJob, type: :job do
 
   # Rails protects only analyzed/identified/composed, so the rest is the client's to set
   it "still processes an upload that claims to be processed" do
-    data = File.binread(Rails.root.join(image_path))
-    blob = ActiveStorage::Blob.create_before_direct_upload!(filename: "gps.jpg",
-      content_type: "image/jpeg", byte_size: data.bytesize,
-      checksum: Digest::MD5.base64digest(data), metadata: {"processed" => true, "stripped" => true})
-    blob.service.upload(blob.key, StringIO.new(data), checksum: blob.checksum)
-    public_image = PublicImage.create!(imageable: bike, file: blob.signed_id)
+    public_image = direct_upload(File.binread(Rails.root.join(image_path)), "processed" => true, "stripped" => true)
 
     expect(public_image.file.blob.metadata["processed"]).to be_truthy # the client's claim stuck
     expect(public_image.file_needs_processing?).to be_truthy
@@ -110,6 +112,32 @@ RSpec.describe ImageJobs::ProcessPublicImageJob, type: :job do
       expect(blob.filename.to_s).to eq "bike_photo.webp"
       expect(Vips::Image.new_from_buffer(blob.download, "").get("vips-loader")).to start_with "webpload"
     end
+  end
+
+  # Restart markers are what fail it - a plain truncated jpeg already decodes
+  context "truncated jpeg" do
+    let(:image_path) { "spec/fixtures/truncated.jpg" }
+    let(:dimensions) { [400, 365] }
+
+    it "processes what decoded" do
+      instance.perform(public_image.id)
+
+      expect(blob.reload.binx_data).to eq target_binx_data
+      expect(dimensions_of(blob.download)).to eq dimensions
+      PublicImage::VARIANTS.each_key do |size|
+        expect(blob.service.exist?(public_image.file.variant(size).key)).to be_truthy
+      end
+    end
+  end
+
+  it "reports a file vips can't decode once, rather than retrying it" do
+    stub_const("Honeybadger", spy("Honeybadger"))
+    public_image = direct_upload("not an image")
+
+    expect { instance.perform(public_image.id) }.to_not raise_error
+
+    expect(Honeybadger).to have_received(:notify).once
+    expect(public_image.reload.file_needs_processing?).to be_truthy
   end
 
   it "finishes the variants on a retry, without re-encoding the original" do

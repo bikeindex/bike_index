@@ -451,6 +451,41 @@ RSpec.describe Organized::BikesController, type: :request do
     end
   end
 
+  describe "out_of_organization_phone" do
+    let(:enabled_feature_slugs) { %w[unstolen_notifications] }
+    let(:owner) { FactoryBot.create(:user_confirmed, notification_unstolen: true, phone: "7183914410") }
+    let(:bike) { FactoryBot.create(:bike, :with_ownership_claimed, user: owner) }
+
+    it "renders the phone and records the reveal" do
+      get "#{base_url}/#{bike.id}/out_of_organization_phone"
+      expect(response.status).to eq(200)
+      expect(response.body).to match(%r{<turbo-frame id="out_of_organization_phone">.*tel:718-391-4410}m)
+      expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
+      expect(UserEvent.last).to have_attributes(kind: "out_of_organization_phone_reveal", user_id: current_user.id,
+        organization_id: current_organization.id, bike_id: bike.id)
+    end
+
+    context "bike registered with the organization" do
+      let(:bike) { FactoryBot.create(:bike_organized, :with_ownership_claimed, user: owner, creation_organization: current_organization) }
+
+      it "doesn't render or record" do
+        get "#{base_url}/#{bike.id}/out_of_organization_phone"
+        expect(response.status).to eq(404)
+        expect(CreateUserEventJob.jobs.count).to eq 0
+      end
+    end
+
+    context "owner turned off non-stolen notifications" do
+      let(:owner) { FactoryBot.create(:user_confirmed, notification_unstolen: false, phone: "7183914410") }
+
+      it "doesn't render or record" do
+        get "#{base_url}/#{bike.id}/out_of_organization_phone"
+        expect(response.status).to eq(404)
+        expect(CreateUserEventJob.jobs.count).to eq 0
+      end
+    end
+  end
+
   describe "update" do
     let(:bike_user) { FactoryBot.create(:user_confirmed) }
     let(:bike) { FactoryBot.create(:bike_organized, :with_ownership_claimed, user: bike_user, creation_organization: current_organization) }
