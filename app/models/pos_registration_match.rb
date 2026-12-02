@@ -97,8 +97,8 @@ class PosRegistrationMatch < ApplicationRecord
   # The shop registered it to an email that isn't the owner's, so it's merged without asking, and that email is told
   def different_email? = !self.class.owners_pos_registration?(bike, pos_bike)
 
-  # After a merge, the email the shop registered it to, when it wasn't the owner's
-  def merged_from_email = merge_record&.dig("different_email") ? merge_record.dig("pos_ownership", "owner_email") : nil
+  # After a merge without asking (no one said to merge it), the email the shop registered it to
+  def merged_from_email = (merged? && merger_id.nil?) ? merge_record&.dig("pos_ownership", "owner_email") : nil
 
   # The owner said yes, or it's another email's, and BikeJobs::MergePosRegistrationJob hasn't run yet
   def merging? = confirmed? && merge_candidate?
@@ -107,10 +107,10 @@ class PosRegistrationMatch < ApplicationRecord
   def confirmable? = pending? && mergeable?
 
   # Still the same bike (an edited serial or manufacturer could otherwise slip past the stolen veto), both live,
-  # and both theirs - or for another email, the shop's still with its first owner and unclaimed by any account
+  # and both theirs - or the shop's still with its first owner and unclaimed by any account
   def mergeable?
     merge_candidate? && [bike, pos_bike].all? { it&.current_with_user_hidden? } && bike.user_id.present? &&
-      (self.class.owners_pos_registration?(bike, pos_bike) || unclaimed_pos_registration?) &&
+      (bike.user_id == pos_bike.user_id || unclaimed_pos_registration?) &&
       bike.serial_normalized_no_space == pos_bike.serial_normalized_no_space && bike.manufacturer_id == pos_bike.manufacturer_id
   end
 

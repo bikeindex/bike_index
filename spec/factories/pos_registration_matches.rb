@@ -15,10 +15,13 @@ FactoryBot.define do
       FactoryBot.create(:bike, :with_ownership_claimed, user:, manufacturer:, serial_number:, creation_state_origin: "web",
         claimed_at: Time.current)
     end
+    # The owner said to merge it
+    merger { user if status.to_s.in?(%w[confirmed merged]) }
 
-    # The shop registered it to an email that isn't the owner's, as the finder records it
+    # The shop registered it to an email that isn't the owner's, which is merged without asking
     trait :different_email do
       pos_owner_email { "shop-customer@example.com" }
+      merger { nil }
     end
 
     after(:build) do |pos_registration_match|

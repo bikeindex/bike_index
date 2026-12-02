@@ -84,8 +84,7 @@ module BikeJobs
     # Returns the merge record: the POS registration's values before, and the IDs of the rows changed, by column
     def merge(bike, pos_bike)
       @moved = Hash.new { |moved, column| moved[column] = [] }
-      record = {"different_email" => !PosRegistrationMatch.owners_pos_registration?(bike, pos_bike),
-                "pos_bike" => pos_bike.slice(*OWNER_ATTRIBUTES, "address_record_id", "address_set_manually", "user_hidden"),
+      record = {"pos_bike" => pos_bike.slice(*OWNER_ATTRIBUTES, "address_record_id", "address_set_manually", "user_hidden"),
                 "pos_ownership" => pos_bike.current_ownership.slice("id", "user_id", "owner_email", "claimed", "token",
                   "registration_info", "address_record_id"),
                 "vehicle_specifications" => {"bike" => bike.vehicle_specification&.attributes,
@@ -106,9 +105,8 @@ module BikeJobs
       end
       # Moved rather than claimed, which would make the owner its claimer and add organizations. The update has
       # no user, so it doesn't count toward anyone's unorganized claims
-      bike.bike_stickers.each do |bike_sticker|
-        bike_sticker.update_columns(bike_id: pos_bike.id, previous_bike_id: bike.id, updated_at: Time.current)
-        @moved["bike_stickers.bike_id"] << bike_sticker.id
+      sticker_ids = move(bike.bike_stickers, bike_id: pos_bike.id, previous_bike_id: bike.id, updated_at: Time.current)
+      BikeSticker.where(id: sticker_ids).each do |bike_sticker|
         @moved["bike_sticker_updates.created"] << BikeStickerUpdate.create!(bike_sticker:, bike: pos_bike).id
       end
       merge_bike_organizations(bike, pos_bike)
@@ -121,10 +119,10 @@ module BikeJobs
       record.merge("moved" => @moved)
     end
 
-    # Records the IDs of the rows it updates under the first updated column
+    # Records the IDs of the rows it updates under the first updated column, and returns them
     def move(relation, **updates)
       ids = relation.pluck(:id)
-      return if ids.none?
+      return ids if ids.none?
 
       relation.klass.unscoped.where(id: ids).update_all(updates)
       @moved["#{relation.klass.table_name}.#{updates.keys.first}"] += ids
@@ -140,7 +138,8 @@ module BikeJobs
       bike_organizations.select { it.bike_id == bike.id }.each do |bike_organization|
         pos_bike_organization = pos_bike_organizations[bike_organization.organization_id]
         if pos_bike_organization.blank? || (pos_bike_organization.deleted? && !bike_organization.deleted?)
-          move(BikeOrganization.unscoped.where(id: bike_organization.id), bike_id: pos_bike.id)
+          bike_organization.update_columns(bike_id: pos_bike.id)
+          @moved["bike_organizations.bike_id"] << bike_organization.id
         else
           # The moved graduated notifications graduate the kept bike from the organization
           move(GraduatedNotification.unscoped.where(bike_organization_id: bike_organization.id),

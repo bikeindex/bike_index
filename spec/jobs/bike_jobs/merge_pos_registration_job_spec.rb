@@ -58,7 +58,6 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
         expect(EmailJobs::PosRegistrationMergedJob.jobs).to be_empty
         # What's needed to undo it
         record = match.merge_record
-        expect(record).to include("different_email" => false)
         expect(record["pos_bike"]).to include("frame_model" => nil, "year" => 2023, "user_hidden" => true)
         expect(record["pos_ownership"]).to include("id" => pos_bike.current_ownership.id, "claimed" => false, "registration_info" => {})
         expect(record["vehicle_specifications"]["bike"]).to include("id" => vehicle_specification.id, "bikebook_market" => "CA")

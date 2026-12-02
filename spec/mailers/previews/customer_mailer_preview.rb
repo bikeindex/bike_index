@@ -99,7 +99,7 @@ class CustomerMailerPreview < ActionMailer::Preview
   end
 
   def pos_registration_merged_email
-    match = PosRegistrationMatch.merged.where("merge_record ->> 'different_email' = 'true'").order(:id).last
+    match = PosRegistrationMatch.merged.where(merger_id: nil).order(:id).last
     CustomerMailer.pos_registration_merged_email(match, match.merged_from_email)
   end
 
