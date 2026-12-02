@@ -4494,15 +4494,6 @@ es:
         motorized: "¿Vehículo eléctrico?"
         vehicle_type: Tipo
         step: Paso
-      recoveries:
-        description: Descripción
-        mfg_model_color_html: fabricante, modelo, <span class="less-strong">color</span>
-        org_recoveries_html: "<em>%{org_name}</em> Recuperaciones"
-        owner: Dueño
-        recovered_at: Fecha de recuperación
-        recovery: recuperación
-        render_chart: Mostrar gráfico
-        show_only_organization_recoveries: Mostrar solo %{org_short_name} bicicletas
       sticker_header:
         connected_to_bike_html: Está conectado a esto %{bike_link}.
         enter_url_of_the_bike_html: 'Puedes introducir la URL de la bicicleta a la
@@ -5936,15 +5927,11 @@ es:
             over_count_matching_html: Más de %{number} coincidencias
             per_page: Resultados por página
             showing_html: mostrando %{from}–%{to} de %{count}
-            view_as: Ver como
             export_unavailable_search_all: Solo puedes exportar los registros de tu
               organización. Desmarca la opción "Buscar todos los registros" para exportarlos.
             ordered_by_asc: Ordenado por %{column}, ascendente
             ordered_by_desc: Ordenado por %{column}, descendente
             ordered_by_tooltip: Cambia a la vista de tabla para modificar el orden.
-            view_cards: Tarjetas
-            view_list: Lista
-            view_table: Mesa
             loading_results: Cargando resultados...
             per_page_option: "%{number} por página"
           chart_card:
@@ -6276,6 +6263,38 @@ es:
           member_no_bikes_access: Mismo acceso que un miembro, pero no puede editar
             las bicicletas de la organización.
           role_type: Tipo de rol
+        recoveries:
+          index:
+            any_distance: "(cualquier distancia)"
+            color: Color
+            distance: Distancia
+            distance_miles:
+              one: "%{count} milla"
+              other: "%{count} millas"
+            manufacturer: Fabricante
+            matching_html:
+              one: "%{number} coincidencia"
+              other: "%{number} coincide"
+            miles_away_html: "%{number} millas de distancia"
+            model: Modelo
+            no_organization_recoveries: No se encontraron resultados que coincidan
+              con estos filtros. Pruebe con un rango de fechas más amplio.
+            no_recoveries: No se encontraron resultados que coincidan con estos filtros.
+              Intente con un rango de fechas o una distancia mayor.
+            of_organization: de %{org_name}
+            only_organization: Solo %{org_name} registros
+            ordered_by_recovered: Ordenado por Recuperado, descendente
+            recovered: Recuperado
+            recoveries: Recuperaciones
+            stolen: Robado
+            subtitle: Vehículos robados que llegaron a su comunidad.
+            theft_location: Lugar del robo
+            under_a_mile_away: a menos de 1 milla de distancia
+            within: Dentro
+          result:
+            recovered: Recuperado
+            stolen: Robado
+            stolen_from: Robado de %{location}
       registrations:
         show:
           bike_details:
@@ -6628,6 +6647,10 @@ es:
         result_view_select:
           cards_view: Ver como tarjetas
           list_view: Ver como lista
+          view_as: Ver como
+          view_cards: Tarjetas
+          view_list: Lista
+          view_table: Mesa
         marketplace_intro:
           bike_index_members: Miembros de Bike Index
           checked_for_theft: Revisado por robo

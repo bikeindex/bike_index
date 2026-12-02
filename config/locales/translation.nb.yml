@@ -4297,15 +4297,6 @@ nb:
         motorized: e-kjøretøy?
         vehicle_type: Type
         step: Skritt
-      recoveries:
-        description: Beskrivelse
-        mfg_model_color_html: produsent, modell, <span class="less-strong">farge</span>
-        org_recoveries_html: "<em>%{org_name}</em> Gjenopprettinger"
-        owner: Eieren
-        recovered_at: Dato gjenopprettet
-        recovery: gjenoppretting
-        render_chart: Vis diagram
-        show_only_organization_recoveries: Vis kun %{org_short_name} sykler
       sticker_header:
         connected_to_bike_html: Den er koblet til denne %{bike_link}.
         enter_url_of_the_bike_html: 'Du kan skrive inn URL-en til sykkelen du vil
@@ -5678,15 +5669,11 @@ nb:
             over_count_matching_html: Over %{number} treff
             per_page: Resultater per side
             showing_html: viser %{from}–%{to} av %{count}
-            view_as: Vis som
             export_unavailable_search_all: Du kan bare eksportere organisasjonens
               registreringer. Fjern merket for «Søk i alle registreringer» for å eksportere.
             ordered_by_asc: Sortert etter %{column}, stigende
             ordered_by_desc: Sortert etter %{column}, synkende
             ordered_by_tooltip: Bytt til tabellvisning for å endre rekkefølgen
-            view_cards: Kort
-            view_list: Liste
-            view_table: Bord
             loading_results: Laster inn resultater...
             per_page_option: "%{number} per side"
           chart_card:
@@ -6003,6 +5990,38 @@ nb:
           member_no_bikes_access: Samme tilgang som medlem, men kan ikke redigere
             organisasjonssykler
           role_type: Rolletype
+        recoveries:
+          index:
+            any_distance: "(hvilken som helst avstand)"
+            color: Farge
+            distance: Avstand
+            distance_miles:
+              one: "%{count} mil"
+              other: "%{count} miles"
+            manufacturer: Produsent
+            matching_html:
+              one: "%{number}-treff"
+              other: "%{number} treff"
+            miles_away_html: "%{number} mi unna"
+            model: Modell
+            no_organization_recoveries: Ingen gjenopprettinger samsvarer med disse
+              filtrene. Prøv et bredere datointervall.
+            no_recoveries: Ingen gjenopprettinger samsvarer med disse filtrene. Prøv
+              en større avstand eller et større datointervall.
+            of_organization: av %{org_name}
+            only_organization: Kun %{org_name}-registreringer
+            ordered_by_recovered: Sortert etter Gjenopprettet, synkende
+            recovered: Gjenopprettet
+            recoveries: Gjenopprettinger
+            stolen: Stjålet
+            subtitle: Stjålne kjøretøy som har kommet seg hjem i lokalsamfunnet ditt.
+            theft_location: Tyveristed
+            under_a_mile_away: under 1,6 km unna
+            within: Innenfor
+          result:
+            recovered: Gjenopprettet
+            stolen: Stjålet
+            stolen_from: Stjålet fra %{location}
       registrations:
         show:
           bike_details:
@@ -6350,6 +6369,10 @@ nb:
         result_view_select:
           cards_view: Vis som kort
           list_view: Vis som liste
+          view_as: Vis som
+          view_cards: Kort
+          view_list: Liste
+          view_table: Bord
         marketplace_intro:
           bike_index_members: Bike Index-medlemmer
           checked_for_theft: Sjekket for tyveri
