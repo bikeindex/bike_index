@@ -35,7 +35,9 @@ Both calls go through the `admin-data-api` skill's helper (read that skill for t
    .claude/skills/admin-data-api/scripts/admin_data.rb get duplicate_comparison reference_bike_id=<reference_id>
    ```
 
-   In its `records`, a stolen record has `status` `status_stolen` or `status_impounded`, or a `stolen_record_count` above 0. A candidate is a record with `status_with_owner`, a `stolen_record_count` of 0, a `current_account_id` (or, without one, a `contact_group`) unlike every stolen record's, and `test` false. Records with the same account or contact are one person's, not a suspicious duplicate.
+   It pages at 25 records: pass `per_page=500` (a review's limit) so every record is in one response. In its `records`, a stolen record has `status` `status_stolen` or `status_impounded`, or a `stolen_record_count` above 0. A candidate is a record with `status_with_owner`, a `stolen_record_count` of 0, a `current_account_id` (or, without one, an initial `contact_group`) unlike every stolen record's, and `test` false. Records with the same account or contact are one person's, not a suspicious duplicate.
+
+Impounded registrations with no theft report aren't in the stolen-history queue, and the JSON doesn't show impound history, so this finds stolen pairs. For an impounded bike someone reports, open the confirm URL with the two bike IDs directly. `current_account_id` is who has each record now; `contact_group` is who registered it first.
 
 A group can hold several of each; list each candidate once, against the stolen record it's most likely the bike of (the most recently reported one).
 

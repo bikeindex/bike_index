@@ -5,6 +5,8 @@ module BikeJobs
     def perform(bike_id, really_delete = false, user_id = nil)
       bike = Bike.unscoped.find_by_id(bike_id)
       return if bike.blank?
+      # A suspicious duplicate is kept as evidence, unless a superuser deletes it
+      return if bike.suspicious_duplicates.any? && !User.find_by_id(user_id)&.superuser?
 
       bike.current_marketplace_listing&.update(status: "removed")
       if bike.current_impound_record.present?

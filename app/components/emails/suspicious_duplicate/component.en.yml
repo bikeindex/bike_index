@@ -19,4 +19,4 @@ en:
         we_think_html: >-
           We think the <strong>%{bike_title}</strong> you registered on Bike Index
           might belong to someone else: a %{bike_type} with the same serial was reported
-          stolen.
+          stolen or impounded.

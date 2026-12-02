@@ -5,6 +5,7 @@ class CreateSuspiciousDuplicates < ActiveRecord::Migration[8.1]
       t.references :stolen_bike, index: true
       t.references :user, index: true
       t.references :confirmer, index: false
+      t.jsonb :evidence
       t.timestamps
     end
     add_index :suspicious_duplicates, %i[bike_id stolen_bike_id], unique: true

@@ -98,6 +98,11 @@ class CustomerMailerPreview < ActionMailer::Preview
     CustomerMailer.pos_registration_match_email(match, match.bike.user)
   end
 
+  def suspicious_duplicate_email
+    suspicious_duplicate = SuspiciousDuplicate.order(:id).last
+    CustomerMailer.suspicious_duplicate_email(suspicious_duplicate.bike, suspicious_duplicate.evidence["owner_email"], suspicious_duplicate.user)
+  end
+
   def bike_possibly_found_email
     contact = CustomerContact.bike_possibly_found.last
     CustomerMailer.bike_possibly_found_email(contact)

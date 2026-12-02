@@ -20,6 +20,31 @@ RSpec.describe SuspiciousDuplicate, type: :model do
     expect(bike.reload.deleted_at).to be_blank
     # or their account
     expect(user.reload.deletable?).to be_falsey
+    # or transfer it away
+    BikeServices::OwnershipTransferer.find_or_create(bike, updator: user, new_owner_email: "someone-else@example.com")
+    expect(bike.reload.owner_email).to eq user.email
+    expect(bike.user_hidden).to be_truthy
+    expect(suspicious_duplicate.evidence).to include("owner_email" => user.email, "user_hidden" => false, "emails" => [user.email])
+
+    # A superuser still can
+    BikeJobs::BikeDeleterJob.new.perform(bike.id, false, FactoryBot.create(:superuser).id)
+    expect(bike.reload.deleted_at).to be_present
+  end
+
+  it "restores the registration's visibility from before when removed" do
+    bike.update(marked_user_hidden: true)
+    suspicious_duplicate.save!
+    suspicious_duplicate.destroy!
+    expect(bike.reload.user_hidden).to be_truthy
+  end
+
+  context "when both registrations are the same owner's" do
+    let(:stolen_bike) { FactoryBot.create(:stolen_bike, manufacturer:, serial_number: "WTU123C4567", owner_email: user.email) }
+
+    it "isn't valid" do
+      expect(suspicious_duplicate.save).to be_falsey
+      expect(suspicious_duplicate.errors.full_messages).to include("Bike has the same owner")
+    end
   end
 
   context "when the registration is stolen too" do

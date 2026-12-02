@@ -6,6 +6,7 @@
 # Database name: primary
 #
 #  id             :bigint           not null, primary key
+#  evidence       :jsonb
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  bike_id        :bigint
@@ -31,8 +32,10 @@ class SuspiciousDuplicate < ApplicationRecord
   validates_uniqueness_of :stolen_bike_id, scope: :bike_id
   validate :stolen_and_not, on: :create
 
-  after_create_commit :hide_bike
-  after_destroy_commit :unhide_bike
+  before_create :set_evidence
+  after_create :hide_bike
+  after_create_commit :email_owner
+  after_destroy_commit :restore_visibility
 
   # Stolen or impounded now, or ever
   def self.stolen_or_impounded?(bike)
@@ -47,18 +50,36 @@ class SuspiciousDuplicate < ApplicationRecord
 
     errors.add(:stolen_bike, "isn't stolen or impounded") unless self.class.stolen_or_impounded?(stolen_bike)
     errors.add(:bike, "is stolen or impounded too") if self.class.stolen_or_impounded?(bike)
+    if bike.owner_email == stolen_bike.owner_email || (bike.user_id.present? && bike.user_id == stolen_bike.user_id)
+      errors.add(:bike, "has the same owner")
+    end
     unless bike.manufacturer_id == stolen_bike.manufacturer_id && bike.serial_normalized_no_space.present? &&
         bike.serial_normalized_no_space == stolen_bike.serial_normalized_no_space
       errors.add(:bike, "doesn't have the same manufacturer and serial")
     end
   end
 
-  def hide_bike
-    bike.update(marked_user_hidden: true)
-    EmailJobs::SuspiciousDuplicateJob.perform_async(id)
+  # Who the registration was with, as it was confirmed, in case they change or remove it
+  def set_evidence
+    owner = bike.user
+    self.evidence = {"owner_email" => bike.owner_email, "user_hidden" => bike.user_hidden,
+                     "registration_info" => bike.current_ownership&.registration_info,
+                     "owner_name" => owner&.name, "emails" => owner&.user_emails&.pluck(:email),
+                     "phones" => owner&.user_phones&.pluck(:phone), "public_image_ids" => bike.public_images.pluck(:id)}
   end
 
-  def unhide_bike
+  # Hidden with the hold, whether or not it has a current ownership
+  def hide_bike
+    bike.update_columns(user_hidden: true)
+    bike.current_ownership&.update_columns(user_hidden: true)
+  end
+
+  def email_owner = EmailJobs::SuspiciousDuplicateJob.perform_async(id)
+
+  # Unhidden only if it wasn't hidden before, and no other hold remains
+  def restore_visibility
+    return if evidence&.dig("user_hidden") || bike.suspicious_duplicates.any?
+
     bike.update(marked_user_unhidden: true)
   end
 end
