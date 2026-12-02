@@ -51,6 +51,18 @@ module Organized
       redirect_back(fallback_location: incompletes_organization_bikes_path(organization_id: current_organization.id))
     end
 
+    # Loaded once the Owner & access card's "Show phone" opens, so the reveal is recorded
+    def out_of_organization_phone
+      bike = Bike.unscoped.find_id(params[:id])
+      return head(:not_found) if !bike.visible_by?(current_user) || bike.organized?(current_organization) ||
+        !bike.phoneable_by?(current_user, current_organization)
+
+      record_user_event(:out_of_organization_phone_reveal, organization: current_organization, bike_id: bike.id)
+      render html: helpers.turbo_frame_tag(Pages::Registrations::Show::WrapperOrgAdmin::Component::PHONE_FRAME_ID) {
+        helpers.render(Atoms::Phone::Component.new(phone: bike.phone))
+      }
+    end
+
     def new
       unless current_organization.auto_user.present?
         flash[:error] = "You need to specify an email for your 'registration email' to be sent from"

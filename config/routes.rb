@@ -533,7 +533,10 @@ Rails.application.routes.draw do
         get :incompletes
         get :new_iframe
       end
-      member { post :resend_incomplete_email }
+      member do
+        post :resend_incomplete_email
+        get :out_of_organization_phone
+      end
     end
     resources :model_audits, only: %i[index create show]
     resources :education_course_acknowledgments, only: %i[index]
