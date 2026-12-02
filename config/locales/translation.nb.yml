@@ -4315,8 +4315,6 @@ nb:
         errors: Feil
         kind: Snill
         new_import: Ny import
-        org_ascend_imports_html: "<em>%{org_name}</em> Stigende import"
-        org_bulk_imports_html: "<em>%{org_name}</em> Bulkimport"
         progress: Framgang
         registrations: Registreringer
         impounded: beslaglegge import
@@ -4325,6 +4323,8 @@ nb:
         search_filter_with_errors: Kun import med feil
         search_filter_without_empty: Kun IKKE tomme importer
         search_filter_without_errors: Kun import uten feil
+        ascend_imports: Ascend Import
+        bulk_imports: Bulk import
       new:
         correct_actual_image_url_html: '<span class="text-success">Riktig</span> :
           faktisk bilde-url'
@@ -4426,7 +4426,6 @@ nb:
         download: nedlasting
         export: Eksport
         new_export: Ny eksport
-        org_exports_html: "%{org_name} Eksporter"
         progress: Framgang
         stickers_assigned: Tildelt klistremerker?
         stickers: klistremerker
@@ -4437,6 +4436,7 @@ nb:
           ble ikke lenger tilordnet
         stickers_undone_title: Klistremerker ble tildelt, deretter ble tildelingen
           angret
+        exports: Eksport
       show:
         avery_export: Avery Export
         bikes_exported: Sykler eksportert
@@ -4995,7 +4995,6 @@ nb:
     menu_items_org:
       add_an_impounded_vehicle: Legg til et beslaglagt kjøretøy
       ascend_imports: Ascend Import
-      bulk_import_and_export: Import og eksport av store mengder
       bulk_imports: Bulk import
       discuss: Diskutere
       exports: Eksport
@@ -5036,6 +5035,7 @@ nb:
       e_vehicles: Elbiler
       ebike_rules: Regler for elsykkel
       education_acknowledgments: Utdanningsanerkjennelser
+      bulk_imports_and_exports: Import og eksport av store mengder
     organization_signup:
       address_required: Vennligst skriv inn organisasjonens fullstendige adresse
       email_required: En gyldig e-postadresse er nødvendig
@@ -5865,7 +5865,6 @@ nb:
               <strong>%{org_name}</strong> .
             continue_where_you_were: Fortsett der du var
             copy_registration_link: Kopier registreringslenken
-            get_qr_code_html: Få en %{qr_code_link} som åpner lenken når den skannes.
             has_paid_functionality: Organisasjonen din har betalt funksjonalitet.
             invite_your_team: Inviter teamet ditt
             next_invoice_due_html: Neste faktura forfaller %{time}.
@@ -5873,9 +5872,12 @@ nb:
             no_password_yet: Du logger deg inn med e-postlenker foreløpig.
             org_is_active: "%{name} er aktiv"
             organization_set_up_next_steps: Neste trinn for oppsett av organisasjonen
-            qr_code: QR-kode
             set_a_password: Angi et passord
             your_public_registration_link: Din offentlige registreringslenke
+            download_qr_code: Last ned QR-kode
+            qr_code_alt: QR-kode for registreringslenke
+            qr_code_description: Når du skanner denne koden, åpnes registreringslenken.
+              Skriv den ut på flygeblader eller heng den opp på sykkelparkeringen.
         education_course_acknowledgments:
           index:
             acknowledged: Anerkjent
@@ -5977,6 +5979,10 @@ nb:
           why_no_direct_by_default: Som standard sendes e-poster til sykler som ikke
             er gjort krav på, til organisasjonen din for å gjennomgå og videresende
             til sluttbrukeren, fordi disse brukerne ikke har meldt seg på Bike Index-varsler.
+          organization: Organisasjon
+          profile: Profil
+          profile_description: Hvordan organisasjonen din vises på Bike Index.
+          registrations: Registreringer
         organization_role_fields:
           admin: Admin
           admin_access: Full organisasjonstilgang
@@ -6019,6 +6025,8 @@ nb:
             recovered: Gjenopprettet
             stolen: Stjålet
             stolen_from: Stjålet fra %{location}
+        page_header:
+          title_html: "%{org_name} %{page}"
       registrations:
         show:
           bike_details:
