@@ -7,7 +7,6 @@ module Pages
         class Component < ApplicationComponent
           DISTANCES = [5, 10, 25, 50, 100, 250].freeze
           DEFAULT_DISTANCE = 25
-          # Display order
           RESULT_VIEWS = %i[table list cards].freeze
           FORM_ID = "recoveries_filters"
 
