@@ -14,6 +14,9 @@ module BikeJobs
       return if duplicate_bike_group_id.blank?
 
       pos_bikes = earlier_pos_bikes(bike, duplicate_bike_group_id)
+      # The owner's own over another email's, which is likely a duplicate the shop sent
+      owners_pos_bikes = pos_bikes.reject { PosRegistrationMatch.new(bike:, pos_bike: it).different_email? }
+      pos_bikes = owners_pos_bikes if owners_pos_bikes.any?
       return if pos_bikes.none?
 
       multiple_pos_bikes = pos_bikes.many? ? ["multiple_pos_bikes"] : []
@@ -50,13 +53,14 @@ module BikeJobs
       ownership&.self_made? && !ownership.pos? && CUSTOMER_ORIGINS.include?(ownership.origin)
     end
 
-    # The group's POS registrations still with their first owner: the owner, or another email no account has
-    # claimed. Starts from ownerships so most runs never query bikes. The register flow credits a customer's
-    # registration to their shop by default, so it can share the POS bike's organization
+    # The group's POS registrations still with their first owner, the owner or an unclaimed email. From ownerships, so
+    # most runs never query bikes. The register flow credits a customer's registration to their shop by default, so it
+    # can share the POS bike's organization
     def earlier_pos_bikes(bike, duplicate_bike_group_id)
       pos_bike_ids = Ownership.current.initial.where(pos_kind: BikeDuplicatesServices::Finder::POS_KINDS,
         bike_id: NormalizedSerialSegment.where(duplicate_bike_group_id:).select(:bike_id))
-        .where("ownerships.user_id = ? OR ownerships.claimed IS NOT TRUE", bike.user_id).pluck(:bike_id)
+        .where("ownerships.user_id = ? OR ownerships.claimed IS NOT TRUE", bike.user_id)
+        .where.not(owner_email: [nil, ""]).pluck(:bike_id)
       return [] if pos_bike_ids.none?
 
       BikeDuplicatesServices::Finder.serial_bikes(bike).where(id: pos_bike_ids, created_at: (bike.created_at - 365.days)...bike.created_at)

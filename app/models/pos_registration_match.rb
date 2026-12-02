@@ -86,7 +86,7 @@ class PosRegistrationMatch < ApplicationRecord
 
   def different_email? = !owners_pos_registration?
 
-  # After a merge without asking (no one said to merge it), the email the shop registered it to
+  # After a merge without asking, the email the shop used
   def merged_from_email = (merged? && merger_id.nil?) ? merge_record&.dig("pos_ownership", "owner_email") : nil
 
   # The shop's registration as it was before the merge, so the email the shop used isn't told what the owner entered

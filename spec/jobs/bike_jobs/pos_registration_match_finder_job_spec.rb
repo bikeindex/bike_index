@@ -204,6 +204,24 @@ RSpec.describe BikeJobs::PosRegistrationMatchFinderJob, type: :job do
 
       include_examples "records no match"
     end
+
+    context "with no email, as a phone registration" do
+      before { pos_bike.current_ownership.update_column(:owner_email, nil) }
+
+      include_examples "records no match"
+    end
+  end
+
+  context "pos bike registered to the owner, and another to another email" do
+    let!(:other_pos_bike) do
+      FactoryBot.create(pos_bike_factory, owner_email: "typo@example.com", manufacturer:, serial_number:, created_at: pos_created_at)
+    end
+
+    it "matches only the owner's, and asks them" do
+      perform_for(bike)
+      expect(PosRegistrationMatch.sole).to have_attributes(pos_bike_id: pos_bike.id, status: "pending", review_reasons: [])
+      expect(EmailJobs::PosRegistrationMatchJob.jobs.count).to eq 1
+    end
   end
 
   context "pos bike registered to an address that delivers to the owner's" do
