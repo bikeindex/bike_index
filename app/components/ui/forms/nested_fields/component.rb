@@ -12,6 +12,9 @@ module UI
       #
       # A grid class_name gets an extra cell it didn't ask for: the insertion target is an
       # empty span, so leave the grid's row gap off or it opens above the add button.
+      #
+      # A block renders below the records, inside the controller - without an add_label, that's
+      # where the caller puts its own trigger actioning `#add`.
       class Component < ApplicationComponent
         CONTROLLER = "ui--forms--nested-fields"
         # ui--forms--nested-fields swaps this for a distinct index per added record
@@ -19,7 +22,7 @@ module UI
         WRAPPER_CLASS = "nested-fields-wrapper"
         private_constant :CHILD_INDEX, :WRAPPER_CLASS
 
-        def initialize(form_builder:, association:, fields_component:, add_label:, fields_args: {},
+        def initialize(form_builder:, association:, fields_component:, add_label: nil, fields_args: {},
           fields_class_name: nil, obj_attrs: {}, class_name: nil, add_class_name: nil)
           @form_builder = form_builder
           @association = association
