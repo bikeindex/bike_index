@@ -65,8 +65,8 @@ module Admin
           ((params[:id] == "serial") ? all_bikes.first : raise(ActiveRecord::RecordNotFound))
       end
       @review = BikeDuplicatesServices::Review.new(bikes: all_bikes, reference_bike: @reference_bike)
-      # Not for an arbitrary comparison, which can leave out the shop registration a match would pick
-      if params[:id] != "compare" && all_bikes.any? { @review.pos?(it) }
+      # A whole-serial review lists every shop registration a match could pick; a comparison or segment group may not
+      if params[:id] == "serial" && all_bikes.any? { @review.pos?(it) }
         @pos_registration_matches = PosRegistrationMatch.involving_bike_ids(all_bikes.map(&:id)).admin_table_includes
         @pos_match_bike_ids = all_bikes.reject { @review.pos?(it) }.map(&:id)
       end
