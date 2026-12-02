@@ -58,14 +58,12 @@
     <% end %>
   <% end %>
 
-  <%= render Pages::Org::SettingsSection::Component.new(title: translation(".registrations")) do %>
+  <%= render Pages::Org::SettingsSection::Component.new(title: translation(".registrations"),
+      description: translation(".org_email_address_html", org_name: @organization.name)) do %>
     <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :embedable_user_email,
-        label_text: translation(".registration_email"), optional_badge: false, wrapper_class: "tw:mb-3") do |group| %>
-      <% group.with_helper_text { translation(".org_email_address_html", org_name: @organization.name) } %>
-
+        label_text: translation(".registration_email"), optional_badge: false, wrapper_class: "tw:mb-3") do %>
       <%= render UI::Forms::Select::Component.new(form_builder: f, attribute: :embedable_user_email,
-          option_tags: @organization.users.pluck(:email), options: {prompt: translation(".select_email"), selected: auto_user_email},
-          html_options: {"aria-describedby": group.helper_text_id}) %>
+          option_tags: @organization.users.pluck(:email), options: {prompt: translation(".select_email"), selected: auto_user_email}) %>
     <% end %>
 
     <div class="tw:mb-4">
@@ -106,22 +104,14 @@
     <% end %>
   <% end %>
 
-  <%= render Pages::Org::SettingsSection::Component.new(title: translation(".stolen_emails")) do %>
+  <%= render Pages::Org::SettingsSection::Component.new(title: translation(".stolen_emails"),
+      description: translation(".unclaimed_registration_definition")) do %>
     <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :direct_unclaimed_notifications,
         label: translation(".send_emails_directly")) %>
 
     <p
       class="
         tw:mt-1 tw:mb-0 tw:pl-6 tw:text-xs tw:text-gray-500
-        tw:dark:text-gray-400
-      "
-    >
-      <%= translation(".unclaimed_registration_definition") %>
-    </p>
-
-    <p
-      class="
-        tw:mt-2 tw:mb-0 tw:pl-6 tw:text-xs tw:text-gray-500
         tw:dark:text-gray-400
       "
     >
