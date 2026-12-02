@@ -29,7 +29,6 @@ RSpec.describe ImageJobs::ProcessPublicImageJob, type: :job do
     image.get_typeof("n-pages").zero? ? 1 : image.get("n-pages")
   end
 
-  # Declares itself a jpeg, as a client can
   def direct_upload(data, **metadata)
     blob = ActiveStorage::Blob.create_before_direct_upload!(filename: "bike.jpg", content_type: "image/jpeg",
       byte_size: data.bytesize, checksum: Digest::MD5.base64digest(data), metadata:)
@@ -115,7 +114,7 @@ RSpec.describe ImageJobs::ProcessPublicImageJob, type: :job do
     end
   end
 
-  # Restart markers past the cut each warn, which is what fails jpegload's limit
+  # Restart markers are what fail it - a plain truncated jpeg already decodes
   context "truncated jpeg" do
     let(:image_path) { "spec/fixtures/truncated.jpg" }
     let(:dimensions) { [400, 365] }
