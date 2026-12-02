@@ -4,9 +4,7 @@
   </div>
 
   <div class="text-right">
-    <%= link_to t(".new_export"),
-      new_organization_export_path(organization_id: current_organization.to_param),
-      class: "btn btn-secondary" %>
+    <%= render(UI::ButtonLink::Component.new(text: t(".new_export"), href: new_organization_export_path(organization_id: current_organization.to_param))) %>
   </div>
 
   <div class="mt-4">
