@@ -30,6 +30,15 @@ module Pages
 
           def qr_code_path = register_organization_path(@organization, format: :png)
 
+          # Inline, as the PNG endpoint draws a 1200px image uncached on every request
+          def qr_code_svg
+            qr_code = RQRCode::QRCode.new(registration_url)
+            size = qr_code.modules.size
+            tag.svg(qr_code.as_svg(standalone: false, use_path: true, module_size: 1).html_safe,
+              viewBox: "0 0 #{size} #{size}", "shape-rendering": "crispEdges", class: "tw:size-35 tw:bg-white",
+              role: "img", aria: {label: translation(".qr_code_alt")})
+          end
+
           # is_invoiced? rather than paid_money?, which a $0 invoice - the usual endless one - leaves false
           def invoiced? = @organization.is_invoiced?
 
