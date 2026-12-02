@@ -72,6 +72,18 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
       end
     end
 
+    context "when saving the shop's ownership creates its address from the registration info" do
+      before { bike.current_ownership.update_column(:registration_info, {"city" => "Chicago", "zipcode" => "60608"}) }
+
+      it "records the address it created" do
+        expect(pos_bike.current_ownership.address_record_id).to be_nil
+        instance.perform(match.id)
+        address_record_id = pos_bike.current_ownership.reload.address_record_id
+        expect(address_record_id).to be_present
+        expect(match.reload.merge_record["created"]).to include("address_records" => [address_record_id])
+      end
+    end
+
     context "when the shop registered it to another email" do
       let(:match) { FactoryBot.create(:pos_registration_match, :different_email, status: :confirmed) }
       let!(:strava_gear) do

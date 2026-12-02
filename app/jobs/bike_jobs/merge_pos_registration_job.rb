@@ -127,7 +127,8 @@ module BikeJobs
     # Records each row's values before it updates them, and returns the IDs
     def move(relation, **updates)
       columns = updates.keys - [:updated_at]
-      rows = relation.pluck(:id, *columns)
+      # Locked through the update, so a row changed meanwhile isn't overwritten with a stale before
+      rows = relation.lock.pluck(:id, *columns)
       return [] if rows.none?
 
       ids = rows.map(&:first)
@@ -192,6 +193,8 @@ module BikeJobs
       pos_ownership.update!(claimed: true, token: nil, user_id: bike.user_id, owner_email: bike.user&.email || pos_ownership.owner_email,
         registration_info: pos_ownership.registration_info.to_h.merge(owner_ownership&.registration_info.to_h.compact_blank),
         address_record_id: owner_ownership&.address_record_id || pos_ownership.address_record_id)
+      # Saving the ownership can create its address from the registration info
+      @created["address_records"] << pos_ownership.address_record_id if pos_ownership.address_record&.previously_new_record?
 
       pos_bike.assign_attributes(bike.slice(*OWNER_ATTRIBUTES))
       pos_bike.assign_attributes(bike.user_hidden ? {marked_user_hidden: true} : {marked_user_unhidden: true})
