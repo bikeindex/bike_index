@@ -54,10 +54,9 @@
     - elsif model_audit.model_attestations.limit(1).present?
       %small.less-strong has attestation
 
-    %a.btn.btn-sm.btn-secondary.float-right.updateModelCert{data: {toggle: "modal", target: "#update-model-cert-modal", modelauditid: model_audit.id, mnfgname: model_audit.mnfg_name, framemodel: model_audit.frame_model}}
-      update
+    - modal_id = "model-attestation-#{model_audit.id}"
+    = render(UI::Button::Component.new(text: "update", size: :sm, html_class: "tw:float-right", commandfor: modal_id, command: "show-modal"))
+    = render partial: "/organized/model_audits/submit_model_attestation", locals: {model_audit:, modal_id:}
 
 .pt-4.pb-4
   = render(UI::Pagination::Component.new(pagy: @pagy, page_params: params, size: :lg))
-
-= render partial: "/organized/model_audits/submit_model_attestation"
