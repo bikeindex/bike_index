@@ -52,6 +52,33 @@ RSpec.describe BikeJobs::UnmergePosRegistrationJob, type: :job do
       expect { match.unmerge! }.to raise_error(described_class::Error, /isn't merged/)
     end
 
+    context "when a moved sticker was claimed onto another bike since" do
+      before { bike_sticker.reload.update_columns(bike_id: FactoryBot.create(:bike).id) }
+
+      it "doesn't undo it" do
+        expect { match.unmerge! }.to raise_error(described_class::Error, /bike_stickers #{bike_sticker.id}/)
+        expect(match.reload.status).to eq "merged"
+      end
+    end
+
+    context "when the shop's registration was stolen since" do
+      before { FactoryBot.create(:stolen_record, bike: pos_bike.reload) }
+
+      it "doesn't undo it" do
+        expect { match.unmerge! }.to raise_error(described_class::Error, /stolen/)
+        expect(Bike.unscoped.find(bike.id).deleted_at).to be_present
+      end
+    end
+
+    it "removes the shop's organization access the merge gave the owner's account" do
+      pos_organization_id = pos_bike.bike_organizations.first.organization_id
+      shop_access = UserRegistrationOrganization.create!(user:, organization_id: pos_organization_id, all_bikes: true)
+      own_access = UserRegistrationOrganization.create!(user:, organization: bike_organization.organization)
+      match.unmerge!
+      expect(UserRegistrationOrganization.where(id: shop_access.id)).to be_empty
+      expect(own_access.reload.deleted_at).to be_nil
+    end
+
     context "when the shop's registration was transferred after the merge" do
       before do
         BikeServices::OwnershipTransferer.find_or_create(pos_bike.reload, updator: user, new_owner_email: "next-owner@example.com")
