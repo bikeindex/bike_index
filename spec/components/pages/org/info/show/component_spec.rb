@@ -10,8 +10,13 @@ RSpec.describe Pages::Org::Info::Show::Component, type: :component do
   it "offers to copy the registration link, and to show its QR code" do
     registration_url = "http://test.host/register/#{organization.slug}"
     expect(component).to have_text registration_url
-    expect(component).to have_css "button[data-ui--copy-button-text-value='#{registration_url}'][title='Copy registration link']"
-    expect(component).to have_link "QR code", href: "/register/#{organization.slug}.png"
+    expect(component).to have_css "button[data-ui--copy-button-text-value='#{registration_url}']", text: "Copy link"
+    expect(component).to have_css "[role=button][aria-expanded=false]", text: "QR code"
+    # hidden until the QR code toggle opens it
+    qr_panel = component.at_css("[data-ui--collapse-target=content]")
+    expect(qr_panel[:class].split).to include("tw:hidden!")
+    expect(qr_panel.at_css("img")[:src]).to eq "/register/#{organization.slug}.png"
+    expect(qr_panel).to have_link "Download QR code", href: "/register/#{organization.slug}.png"
   end
 
   it "suggests adding registrations and inviting the team while there are few of either" do
