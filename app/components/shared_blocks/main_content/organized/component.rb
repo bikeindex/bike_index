@@ -6,10 +6,9 @@ module SharedBlocks
       # The organization admin shell - the content column SharedBlocks::Navbar::OrgSidebar sits
       # beside, and the organization-wide alerts above it
       class Component < ApplicationComponent
-        # nil is no container: the register flow supplies its own full-bleed shell
-        PAGE_CONTAINERS = {%w[registrations new] => nil, %w[parking_notifications new] => nil,
-                           %w[registrations settings] => "container",
-                           %w[bulk_imports show] => "container-fluid"}.freeze
+        # :full has no gutter - the register flow supplies its own full-bleed shell. :fluid has no max width
+        PAGE_WIDTHS = {%w[registrations new] => :full, %w[parking_notifications new] => :full,
+                       %w[registrations settings] => :page, %w[bulk_imports show] => :fluid}.freeze
         FLUID_CONTROLLERS = %w[parking_notifications impound_records impound_claims graduated_notifications
           model_audits recoveries registrations].freeze
 
@@ -27,9 +26,7 @@ module SharedBlocks
 
         def page = [@controller_name, @action_name]
 
-        def container
-          PAGE_CONTAINERS.fetch(page) { FLUID_CONTROLLERS.include?(@controller_name) ? "container-fluid" : "container" }
-        end
+        def width = PAGE_WIDTHS.fetch(page) { FLUID_CONTROLLERS.include?(@controller_name) ? :fluid : :page }
       end
     end
   end

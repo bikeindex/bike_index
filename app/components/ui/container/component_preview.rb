@@ -6,9 +6,9 @@ module UI
       # @!group Variants
       def default = in_container
 
-      def wide = in_container(width: :wide)
+      def form = in_container(width: :form)
 
-      def left_aligned = in_container(alignment: :left)
+      def left_aligned = in_container(width: :form, alignment: :left)
       # @!endgroup
 
       private
