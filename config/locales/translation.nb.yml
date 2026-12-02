@@ -4338,9 +4338,6 @@ nb:
         if_only_some_of_your_bikes_html: Hvis bare noen av syklene dine har verdier
           i valgfrie kolonner, la cellen stå tom for de som ikke har det (f.eks. i
           stedet for å sette inn <em>ukjent</em> eller <em>n/a</em> ).
-        if_you_are_including_photo_url_html: 'Hvis du inkluderer "photo_url", sørg
-          for at nettadressen er til selve bildet. Hvis det er en nettside med bildet
-          på, <em>vil ikke bildeimporten fungere</em> . Eksempler:'
         importing_stickers_html: Hvis du importerer klistremerker sammen med sykler,
           vil klistremerker kun bli tildelt hvis klistremerkekoden er funnet og kan
           tildeles.
@@ -4352,17 +4349,10 @@ nb:
         optional_additions: 'Valgfrie tillegg:'
         our_example_csv_here: vårt eksempel CSV her
         register_bikes_from_a_csv: Registrer sykler fra en CSV
-        required_headers_are_html: De nødvendige overskriftene er <code>manufacturer</code>
-          , <code>model</code> , <code>color</code> , <code>email</code> og <code>serial</code>
-          .
         this_will_not_work: dette vil ikke fungere!
         upload_and_begin_import: Last opp og start importen
         we_support_a_few_additional: Vi støtter noen få ekstra, valgfrie kolonner.
           Du trenger ikke å inkludere dem med mindre du vil.
-        you_must_upload_a_dot_csv_html: Du må laste opp en <code>.CSV</code>
-        your_headers_must_match_html: Overskriftene dine må samsvare <em>nøyaktig</em>
-          med overskriftene våre - hvis du for eksempel har 'serienummer' som overskrift,
-          vil ikke importen fungere.
         create_duplicates_html: Opprett duplikater – legg til registreringer når en
           rad samsvarer med en eksisterende registrerings serienummer og eierens e-postadresse
           <span class="twless-strong">(av som standard)</span>
@@ -4379,15 +4369,9 @@ nb:
           med alle valgfrie kolonner
         import_kinds: Importer typer
         importing: Importerer %{kind}
-        impounded_at_example: "(f.eks. hvis det inkluderes tid, «%{time}»)"
-        impounded_at_format_html: "<code>impounded_at</code> skal formateres <strong>ÅÅÅÅ-MM-DD</strong>
-          - %{link}"
         impounded_bikes: Beslaglagte sykler
         impounded_headers_are_different_html: Disse overskriftene <em>er forskjellige
           fra</em> å importere «sykler med eieren sin»
-        impounded_required_headers_are_html: De obligatoriske overskriftene for <em>beslaglagte
-          importer</em> er <code>manufacturer</code> , <code>model</code> , <code>color</code>
-          , <code>serial</code> og <code>impounded_at</code> .
         look_at_impounded_examples_html: Se på %{example_link} og også vår %{all_options_link}
         note: 'Note:'
         our_example_impounded_csv_here: vårt eksempel på en beslaglagt CSV her
@@ -4407,6 +4391,19 @@ nb:
         where_was_it_stolen: Hvor ble det stjålet?
         without_a_valid_report_number_html: Uten et gyldig rapportnummer vil ikke
           sykkelen din bli inkludert i partnersøk fra <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline</a>
+        headers_must_match_exactly_html: Overskriftene dine må samsvare <em>nøyaktig</em>
+          med overskriftene våre – for eksempel hvis du har %{header} som overskrift,
+          vil ikke importen fungere.
+        impounded_at_formatted_html: "%{impounded_at} skal formateres <strong>ÅÅÅÅ-MM-DD</strong>
+          - %{link}"
+        impounded_at_time_example_html: "(f.eks. hvis tid inkluderes, %{time})"
+        impounded_required_headers_html: De obligatoriske overskriftene for <em>beslaglagt
+          import</em> er %{headers}.
+        photo_url_must_be_the_image_html: 'Hvis du inkluderer %{photo_url}, må du
+          sørge for at nettadressen er til selve bildet. Hvis det er til en nettside
+          med bildet på, <em>vil ikke bildeimporten fungere</em> . Eksempler:'
+        required_headers_html: De obligatoriske overskriftene er %{headers}.
+        you_must_upload_a_csv_html: Du må laste opp en %{csv}
       show:
         ascend_import: Ascend import
         bulk_import: Masseimport
@@ -5624,8 +5621,6 @@ nb:
           ascend_unprocessable_html: Masseimport <span class="text-danger">mislyktes</span>
             fordi ingen organisasjon ble funnet med ascend-navnet <strong>%{ascend_name}</strong>
           contact_to_resolve_html: Kontakt %{email_link} for å få dette løst
-          edit_org_add_ascend_name_html: Rediger organisasjonen og legg til ascend-navnet
-            <code>%{ascend_name}</code>
           file: Fil
           file_errors: 'Filfeil:'
           find_org: Finn organisasjonen denne masseimporten skulle ha blitt tilordnet
@@ -5638,6 +5633,8 @@ nb:
           reprocess_instruction: Gå tilbake hit og klikk på knappen «behandle importen
             på nytt» nedenfor
           unknown_ascend_name: Ukjent Ascend-navn
+          edit_org_add_the_ascend_name_html: Rediger organisasjonen og legg til ascend-navnet
+            %{ascend_name}
         parking_notification_details:
           address: Adresse
           bike: Sykkel
