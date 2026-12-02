@@ -3,7 +3,6 @@
 module Pages
   module Bikebook
     module Correction
-      # A link at the bottom of the page and a dismissable floating button, each opening a form that files a BugReport
       class Component < ApplicationComponent
         MODAL_ID = "bikebook-correction"
         FORM_ID = "bikebook-correction-form"
@@ -14,7 +13,7 @@ module Pages
 
         private
 
-        # Signed out: sign in, then back with the form open; bikebook--correction swaps in the current page on click
+        # bikebook--correction swaps the current page into return_to on click
         def trigger(text, color:, data: {}, **options)
           return render(UI::Button::Component.new(text:, color:, commandfor: MODAL_ID, command: "show-modal", data:, **options)) if @user
 
