@@ -1,7 +1,7 @@
 = render(Pages::Admin::Headers::Nav::Component.new(title: "New Email Domain"))
 
 %div{class: "tw:my-6"}
-  = render(UI::Container::Component.new) do
+  = render(UI::Container::Component.new(width: :form)) do
     = render "form",
       email_domain: @email_domain,
       action: admin_email_domains_path,

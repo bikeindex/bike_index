@@ -1,5 +1,5 @@
 <div class="twgutter tw:py-8 tw:lg:py-12">
-  <%= render(UI::Container::Component.new) do %>
+  <%= render(UI::Container::Component.new(width: :form)) do %>
     <% if pending? %>
       <%= render(UI::Header::Component.new(text: translation(".confirm_email_to_claim", email:, bike_type:))) %>
     <% else %>

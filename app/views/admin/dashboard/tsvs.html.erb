@@ -26,7 +26,7 @@
   <% end %>
 <% end %>
 
-<%= render(UI::Container::Component.new(alignment: :left)) do %>
+<%= render(UI::Container::Component.new(width: :form, alignment: :left)) do %>
   <%= form_with(url: admin_update_tsv_blocklist_path, method: :put, multipart: true, class: "tw:mt-6") do |f| %>
     <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :blocklist, kind: :text_area,
       label_text: "Blocklist Bike Urls", optional_badge: false,

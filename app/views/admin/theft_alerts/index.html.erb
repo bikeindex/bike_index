@@ -87,7 +87,7 @@
   <% end %>
   <% table_view = capture do %>
     <% if @location_counts %>
-      <%= render(UI::Container::Component.new) do %>
+      <%= render(UI::Container::Component.new(width: :form)) do %>
         <div class="tw:mb-4" style="max-height: 500px; overflow-y: scroll;">
           <%= render(UI::Table::Base::Component.new(records: searched_theft_alerts.cities_count, sort_state:)) do |table| %>
             <% table.column(label: "Country", classes: "tw:text-xs") do |(country)| %>

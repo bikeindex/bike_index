@@ -5,7 +5,7 @@
 %div{class: "tw:pb-6"}
 
 - if @payment.can_assign_to_membership?
-  = render(UI::Container::Component.new) do
+  = render(UI::Container::Component.new(width: :form)) do
     = render(UI::Card::Component.new(additional_classes: "tw:mt-6 tw:mb-12")) do
       %p{class: "tw:mb-4"}
         You can give this user a Bike Index membership by clicking
@@ -14,7 +14,7 @@
       = render(UI::ButtonLink::Component.new(text: "assign to membership", href: admin_payment_path(id: @payment.id, assign_to_membership: true), method: :patch, color: :primary))
 
 - if @payment.can_assign_to_invoice?
-  = render(UI::Container::Component.new) do
+  = render(UI::Container::Component.new(width: :form)) do
     = form_for [:admin, @payment] do |f|
       = render(UI::Alerts::ObjectError::Component.new(object: @payment))
 
