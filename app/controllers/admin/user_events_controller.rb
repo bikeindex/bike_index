@@ -27,6 +27,12 @@ module Admin
       @kind = params[:search_kind].presence_in(UserEvent.kinds.keys) || "all"
       user_events = user_events.where(kind: @kind) unless @kind == "all"
 
+      @organization_kind = params[:search_organization_kind].presence_in(Organization.kinds + ["not_bike_shop"]) || "all"
+      # Organizations are in the primary database, so no join
+      unless @organization_kind == "all"
+        user_events = user_events.where(organization_id: Organization.unscoped.public_send(@organization_kind).pluck(:id))
+      end
+
       user_events = user_events.where(user_id: user_subject&.id || params[:user_id]) if params[:user_id].present?
       user_events = user_events.where(organization_id: current_organization.id) if current_organization.present?
       user_events = user_events.where(bike_id: params[:search_bike_id]) if params[:search_bike_id].present?
