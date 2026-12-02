@@ -56,18 +56,24 @@ RSpec.describe Admin::PosRegistrationMatchesController, type: :request do
       FactoryBot.create(:bike, :with_ownership_claimed, user:, manufacturer:, serial_number: "WTU123C4567", creation_state_origin: "web",
         claimed_at: Time.current)
     end
-    before do
-      [pos_bike, bike].each(&:create_normalized_serial_segments)
-      BikeJobs::DuplicateBikeFinderJob.new.perform(bike.id)
-    end
+    # Not grouped by serial, as a registration from before duplicate grouping
+    before { [pos_bike, bike].each(&:create_normalized_serial_segments) }
 
     it "matches a registration from before matching and asks the owner" do
+      expect(bike.normalized_serial_segments.pluck(:duplicate_bike_group_id).compact).to be_empty
       expect {
         post base_url, params: {bike_ids: "#{bike.id},#{pos_bike.id}"}
       }.to change(PosRegistrationMatch, :count).by 1
       expect(PosRegistrationMatch.last).to have_attributes(bike_id: bike.id, pos_bike_id: pos_bike.id, status: "pending")
       expect(EmailJobs::PosRegistrationMatchJob.jobs.count).to eq 1
-      expect(flash[:success]).to eq "Matched: ##{bike.id} asking the owner"
+      expect(flash[:success]).to eq "Shop registration matches: 1 asking the owner"
+    end
+
+    it "refuses too many at once" do
+      expect {
+        post base_url, params: {bike_ids: (1..51).to_a.join(",")}
+      }.not_to change(PosRegistrationMatch, :count)
+      expect(flash[:error]).to match(/too many/)
     end
 
     it "says when there's no match" do

@@ -15,12 +15,20 @@ module Admin
     # Matches registrations from before matching existed as registering would: the owner is emailed to ask, or one
     # the shop registered to another email is merged. Stolen history and the other review reasons still hold it
     def create
-      bike_ids = Array(params[:bike_ids]).flat_map { it.to_s.split(",") }.filter_map { Integer(it, exception: false) }
-        .uniq.first(MAX_CREATE_BIKES)
-      bike_ids.each { BikeJobs::PosRegistrationMatchFinderJob.new.perform(it) }
-      matches = PosRegistrationMatch.where(bike_id: bike_ids).to_a
-      if matches.any?
-        flash[:success] = "Matched: #{matches.map { "##{it.bike_id} #{match_result(it)}" }.join(", ")}"
+      bike_ids = Array(params[:bike_ids]).flat_map { it.to_s.split(",") }.filter_map { Integer(it, exception: false) }.uniq
+      if bike_ids.size > MAX_CREATE_BIKES
+        flash[:error] = "#{bike_ids.size} registrations are too many to match at once"
+        return redirect_back(fallback_location: admin_pos_registration_matches_path)
+      end
+
+      bike_ids.each do |bike_id|
+        # Registrations from before duplicate grouping may not be grouped by serial yet, which matching needs
+        BikeJobs::DuplicateBikeFinderJob.new.perform(bike_id)
+        BikeJobs::PosRegistrationMatchFinderJob.new.perform(bike_id)
+      end
+      results = PosRegistrationMatch.where(bike_id: bike_ids).map { match_result(it) }.tally
+      if results.any?
+        flash[:success] = "Shop registration matches: #{results.map { |result, count| "#{count} #{result}" }.join(", ")}"
       else
         flash[:notice] = "No match: none is an owner's registration within a year after a shop registered the serial"
       end
@@ -40,7 +48,7 @@ module Admin
     end
 
     def match_result(match)
-      return "held for review (#{match.review_reasons.map { PosRegistrationMatch::REVIEW_REASONS[it] }.join(", ")})" unless match.merge_candidate?
+      return "held for review" unless match.merge_candidate?
       return "asking the owner" if match.pending?
 
       match.merging? ? "merging" : match.status

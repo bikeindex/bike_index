@@ -65,7 +65,8 @@ module Admin
           ((params[:id] == "serial") ? all_bikes.first : raise(ActiveRecord::RecordNotFound))
       end
       @review = BikeDuplicatesServices::Review.new(bikes: all_bikes, reference_bike: @reference_bike)
-      if all_bikes.any? { @review.pos?(it) }
+      # Not for an arbitrary comparison, which can leave out the shop registration a match would pick
+      if params[:id] != "compare" && all_bikes.any? { @review.pos?(it) }
         @pos_registration_matches = PosRegistrationMatch.involving_bike_ids(all_bikes.map(&:id)).admin_table_includes
         @pos_match_bike_ids = all_bikes.reject { @review.pos?(it) }.map(&:id)
       end
@@ -130,8 +131,8 @@ module Admin
       if @without_match
         # Groups with a shop registration that no match involves
         groups = groups.select { it["pos_count"].to_i.positive? }
-        matched_bike_ids = PosRegistrationMatch.involving_bike_ids(groups.flat_map { it["bike_ids"] }).pluck(:bike_id, :pos_bike_id).flatten.to_set
-        groups = groups.reject { it["bike_ids"].any? { matched_bike_ids.include?(it) } }
+        matched_pairs = PosRegistrationMatch.involving_bike_ids(groups.flat_map { it["bike_ids"] }).pluck(:bike_id, :pos_bike_id)
+        groups = groups.reject { |group| matched_pairs.any? { (it - group["bike_ids"]).none? } }
       end
       @queue_groups_count = groups.size
       @cue = params[:search_cue].presence_in(BikeDuplicatesServices::Cues::FILTERS.keys)
@@ -151,7 +152,7 @@ module Admin
       @groups = @groups.map do |group|
         group.merge("serial_stolen" => stolen_serials.include?(group["serial"]), "cues" => BikeDuplicatesServices::Cues.group_cues(group),
           "first_at" => Time.zone.at(group["first_at"]), "last_at" => Time.zone.at(group["last_at"]),
-          "pos_registration_matches" => pos_registration_matches.select { group["bike_ids"].intersect?([it.bike_id, it.pos_bike_id]) })
+          "pos_registration_matches" => pos_registration_matches.select { ([it.bike_id, it.pos_bike_id] - group["bike_ids"]).none? })
       end
       respond_to do |format|
         format.html do

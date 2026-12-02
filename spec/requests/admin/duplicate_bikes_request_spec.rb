@@ -163,13 +163,15 @@ RSpec.describe Admin::DuplicateBikesController, type: :request do
 
     it "offers to send the merge email, lists the pair's match, and finds groups without one" do
       get "#{base_url}/compare", params: {bike_ids: [shop_bike.id, customer_bike.id].join(",")}
+      expect(response.body).not_to include("Send the merge email")
+      get "#{base_url}/serial", params: {reference_bike_id: shop_bike.id}
       expect(response.body).to include("Send the merge email", "bike_ids=#{customer_bike.id}")
       kind = finder::KINDS.keys.find { finder.fetch_group_snapshot(it)[:groups].any? { it["bike_ids"].include?(shop_bike.id) } }
       get base_url, params: {search_kind: kind, search_without_match: 1}
       expect(assigns(:groups).map { it["reference_id"] }).to include(shop_bike.id)
 
       match = PosRegistrationMatch.create!(bike: customer_bike, pos_bike: shop_bike)
-      get "#{base_url}/compare", params: {bike_ids: [shop_bike.id, customer_bike.id].join(",")}
+      get "#{base_url}/serial", params: {reference_bike_id: shop_bike.id}
       expect(assigns(:pos_registration_matches)).to eq([match])
       get base_url, params: {search_kind: kind}
       expect(response.body).to include("Shop match pending")
