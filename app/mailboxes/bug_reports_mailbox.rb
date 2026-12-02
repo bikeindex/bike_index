@@ -5,17 +5,21 @@ class BugReportsMailbox < ApplicationMailbox
   def process
     return if mail.header[REPLY_HEADER].present?
 
-    email, from_name = BugReport.sender_from_mail(mail)
     body = body_text
+    feedback_id = BugReport.feedback_id_from_mail(mail, body)
+    mail_attributes = {inbound_email:, message_id: mail.message_id, receiver: BugReport.receiver_from_mail(mail)}
+    # The feedback created its report already
+    feedback_bug_report = feedback_id && BugReport.find_by(feedback_id:)
+    return feedback_bug_report.update!(mail_attributes) if feedback_bug_report
+
+    email, from_name = BugReport.sender_from_mail(mail)
     bug_report = BugReport.create!(
-      inbound_email:,
-      message_id: mail.message_id,
+      **mail_attributes,
+      feedback_id:,
       email:,
       from_name:,
-      receiver: BugReport.receiver_from_mail(mail),
       subject: mail.subject,
       body:,
-      tags: BugReport.tags_from_mail(mail, body),
       received_at: mail.date || Time.current
     )
     mail.attachments.each do |attachment|

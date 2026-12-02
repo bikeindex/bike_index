@@ -90,7 +90,18 @@ RSpec.describe BugReportsMailbox do
 
     it "tags it feedback" do
       receive_inbound_email_from_source(mail.to_s)
-      expect(BugReport.last.tags).to eq %w[feedback]
+      expect(BugReport.last).to have_attributes(feedback_id: 12, tags: %w[feedback])
+    end
+
+    context "with the feedback's bug report" do
+      let!(:bug_report) { FactoryBot.create(:bug_report, feedback_id: 12, email: "sender@example.com", receiver: nil) }
+
+      it "associates the email with it" do
+        expect { receive_inbound_email_from_source(mail.to_s) }.not_to change(BugReport, :count)
+
+        expect(bug_report.reload).to have_attributes(inbound_email_id: ActionMailbox::InboundEmail.last.id,
+          message_id: ActionMailbox::InboundEmail.last.message_id, receiver: "contact@bikeindex.org")
+      end
     end
 
     context "from someone else" do
@@ -98,17 +109,18 @@ RSpec.describe BugReportsMailbox do
 
       it "does not tag it" do
         receive_inbound_email_from_source(mail.to_s)
-        expect(BugReport.last.tags).to eq []
+        expect(BugReport.last).to have_attributes(feedback_id: nil, tags: [])
       end
     end
 
     context "replying to the notification" do
       let(:sender) { "staff@bikeindex.org" }
       let(:in_reply_to) { "<original@bikeindex.org>" }
+      let!(:bug_report) { FactoryBot.create(:bug_report, feedback_id: 12) }
 
-      it "does not tag it" do
-        receive_inbound_email_from_source(mail.to_s)
-        expect(BugReport.last.tags).to eq []
+      it "creates a separate report" do
+        expect { receive_inbound_email_from_source(mail.to_s) }.to change(BugReport, :count).by 1
+        expect(BugReport.last).to have_attributes(feedback_id: nil, tags: [])
       end
     end
   end

@@ -189,11 +189,17 @@ RSpec.describe BugReport, type: :model do
     end
   end
 
-  describe "feedback_id" do
+  describe "feedback_id_from_body" do
     it "reads the feedback link" do
-      bug_report = FactoryBot.build(:bug_report, body: %(<a href="https://bikeindex.org/admin/feedbacks/126340">read full message</a>))
-      expect(bug_report.feedback_id).to eq 126340
-      expect(FactoryBot.build(:bug_report).feedback_id).to be_nil
+      expect(BugReport.feedback_id_from_body(%(<a href="https://bikeindex.org/admin/feedbacks/126340">read full message</a>))).to eq 126340
+      expect(BugReport.feedback_id_from_body("Steps to reproduce: ...")).to be_nil
+    end
+  end
+
+  describe "feedback_id" do
+    it "tags it feedback" do
+      bug_report = FactoryBot.create(:bug_report, feedback_id: 12, tags: %w[bug])
+      expect(bug_report.tags).to eq %w[bug feedback]
     end
   end
 

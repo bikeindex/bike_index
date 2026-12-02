@@ -188,7 +188,7 @@ RSpec.describe Admin::BugReportsController, type: :request do
     end
 
     context "from the feedback panel" do
-      let(:bug_report) { FactoryBot.create(:bug_report, body: %(<a href="https://bikeindex.org/admin/feedbacks/12">read full message</a>)) }
+      let(:bug_report) { FactoryBot.create(:bug_report, feedback_id: 12) }
 
       it "links to the feedback" do
         get "#{base_url}/#{bug_report.to_param}"

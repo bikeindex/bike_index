@@ -12,16 +12,22 @@ RSpec.describe Feedback, type: :model do
     end
   end
   describe "create" do
-    it "enqueues an email job" do
+    it "enqueues an email job and creates a bug report" do
+      user = FactoryBot.create(:user_confirmed)
       expect {
-        FactoryBot.create(:feedback)
+        FactoryBot.create(:feedback, user:, name: "Someone", title: "Help", body: "Please help")
       }.to change(EmailJobs::FeedbackNotificationJob.jobs, :size).by(1)
+
+      feedback = Feedback.last
+      expect(feedback.bug_report).to have_attributes(email: "foo@boy.com", from_name: "Someone", user_id: user.id,
+        subject: "Help", body: "Please help", tags: %w[feedback], received_at: feedback.created_at)
     end
 
     it "doesn't send email" do
       expect {
         FactoryBot.create(:feedback, feedback_type: "bike_delete_request")
       }.to_not change(EmailJobs::FeedbackNotificationJob.jobs, :size)
+      expect(BugReport.count).to eq 0
     end
 
     it "doesn't enqueue an email job for serial updates" do

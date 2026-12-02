@@ -25,7 +25,7 @@ module Backfills
     # The mailbox checks the headers, but most inbound emails have been incinerated. The
     # notification's subject and Reply-To are the feedback's own, which a reply or forward's aren't
     def feedback_notification?(bug_report)
-      feedback = Feedback.find_by(id: bug_report.feedback_id)
+      feedback = Feedback.find_by(id: BugReport.feedback_id_from_body(bug_report.body))
       feedback&.title == bug_report.subject &&
         EmailNormalizer.normalize(feedback.email) == bug_report.email
     end
