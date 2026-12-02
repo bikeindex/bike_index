@@ -129,7 +129,6 @@ module Admin
       end
       @without_match = params[:search_without_match].present?
       if @without_match
-        # Groups with a shop registration that no match involves
         groups = groups.select { it["pos_count"].to_i.positive? }
         matched_pairs = PosRegistrationMatch.involving_bike_ids(groups.flat_map { it["bike_ids"] }).pluck(:bike_id, :pos_bike_id)
         groups = groups.reject { |group| matched_pairs.any? { (it - group["bike_ids"]).none? } }

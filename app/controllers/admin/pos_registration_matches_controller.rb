@@ -12,8 +12,7 @@ module Admin
         page: permitted_page)
     end
 
-    # Matches registrations from before matching existed as registering would: the owner is emailed to ask, or one
-    # the shop registered to another email is merged. Stolen history and the other review reasons still hold it
+    # Matches registrations from before matching existed, as registering would
     def create
       bike_ids = Array(params[:bike_ids]).flat_map { it.to_s.split(",") }.filter_map { Integer(it, exception: false) }.uniq
       if bike_ids.size > MAX_CREATE_BIKES
@@ -47,13 +46,6 @@ module Admin
       Time.at(1793491200) # 2026-11-01 - POS registration matches introduced
     end
 
-    def match_result(match)
-      return "held for review" unless match.merge_candidate?
-      return "asking the owner" if match.pending?
-
-      match.merging? ? "merging" : match.status
-    end
-
     def matching_pos_registration_matches
       matches = PosRegistrationMatch.all
       @searched_bucket = params[:search_bucket].presence_in(PosRegistrationMatch::BUCKETS)
@@ -66,6 +58,15 @@ module Admin
         matches = matches.where(bike_id: Ownership.current.where(user_id: user_subject&.id || params[:user_id]).select(:bike_id))
       end
       matches.where(created_at: @time_range)
+    end
+
+    private
+
+    def match_result(match)
+      return "held for review" unless match.merge_candidate?
+      return "asking the owner" if match.pending?
+
+      match.merging? ? "merging" : match.status
     end
   end
 end
