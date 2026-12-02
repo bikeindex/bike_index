@@ -46,7 +46,7 @@
     <% end %>
   </div>
 
-  <%= render UI::Card::Component.new(additional_classes: "tw:mt-10 tw:rounded-lg! tw:p-7!") do %>
+  <%= render UI::Card::Component.new(additional_classes: "tw:mt-10 tw:p-7!") do %>
     <div class="tw:flex tw:flex-col tw:gap-4" data-controller="ui--collapse">
       <%= render UI::Header::Component.new(text: translation(".your_public_registration_link"), tag: :h2, html_class: "uncap tw:mt-0! tw:mb-0!") %>
 
@@ -74,24 +74,19 @@
         </div>
       </div>
 
-      <div
-        class="
-          tw:hidden! tw:flex tw:flex-wrap tw:items-center tw:gap-5
-          tw:rounded-lg tw:border tw:border-gray-200 tw:p-4
-          tw:dark:border-gray-700
-        "
-        data-ui--collapse-target="content"
-      >
-        <%= image_tag(qr_code_path, alt: translation(".qr_code_alt"), width: 140, height: 140, loading: :lazy,
-            class: "tw:rounded-sm tw:bg-white") %>
+      <div class="tw:hidden" data-ui--collapse-target="content">
+        <%= render UI::Card::Component.new(additional_classes: "tw:flex tw:flex-wrap tw:items-center tw:gap-5") do %>
+          <%= image_tag(qr_code_path, alt: translation(".qr_code_alt"), width: 140, height: 140, loading: :lazy,
+              class: "tw:rounded-sm tw:bg-white") %>
 
-        <div class="tw:flex tw:max-w-sm tw:flex-col tw:gap-2">
-          <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">
-            <%= translation(".qr_code_description") %>
-          </p>
+          <div class="tw:flex tw:max-w-sm tw:flex-col tw:gap-2">
+            <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">
+              <%= translation(".qr_code_description") %>
+            </p>
 
-          <%= link_to translation(".download_qr_code"), qr_code_path, class: "twlink tw:font-semibold", target: "_blank" %>
-        </div>
+            <%= link_to translation(".download_qr_code"), qr_code_path, class: "twlink tw:font-semibold", target: "_blank" %>
+          </div>
+        <% end %>
       </div>
 
       <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">
