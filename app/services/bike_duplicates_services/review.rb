@@ -114,6 +114,8 @@ module BikeDuplicatesServices
       @field_distribution[field] ||= distribution { field_value(it, field) }
     end
 
+    def pos?(bike) = BikeDuplicatesServices::Finder::POS_KINDS.include?(initial_ownership(bike)&.pos_kind)
+
     def source(bike)
       ownership = initial_ownership(bike)
       return "#{ownership.pos_kind.delete_suffix("_pos").humanize} POS" if pos?(bike)
@@ -249,8 +251,6 @@ module BikeDuplicatesServices
         review_contact_count:, model_match_count:, manufacturer_names:, shop_default_propulsion: shop_default_propulsion?,
         single_contact: [emails, accounts].any? { it.size == bikes.size && it.uniq.size == 1 })
     end
-
-    def pos?(bike) = BikeDuplicatesServices::Finder::POS_KINDS.include?(initial_ownership(bike)&.pos_kind)
 
     def ownership_pair(bike, initial:) = [bike, reference_bike].map { initial ? initial_ownership(it) : it&.current_ownership }
 

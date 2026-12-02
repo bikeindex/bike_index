@@ -65,6 +65,10 @@ module Admin
           ((params[:id] == "serial") ? all_bikes.first : raise(ActiveRecord::RecordNotFound))
       end
       @review = BikeDuplicatesServices::Review.new(bikes: all_bikes, reference_bike: @reference_bike)
+      if all_bikes.any? { @review.pos?(it) }
+        @pos_registration_matches = PosRegistrationMatch.involving_bike_ids(all_bikes.map(&:id))
+          .includes(:pos_bike, :merger, bike: {current_ownership: :user})
+      end
       @contact_group = @review.contact_groups.find { it.number == params[:search_contact].to_i }
       @per_page = permitted_per_page(default: 25)
       listed_bikes = @contact_group&.bikes || all_bikes
@@ -122,6 +126,10 @@ module Admin
         bike_id = Integer(params[:search_bike_id], exception: false)
         groups = groups.select { it["bike_ids"].include?(bike_id) }
       end
+      if params[:search_without_match].present?
+        matched_bike_ids = PosRegistrationMatch.involving_bike_ids(groups.flat_map { it["bike_ids"] }).pluck(:bike_id, :pos_bike_id).flatten.to_set
+        groups = groups.reject { it["bike_ids"].any? { matched_bike_ids.include?(it) } }
+      end
       @queue_groups_count = groups.size
       @cue = params[:search_cue].presence_in(BikeDuplicatesServices::Cues::FILTERS.keys)
       groups, @cue_counts = BikeDuplicatesServices::Cues.filter(groups, @cue)
@@ -142,6 +150,7 @@ module Admin
       end
       respond_to do |format|
         format.html do
+          @pos_registration_matches = PosRegistrationMatch.involving_bike_ids(@groups.flat_map { it["bike_ids"] }).to_a
           @representatives = Bike.unscoped.where(id: @groups.map { it["reference_id"] })
             .includes(:manufacturer, :ownerships).index_by(&:id)
           @organizations = Organization.unscoped.where(id: @groups.flat_map { it["organization_ids"] }).index_by(&:id)

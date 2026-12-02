@@ -45,4 +45,34 @@ RSpec.describe Admin::PosRegistrationMatchesController, type: :request do
       expect(response.body).to include(current_user.email)
     end
   end
+
+  describe "#create" do
+    let(:user) { FactoryBot.create(:user_confirmed) }
+    let(:manufacturer) { FactoryBot.create(:manufacturer) }
+    let!(:pos_bike) do
+      FactoryBot.create(:bike_lightspeed_pos, owner_email: user.email, manufacturer:, serial_number: "WTU123C4567", created_at: Time.current - 30.days)
+    end
+    let!(:bike) do
+      FactoryBot.create(:bike, :with_ownership_claimed, user:, manufacturer:, serial_number: "WTU123C4567", creation_state_origin: "web",
+        claimed_at: Time.current)
+    end
+    before do
+      [pos_bike, bike].each(&:create_normalized_serial_segments)
+      BikeJobs::DuplicateBikeFinderJob.new.perform(bike.id)
+    end
+
+    it "matches a registration from before matching and asks the owner" do
+      expect {
+        post base_url, params: {bike_ids: "#{bike.id},#{pos_bike.id}"}
+      }.to change(PosRegistrationMatch, :count).by 1
+      expect(PosRegistrationMatch.last).to have_attributes(bike_id: bike.id, pos_bike_id: pos_bike.id, status: "pending")
+      expect(EmailJobs::PosRegistrationMatchJob.jobs.count).to eq 1
+      expect(flash[:success]).to eq "Matched: ##{bike.id} asking the owner"
+    end
+
+    it "says when there's no match" do
+      expect { post base_url, params: {bike_ids: pos_bike.id.to_s} }.not_to change(PosRegistrationMatch, :count)
+      expect(flash[:notice]).to match(/No match/)
+    end
+  end
 end

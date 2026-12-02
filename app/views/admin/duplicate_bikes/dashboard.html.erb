@@ -143,6 +143,15 @@
   <%= render UI::Button::Component.new(text: "Filter review queue", color: :primary, type: :submit) %>
 <% end %>
 
+<p class="tw:mt-2 tw:text-sm">
+  <% if params[:search_without_match].present? %>
+    Groups without a shop registration match ·
+    <%= link_to "show all", url_for(link_params.except("page", "search_without_match")), class: "twlink" %>
+  <% else %>
+    <%= link_to "Only groups without a shop registration match", url_for(link_params.except("page").merge("search_without_match" => 1)), class: "twlink" %>
+  <% end %>
+</p>
+
 <div class="tw:mt-6">
   <p class="tw:text-sm tw:font-semibold">
     Narrow by tentative review cue
@@ -196,5 +205,5 @@
 </p>
 
 <%= render Atoms::Admin::PaginationWithCount::Component.new(collection: @groups, index: admin_index_state, count: @groups_count, viewing: "groups") %>
-<%= render Pages::Admin::DuplicateBikes::ReviewGroups::Component.new(groups: @groups, representatives: @representatives, organizations: @organizations, kind: @kind) %>
+<%= render Pages::Admin::DuplicateBikes::ReviewGroups::Component.new(groups: @groups, representatives: @representatives, organizations: @organizations, kind: @kind, pos_registration_matches: @pos_registration_matches) %>
 <%= render Atoms::Admin::PaginationWithCount::Component.new(collection: @groups, index: admin_index_state, skip_total: true, viewing: "groups") %>

@@ -41,9 +41,9 @@
 <% end %>
 
 <p class="tw:mt-3 tw:text-sm <%= muted %>">
-  Review evidence only — no merge, deletion or customer-email action is
-  available. Matching serials, contacts or similar spellings do not establish
-  that records describe the same physical bicycle, a correct address or consent.
+  Review evidence. Matching serials, contacts or similar spellings do not
+  establish that records describe the same physical bicycle, a correct address
+  or consent.
 </p>
 
 <% if @duplicate_group %>
@@ -53,6 +53,28 @@
     <%= render(UI::ButtonLink::Component.new(text: @duplicate_group.ignore? ? "Un-ignore group" : "Ignore group", method: :put,
           href: ignore_duplicate_toggle_admin_bikes_path(id: @duplicate_group.id), color: :link, html_class: "tw:text-sm")) %>
   </div>
+<% end %>
+
+<% if @pos_registration_matches %>
+  <section class="tw:mt-6">
+    <h2 class="tw:text-base">Shop registration matches</h2>
+
+    <p class="tw:text-sm <%= muted %>">
+      Registrations from before matching weren't matched. Sending the merge
+      email matches each owner's registration with the shop's, as registering
+      does: it asks the owner, or merges a shop registration made to another
+      email and tells that email. Stolen history and the other review reasons
+      hold it for review instead.
+    </p>
+
+    <% if @pos_registration_matches.any? %>
+      <%= render partial: "/admin/pos_registration_matches/table", locals: {collection: @pos_registration_matches} %>
+    <% end %>
+
+    <%= render(UI::ButtonLink::Component.new(text: "Send the merge email", method: :post, size: :sm, html_class: "tw:mt-2",
+          href: admin_pos_registration_matches_path(bike_ids: review.bikes.reject { review.pos?(it) }.map(&:id).join(",")),
+          confirm: "Email each owner to ask, or merge a shop registration made to another email?")) %>
+  </section>
 <% end %>
 
 <% checks = review.readiness_checks %>

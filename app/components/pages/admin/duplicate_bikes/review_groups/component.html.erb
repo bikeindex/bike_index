@@ -2,6 +2,7 @@
 <% representatives = @representatives %>
 <% organizations = @organizations %>
 <% kind = @kind %>
+<% component = self %>
 <% same_owner_queue = BikeDuplicatesServices::Finder::SAME_OWNER_KINDS.include?(kind) %>
 
 <%= render UI::Table::Base::Component.new(records: @groups) do |table| %>
@@ -37,6 +38,10 @@
 
       <% cues.each do |cue| %>
         <%= render UI::Badge::Component.new(text: cue.label, title: cue.reason, color: cue.color, size: :sm) %>
+      <% end %>
+
+      <% component.group_matches(group).each do |match| %>
+        <%= render UI::Badge::Component.new(text: "Shop match #{match.status.humanize.downcase}", color: :cyan, size: :sm) %>
       <% end %>
     </div>
   <% end %>
