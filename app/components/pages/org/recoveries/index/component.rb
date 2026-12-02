@@ -11,15 +11,6 @@ module Pages
           RESULT_VIEWS = %i[table list cards].freeze
           FORM_ID = "recoveries_filters"
 
-          # Folds away the moment the checkbox beside it is ticked, before the submit it triggers
-          # comes back, its gap taken back too. Single-quoted, since tailwind scans the source text
-          # and an arbitrary selector's underscore otherwise reads as a space
-          WITHIN_FOLDS_WITH_ONLY_ORGANIZATION = "tw:grid tw:grid-cols-[1fr] tw:transition-all tw:duration-300 " \
-            'tw:group-has-[#search\_only\_organization:checked]/filters:grid-cols-[0fr] ' \
-            'tw:group-has-[#search\_only\_organization:checked]/filters:invisible ' \
-            'tw:group-has-[#search\_only\_organization:checked]/filters:opacity-0 ' \
-            'tw:group-has-[#search\_only\_organization:checked]/filters:-mr-7'
-
           def self.permitted_distance(distance)
             DISTANCES.include?(distance.to_i) ? distance.to_i : DEFAULT_DISTANCE
           end

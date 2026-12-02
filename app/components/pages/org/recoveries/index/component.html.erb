@@ -33,7 +33,16 @@
 
   <% if distance_filterable? %>
     <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-7 tw:gap-y-2">
-      <div class="<%= WITHIN_FOLDS_WITH_ONLY_ORGANIZATION %>">
+      <%# Folds away as the checkbox is ticked, before the submit it triggers comes back %>
+      <div
+        class="
+          tw:grid tw:grid-cols-[1fr] tw:transition-all tw:duration-300
+          tw:group-has-[#only-organization:checked]/filters:invisible
+          tw:group-has-[#only-organization:checked]/filters:-mr-7
+          tw:group-has-[#only-organization:checked]/filters:grid-cols-[0fr]
+          tw:group-has-[#only-organization:checked]/filters:opacity-0
+        "
+      >
         <%# The grid track is what animates, so this clips the row to it, with room for the select's focus ring %>
         <div class="tw:min-w-0 tw:overflow-hidden tw:py-px">
           <%# Max-content wide where there's room, so it's revealed rather than reflowed %>
@@ -55,7 +64,7 @@
       </div>
 
       <%= render(UI::Forms::Checkbox::Component.new(name: "search_only_organization", checked: @only_organization,
-        class_name: "tw:m-0", html_options: {id: "search_only_organization", form: FORM_ID,
+        class_name: "tw:m-0", html_options: {id: "only-organization", form: FORM_ID,
                                              data: {action: "change->auto-submit#submit"}})) do %>
         <%= translation(".only_organization", org_name: @organization.short_name) %>
         <span class="tw:font-normal tw:text-gray-500 tw:dark:text-gray-400"><%= translation(".any_distance") %></span>
@@ -141,7 +150,7 @@
     <% end %>
 
     <% if @pagy.pages > 1 %>
-      <div class="tw:px-4 tw:py-4 tw:table-bleed:px-0">
+      <div class="tw:p-4 tw:table-bleed:px-0">
         <%= render(UI::Pagination::Component.new(pagy: @pagy, page_params: @params)) %>
       </div>
     <% end %>

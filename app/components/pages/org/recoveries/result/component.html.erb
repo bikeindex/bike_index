@@ -4,6 +4,10 @@
   <% else %>
     <%= helpers.bike_placeholder_image_tag(alt: @bike.title_string, class: "tw:h-full tw:w-full tw:object-contain tw:p-6") %>
   <% end %>
+
+  <% if stock_photo? %>
+    <%= render(Atoms::StockPhotoBadge::Component.new(bike: @bike, display: :word, html_class: @cards ? "tw:absolute tw:bottom-2 tw:left-2" : "tw:absolute tw:bottom-1 tw:left-1")) %>
+  <% end %>
 <% end %>
 
 <% title = capture do %>
@@ -51,10 +55,6 @@
       <%= photo %>
 
       <span class="tw:absolute tw:top-2.5 tw:right-2.5"><%= render(recovered_badge) %></span>
-
-      <% if stock_photo? %>
-        <%= render(Atoms::StockPhotoBadge::Component.new(bike: @bike, display: :word, html_class: "tw:absolute tw:bottom-2 tw:left-2")) %>
-      <% end %>
     </div>
 
     <div class="tw:flex tw:flex-col tw:gap-2 tw:px-3.5 tw:pt-3.5 tw:pb-4">
@@ -106,10 +106,6 @@
       "
     >
       <%= photo %>
-
-      <% if stock_photo? %>
-        <%= render(Atoms::StockPhotoBadge::Component.new(bike: @bike, display: :word, html_class: "tw:absolute tw:bottom-1 tw:left-1")) %>
-      <% end %>
     </div>
 
     <div class="tw:flex tw:min-w-0 tw:flex-col tw:gap-1.5">
