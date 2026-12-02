@@ -11,11 +11,11 @@
 <%= render UI::Header::Component.new(text: t(".notes_on_successfully_importing"), tag: :h3, html_class: "tw:mt-6") %>
 
 <ul class="tw:mb-8 tw:ml-4 tw:list-disc tw:space-y-1">
-  <li><%= t(".you_must_upload_a_csv_html", csv: code.call(".CSV")) %></li>
+  <li><%= t(".you_must_upload_a_csv_html", csv: code[".CSV"]) %></li>
   <li><%= t(".for_best_results") %></li>
 
   <li>
-    <%= t(".headers_must_match_exactly_html", header: code.call("serial #")) %>
+    <%= t(".headers_must_match_exactly_html", header: code["serial #"]) %>
   </li>
 
   <li><%= t(".doing_an_import") %></li>
@@ -25,8 +25,8 @@
 <% if form_kinds.count > 1 %>
   <%= render UI::Tabs::Component.new(nav_label: t(".import_kinds"), margin_classes: "tw:mb-6",
       tabs: form_kinds.map { |kind|
-        ComponentStructs::Shapes.tab(kind_labels[kind], new_organization_bulk_import_path(organization_id: current_organization.to_param, kind:),
-          active: kind == @active_kind)
+        ComponentStructs::Shapes.tab(kind_labels[kind],
+          new_organization_bulk_import_path(organization_id: current_organization.to_param, kind:), active: kind == @active_kind)
       }) %>
 <% else %>
   <%= render UI::Header::Component.new(text: t(".importing", kind: kind_labels[@active_kind]), tag: :h2, html_class: "uncap tw:mb-6") %>
@@ -48,11 +48,11 @@
     </p>
 
     <p>
-      <%= t(".impounded_at_formatted_html", impounded_at: code.call("impounded_at"),
+      <%= t(".impounded_at_formatted_html", impounded_at: code["impounded_at"],
         link: link_to("ISO 8601", "https://www.w3.org/QA/Tips/iso-date", class: "twlink")) %>
 
       <span class="tw:text-gray-500 tw:dark:text-gray-400">
-        <%= t(".impounded_at_time_example_html", time: code.call(Time.current.iso8601)) %>
+        <%= t(".impounded_at_time_example_html", time: code[Time.current.iso8601]) %>
       </span>
     </p>
 
@@ -175,7 +175,7 @@
   <% end %>
 
   <li>
-    <%= t(".photo_url_must_be_the_image_html", photo_url: code.call("photo_url")) %>
+    <%= t(".photo_url_must_be_the_image_html", photo_url: code["photo_url"]) %>
 
     <ul class="tw:mt-3 tw:ml-4 tw:list-disc tw:space-y-3 tw:break-all">
       <li>
