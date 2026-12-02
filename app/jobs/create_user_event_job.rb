@@ -1,6 +1,6 @@
 class CreateUserEventJob < ApplicationJob
   # A reload, or the redirect back after acting on the page, isn't another look
-  DEDUPED_KINDS = %w[registration_view hot_sheet_view].freeze
+  DEDUPED_KINDS = %w[registration_view hot_sheet_view out_of_organization_phone_reveal].freeze
   DEDUPE_PERIOD = 1.hour
 
   sidekiq_options queue: "droppable", retry: 1

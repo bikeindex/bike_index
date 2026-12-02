@@ -104,4 +104,25 @@ RSpec.describe "Viewing a registration", :js, type: :system do
       expect(OrganizationMessage.last).to have_attributes(sender_id: viewer.id, receiver_id: owner.id, message: "Your lock is on the rack")
     end
   end
+
+  context "an organization member viewing a registration outside their organization" do
+    let(:organization) { FactoryBot.create(:organization_with_organization_features, enabled_feature_slugs: %w[unstolen_notifications]) }
+    let(:viewer) { FactoryBot.create(:organization_user, organization:) }
+    let(:owner) { FactoryBot.create(:user_confirmed, notification_unstolen: true, phone: "7183914410") }
+    let!(:bike) { FactoryBot.create(:bike, :with_ownership_claimed, user: owner) }
+
+    it "loads the phone once revealed, recording the reveal" do
+      sign_in(viewer)
+      visit registration_path(bike, organization_id: organization.id)
+      wait_for_stimulus("ui--collapse")
+
+      owner_access = find("h2", text: /owner & access/i).find(:xpath, "..")
+      Sidekiq::Job.clear_all
+      owner_access.click_button "Show phone"
+      expect(owner_access).to have_link("718-391-4410")
+      expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by(1)
+      expect(UserEvent.last).to have_attributes(kind: "out_of_organization_phone_reveal", user_id: viewer.id,
+        organization_id: organization.id, bike_id: bike.id)
+    end
+  end
 end

@@ -23,7 +23,8 @@ class UserEvent < AnalyticsRecord
   KIND_ENUM = {
     registration_view: 0,
     sticker_scan: 1,
-    hot_sheet_view: 2
+    hot_sheet_view: 2,
+    out_of_organization_phone_reveal: 3
   }.freeze
 
   enum :kind, KIND_ENUM
