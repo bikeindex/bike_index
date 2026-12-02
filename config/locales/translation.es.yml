@@ -6252,6 +6252,10 @@ es:
             no reclamadas se envían a su organización para su revisión y posterior
             reenvío al usuario final, ya que dichos usuarios no han optado por recibir
             notificaciones del Índice de Bicicletas.
+          organization: Organización
+          profile: Perfil
+          profile_description: Cómo aparece su organización en Bike Index.
+          registrations: Registros
         organization_role_fields:
           admin: Administración
           admin_access: Acceso completo a la organización

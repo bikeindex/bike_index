@@ -6178,6 +6178,10 @@ nl:
             naar uw organisatie verzonden om te bekijken en door te sturen naar de
             eindgebruiker, omdat die gebruikers zich niet hebben aangemeld voor Bike
             Index-meldingen.
+          organization: Organisatie
+          profile: Profiel
+          profile_description: Hoe uw organisatie wordt weergegeven op Bike Index.
+          registrations: Registraties
         organization_role_fields:
           admin: Beheerder
           admin_access: Volledige toegang tot de organisatie

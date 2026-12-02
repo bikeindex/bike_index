@@ -5979,6 +5979,10 @@ nb:
           why_no_direct_by_default: Som standard sendes e-poster til sykler som ikke
             er gjort krav på, til organisasjonen din for å gjennomgå og videresende
             til sluttbrukeren, fordi disse brukerne ikke har meldt seg på Bike Index-varsler.
+          organization: Organisasjon
+          profile: Profil
+          profile_description: Hvordan organisasjonen din vises på Bike Index.
+          registrations: Registreringer
         organization_role_fields:
           admin: Admin
           admin_access: Full organisasjonstilgang

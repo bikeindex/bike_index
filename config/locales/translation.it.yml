@@ -6267,6 +6267,10 @@ it:
             non reclamate vengono inviate alla vostra organizzazione per essere esaminate
             e inoltrate all'utente finale, poiché tali utenti non hanno attivato le
             notifiche di Bike Index.
+          organization: Organizzazione
+          profile: Profilo
+          profile_description: Come appare la tua organizzazione su Bike Index.
+          registrations: Iscrizioni
         organization_role_fields:
           admin: Amministratore
           admin_access: Accesso completo all'organizzazione
