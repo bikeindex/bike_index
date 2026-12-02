@@ -8,8 +8,9 @@
 module BikeJobs
   class UnmergePosRegistrationJob < ApplicationJob
     # What the merge's ownership update and its callbacks change
-    OWNERSHIP_COLUMNS = %w[claimed claimed_at token user_id owner_email owner_name registration_info address_record_id].freeze
-    BIKE_COLUMNS = (MergePosRegistrationJob::OWNER_ATTRIBUTES + %w[address_record_id address_set_manually user_hidden]).freeze
+    OWNERSHIP_COLUMNS = %w[claimed claimed_at token user_id owner_email owner_name registration_info address_record_id
+      user_hidden].freeze
+    BIKE_COLUMNS = (MergePosRegistrationJob::OWNER_ATTRIBUTES + %w[owner_email address_record_id address_set_manually user_hidden]).freeze
 
     class Error < StandardError; end
 
@@ -45,11 +46,14 @@ module BikeJobs
       if pos_bike.current_ownership_id != pos_ownership.id
         raise Error, "The shop's registration (#{pos_bike.id}) was transferred after the merge"
       end
-      if pos_bike.status_stolen? || pos_bike.status_impounded?
-        raise Error, "The shop's registration (#{pos_bike.id}) is #{pos_bike.status.delete_prefix("status_")} now"
+      if StolenRecord.current.where(bike_id: pos_bike.id).exists? || ImpoundRecord.active.where(bike_id: pos_bike.id).exists?
+        raise Error, "The shop's registration (#{pos_bike.id}) is stolen or impounded now"
       end
-      # Rows changed since the merge, e.g. a sticker claimed onto another bike
-      changed = record["changes"].reject { table_model(it["table"]).where(id: it["id"]).where(it["after"].to_h).exists? }
+      # Without what each row was left as, a row changed since can't be told apart
+      raise Error, "Match #{match.id}'s merge record is too old to undo" if record["changes"].any? { it["after"].nil? }
+
+      # Rows changed since the merge, e.g. a sticker claimed onto another bike. Locked through the restore
+      changed = record["changes"].reject { table_model(it["table"]).where(id: it["id"]).where(it["after"]).lock.pluck(:id).any? }
       raise Error, "Changed since the merge: #{changed.map { "#{it["table"]} #{it["id"]}" }.join(", ")}" if changed.any?
 
       bike.restore
@@ -70,11 +74,17 @@ module BikeJobs
       VehicleSpecification.find(specifications.dig("pos_bike", "id")).update_columns(specifications["pos_bike"].except("id"))
     end
 
-    # AfterBikeSaveJob gives the owner's account the shop's registration organizations, which can see every bike on it
+    # AfterBikeSaveJob gives the owner's account the shop's registration organizations, which can see every bike on
+    # it, and add the account's other bikes to them
     def remove_organization_access(match, bike, pos_bike)
-      UserRegistrationOrganization.where(user_id: bike.user_id, created_at: match.merged_at..)
+      access = UserRegistrationOrganization.where(user_id: bike.user_id, created_at: match.merged_at..)
         .where(organization_id: BikeOrganization.where(bike_id: pos_bike.id).select(:organization_id))
-        .where.not(organization_id: BikeOrganization.where(bike_id: bike.id).select(:organization_id)).destroy_all
+        .where.not(organization_id: BikeOrganization.where(bike_id: bike.id).select(:organization_id))
+      organization_ids = access.pluck(:organization_id)
+      # Not all_bikes first, or committing the destroy adds the account's bikes to the organization again
+      access.each { it.update_columns(all_bikes: false) && it.destroy! }
+      BikeOrganization.where(organization_id: organization_ids, created_at: match.merged_at..)
+        .where(bike_id: Ownership.current.where(user_id: bike.user_id).select(:bike_id)).where.not(bike_id: pos_bike.id).destroy_all
     end
 
     # Writes the recorded values as they are, without a model's scopes or callbacks

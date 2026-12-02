@@ -74,9 +74,13 @@ RSpec.describe BikeJobs::UnmergePosRegistrationJob, type: :job do
       pos_organization_id = pos_bike.bike_organizations.first.organization_id
       shop_access = UserRegistrationOrganization.create!(user:, organization_id: pos_organization_id, all_bikes: true)
       own_access = UserRegistrationOrganization.create!(user:, organization: bike_organization.organization)
+      other_bike = FactoryBot.create(:bike, :with_ownership_claimed, user:)
+      shop_membership = BikeOrganization.create!(bike: other_bike, organization_id: pos_organization_id)
       match.unmerge!
       expect(UserRegistrationOrganization.where(id: shop_access.id)).to be_empty
+      expect(BikeOrganization.where(id: shop_membership.id)).to be_empty
       expect(own_access.reload.deleted_at).to be_nil
+      expect(pos_bike.reload.bike_organizations.pluck(:organization_id)).to include(pos_organization_id)
     end
 
     context "when the shop's registration was transferred after the merge" do
@@ -98,6 +102,18 @@ RSpec.describe BikeJobs::UnmergePosRegistrationJob, type: :job do
     it "leaves none" do
       match.unmerge!
       expect(VehicleSpecification.where(bike_obj_id: [bike.id, pos_bike.id])).to be_empty
+    end
+  end
+
+  context "when its record has no after for each row, from before undo existed" do
+    before do
+      FactoryBot.create(:component, bike:)
+      BikeJobs::MergePosRegistrationJob.new.perform(match.id)
+      match.reload.update!(merge_record: match.merge_record.merge("changes" => match.merge_record["changes"].map { it.except("after") }))
+    end
+
+    it "doesn't undo it" do
+      expect { match.unmerge! }.to raise_error(described_class::Error, /too old/)
     end
   end
 
