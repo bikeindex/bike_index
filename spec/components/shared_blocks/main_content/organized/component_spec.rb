@@ -25,7 +25,7 @@ RSpec.describe SharedBlocks::MainContent::Organized::Component, type: :component
   context "users" do
     let(:controller_name) { "users" }
     it "is a page width container in the gutter" do
-      expect(wrap["class"]).to include "twgutter"
+      expect(wrap["class"].split).to include("twgutter", "bootstrapstyle")
       expect(contained?).to be_truthy
     end
   end
@@ -33,14 +33,14 @@ RSpec.describe SharedBlocks::MainContent::Organized::Component, type: :component
   context "registrations" do
     let(:controller_name) { "registrations" }
     it "is fluid in the gutter" do
-      expect(wrap["class"]).to include "twgutter"
+      expect(wrap["class"].split).to include("twgutter", "bootstrapstyle")
       expect(contained?).to be_falsey
     end
 
     context "new" do
       let(:action_name) { "new" }
       it "has no container or gutter" do
-        expect(wrap["class"]).to_not include "twgutter"
+        expect(wrap["class"].split).to_not include("twgutter", "bootstrapstyle")
         expect(contained?).to be_falsey
       end
     end
@@ -48,7 +48,7 @@ RSpec.describe SharedBlocks::MainContent::Organized::Component, type: :component
     context "settings" do
       let(:action_name) { "settings" }
       it "is a page width container in the gutter" do
-        expect(wrap["class"]).to include "twgutter"
+        expect(wrap["class"].split).to include("twgutter", "bootstrapstyle")
         expect(contained?).to be_truthy
       end
     end
@@ -57,7 +57,7 @@ RSpec.describe SharedBlocks::MainContent::Organized::Component, type: :component
   context "parking_notifications" do
     let(:controller_name) { "parking_notifications" }
     it "is fluid in the gutter" do
-      expect(wrap["class"]).to include "twgutter"
+      expect(wrap["class"].split).to include("twgutter", "bootstrapstyle")
       expect(contained?).to be_falsey
     end
   end

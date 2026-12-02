@@ -24,10 +24,7 @@
   <%= content %>
 <% end %>
 
-<div class="organized-wrap tw:[--gutter:15px] <%= "twgutter" unless width == :full %>">
-  <% if width == :page %>
-    <%= render(UI::Container::Component.new) { body } %>
-  <% else %>
-    <%= body %>
-  <% end %>
+<%# bootstrapstyle is the scope the legacy Bootstrap styles hang off, which .container was %>
+<div class="organized-wrap tw:[--gutter:15px] <%= "twgutter bootstrapstyle" unless width == :full %>">
+  <%= width == :page ? render(UI::Container::Component.new) { body } : body %>
 </div>
