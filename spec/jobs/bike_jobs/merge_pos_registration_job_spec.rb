@@ -62,10 +62,13 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
         expect(record["pos_ownership"]).to include("id" => pos_bike.current_ownership.id, "claimed" => false, "registration_info" => {})
         expect(record["vehicle_specifications"]["bike"]).to include("id" => vehicle_specification.id, "bikebook_market" => "CA")
         expect(record["vehicle_specifications"]["pos_bike"]).to include("bikebook_market" => "US")
-        expect(record["moved"]).to include("public_images.imageable_id" => match_array([public_image.id, private_image.id]),
-          "components.bike_id" => [component.id], "bike_stickers.bike_id" => [bike_sticker.id],
-          "bike_organizations.bike_id" => [bike_organization.id], "customer_contacts.bike_id" => [customer_contact.id],
-          "notifications.bike_id" => [notification.id], "bike_sticker_updates.created" => [BikeStickerUpdate.last.id])
+        expect(record["changes"]).to include(
+          *[public_image, private_image].map { {"table" => "public_images", "id" => it.id, "before" => {"imageable_id" => bike.id}} },
+          *[component, customer_contact, notification].map { {"table" => it.class.table_name, "id" => it.id, "before" => {"bike_id" => bike.id}} },
+          {"table" => "bike_stickers", "id" => bike_sticker.id, "before" => {"bike_id" => bike.id, "previous_bike_id" => nil}},
+          {"table" => "bike_organizations", "id" => bike_organization.id, "before" => {"bike_id" => bike.id}}
+        )
+        expect(record["created"]).to eq("bike_sticker_updates" => [BikeStickerUpdate.last.id])
       end
     end
 
@@ -352,6 +355,18 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
         expect(match.reload.review_reasons).to eq ["changed_since_confirmed"]
         expect(bike.reload.deleted_at).to be_blank
         expect(EmailJobs::PosRegistrationMergedJob.jobs).to be_empty
+      end
+    end
+
+    context "when another live registration of the serial has no match yet" do
+      before do
+        FactoryBot.create(:bike, :with_ownership_claimed, manufacturer: bike.manufacturer, serial_number: bike.serial_number)
+      end
+
+      it "records why, rather than choosing between them" do
+        instance.perform(match.id)
+        expect(match.reload.review_reasons).to eq ["multiple_registrations"]
+        expect(bike.reload.deleted_at).to be_blank
       end
     end
 

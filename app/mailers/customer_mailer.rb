@@ -208,11 +208,11 @@ class CustomerMailer < ApplicationMailer
   # To the email the shop registered it to, which may have no account, so it can tell us if the merge is wrong
   def pos_registration_merged_email(pos_registration_match, email, user = nil)
     @user = user
-    pos_bike = pos_registration_match.pos_bike
     component = Emails::PosRegistrationMerged::Component.new(pos_registration_match:)
 
     I18n.with_locale(@user&.preferred_language) do
-      mail(to: email, subject: default_i18n_subject(bike_type: pos_bike.type), tag: __callee__) do |format|
+      mail(to: email, subject: default_i18n_subject(bike_type: pos_registration_match.pos_bike_before_merge.type),
+        tag: __callee__) do |format|
         format.html { render component }
       end
     end

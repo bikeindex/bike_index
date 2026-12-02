@@ -63,8 +63,7 @@ module BikeJobs
         # Rechecked, since a theft, an edit, a transfer or another registration can come after the owner's answer
         reasons = if match.mergeable? && !transferring
           PosRegistrationMatch.review_reasons_for(match.bike, match.pos_bike) +
-            (PosRegistrationMatch.other_registration_matches(bike_id: match.bike_id, pos_bike_id: match.pos_bike_id)
-              .exists? ? ["multiple_registrations"] : [])
+            (other_registrations?(match) ? ["multiple_registrations"] : [])
         else
           ["changed_since_confirmed"]
         end
@@ -81,12 +80,18 @@ module BikeJobs
 
     private
 
-    # Returns the merge record: the POS registration's values before, and the IDs of the rows changed, by column
+    # Another match, or a live registration of the serial whose match hasn't been recorded yet
+    def other_registrations?(match)
+      PosRegistrationMatch.other_registration_matches(bike_id: match.bike_id, pos_bike_id: match.pos_bike_id).exists? ||
+        BikeDuplicatesServices::Finder.serial_bikes(match.bike).where.not(id: [match.bike_id, match.pos_bike_id]).exists?
+    end
+
+    # Returns the merge record: the POS registration's, its ownership's and both vehicle specifications' values
+    # before, each row's values before the merge changed them, in order, and the rows it created
     def merge(bike, pos_bike)
-      @moved = Hash.new { |moved, column| moved[column] = [] }
-      record = {"pos_bike" => pos_bike.slice(*OWNER_ATTRIBUTES, "address_record_id", "address_set_manually", "user_hidden"),
-                "pos_ownership" => pos_bike.current_ownership.slice("id", "user_id", "owner_email", "claimed", "token",
-                  "registration_info", "address_record_id"),
+      @changes = []
+      @created = Hash.new { |created, table| created[table] = [] }
+      record = {"pos_bike" => pos_bike.attributes, "pos_ownership" => pos_bike.current_ownership.attributes,
                 "vehicle_specifications" => {"bike" => bike.vehicle_specification&.attributes,
                                              "pos_bike" => pos_bike.vehicle_specification&.attributes}}
       MOVED_MODELS.each { move(it.unscoped.where(bike_id: bike.id), bike_id: pos_bike.id) }
@@ -107,7 +112,7 @@ module BikeJobs
       # no user, so it doesn't count toward anyone's unorganized claims
       sticker_ids = move(bike.bike_stickers, bike_id: pos_bike.id, previous_bike_id: bike.id, updated_at: Time.current)
       BikeSticker.where(id: sticker_ids).each do |bike_sticker|
-        @moved["bike_sticker_updates.created"] << BikeStickerUpdate.create!(bike_sticker:, bike: pos_bike).id
+        @created["bike_sticker_updates"] << BikeStickerUpdate.create!(bike_sticker:, bike: pos_bike).id
       end
       merge_bike_organizations(bike, pos_bike)
       # One note per organization
@@ -116,17 +121,22 @@ module BikeJobs
       merge_attributes(bike, pos_bike)
       pos_bike.save!
       bike.destroy!
-      record.merge("moved" => @moved)
+      record.merge("changes" => @changes, "created" => @created)
     end
 
-    # Records the IDs of the rows it updates under the first updated column, and returns them
+    # Records each row's values before it updates them, and returns the IDs
     def move(relation, **updates)
-      ids = relation.pluck(:id)
-      return ids if ids.none?
+      columns = updates.keys - [:updated_at]
+      rows = relation.pluck(:id, *columns)
+      return [] if rows.none?
 
+      ids = rows.map(&:first)
       relation.klass.unscoped.where(id: ids).update_all(updates)
-      @moved["#{relation.klass.table_name}.#{updates.keys.first}"] += ids
+      rows.each { |id, *values| record_change(relation.klass.table_name, id, columns.zip(values).to_h) }
+      ids
     end
+
+    def record_change(table, id, before) = @changes << {"table" => table, "id" => id, "before" => before.stringify_keys}
 
     # Graduated (deleted) memberships come too, since a graduated notification's renewal link restores its membership
     def merge_bike_organizations(bike, pos_bike)
@@ -138,8 +148,8 @@ module BikeJobs
       bike_organizations.select { it.bike_id == bike.id }.each do |bike_organization|
         pos_bike_organization = pos_bike_organizations[bike_organization.organization_id]
         if pos_bike_organization.blank? || (pos_bike_organization.deleted? && !bike_organization.deleted?)
+          record_change("bike_organizations", bike_organization.id, bike_id: bike.id)
           bike_organization.update_columns(bike_id: pos_bike.id)
-          @moved["bike_organizations.bike_id"] << bike_organization.id
         else
           # The moved graduated notifications graduate the kept bike from the organization
           move(GraduatedNotification.unscoped.where(bike_organization_id: bike_organization.id),
@@ -166,8 +176,8 @@ module BikeJobs
 
     def merge_attributes(bike, pos_bike)
       if bike.address_set_manually && bike.address_record.present?
+        record_change("address_records", bike.address_record_id, bike_id: bike.address_record.bike_id)
         bike.address_record.update!(bike_id: pos_bike.id)
-        @moved["address_records.bike_id"] << bike.address_record_id
         pos_bike.assign_attributes(address_record_id: bike.address_record_id, address_set_manually: true)
       end
 
@@ -175,9 +185,9 @@ module BikeJobs
       # the shop registered to another email takes the owner's, or confirming an account with it would claim it
       owner_ownership = bike.current_ownership
       pos_ownership = pos_bike.current_ownership
-      if owner_ownership&.address_record.present?
+      if owner_ownership&.address_record.present? && owner_ownership.address_record.bike_id != pos_bike.id
+        record_change("address_records", owner_ownership.address_record_id, bike_id: owner_ownership.address_record.bike_id)
         owner_ownership.address_record.update!(bike_id: pos_bike.id)
-        @moved["address_records.bike_id"] |= [owner_ownership.address_record_id]
       end
       pos_ownership.update!(claimed: true, token: nil, user_id: bike.user_id, owner_email: bike.user&.email || pos_ownership.owner_email,
         registration_info: pos_ownership.registration_info.to_h.merge(owner_ownership&.registration_info.to_h.compact_blank),

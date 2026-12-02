@@ -5,13 +5,14 @@ module Emails
     class Component < ApplicationComponent
       def initialize(pos_registration_match:)
         @pos_bike = pos_registration_match.pos_bike
+        @pos_bike_before_merge = pos_registration_match.pos_bike_before_merge
       end
 
       private
 
-      def bike_type = @pos_bike.type
+      def bike_type = @pos_bike_before_merge.type
 
-      def bike_title = @pos_bike.title_string
+      def bike_title = @pos_bike_before_merge.title_string
 
       def shop_name = @pos_bike.creation_organization&.short_name
     end

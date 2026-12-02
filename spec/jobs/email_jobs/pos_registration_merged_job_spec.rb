@@ -5,6 +5,7 @@ RSpec.describe EmailJobs::PosRegistrationMergedJob, type: :job do
   let(:match) { FactoryBot.create(:pos_registration_match, :different_email, status: :confirmed) }
 
   before do
+    match.bike.update!(frame_model: "Roadster Deluxe")
     BikeJobs::MergePosRegistrationJob.new.perform(match.id)
     ActionMailer::Base.deliveries = []
   end
@@ -16,6 +17,9 @@ RSpec.describe EmailJobs::PosRegistrationMergedJob, type: :job do
       instance.perform(match.id)
     }.to change(Notification, :count).by 1
     expect(ActionMailer::Base.deliveries.map(&:to)).to eq([["shop-customer@example.com"]])
+    # What the shop registered, not what the owner entered
+    expect(match.pos_bike.reload.frame_model).to eq "Roadster Deluxe"
+    expect(ActionMailer::Base.deliveries.last.body.encoded).not_to include("Roadster Deluxe")
     expect(Notification.last).to have_attributes(kind: "pos_registration_merged", notifiable: match, user_id: nil,
       message_channel_target: "shop-customer@example.com", bike_id: match.pos_bike_id, delivery_status: "delivery_success")
   end

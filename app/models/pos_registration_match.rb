@@ -100,6 +100,13 @@ class PosRegistrationMatch < ApplicationRecord
   # After a merge without asking (no one said to merge it), the email the shop registered it to
   def merged_from_email = (merged? && merger_id.nil?) ? merge_record&.dig("pos_ownership", "owner_email") : nil
 
+  # The shop's registration as it was before the merge, so the email the shop used isn't told what the owner entered
+  def pos_bike_before_merge
+    return pos_bike if merge_record.blank?
+
+    Bike.new(merge_record["pos_bike"].slice("year", "manufacturer_id", "mnfg_name", "frame_model", "cycle_type"))
+  end
+
   # The owner said yes, or it's another email's, and BikeJobs::MergePosRegistrationJob hasn't run yet
   def merging? = confirmed? && merge_candidate?
 
