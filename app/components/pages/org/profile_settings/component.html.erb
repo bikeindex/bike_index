@@ -107,29 +107,27 @@
   <% end %>
 
   <%= render Pages::Org::SettingsSection::Component.new(title: translation(".stolen_emails")) do %>
-    <div>
-      <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :direct_unclaimed_notifications,
-          label: translation(".send_emails_directly")) %>
+    <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :direct_unclaimed_notifications,
+        label: translation(".send_emails_directly")) %>
 
-      <p
-        class="
-          tw:mt-1 tw:mb-0 tw:pl-6 tw:text-xs tw:text-gray-500
-          tw:dark:text-gray-400
-        "
-      >
-        <%= translation(".unclaimed_registration_definition") %>
-      </p>
+    <p
+      class="
+        tw:mt-1 tw:mb-0 tw:pl-6 tw:text-xs tw:text-gray-500
+        tw:dark:text-gray-400
+      "
+    >
+      <%= translation(".unclaimed_registration_definition") %>
+    </p>
 
-      <p
-        class="
-          tw:mt-2 tw:mb-0 tw:pl-6 tw:text-xs tw:text-gray-500
-          tw:dark:text-gray-400
-        "
-      >
-        <%= translation(".when_checked_go_direct") %>
-        <em><%= translation(".why_no_direct_by_default") %></em>
-      </p>
-    </div>
+    <p
+      class="
+        tw:mt-2 tw:mb-0 tw:pl-6 tw:text-xs tw:text-gray-500
+        tw:dark:text-gray-400
+      "
+    >
+      <%= translation(".when_checked_go_direct") %>
+      <em><%= translation(".why_no_direct_by_default") %></em>
+    </p>
   <% end %>
 
   <div class="tw:flex tw:justify-end">
