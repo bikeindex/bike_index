@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
-# The owner confirmed their registration is the bike the shop's POS registered, or the shop registered it to
-# another email. The POS registration stays, since it carries the shop and the sale, and takes what the owner added
-# and their account; their registration is deleted.
+# Merges the owner's registration into the shop's POS registration, which stays since it carries the shop and the
+# sale. It takes what the owner added and their account; theirs is deleted.
 # Like UserJobs::MergeAdditionalEmailJob, everything pointing at the deleted registration is moved or listed here
 module BikeJobs
   class MergePosRegistrationJob < ApplicationJob
@@ -69,7 +68,7 @@ module BikeJobs
         match.add_review_reasons!(reasons)
         next false unless match.merge_candidate?
 
-        match.update!(status: :merged, merged_at: Time.current, merge_record: merge(match.bike, match.pos_bike))
+        match.update!(status: :merged, merged_at: Time.current, merge_record: merge(match.bike, match.pos_bike, match.different_email?))
       end
       return unless merged
 
@@ -85,8 +84,8 @@ module BikeJobs
         BikeDuplicatesServices::Finder.serial_bikes(match.bike).where.not(id: [match.bike_id, match.pos_bike_id]).exists?
     end
 
-    # Returns what an undo needs: each changed row's values before, in the order changed, and the rows created
-    def merge(bike, pos_bike)
+    # Returns what an undo needs
+    def merge(bike, pos_bike, different_email)
       @changes = []
       @created = Hash.new { |created, table| created[table] = [] }
       record = {"pos_bike" => pos_bike.attributes, "pos_ownership" => pos_bike.current_ownership.attributes,
@@ -116,7 +115,7 @@ module BikeJobs
       # One note per organization
       move(bike.bike_organization_notes.where.not(organization_id: pos_bike.bike_organization_notes.select(:organization_id)),
         bike_id: pos_bike.id)
-      merge_attributes(bike, pos_bike)
+      merge_attributes(bike, pos_bike, different_email)
       pos_bike.save!
       bike.destroy!
       record.merge("changes" => @changes, "created" => @created)
@@ -124,7 +123,7 @@ module BikeJobs
 
     def move(relation, **updates)
       columns = updates.keys - [:updated_at]
-      # Locked through the update, so a row changed meanwhile isn't overwritten with a stale before
+      # Locked, so before can't go stale ahead of the update
       rows = relation.lock.pluck(:id, *columns)
       return [] if rows.none?
 
@@ -134,7 +133,7 @@ module BikeJobs
       ids
     end
 
-    # after is what an undo checks is still there, so a row changed since isn't overwritten. Times aren't compared
+    # An undo checks after is still there. Times aren't compared
     def record_change(table, id, before, after)
       @changes << {"table" => table, "id" => id, "before" => before.stringify_keys,
                    "after" => after.reject { |_column, value| value.is_a?(Time) }.stringify_keys}
@@ -177,15 +176,18 @@ module BikeJobs
       specification.destroy!
     end
 
-    def merge_attributes(bike, pos_bike)
+    # Another email's name, phone and address stay that person's
+    def merge_attributes(bike, pos_bike, different_email)
       if bike.address_set_manually && bike.address_record.present?
         record_change("address_records", bike.address_record_id, {bike_id: bike.address_record.bike_id}, {bike_id: pos_bike.id})
         bike.address_record.update!(bike_id: pos_bike.id)
         pos_bike.assign_attributes(address_record_id: bike.address_record_id, address_set_manually: true)
+      elsif different_email
+        pos_bike.assign_attributes(address_record_id: nil, address_set_manually: false)
       end
 
-      # The registration address is the initial ownership's, so the owner's goes with their registration info. One
-      # the shop registered to another email takes the owner's, or confirming an account with it would claim it
+      # The owner's registration address and info go to the ownership, with their email, or an account confirmed with
+      # the shop's email would claim it
       owner_ownership = bike.current_ownership
       pos_ownership = pos_bike.current_ownership
       if owner_ownership&.address_record.present? && owner_ownership.address_record.bike_id != pos_bike.id
@@ -193,9 +195,11 @@ module BikeJobs
           {bike_id: pos_bike.id})
         owner_ownership.address_record.update!(bike_id: pos_bike.id)
       end
+      pos_registration_info = different_email ? {} : pos_ownership.registration_info.to_h
       pos_ownership.update!(claimed: true, token: nil, user_id: bike.user_id, owner_email: bike.user&.email || pos_ownership.owner_email,
-        registration_info: pos_ownership.registration_info.to_h.merge(owner_ownership&.registration_info.to_h.compact_blank),
-        address_record_id: owner_ownership&.address_record_id || pos_ownership.address_record_id)
+        owner_name: (different_email ? nil : pos_ownership.owner_name),
+        registration_info: pos_registration_info.merge(owner_ownership&.registration_info.to_h.compact_blank),
+        address_record_id: owner_ownership&.address_record_id || (different_email ? nil : pos_ownership.address_record_id))
       # Saving the ownership can create its address from the registration info
       @created["address_records"] << pos_ownership.address_record_id if pos_ownership.address_record&.previously_new_record?
 

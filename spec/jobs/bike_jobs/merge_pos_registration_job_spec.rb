@@ -97,6 +97,7 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
 
       # Written because confirming an account with the shop's email reassigned the claimed registration to it
       it "claims it for the owner's account, with their Strava gear, and tells the shop's email" do
+        pos_bike.current_ownership.update_columns(owner_name: "Shop Customer", registration_info: {"phone" => "7183839292"})
         expect(pos_bike.user).to be_blank
         instance.perform(match.id)
         expect(match.reload.status).to eq "merged"
@@ -107,6 +108,9 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
         expect(strava_gear.reload.item_id).to eq pos_bike.id
         expect(EmailJobs::PosRegistrationMergedJob.jobs.map { it["args"] }).to eq([[match.id]])
         expect(match.merged_from_email).to eq "shop-customer@example.com"
+        # The shop customer's details stay theirs
+        expect(pos_bike.current_ownership.registration_info).to eq({})
+        expect(pos_bike.current_ownership.owner_name).not_to eq "Shop Customer"
         expect(match.merge_record["pos_ownership"]).to include("user_id" => nil, "owner_email" => "shop-customer@example.com")
       end
     end

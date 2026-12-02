@@ -205,7 +205,7 @@ class CustomerMailer < ApplicationMailer
     end
   end
 
-  # To the email the shop registered it to, which may have no account, so it can tell us if the merge is wrong
+  # To the email the shop used, which may have no account
   def pos_registration_merged_email(pos_registration_match, email, user = nil)
     @user = user
     component = Emails::PosRegistrationMerged::Component.new(pos_registration_match:)
