@@ -9,6 +9,7 @@ module Organized
       @current = params[:day].blank?
       @day = @current ? nil : params[:day].to_date
       @hot_sheet = HotSheet.for(current_organization, @day).first
+      record_user_event(:hot_sheet_view, organization: current_organization)
     end
 
     def edit

@@ -33,6 +33,7 @@ class BikesController < Bikes::BaseController
     find_token
     respond_to do |format|
       format.html do
+        record_user_event(:registration_view, organization: passive_organization, bike_id: @bike.id) if params[:scanned_id].blank?
         ActiveRecord::Associations::Preloader.new(records: [@bike], associations: {public_images: {file_attachment: :blob}}).call
         render :show
       end
@@ -64,6 +65,7 @@ class BikesController < Bikes::BaseController
 
   def scanned
     @bike_sticker = BikeSticker.lookup_with_fallback(scanned_id, organization_id: params[:organization_id], user: current_user)
+    record_user_event(:sticker_scan, organization: passive_organization, bike_id: @bike_sticker.bike_id) if @bike_sticker.present?
     if @bike_sticker.blank?
       flash[:error] = translation(:unable_to_find_sticker, scanned_id: params[:scanned_id])
       redirect_to user_root_url

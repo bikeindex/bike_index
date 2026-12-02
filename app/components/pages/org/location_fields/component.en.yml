@@ -1,0 +1,9 @@
+---
+en:
+  components:
+    pages:
+      org:
+        location_fields:
+          location_name: Location name
+          phone_number: Phone number
+          remove: Remove location

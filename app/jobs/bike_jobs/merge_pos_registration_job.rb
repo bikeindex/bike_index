@@ -37,7 +37,8 @@ module BikeJobs
       "bike_versions.bike_id" => "a review reason",
       "marketplace_listings.item_id" => "a review reason",
       "notifications.notifiable_id" => "never a bike",
-      "user_alerts.alertable_id" => "never a bike"
+      "user_alerts.alertable_id" => "never a bike",
+      "user_events.bike_id" => "which registration was looked at, so it stays on that one"
     }.freeze
 
     def perform(pos_registration_match_id)
