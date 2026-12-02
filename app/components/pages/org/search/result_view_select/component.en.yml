@@ -1,8 +1,0 @@
----
-en:
-  components:
-    pages:
-      org:
-        search:
-          result_view_select:
-            view_as: View as

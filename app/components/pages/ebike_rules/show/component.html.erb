@@ -222,7 +222,7 @@
   <%= render(UI::Modal::Component.new(id: COUNTRY_MODAL_ID, title: translation(".switch_country_title"))) do |modal| %>
     <% modal.with_body do %>
       <%= form_with url: ebike_rules_path, method: :get, class: "tw:flex tw:flex-col tw:gap-3 tw:pb-2",
-          data: {controller: "ebike-rules--switch-country", action: "hw-combobox:selection->ebike-rules--switch-country#choose"} do |f| %>
+          data: {controller: "auto-submit", action: "hw-combobox:selection->auto-submit#submit"} do |f| %>
         <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :country, label_text: translation(".country"),
             optional_badge: false, wrapper_class: "tw:contents")) do %>
           <%= render(UI::Forms::ComboboxState::Component.new(name: :country, states: country_options,
