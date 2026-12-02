@@ -12,7 +12,9 @@ module Admin
     end
 
     def show
-      redirect_to edit_admin_mail_snippet_url(@mail_snippet)
+      return redirect_to(edit_admin_mail_snippet_url(@mail_snippet)) unless @mail_snippet.newsletter?
+
+      render html: CustomerMailer.newsletter(user: current_user, mail_snippet: @mail_snippet).message.body.decoded.html_safe
     end
 
     def edit
