@@ -112,6 +112,36 @@ RSpec.describe ImageJobs::ProcessPublicImageJob, type: :job do
     end
   end
 
+  # Restart markers past the cut each warn, which is what fails jpegload's limit
+  context "truncated jpeg" do
+    let(:image_path) { "spec/fixtures/truncated.jpg" }
+    let(:dimensions) { [400, 365] }
+
+    it "processes what decoded" do
+      instance.perform(public_image.id)
+
+      expect(blob.reload.binx_data).to eq target_binx_data
+      expect(dimensions_of(blob.download)).to eq dimensions
+      PublicImage::VARIANTS.each_key do |size|
+        expect(blob.service.exist?(public_image.file.variant(size).key)).to be_truthy
+      end
+    end
+  end
+
+  it "reports a file vips can't decode once, rather than retrying it" do
+    stub_const("Honeybadger", spy("Honeybadger"))
+    data = "not an image"
+    blob = ActiveStorage::Blob.create_before_direct_upload!(filename: "bike.jpg",
+      content_type: "image/jpeg", byte_size: data.bytesize, checksum: Digest::MD5.base64digest(data))
+    blob.service.upload(blob.key, StringIO.new(data), checksum: blob.checksum)
+    public_image = PublicImage.create!(imageable: bike, file: blob.signed_id)
+
+    expect { instance.perform(public_image.id) }.to_not raise_error
+
+    expect(Honeybadger).to have_received(:notify).once
+    expect(public_image.reload.file_needs_processing?).to be_truthy
+  end
+
   it "finishes the variants on a retry, without re-encoding the original" do
     instance.perform(public_image.id)
     variant_key = public_image.file.variant(:small).key
