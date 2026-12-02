@@ -1,47 +1,19 @@
-- modal_body = capture_haml do
-  .modal-body
-    = form_for @model_attestation, {url: organization_model_audits_path(organization_id: current_organization.to_param), method: :post, action: "create", html: {class: "form"}} do |f|
+-# One modal per audit, so its form is complete without a script filling it in
+- opts = [["Mark Certified", "certified_by_trusted_org"], ["Mark NOT certified", "uncertified_by_trusted_org"], ["Record other update", "certification_update"]]
+= render(UI::Modal::Component.new(id: modal_id, title: "Update certification status")) do |modal|
+  - modal.with_body do
+    = form_for ModelAttestation.new(model_audit_id: model_audit.id), url: organization_model_audits_path(organization_id: current_organization.to_param), namespace: modal_id, html: {class: "tw:group"} do |f|
       = f.hidden_field :model_audit_id
-      .form-group
-        = f.label :kind do
-          Update the
-          %strong#updateModalMnfg Manufacturer
-          %em#updateModalFrameModel Model
-        - opts = [["Mark Certified", "certified_by_trusted_org"], ["Mark NOT certified", "uncertified_by_trusted_org"], ["Record other update", "certification_update"]]
-        = f.select(:kind, opts, {include_blank: true, required: true}, {class: 'form-control'})
-      .form-group.collapse.in.hidden-not-certification-updating
-        = f.label :certification_type
-        = f.text_field :certification_type, placeholder: "optional", required: false, class: "form-control"
-      .form-group
-        = f.label :url do
-          Url
-          %small where to find the certification/documentation
-        = f.text_field :url, placeholder: "optional", required: false, class: "form-control"
-      .form-group.file-upload-wrapper{style: "position: relative;"}
-        %label.file
-          = f.file_field :file, class: "avatar-upload-field", accept: PdfUploader.permitted_extensions.join(",")
-          %span.file-custom
-            %span.file-upload-text Upload documentation (optional)
-      .form-group
-        = f.label :info, "Additional info"
-        = f.text_area :info, placeholder: "optional", required: false, class: "form-control"
-      .modal-btn-footer
-        .form-submit-button
-          = render(UI::Button::Component.new(text: "submit", color: :primary, size: :lg, type: "submit", html_class: "tw:w-full"))
-
-
-
-= render partial: 'shared/modal', locals: {title: "Update certification status", id: 'update-model-cert-modal', modal_body: modal_body}
-
-:javascript
-  $(".updateModelCert").on("click", e => {
-    const $target = $(e.target)
-    $("#updateModalMnfg").text($target.attr("data-mnfgname"))
-    $("#updateModalFrameModel").text($target.attr("data-framemodel"))
-    $("#update-model-cert-modal #model_attestation_model_audit_id").val($target.attr("data-modelauditid"))
-    return true
-  })
-  $("#model_attestation_kind").on("change", e => {
-    const collapseState = $("#model_attestation_kind").val() == ["certification_update"] ? "hide" : "show"
-    $(".hidden-not-certification-updating").collapse(collapseState)
-  })
+      %p{class: "tw:mb-4"}
+        Update the
+        %strong= model_audit.mnfg_name
+        %em= model_audit_frame_model_display(model_audit)
+      = render(UI::Forms::Group::Component.new(form_builder: f, attribute: :kind, label_text: "Update", required: true)) do
+        = render(UI::Forms::Select::Component.new(form_builder: f, attribute: :kind, option_tags: opts, options: {include_blank: true}, required: true))
+      = render(UI::Forms::Group::Component.new(form_builder: f, attribute: :certification_type, wrapper_class: 'tw:mb-4 tw:group-has-[option[value=certification\_update]:checked]:hidden'))
+      = render(UI::Forms::Group::Component.new(form_builder: f, attribute: :url, label_text: "URL")) do |group|
+        - group.with_helper_text { "where to find the certification/documentation" }
+      = render(UI::Forms::Group::Component.new(form_builder: f, attribute: :file, label_text: "Documentation")) do
+        = render(UI::Forms::Files::Upload::Component.new(form_builder: f, attribute: :file, accept: PdfUploader.permitted_extensions.join(",")))
+      = render(UI::Forms::Group::Component.new(form_builder: f, attribute: :info, kind: :text_area, label_text: "Additional info"))
+      = render(UI::Button::Component.new(text: "Submit", color: :primary, type: "submit", html_class: "tw:w-full"))
