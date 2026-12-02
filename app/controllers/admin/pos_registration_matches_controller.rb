@@ -7,7 +7,7 @@ module Admin
     def index
       @per_page = permitted_per_page(default: 50)
       @pagy, @collection = pagy(:countish,
-        matching_pos_registration_matches.includes(:pos_bike, :merger, bike: {current_ownership: :user}).reorder(sortable_order(PosRegistrationMatch)),
+        matching_pos_registration_matches.admin_table_includes.reorder(sortable_order(PosRegistrationMatch)),
         limit: @per_page,
         page: permitted_page)
     end
@@ -43,7 +43,7 @@ module Admin
       return "held for review (#{match.review_reasons.map { PosRegistrationMatch::REVIEW_REASONS[it] }.join(", ")})" unless match.merge_candidate?
       return "asking the owner" if match.pending?
 
-      match.confirmed? ? "merging" : match.status
+      match.merging? ? "merging" : match.status
     end
 
     def matching_pos_registration_matches

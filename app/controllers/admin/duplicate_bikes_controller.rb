@@ -66,8 +66,8 @@ module Admin
       end
       @review = BikeDuplicatesServices::Review.new(bikes: all_bikes, reference_bike: @reference_bike)
       if all_bikes.any? { @review.pos?(it) }
-        @pos_registration_matches = PosRegistrationMatch.involving_bike_ids(all_bikes.map(&:id))
-          .includes(:pos_bike, :merger, bike: {current_ownership: :user})
+        @pos_registration_matches = PosRegistrationMatch.involving_bike_ids(all_bikes.map(&:id)).admin_table_includes
+        @pos_match_bike_ids = all_bikes.reject { @review.pos?(it) }.map(&:id)
       end
       @contact_group = @review.contact_groups.find { it.number == params[:search_contact].to_i }
       @per_page = permitted_per_page(default: 25)
@@ -126,7 +126,10 @@ module Admin
         bike_id = Integer(params[:search_bike_id], exception: false)
         groups = groups.select { it["bike_ids"].include?(bike_id) }
       end
-      if params[:search_without_match].present?
+      @without_match = params[:search_without_match].present?
+      if @without_match
+        # Groups with a shop registration that no match involves
+        groups = groups.select { it["pos_count"].to_i.positive? }
         matched_bike_ids = PosRegistrationMatch.involving_bike_ids(groups.flat_map { it["bike_ids"] }).pluck(:bike_id, :pos_bike_id).flatten.to_set
         groups = groups.reject { it["bike_ids"].any? { matched_bike_ids.include?(it) } }
       end
@@ -144,13 +147,14 @@ module Admin
       # The snapshot can be hours old, so the listed groups' stolen veto is read live. Only the
       # listed groups get their cues and times built
       stolen_serials = BikeDuplicatesServices::Finder.stolen_serials(@groups.map { it["serial"] })
+      pos_registration_matches = @without_match ? [] : PosRegistrationMatch.involving_bike_ids(@groups.flat_map { it["bike_ids"] }).to_a
       @groups = @groups.map do |group|
         group.merge("serial_stolen" => stolen_serials.include?(group["serial"]), "cues" => BikeDuplicatesServices::Cues.group_cues(group),
-          "first_at" => Time.zone.at(group["first_at"]), "last_at" => Time.zone.at(group["last_at"]))
+          "first_at" => Time.zone.at(group["first_at"]), "last_at" => Time.zone.at(group["last_at"]),
+          "pos_registration_matches" => pos_registration_matches.select { group["bike_ids"].intersect?([it.bike_id, it.pos_bike_id]) })
       end
       respond_to do |format|
         format.html do
-          @pos_registration_matches = PosRegistrationMatch.involving_bike_ids(@groups.flat_map { it["bike_ids"] }).to_a
           @representatives = Bike.unscoped.where(id: @groups.map { it["reference_id"] })
             .includes(:manufacturer, :ownerships).index_by(&:id)
           @organizations = Organization.unscoped.where(id: @groups.flat_map { it["organization_ids"] }).index_by(&:id)

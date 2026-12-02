@@ -53,6 +53,7 @@ class PosRegistrationMatch < ApplicationRecord
 
   scope :merge_candidate, -> { where(review_reasons: []) }
   scope :review_candidate, -> { where.not(review_reasons: []) }
+  scope :admin_table_includes, -> { includes(:pos_bike, :merger, bike: {current_ownership: :user}) }
   scope :with_review_reason, ->(reason) { where("review_reasons @> ARRAY[?]::text[]", reason) }
 
   # Stolen history counts any manufacturer's bike with either serial, including deleted and example ones

@@ -72,7 +72,7 @@
     <% end %>
 
     <%= render(UI::ButtonLink::Component.new(text: "Send the merge email", method: :post, size: :sm, html_class: "tw:mt-2",
-          href: admin_pos_registration_matches_path(bike_ids: review.bikes.reject { review.pos?(it) }.map(&:id).join(",")),
+          href: admin_pos_registration_matches_path(bike_ids: @pos_match_bike_ids.join(",")),
           confirm: "Email each owner to ask, or merge a shop registration made to another email?")) %>
   </section>
 <% end %>
