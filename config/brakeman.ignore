@@ -1445,6 +1445,29 @@
         79
       ],
       "note": "image_url is a CarrierWave-generated path, not user-controlled HTML"
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "639c539cc6e4ed486cbd5f9844b8600bcba5a5dc4ae2195a215ac87a37f0127d",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/organized/recoveries_controller.rb",
+      "line": 51,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "StolenRecord.recovered.within_bounding_box(GeocodeHelper.bounding_box(current_organization.search_coordinates, @distance)).where(\"#{Geocoder::Sql.full_distance(*current_organization.search_coordinates, \"stolen_records.latitude\", \"stolen_records.longitude\", :units => :mi)} <= ?\", @distance)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Organized::RecoveriesController",
+        "method": "nearby_recoveries"
+      },
+      "user_input": "Geocoder::Sql.full_distance(*current_organization.search_coordinates, \"stolen_records.latitude\", \"stolen_records.longitude\", :units => :mi)",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Geocoder::Sql.full_distance interpolates the organization's stored coordinates; the distance is a bound parameter"
     }
   ],
   "brakeman_version": "8.1.0"
