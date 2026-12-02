@@ -4,8 +4,6 @@ module Pages
   module Org
     module Recoveries
       module Index
-        # The organization's recoveries: stolen records marked recovered, either near the
-        # organization or of bikes registered with it, newest recovery first.
         class Component < ApplicationComponent
           DISTANCES = [5, 10, 25, 50, 100, 250].freeze
           DEFAULT_DISTANCE = 25
@@ -69,9 +67,9 @@ module Pages
 
           def list_classes
             if @result_view == :cards
-              "tw:grid tw:grid-cols-[repeat(auto-fill,minmax(14.5rem,1fr))] tw:gap-4"
+              SharedBlocks::SearchResults::BikeCard::Component::LIST_CLASSES
             else
-              "tw:flex tw:flex-col tw:gap-3"
+              SharedBlocks::SearchResults::BikeListItem::Component::LIST_CLASSES
             end
           end
 

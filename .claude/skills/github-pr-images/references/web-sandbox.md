@@ -29,7 +29,8 @@ and `gh api -X PATCH` alike.
 1. Make sure the `## Screenshots` comment exists — when it doesn't, create it with
    `add_issue_comment` and a body of just `## Screenshots`. Host a throwaway copy
    (`cp app/assets/images/logos/bikebook.png tmp/pr_screenshots/probe.png`, then
-   `commit_images.sh` on that file alone), and **update** the comment with
+   `commit_images.sh` on that file alone, then `rm` it so the real call's
+   `tmp/pr_screenshots/*.png` doesn't host it again), and **update** the comment with
    `update_issue_comment` to `## Screenshots` plus the `<img>` it printed, with
    `width="40"`.
 2. Read it back with `get_comments`. It posted if the body still holds a literal

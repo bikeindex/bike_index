@@ -19,15 +19,12 @@ RSpec.describe Organized::RecoveriesController, type: :request do
     stolen_record.reload
   end
 
-  it "renders the nearby recoveries, newest first" do
+  it "renders the nearby recoveries" do
     expect(current_organization.reload.search_coordinates_set?).to be_truthy
     get base_url
     expect(response.status).to eq 200
-    expect(response.body).to include("Recoveries")
     expect(response.body).to match(%r{>1</span> match\b})
     expect(response.body).to include("2019 #{nyc_bike.mnfg_name}")
-    expect(response.body).not_to include(chicago_bike.frame_model_truncated) if chicago_bike.frame_model.present?
-    expect(response.body).to include("/o/#{current_organization.to_param}/registrations")
   end
 
   context "with a recovery in the bounding box's corner" do

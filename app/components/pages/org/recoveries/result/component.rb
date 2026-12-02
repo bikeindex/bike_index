@@ -4,7 +4,6 @@ module Pages
   module Org
     module Recoveries
       module Result
-        # One recovery in the recoveries page's list or cards view, linked to its bike
         class Component < ApplicationComponent
           def initialize(stolen_record:, organization:, distance_text:, organized:, result_view:)
             @stolen_record = stolen_record
