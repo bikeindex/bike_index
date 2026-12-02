@@ -1,5 +1,4 @@
-# Recorded so the owner can be asked to merge the two registrations. One the shop registered to another email is
-# merged without asking, since the owner registering the same bike is enough, and that email is told after
+# Recorded so the two registrations can be merged, asking the owner first unless the shop registered it to another email
 module BikeJobs
   class PosRegistrationMatchFinderJob < ApplicationJob
     sidekiq_options queue: "droppable", retry: 2

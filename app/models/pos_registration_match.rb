@@ -24,7 +24,6 @@
 #
 # A new self-registration of a bike a shop's POS registered to the same owner, or to an email that isn't
 # theirs: a pair within the whole-serial DuplicateBikeGroup, recorded by BikeJobs::PosRegistrationMatchFinderJob.
-# The owner is asked whether to merge their own; another email's is merged, and that email is told after.
 # merge_record is what BikeJobs::MergePosRegistrationJob moved and replaced, so a merge can be undone
 class PosRegistrationMatch < ApplicationRecord
   STATUS_ENUM = {pending: 0, confirmed: 1, declined: 2, merged: 3}.freeze
@@ -80,22 +79,12 @@ class PosRegistrationMatch < ApplicationRecord
     where(pos_bike_id:).where.not(bike_id:).and(where(bike_id: Bike.current_with_user_hidden.select(:id)).or(merged))
   end
 
-  # The shop registered it to the owner's account, or to an address that delivers to one of its emails
-  def self.owners_pos_registration?(bike, pos_bike)
-    return true if bike.user_id.present? && bike.user_id == pos_bike.user_id
-
-    mailbox = EmailNormalizer.mailbox(pos_bike.current_ownership&.owner_email)
-    mailbox.present? && !pos_bike.claimed? && bike.user.present? &&
-      bike.user.own_emails.any? { EmailNormalizer.mailbox(it) == mailbox }
-  end
-
   # The registration a deleted one was merged into, so its links still go somewhere
   def self.merged_into(bike) = bike.deleted? ? merged.find_by(bike_id: bike.id)&.pos_bike : nil
 
   def merge_candidate? = review_reasons.none?
 
-  # The shop registered it to an email that isn't the owner's, so it's merged without asking, and that email is told
-  def different_email? = !self.class.owners_pos_registration?(bike, pos_bike)
+  def different_email? = !owners_pos_registration?
 
   # After a merge without asking (no one said to merge it), the email the shop registered it to
   def merged_from_email = (merged? && merger_id.nil?) ? merge_record&.dig("pos_ownership", "owner_email") : nil
@@ -134,7 +123,7 @@ class PosRegistrationMatch < ApplicationRecord
     recorded
   end
 
-  # Another email's is merged without asking: the owner registering the same bike is enough. Returns whether it's merging
+  # The owner registering the same bike is enough. Returns whether it's merging
   def merge_without_asking!
     recorded = with_lock { confirmable? && different_email? && update!(status: :confirmed) }
     BikeJobs::MergePosRegistrationJob.perform_async(id) if recorded
@@ -149,6 +138,15 @@ class PosRegistrationMatch < ApplicationRecord
   def bucket = merge_candidate? ? "merge_candidate" : "review_candidate"
 
   private
+
+  # The shop registered it to the owner's account, or to an address that delivers to one of its emails
+  def owners_pos_registration?
+    return true if bike.user_id.present? && bike.user_id == pos_bike.user_id
+
+    mailbox = EmailNormalizer.mailbox(pos_bike.current_ownership&.owner_email)
+    mailbox.present? && !pos_bike.claimed? && bike.user.present? &&
+      bike.user.own_emails.any? { EmailNormalizer.mailbox(it) == mailbox }
+  end
 
   def unclaimed_pos_registration?
     pos_bike.current_ownership&.initial? && !pos_bike.claimed? && bike.current_ownership&.initial?
