@@ -86,7 +86,8 @@
         <%= translation(".matching_html", count: @pagy.count, number: number_display(@pagy.count)) %>
       </p>
 
-      <%= render(Pages::Org::Search::ResultViewSelect::Component.new(entries: result_view_entries)) %>
+      <%= render(Pages::Search::ResultViewSelect::Component.new(result_view: @result_view, kind: :toggle,
+        search_params: @sortable_search_params.to_h.merge(organization_id: @organization.to_param))) %>
 
       <p class="tw:mb-0 tw:ml-auto tw:text-sm tw:text-gray-500 tw:dark:text-gray-400">
         <%= translation(".ordered_by_recovered") %>

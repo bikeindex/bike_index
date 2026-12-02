@@ -7,7 +7,6 @@ module Pages
         class Component < ApplicationComponent
           DISTANCES = [5, 10, 25, 50, 100, 250].freeze
           DEFAULT_DISTANCE = 25
-          RESULT_VIEWS = %i[table list cards].freeze
           FORM_ID = "recoveries_filters"
 
           def self.permitted_distance(distance)
@@ -16,7 +15,7 @@ module Pages
 
           def self.permitted_result_view(result_view)
             view = result_view&.to_sym
-            RESULT_VIEWS.include?(view) ? view : :list
+            Pages::Org::Search::Wrapper::Component::RESULT_VIEWS.include?(view) ? view : :list
           end
 
           def initialize(organization:, recoveries:, pagy:, distance:, only_organization:, organized_bike_ids:,
@@ -46,22 +45,6 @@ module Pages
           def organization_location
             address_record = @organization.default_address_record
             [address_record&.city, address_record&.region].compact_blank.join(", ")
-          end
-
-          def result_view_entries
-            RESULT_VIEWS.map do |view|
-              label = case view
-              when :table then translation(".view_table")
-              when :list then translation(".view_list")
-              when :cards then translation(".view_cards")
-              end
-              ComponentStructs::Shapes.entry(label, href: result_view_path(view), active: @result_view == view)
-            end
-          end
-
-          def result_view_path(result_view)
-            organization_recoveries_path(@organization.to_param,
-              @sortable_search_params.to_h.except("organization_id").merge(search_result_view: result_view))
           end
 
           def list_classes

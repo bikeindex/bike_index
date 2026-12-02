@@ -21,7 +21,8 @@
       </p>
 
       <% if @search_page %>
-        <%= render(Pages::Org::Search::ResultViewSelect::Component.new(entries: result_view_entries)) %>
+        <%= render(Pages::Search::ResultViewSelect::Component.new(result_view: @result_view, kind: :toggle,
+          search_params: @sort_state.search_params.merge(organization_id: @organization.to_param))) %>
       <% end %>
     </div>
 

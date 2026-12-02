@@ -138,18 +138,6 @@ module Pages
             end
           end
 
-          def result_view_entries
-            RESULT_VIEWS.map do |view|
-              ComponentStructs::Shapes.entry(translation(".view_#{view}"), href: result_view_path(view),
-                active: @result_view == view, data: {turbo_action: "advance"})
-            end
-          end
-
-          # The search this card renders in, which the impound records search shares
-          def result_view_path(result_view)
-            url_for(@sort_state.search_params.merge(organization_id: @organization.to_param, search_result_view: result_view))
-          end
-
           def show_pagination?
             @pagy.pages > 1
           end
