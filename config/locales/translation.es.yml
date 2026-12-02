@@ -4533,7 +4533,6 @@ es:
         search_filter_without_empty: Solo importaciones NO vacías
         search_filter_without_errors: Solo importaciones sin errores
       new:
-        choose_file: Seleccione archivo...
         correct_actual_image_url_html: '<span class="text-success">Correcto</span>
           : URL de la imagen real'
         csv_file_with_bikes: Archivo CSV con bicicletas
@@ -4582,6 +4581,44 @@ es:
           una fila coincida con el número de serie y el correo electrónico del propietario
           de un registro existente <span class="twless-strong">(habilitado de forma
           predeterminada para evitar la pérdida de datos robados o confiscados).</span>'
+        address_or_intersection: Dirección o intersección
+        bikes_with_their_owner: Bicicletas con su dueño
+        csv_file_with_impounded_bikes: Archivo CSV con bicicletas incautadas
+        department_city: Departamento y ciudad
+        description_of_the_incident: Descripción del incidente
+        example_impounded_csv_with_all_optional_columns: Ejemplo de archivo CSV retenido
+          con todas las columnas opcionales.
+        import_kinds: Tipos de importación
+        importing: Importando %{kind}
+        impounded_at_example: (p. ej., si se incluye la hora, "%{time}")
+        impounded_at_format_html: "<code>impounded_at</code> debe tener el formato
+          <strong>AAAA-MM-DD</strong> - %{link}"
+        impounded_bikes: Bicicletas confiscadas
+        impounded_headers_are_different_html: Estos encabezados <em>son diferentes
+          de</em> importar "bicicletas con su propietario".
+        impounded_required_headers_are_html: Los encabezados requeridos para <em>las
+          importaciones retenidas</em> son <code>manufacturer</code> , <code>model</code>
+          , <code>color</code> , <code>serial</code> e <code>impounded_at</code> .
+        look_at_impounded_examples_html: Mira %{example_link} y también nuestro %{all_options_link}
+        note: 'Nota:'
+        our_example_impounded_csv_here: Nuestro ejemplo de archivo CSV incautado aquí
+        police_report: Informe policial n.º
+        show_phone_police: Mostrar a socios policiales verificados
+        show_phone_shops: Mostrar a los usuarios de la tienda de bicicletas
+        show_phone_users: Mostrar el teléfono a los usuarios que han iniciado sesión.
+        stolen_bikes: Bicicletas robadas
+        stolen_import_intended_for_html: Esto está pensado para importar varias bicicletas
+          robadas en el mismo lugar y al mismo tiempo, algo que, lamentablemente,
+          se ha vuelto más común últimamente. Todas <em>las bicicletas robadas importadas</em>
+          conservarán los atributos de robo introducidos en el formulario a continuación.
+          Si desea importar bicicletas con información de robo diferente, póngase
+          en contacto con %{email_link}.
+        stolen_new_registrations: Se crearán nuevos registros para todas las bicicletas.
+          No se enviarán correos electrónicos al registrarse.
+        when_was_it_stolen_at: "¿Cuándo fue robado?"
+        where_was_it_stolen: "¿Dónde fue robado?"
+        without_a_valid_report_number_html: Sin un número de informe válido, su bicicleta
+          no se incluirá en las búsquedas de socios de <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline.</a>
       show:
         ascend_import: Importación de Ascend
         bulk_import: Importación a granel
@@ -4650,6 +4687,34 @@ es:
           de pegatinas? Esto eliminará el historial de asignación de estas pegatinas.
           Esta acción es irreversible."
         stickers_initially_assigned: Pegatinas asignadas inicialmente, pero
+      new:
+        add_specific_bikes: Agregar bicicletas específicas a la exportación
+        assign_bike_stickers: Asignar pegatinas para bicicletas
+        avery_label_export: Exportación de etiquetas Avery
+        bikes_to_export: Bicicletas para exportar
+        can_also_be_ids_html: "(También pueden ser solo los identificadores; por ejemplo,
+          para lo anterior: %{example})"
+        create_export: Crear exportación
+        custom_bike_ids_placeholder: Introduce las URL del índice de bicicletas para
+          incluir bicicletas adicionales específicas en esta exportación. Sepáralas
+          con saltos de línea o comas.
+        export_file_format: Formato de archivo de exportación
+        for_example: 'Por ejemplo:'
+        incomplete_registrations: Registros incompletos
+        initial_sticker: Etiqueta inicial n.°
+        leave_blank_to_skip: Déjelo en blanco para omitir la asignación de pegatinas
+          a las bicicletas.
+        new_export_html: "<em>%{org_name}</em> nueva exportación"
+        only_impounded_bikes_html: "<em>Solo</em> bicicletas confiscadas"
+        only_include_specific_bikes_html: Incluir <em>únicamente</em> bicicletas específicas
+        registered_after: Registrado después
+        registered_before: Registrado antes
+        registered_bikes: Bicicletas matriculadas
+        remove: eliminar
+        set_after_time: Establecido después del tiempo
+        set_before_time: Establecer antes de tiempo
+        stickers_assigned_incrementally: A partir de los datos introducidos, se asignarán
+          pegatinas a las bicicletas de forma gradual.
     stickers:
       edit:
         bike: Bicicleta
@@ -4736,16 +4801,6 @@ es:
         you_have_a_permitted_domain: Tienes un dominio permitido
         you_have_invited_html: 'Has invitado a: <strong>%{users_count}</strong>'
         organization_role: Rol de la organización
-      organization_role_fields:
-        admin_access: Acceso completo a la organización
-        admin_of_organization: Administrador de la organización
-        member_access: Acceso a la organización, pero no puede editar la configuración
-          de la organización ni invitar a nuevos usuarios.
-        member_no_bikes: Miembro sin editar la bicicleta
-        member_no_bikes_access: Mismo acceso que un miembro, pero no puede editar
-          las bicicletas de la organización.
-        member_of_organization: Miembro de la organización
-        role_type: Tipo de rol
     impound_records:
       index:
         impound_records: Registros de decomiso
@@ -4757,6 +4812,79 @@ es:
         search_all_email_disabled: Solo puedes buscar los registros de tu organización
           con el correo electrónico o el nombre del propietario.
         search_registrations: Buscar registros
+    emails:
+      edit:
+        ask_support: Solicita ayuda al soporte de Bike Index.
+        cant_preview_email: No se puede previsualizar el correo electrónico
+        created: Creado
+        custom_alert_message: Mensaje de alerta personalizado para añadir a las bicicletas
+          robadas
+        custom_email_subject: Asunto de correo electrónico personalizado
+        custom_html_message: Mensaje HTML personalizado para añadir al correo electrónico
+        custom_text: Texto personalizado
+        customizations_wont_show_up_unless_checked: Las personalizaciones no se mostrarán
+          a menos que estén marcadas.
+        edit_html: Editar <em>%{kind}</em>
+        edit_the_email: Editar el correo electrónico
+        edit_the_stolen_message: Edita el mensaje robado
+        email_for_preview_only: Correo electrónico solo para vista previa
+        email_preview: Vista previa del correo electrónico
+        enabled: Activado
+        enabled_question: "¿Activado?"
+        'false': FALSO
+        html_is_required_html: "<strong>Se requiere HTML</strong> para realizar <em>cualquier</em>
+          formato (por ejemplo, saltos de línea)."
+        impound_claims_not_enabled: Actualmente, las reclamaciones de depósito no
+          están habilitadas.
+        last_updated: Última actualización
+        max_length_html: 'Longitud máxima: <strong>%{length}</strong> caracteres'
+        message_wont_show_up_unless_checked: El mensaje no aparecerá a menos que esté
+          marcado.
+        need_help_with_html_html: "¿Necesitas ayuda con HTML? Consulta %{tutorial_link}
+          o envía un correo electrónico a %{email_link}."
+        need_impounded_record_html: Debes tener un <em>registro retenido</em> para
+          poder ver una vista previa de un correo electrónico de reclamación retenida.
+        not_created: no creado
+        not_customizable_directly: No se puede personalizar directamente
+        not_normally_viewable: Este correo electrónico normalmente no es visible para
+          los usuarios habituales, no forma parte de los tipos de correo electrónico
+          que las organizaciones tienen permitido ver.
+        other_parking_notification_html: Las notificaciones de estacionamiento de
+          tipo <strong>Otro</strong> (como esta) no incluyen un enlace para "recogió
+          la bicicleta".
+        preview_of_email_sent: 'Vista previa del correo electrónico enviado:'
+        publicly_accessible_impound_page: página de depósito de acceso público
+        report_url: Enlace para denunciar el robo de una bicicleta en su jurisdicción.
+        report_url_helper: Se muestra a todos los usuarios que denuncian el robo de
+          una bicicleta.
+        save: Ahorrar
+        save_to_see_preview: Guarda el correo electrónico para ver la vista previa.
+        stolen_bikes_registered_through: Las bicicletas robadas registradas a través
+          de su organización verán este mensaje.
+        stolen_bikes_within_html: Las bicicletas robadas dentro de <em>%{radius}</em>
+          de su organización verán este mensaje.
+        this_tutorial: este tutorial
+        to_turn_on_impound_claims_html: Para activar las reclamaciones de depósito,
+          debe habilitar %{link}.
+    hot_sheets:
+      edit:
+        add_a_location: Agregar una ubicación
+        add_location_to_enable_html: "%{link} para poder habilitar Hot Sheet"
+        choose_timezone: Seleccione la zona horaria
+        enabled: Activado
+        enabled_question: "¿Activado?"
+        generates_at: Genera en
+        hot_sheet_configuration_html: Configuración <em>de la lista de vehículos robados</em>
+        hour_to_create: Una hora para crear Hot Sheet todos los días
+        in_km: en kilómetros
+        in_miles: en millas
+        no_base_location: La organización no tiene una ubicación base.
+        not_on: FALSO
+        recipients: Destinatarios
+        save: Ahorrar
+        search_radius: Radio de búsqueda
+        timezone: Zona horaria
+        twenty_four_hour_clock: reloj de 24 horas
   organized_mailer:
     custom_message:
       subject: "%{org_name} - la ubicación de su %{mnfg_name}"
@@ -6138,6 +6266,16 @@ es:
             no reclamadas se envían a su organización para su revisión y posterior
             reenvío al usuario final, ya que dichos usuarios no han optado por recibir
             notificaciones del Índice de Bicicletas.
+        organization_role_fields:
+          admin: Administración
+          admin_access: Acceso completo a la organización
+          member: Miembro
+          member_access: Acceso a la organización, pero no puede editar la configuración
+            de la organización ni invitar a nuevos usuarios.
+          member_no_bikes: Miembro sin editar la bicicleta
+          member_no_bikes_access: Mismo acceso que un miembro, pero no puede editar
+            las bicicletas de la organización.
+          role_type: Tipo de rol
       registrations:
         show:
           bike_details:

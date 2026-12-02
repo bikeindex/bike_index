@@ -4335,7 +4335,6 @@ nb:
         search_filter_without_empty: Kun IKKE tomme importer
         search_filter_without_errors: Kun import uten feil
       new:
-        choose_file: Velg Fil...
         correct_actual_image_url_html: '<span class="text-success">Riktig</span> :
           faktisk bilde-url'
         csv_file_with_bikes: CSV-fil med sykler
@@ -4380,6 +4379,43 @@ nb:
           når en rad samsvarer med en eksisterende registrerings serienummer og eierens
           e-postadresse <span class="twless-strong">(aktivert som standard for å forhindre
           tap av stjålne/beslaglagte data)</span>
+        address_or_intersection: Adresse eller veikryss
+        bikes_with_their_owner: Sykler med eieren sin
+        csv_file_with_impounded_bikes: CSV-fil med beslaglagte sykler
+        department_city: Avdeling og by
+        description_of_the_incident: Beskrivelse av hendelsen
+        example_impounded_csv_with_all_optional_columns: eksempel på beslaglagt CSV
+          med alle valgfrie kolonner
+        import_kinds: Importer typer
+        importing: Importerer %{kind}
+        impounded_at_example: "(f.eks. hvis det inkluderes tid, «%{time}»)"
+        impounded_at_format_html: "<code>impounded_at</code> skal formateres <strong>ÅÅÅÅ-MM-DD</strong>
+          - %{link}"
+        impounded_bikes: Beslaglagte sykler
+        impounded_headers_are_different_html: Disse overskriftene <em>er forskjellige
+          fra</em> å importere «sykler med eieren sin»
+        impounded_required_headers_are_html: De obligatoriske overskriftene for <em>beslaglagte
+          importer</em> er <code>manufacturer</code> , <code>model</code> , <code>color</code>
+          , <code>serial</code> og <code>impounded_at</code> .
+        look_at_impounded_examples_html: Se på %{example_link} og også vår %{all_options_link}
+        note: 'Note:'
+        our_example_impounded_csv_here: vårt eksempel på en beslaglagt CSV her
+        police_report: 'Politi anmeldelse #'
+        show_phone_police: Vis til verifiserte politipartnere
+        show_phone_shops: Vis til brukere av sykkelbutikker
+        show_phone_users: Vis telefonen til påloggede brukere
+        stolen_bikes: Stjålne sykler
+        stolen_import_intended_for_html: Dette er ment for å importere flere sykler
+          som ble stjålet samtidig og på samme sted – noe som dessverre har blitt
+          mer vanlig i det siste. <em>Stjålne importerte sykler</em> får alle stjålne
+          attributter oppgitt i skjemaet nedenfor. Hvis du vil importere sykler med
+          forskjellig stjålet informasjon, kan du kontakte %{email_link}.
+        stolen_new_registrations: Nye registreringer vil bli opprettet for alle syklene.
+          Ingen e-poster vil bli sendt om registrering.
+        when_was_it_stolen_at: Når ble den stjålet
+        where_was_it_stolen: Hvor ble det stjålet?
+        without_a_valid_report_number_html: Uten et gyldig rapportnummer vil ikke
+          sykkelen din bli inkludert i partnersøk fra <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline</a>
       show:
         ascend_import: Ascend import
         bulk_import: Masseimport
@@ -4449,6 +4485,34 @@ nb:
           av klistremerket? Dette vil fjerne historikken over tildelingen av disse
           klistremerkene. Dette kan ikke angres.
         stickers_initially_assigned: Klistremerker opprinnelig tildelt, men
+      new:
+        add_specific_bikes: Legg til spesifikke sykler for eksport
+        assign_bike_stickers: Tildel sykkelklistremerker
+        avery_label_export: Avery Label Export
+        bikes_to_export: Sykler for eksport
+        can_also_be_ids_html: "(kan også bare være ID-ene - f.eks. for ovennevnte:
+          %{example})"
+        create_export: Opprett eksport
+        custom_bike_ids_placeholder: Sett inn sykkelindeks-URL-ene for spesifikke
+          tilleggssykler som skal inkluderes i denne eksporten. Skill med linjeskift
+          eller komma
+        export_file_format: Eksporter filformat
+        for_example: 'For eksempel:'
+        incomplete_registrations: Ufullstendige registreringer
+        initial_sticker: 'Initial klistremerke #'
+        leave_blank_to_skip: La feltet stå tomt for å hoppe over å tilordne klistremerker
+          til sykler
+        new_export_html: "<em>%{org_name}</em> ny eksport"
+        only_impounded_bikes_html: "<em>Kun</em> beslaglagte sykler"
+        only_include_specific_bikes_html: Inkluder <em>kun</em> spesifikke sykler
+        registered_after: Registrert etter
+        registered_before: Registrert før
+        registered_bikes: Registrerte sykler
+        remove: fjerne
+        set_after_time: Sett etter tid
+        set_before_time: Satt før tiden
+        stickers_assigned_incrementally: Med utgangspunkt i de gitte inputene vil
+          klistremerker bli tildelt sykler trinnvis.
     stickers:
       edit:
         bike: Sykkel
@@ -4533,15 +4597,6 @@ nb:
         you_have_a_permitted_domain: Du har et tillatt domene
         you_have_invited_html: 'Du har invitert: <strong>%{users_count}</strong>'
         organization_role: Organisasjonsrolle
-      organization_role_fields:
-        admin_access: Full organisasjonstilgang
-        admin_of_organization: Administrator for organisasjonen
-        member_access: Organisasjonstilgang, men kan ikke redigere organisasjonsinnstillinger
-          eller invitere nye brukere
-        member_no_bikes: Medlem uten sykkelredigering
-        member_no_bikes_access: Samme tilgang som medlem, men kan ikke redigere organisasjonssykler
-        member_of_organization: Medlem av organisasjonen
-        role_type: Rolletype
     impound_records:
       index:
         impound_records: Beslaglegg poster
@@ -4553,6 +4608,75 @@ nb:
         search_all_email_disabled: Du kan bare søke i organisasjonens registreringer
           med eierens e-postadresse eller navn.
         search_registrations: Søk etter registreringer
+    emails:
+      edit:
+        ask_support: Be Bike Index-støtten om hjelp
+        cant_preview_email: Kan ikke forhåndsvise e-posten
+        created: Opprettet
+        custom_alert_message: Tilpasset varselmelding som skal legges til stjålne
+          sykler
+        custom_email_subject: Tilpasset e-postemne
+        custom_html_message: Tilpasset HTML-melding som skal legges til i e-posten
+        custom_text: Tilpasset tekst
+        customizations_wont_show_up_unless_checked: Tilpasninger vises ikke med mindre
+          de er avmerket
+        edit_html: Rediger <em>%{kind}</em>
+        edit_the_email: Rediger e-posten
+        edit_the_stolen_message: Rediger den stjålne meldingen
+        email_for_preview_only: e-post kun for forhåndsvisning
+        email_preview: Forhåndsvisning av e-post
+        enabled: Aktivert
+        enabled_question: Aktivert?
+        'false': falsk
+        html_is_required_html: "<strong>HTML er nødvendig</strong> for <em>all</em>
+          formatering (for eksempel linjeskift)."
+        impound_claims_not_enabled: Beslagskrav er ikke aktivert for øyeblikket
+        last_updated: Sist oppdatert
+        max_length_html: 'maks lengde: <strong>%{length}</strong> tegn'
+        message_wont_show_up_unless_checked: meldingen vises ikke med mindre den er
+          avkrysset
+        need_help_with_html_html: Trenger du hjelp med HTML? Sjekk ut %{tutorial_link}
+          – eller send en e-post til %{email_link}.
+        need_impounded_record_html: Du må ha en <em>beslaglagt registrering</em> for
+          å kunne se en forhåndsvisning av en e-post om beslaglagt krav.
+        not_created: ikke opprettet
+        not_customizable_directly: Ikke tilpassbar direkte
+        not_normally_viewable: Denne e-posten er vanligvis ikke synlig for vanlige
+          brukere, den er ikke en del av organisasjonens tillatte synlige typer.
+        other_parking_notification_html: Parkeringsvarsler av typen <strong>Annet</strong>
+          (som denne) inkluderer ikke en «hentet sykkelen»-lenke
+        preview_of_email_sent: 'Forhåndsvisning av sendt e-post:'
+        publicly_accessible_impound_page: offentlig tilgjengelig beslagsside
+        report_url: URL for å anmelde en sykkeltyveri i din jurisdiksjon
+        report_url_helper: vist til alle brukere som rapporterer en stjålet sykkel
+        save: Lagre
+        save_to_see_preview: Lagre e-posten for å se forhåndsvisningen
+        stolen_bikes_registered_through: Stjålne sykler registrert gjennom organisasjonen
+          din vil se denne meldingen
+        stolen_bikes_within_html: Stjålne sykler innenfor <em>%{radius}</em> av organisasjonen
+          din vil se denne meldingen
+        this_tutorial: denne veiledningen
+        to_turn_on_impound_claims_html: For å aktivere beslagskrav må du aktivere
+          %{link}
+    hot_sheets:
+      edit:
+        add_a_location: Legg til et sted
+        add_location_to_enable_html: "%{link} for å kunne aktivere Hot Sheet"
+        choose_timezone: Velg tidssone
+        enabled: Aktivert
+        enabled_question: Aktivert?
+        generates_at: Genererer ved
+        hot_sheet_configuration_html: Konfigurasjon av <em>hotsheet for stjålet sykkel</em>
+        hour_to_create: Time for å lage Hot Sheet hver dag
+        in_km: i km
+        in_miles: i miles
+        no_base_location: Organisasjonen har ingen baselokasjon
+        not_on: falsk
+        recipients: Mottakere
+        save: Lagre
+        search_radius: Søkeradius
+        timezone: Tidssone
+        twenty_four_hour_clock: 24-timers klokke
   organized_mailer:
     custom_message:
       subject: "%{org_name} - plasseringen av din %{mnfg_name}"
@@ -5869,6 +5993,16 @@ nb:
           why_no_direct_by_default: Som standard sendes e-poster til sykler som ikke
             er gjort krav på, til organisasjonen din for å gjennomgå og videresende
             til sluttbrukeren, fordi disse brukerne ikke har meldt seg på Bike Index-varsler.
+        organization_role_fields:
+          admin: Admin
+          admin_access: Full organisasjonstilgang
+          member: Medlem
+          member_access: Organisasjonstilgang, men kan ikke redigere organisasjonsinnstillinger
+            eller invitere nye brukere
+          member_no_bikes: Medlem uten sykkelredigering
+          member_no_bikes_access: Samme tilgang som medlem, men kan ikke redigere
+            organisasjonssykler
+          role_type: Rolletype
       registrations:
         show:
           bike_details:
