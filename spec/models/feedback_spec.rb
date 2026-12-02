@@ -30,6 +30,14 @@ RSpec.describe Feedback, type: :model do
       expect(BugReport.count).to eq 0
     end
 
+    it "doesn't create a bug report for leads or stolen tips" do
+      FactoryBot.create(:feedback, feedback_type: "lead_for_school")
+      FactoryBot.create(:feedback, feedback_type: "stolen_information")
+      expect(Feedback.pluck(:kind)).to match_array %w[lead_for_school tip_stolen_bike]
+      expect(EmailJobs::FeedbackNotificationJob.jobs.size).to eq 2
+      expect(BugReport.count).to eq 0
+    end
+
     it "doesn't enqueue an email job for serial updates" do
       expect {
         FactoryBot.create(:feedback, feedback_type: "serial_update_request")

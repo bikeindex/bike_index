@@ -1,12 +1,14 @@
 class BugReportsMailbox < ApplicationMailbox
   # On our replies to a report, whose BCC to the inbox is forwarded back here
   REPLY_HEADER = "X-Bike-Index-Bug-Report-Reply"
+  # On feedback notifications - a reply or forward quotes the feedback link, but drops the header
+  FEEDBACK_HEADER = "X-Bike-Index-Feedback-Id"
 
   def process
     return if mail.header[REPLY_HEADER].present?
 
     body = body_text
-    feedback_id = BugReport.feedback_id_from_mail(mail, body)
+    feedback_id = mail[FEEDBACK_HEADER]&.value.presence&.to_i
     email, from_name = BugReport.sender_from_mail(mail)
     # The feedback created its report already
     bug_report = feedback_id && BugReport.find_by(feedback_id:) ||

@@ -123,7 +123,9 @@ class Feedback < ApplicationRecord
     BikeJobs::BikeDeleterJob.new.perform(bike.id, false, user_id) if delete_request? && bike.present?
     return true if self.class.no_notification_kinds.include?(kind)
 
-    create_bug_report!(email:, from_name: name, user:, subject: title, body:, received_at: created_at)
+    unless lead? || self.class.stolen_tip_kinds.include?(kind)
+      create_bug_report!(email:, from_name: name, user:, subject: title, body:, received_at: created_at)
+    end
     EmailJobs::FeedbackNotificationJob.perform_async(id)
   end
 

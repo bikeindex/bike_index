@@ -81,11 +81,10 @@ RSpec.describe BugReportsMailbox do
   end
 
   context "a feedback panel notification" do
-    let(:sender) { "contact@bikeindex.org" }
-    let(:in_reply_to) { nil }
     let(:mail) do
-      Mail.new(from: sender, reply_to: "sender@example.com", to: "contact@bikeindex.org", subject: "Found Bike",
-        in_reply_to:, body: %(Help me\nread full message: https://bikeindex.org/admin/feedbacks/12))
+      Mail.new(from: "contact@bikeindex.org", reply_to: "sender@example.com", to: "contact@bikeindex.org",
+        subject: "Found Bike", body: %(Help me\nread full message: https://bikeindex.org/admin/feedbacks/12))
+        .tap { it[BugReportsMailbox::FEEDBACK_HEADER] = "12" }
     end
 
     it "tags it feedback" do
@@ -104,18 +103,11 @@ RSpec.describe BugReportsMailbox do
       end
     end
 
-    context "from someone else" do
-      let(:sender) { "sender@example.com" }
-
-      it "does not tag it" do
-        receive_inbound_email_from_source(mail.to_s)
-        expect(BugReport.last).to have_attributes(feedback_id: nil, tags: [])
+    context "forwarded, without the header" do
+      let(:mail) do
+        Mail.new(from: "staff@bikeindex.org", to: "contact@bikeindex.org", subject: "Fwd: Found Bike",
+          body: %(Help me\nread full message: https://bikeindex.org/admin/feedbacks/12))
       end
-    end
-
-    context "replying to the notification" do
-      let(:sender) { "staff@bikeindex.org" }
-      let(:in_reply_to) { "<original@bikeindex.org>" }
       let!(:bug_report) { FactoryBot.create(:bug_report, feedback_id: 12) }
 
       it "creates a separate report" do

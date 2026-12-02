@@ -110,13 +110,6 @@ class BugReport < ApplicationRecord
       [EmailNormalizer.normalize(field&.addresses&.first), field&.display_names&.first]
     end
 
-    # A feedback panel notification we sent - not a reply quoting one, which carries the same link
-    def feedback_id_from_mail(mail, body)
-      return unless our_address?(mail.from&.first) && mail.in_reply_to.blank?
-
-      feedback_id_from_body(body)
-    end
-
     def feedback_id_from_body(body) = body.to_s[FEEDBACK_LINK_REGEX, 1]&.to_i
 
     # Which of our addresses the email was sent to (contact@, support@, bugs@, ...) - nil when none of
