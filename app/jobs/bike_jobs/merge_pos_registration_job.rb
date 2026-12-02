@@ -3,8 +3,7 @@
 # The owner confirmed their registration is the bike the shop's POS registered, or the shop registered it to
 # another email. The POS registration stays, since it carries the shop and the sale, and takes what the owner added
 # and their account; their registration is deleted.
-# Like UserJobs::MergeAdditionalEmailJob, everything pointing at the deleted registration is moved or listed here.
-# What's moved and replaced is kept in the match's merge_record, so the merge can be undone
+# Like UserJobs::MergeAdditionalEmailJob, everything pointing at the deleted registration is moved or listed here
 module BikeJobs
   class MergePosRegistrationJob < ApplicationJob
     sidekiq_options queue: "high_priority"
@@ -80,14 +79,13 @@ module BikeJobs
 
     private
 
-    # Another match, or a live registration of the serial whose match hasn't been recorded yet
+    # A live registration of the serial may not have its match recorded yet
     def other_registrations?(match)
       PosRegistrationMatch.other_registration_matches(bike_id: match.bike_id, pos_bike_id: match.pos_bike_id).exists? ||
         BikeDuplicatesServices::Finder.serial_bikes(match.bike).where.not(id: [match.bike_id, match.pos_bike_id]).exists?
     end
 
-    # Returns the merge record: the POS registration's, its ownership's and both vehicle specifications' values
-    # before, each row's values before the merge changed them, in order, and the rows it created
+    # Returns what an undo needs: each changed row's values before, in the order changed, and the rows created
     def merge(bike, pos_bike)
       @changes = []
       @created = Hash.new { |created, table| created[table] = [] }
@@ -124,7 +122,6 @@ module BikeJobs
       record.merge("changes" => @changes, "created" => @created)
     end
 
-    # Records each row's values before it updates them, and returns the IDs
     def move(relation, **updates)
       columns = updates.keys - [:updated_at]
       # Locked through the update, so a row changed meanwhile isn't overwritten with a stale before

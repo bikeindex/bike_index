@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module EmailJobs
-  # Tells the email the shop registered the bike to that it was merged into the owner's registration
   class PosRegistrationMergedJob < ApplicationJob
     sidekiq_options queue: "notify", retry: 3
 

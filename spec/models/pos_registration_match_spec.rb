@@ -72,24 +72,23 @@ RSpec.describe PosRegistrationMatch, type: :model do
     end
   end
 
-  describe "owners_pos_registration?" do
+  describe "different_email?" do
     let(:user) { FactoryBot.create(:user_confirmed, email: "john.smith@gmail.com") }
     let(:match) { FactoryBot.create(:pos_registration_match, user:, pos_owner_email:) }
     let(:pos_owner_email) { "JohnSmith+bikeshop@googlemail.com" }
 
-    it "counts an address that delivers to one of the owner's emails, until another account claims it" do
+    it "is false for an address that delivers to one of the owner's emails, until another account claims it" do
       expect(match.pos_bike.user_id).to be_nil
-      expect(described_class.owners_pos_registration?(match.bike, match.pos_bike)).to be_truthy
+      expect(match.different_email?).to be_falsey
       expect(match.mergeable?).to be_truthy
       match.pos_bike.current_ownership.update!(user: FactoryBot.create(:user_confirmed), claimed: true)
-      expect(described_class.owners_pos_registration?(match.bike, match.reload.pos_bike)).to be_falsey
+      expect(match.reload.different_email?).to be_truthy
     end
 
     context "another address" do
       let(:pos_owner_email) { "john.smith@example.com" }
 
-      it "is false, so it's another email's" do
-        expect(described_class.owners_pos_registration?(match.bike, match.pos_bike)).to be_falsey
+      it "is true" do
         expect(match.different_email?).to be_truthy
       end
     end
