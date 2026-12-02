@@ -231,10 +231,12 @@ module Organized
       raise_do_not_have_access!
     end
 
-    # params[:kind] sends repeats of existing notifications, which is the parking feature
+    # On create, params[:kind] sends repeats of existing notifications, which is the parking feature
     def creating_impound_notification?
-      action_name == "create" && params[:kind].blank? &&
-        params.dig(:parking_notification, :kind) == "impound_notification"
+      case action_name
+      when "new" then params[:kind] == "impound_notification"
+      when "create" then params[:kind].blank? && params.dig(:parking_notification, :kind) == "impound_notification"
+      end
     end
 
     def bike_search_params_present?

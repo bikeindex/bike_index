@@ -3,6 +3,12 @@ module API
     class Search < API::Base
       include API::V2::Defaults
 
+      # api-pagination counts every match for the Total header on every page — all ~200k
+      # stolen bikes for an unfiltered search
+      CACHED_COUNT = Module.new do
+        def count(*) = Rails.cache.fetch(["api/v3/search/total", to_sql], expires_in: 5.minutes) { super }
+      end
+
       helpers do
         params :non_serial_search_params do
           optional :query, type: String, desc: "Full text search"
@@ -53,7 +59,7 @@ module API
         end
         get "/" do
           ActiveRecord::Base.connected_to(role: :reading) do
-            serialized_bikes_results(paginate(Bike.search(interpreted_params)))
+            serialized_bikes_results(paginate(Bike.search(interpreted_params).extending(CACHED_COUNT)))
           end
         end
 

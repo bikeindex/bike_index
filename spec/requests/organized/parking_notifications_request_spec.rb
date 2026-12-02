@@ -164,6 +164,19 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
         expect(response.body).to_not include("old_unregistered_notification_view")
       end
     end
+
+    context "organization with impound_bikes without parking_notifications" do
+      let(:enabled_feature_slugs) { %w[impound_bikes] }
+
+      it "renders the impound form, and nothing else" do
+        get "#{base_url}/new", params: {kind: "impound_notification"}
+        expect(response.status).to eq(200)
+        expect(checked_kind).to eq "impound_notification"
+
+        get "#{base_url}/new"
+        expect(response).to redirect_to organization_root_path(organization_id: current_organization.to_param)
+      end
+    end
   end
 
   describe "show" do

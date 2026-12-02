@@ -46,7 +46,7 @@ RSpec.describe UI::Forms::TextEditor::Component, :js, type: :system do
     # editor, not the window -- headless Chrome floors the window at 500px, too wide to overflow.
     page.execute_script("document.querySelector('lexxy-editor').style.maxWidth = '140px'")
     expect(page).to have_css("lexxy-toolbar[overflowing]", wait: 5)
-    find("[aria-label='Show more toolbar buttons']").click
+    click_button "More options"
 
     # table relocates into the open menu; a child-combinator rule would stop hiding it there.
     expect(page).to have_css(".lexxy-editor__toolbar-overflow-menu [name='table']", visible: :all)

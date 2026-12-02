@@ -1,6 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Search API V3", type: :request do
+  before { Rails.cache.clear }
   let(:manufacturer) { FactoryBot.create(:manufacturer) }
   let(:color) { FactoryBot.create(:color) }
   describe "/" do
@@ -31,6 +32,18 @@ RSpec.describe "Search API V3", type: :request do
         expect(response.headers["Link"]).to eq link_headers
         expect(response.headers["Access-Control-Allow-Origin"]).to eq("*")
         expect(response.headers["Access-Control-Request-Method"]).to eq("*")
+      end
+    end
+    context "with a later page" do
+      it "counts the matches once" do
+        get "/api/v3/search", params: {per_page: 1, format: :json}
+        expect(response.header["Total"]).to eq("1")
+        FactoryBot.create(:stolen_bike)
+        get "/api/v3/search", params: {per_page: 1, page: 2, format: :json}
+        expect(response.header["Total"]).to eq("1")
+        Rails.cache.clear
+        get "/api/v3/search", params: {per_page: 1, page: 2, format: :json}
+        expect(response.header["Total"]).to eq("2")
       end
     end
     context "cycle_type" do
@@ -206,8 +219,6 @@ RSpec.describe "Search API V3", type: :request do
   end
 
   describe "/count" do
-    before { Rails.cache.clear }
-
     context "incorrect stolenness value" do
       it "returns an error message" do
         get "/api/v3/search/count", params: {stolenness: "something else", format: :json}

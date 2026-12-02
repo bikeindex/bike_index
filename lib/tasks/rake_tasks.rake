@@ -1,9 +1,3 @@
-task enqueue_newsletter: :environment do
-  if Sidekiq.redis { |conn| conn.llen("queue:low_priority") < 3_000 }
-    EmailJobs::NewsletterJob.enqueue_for(94, limit: 5_000)
-  end
-end
-
 task read_logged_searches: :environment do
   # Throw an error if ripgrep isn't installed
   abort("ripgrep (rg) is not installed") unless system("rg --version > /dev/null 2>&1")

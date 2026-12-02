@@ -98,7 +98,7 @@ module SeedHelpers
   # so not a bike that sets its own
   def manufacturer_params(catalog:)
     @bikebook_turn = !@bikebook_turn if catalog
-    model = BikebookModel.where(manufacturer: seedable_manufacturers).order("RANDOM()").first if catalog && @bikebook_turn
+    model = BikebookModel.where(manufacturer: seedable_manufacturers).where.not(data_file: nil).order("RANDOM()").first if catalog && @bikebook_turn
     return {manufacturer_id: weighted_frame_maker_id} unless model
 
     {manufacturer_id: model.manufacturer_id, frame_model: model.name,
