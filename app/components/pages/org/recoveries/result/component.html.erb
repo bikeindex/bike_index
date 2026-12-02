@@ -21,6 +21,18 @@
   <span><%= @bike.type_titleize %></span>
 <% end %>
 
+<% dates = capture do %>
+  <%= render(UI::DefinitionList::Container::Component.new(term: :below)) do %>
+    <%= render(UI::DefinitionList::Row::Component.new(label: translation(".stolen"))) do %>
+      <%= render(UI::Time::Component.new(time: @stolen_record.date_stolen)) %>
+    <% end %>
+
+    <%= render(UI::DefinitionList::Row::Component.new(label: translation(".recovered"))) do %>
+      <%= render(UI::Time::Component.new(time: @stolen_record.recovered_at)) %>
+    <% end %>
+  <% end %>
+<% end %>
+
 <% if @cards %>
   <li
     class="
@@ -39,6 +51,10 @@
       <%= photo %>
 
       <span class="tw:absolute tw:top-2.5 tw:right-2.5"><%= render(recovered_badge) %></span>
+
+      <% if stock_photo? %>
+        <%= render(Atoms::StockPhotoBadge::Component.new(bike: @bike, display: :word, html_class: "tw:absolute tw:bottom-2 tw:left-2")) %>
+      <% end %>
     </div>
 
     <div class="tw:flex tw:flex-col tw:gap-2 tw:px-3.5 tw:pt-3.5 tw:pb-4">
@@ -71,15 +87,7 @@
           tw:dark:border-gray-700
         "
       >
-        <%= render(UI::DefinitionList::Container::Component.new(term: :below)) do %>
-          <%= render(UI::DefinitionList::Row::Component.new(label: translation(".stolen"))) do %>
-            <%= render(UI::Time::Component.new(time: @stolen_record.date_stolen)) %>
-          <% end %>
-
-          <%= render(UI::DefinitionList::Row::Component.new(label: translation(".recovered"))) do %>
-            <%= render(UI::Time::Component.new(time: @stolen_record.recovered_at)) %>
-          <% end %>
-        <% end %>
+        <%= dates %>
       </div>
 
       <% if @organized %>
@@ -90,21 +98,18 @@
     </div>
   </li>
 <% else %>
-  <li
-    class="
-      tw:relative tw:flex tw:items-center tw:gap-4 tw:rounded-lg tw:border
-      tw:border-l-5 tw:border-gray-200 tw:border-l-green-600 tw:bg-white
-      tw:p-3 tw:transition-all tw:duration-300 tw:hover:shadow-lg
-      tw:dark:border-gray-700 tw:dark:border-l-green-600 tw:dark:bg-gray-800
-    "
-  >
+  <li class="tw:relative tw:flex tw:items-center tw:gap-4 tw:rounded-lg tw:border tw:border-l-5 tw:border-gray-200 tw:bg-white tw:p-3 tw:transition-all tw:duration-300 tw:hover:shadow-lg tw:dark:border-gray-700 tw:dark:bg-gray-800 <%= Atoms::RegistrationStatusBadge::Component::BORDER_CLASSES[:success] %>">
     <div
       class="
-        tw:h-16 tw:w-24 tw:shrink-0 tw:rounded-md tw:bg-gray-100
+        tw:relative tw:h-16 tw:w-24 tw:shrink-0 tw:rounded-md tw:bg-gray-100
         tw:sm:h-23.5 tw:sm:w-35 tw:dark:bg-gray-900
       "
     >
       <%= photo %>
+
+      <% if stock_photo? %>
+        <%= render(Atoms::StockPhotoBadge::Component.new(bike: @bike, display: :word, html_class: "tw:absolute tw:bottom-1 tw:left-1")) %>
+      <% end %>
     </div>
 
     <div class="tw:flex tw:min-w-0 tw:flex-col tw:gap-1.5">
@@ -132,26 +137,15 @@
         <% end %>
       </div>
 
-      <div
-        class="
-          tw:flex tw:flex-wrap tw:items-center tw:gap-x-4 tw:gap-y-1.5
-          tw:text-sm tw:text-gray-500 tw:dark:text-gray-400
-        "
-      >
-        <span>
-          <strong class="tw:twtext-color"><%= translation(".stolen") %></strong>
-          <%= render(UI::Time::Component.new(time: @stolen_record.date_stolen)) %>
-        </span>
-
-        <span>
-          <strong class="tw:twtext-color"><%= translation(".recovered") %></strong>
-          <%= render(UI::Time::Component.new(time: @stolen_record.recovered_at)) %>
-        </span>
-
-        <% if @organized %>
-          <%= render(UI::Badge::Component.new(text: @organization.short_name, color: :purple)) %>
-        <% end %>
+      <div class="tw:text-sm">
+        <%= dates %>
       </div>
+
+      <% if @organized %>
+        <div>
+          <%= render(UI::Badge::Component.new(text: @organization.short_name, color: :purple)) %>
+        </div>
+      <% end %>
     </div>
   </li>
 <% end %>

@@ -56,83 +56,86 @@
   <% end %>
 </div>
 
-<div class="tw:px-3 tw:pt-4 tw:pb-6 tw:sm:px-5 <%= UI::Table::InCard::Component::CARD_CLASSES %>">
-  <div class="tw:mb-5 tw:flex tw:flex-wrap tw:items-center tw:gap-x-4 tw:gap-y-3">
-    <p class="tw:mb-0 tw:text-gray-500 tw:dark:text-gray-400">
-      <%= translation(".matching_html", count: @pagy.count, number: number_display(@pagy.count)) %>
-    </p>
+<%# The container table-bleed reads %>
+<div class="twwiderow">
+  <%= tag.div(class: "tw:col-span-full tw:min-w-0 #{UI::Table::InCard::Component::CARD_CLASSES}", data: {table_bleed: false}) do %>
+    <div
+      class="
+        tw:flex tw:flex-wrap tw:items-center tw:gap-x-4 tw:gap-y-3 tw:px-4
+        tw:py-3 tw:table-bleed:px-0
+      "
+    >
+      <p class="tw:mb-0">
+        <%= translation(".matching_html", count: @pagy.count, number: number_display(@pagy.count)) %>
+      </p>
 
-    <div class="tw:flex tw:items-center tw:gap-2">
-      <span
+      <%= render(Pages::Org::Search::ResultViewSelect::Component.new(entries: result_view_entries)) %>
+
+      <p class="tw:mb-0 tw:ml-auto tw:text-sm tw:text-gray-500 tw:dark:text-gray-400">
+        <%= translation(".ordered_by_recovered") %>
+      </p>
+    </div>
+
+    <% if @recoveries.none? %>
+      <p
         class="
-          tw:text-2xs tw:font-bold tw:tracking-wider tw:text-gray-400
-          tw:uppercase
+          tw:my-8 tw:px-4 tw:text-center tw:text-gray-500
+          tw:dark:text-gray-400
         "
       >
-        <%= translation(".view_as") %>
-      </span>
+        <%= @only_organization ? translation(".no_organization_recoveries") : translation(".no_recoveries") %>
+      </p>
+    <% elsif @result_view == :table %>
+      <% organization = @organization %>
+      <% distance_texts = @recoveries.to_h { [it.id, distance_text(it)] } %>
 
-      <%= render(UI::ButtonGroup::Component.new(entries: result_view_entries, kind: :toggle)) %>
-    </div>
+      <%# The table bleeds a gutter past each side, so this clips it rather than the card %>
+      <div class="tw:overflow-hidden tw:table-bleed:-mx-(--gutter)">
+        <%= render(UI::Table::InCard::Component.new(records: @recoveries, sort_state:)) do |table| %>
+          <% table.column(label: translation(".recovered"), sortable: "recovered_at", sort_indicator: "recovered_at", classes: "tw:whitespace-nowrap") do |stolen_record| %>
+            <%= link_to bike_path(stolen_record.bike, organization_id: organization.to_param), class: "twlink tw:font-bold" do %>
+              <%= render(UI::Time::Component.new(time: stolen_record.recovered_at)) %>
+            <% end %>
+          <% end %>
 
-    <p class="tw:mb-0 tw:ml-auto tw:text-sm tw:text-gray-500 tw:dark:text-gray-400">
-      <%= translation(".ordered_by_recovered") %>
-    </p>
-  </div>
+          <% table.column(label: translation(".stolen"), classes: "tw:whitespace-nowrap") do |stolen_record| %>
+            <%= render(UI::Time::Component.new(time: stolen_record.date_stolen)) %>
+          <% end %>
 
-  <% if @recoveries.none? %>
-    <p class="tw:my-8 tw:text-center tw:text-gray-500 tw:dark:text-gray-400">
-      <%= @only_organization ? translation(".no_organization_recoveries") : translation(".no_recoveries") %>
-    </p>
-  <% elsif @result_view == :table %>
-    <% organization = @organization %>
-    <% distance_texts = @recoveries.to_h { [it.id, distance_text(it)] } %>
+          <% table.column(label: translation(".manufacturer")) do |stolen_record| %>
+            <strong><%= stolen_record.bike.mnfg_name %></strong>
+          <% end %>
 
-    <div class="tw:-mx-3 tw:sm:-mx-5">
-      <%= render(UI::Table::Base::Component.new(records: @recoveries, sort_state:)) do |table| %>
-        <% table.column(label: translation(".recovered"), sortable: "recovered_at", sort_indicator: "recovered_at", classes: "tw:whitespace-nowrap") do |stolen_record| %>
-          <%= link_to bike_path(stolen_record.bike, organization_id: organization.to_param), class: "twlink tw:font-bold" do %>
-            <%= render(UI::Time::Component.new(time: stolen_record.recovered_at)) %>
+          <% table.column(label: translation(".model")) do |stolen_record| %>
+            <%= stolen_record.bike.frame_model_truncated %>
+          <% end %>
+
+          <% table.column(label: translation(".color")) do |stolen_record| %>
+            <%= render(Atoms::FrameColors::Component.new(bike: stolen_record.bike)) %>
+          <% end %>
+
+          <% table.column(label: translation(".theft_location")) do |stolen_record| %>
+            <%= stolen_record.formatted_address_string(visible_attribute: :postal_code) %>
+          <% end %>
+
+          <% table.column(label: translation(".distance"), classes: "tw:text-right tw:whitespace-nowrap") do |stolen_record| %>
+            <%= distance_texts[stolen_record.id] %>
           <% end %>
         <% end %>
-
-        <% table.column(label: translation(".stolen"), classes: "tw:whitespace-nowrap") do |stolen_record| %>
-          <%= render(UI::Time::Component.new(time: stolen_record.date_stolen)) %>
-        <% end %>
-
-        <% table.column(label: translation(".manufacturer")) do |stolen_record| %>
-          <strong><%= stolen_record.bike.mnfg_name %></strong>
-        <% end %>
-
-        <% table.column(label: translation(".model")) do |stolen_record| %>
-          <%= stolen_record.bike.frame_model_truncated %>
-        <% end %>
-
-        <% table.column(label: translation(".color")) do |stolen_record| %>
-          <%= render(Atoms::FrameColors::Component.new(bike: stolen_record.bike)) %>
-        <% end %>
-
-        <% table.column(label: translation(".theft_location")) do |stolen_record| %>
-          <%= stolen_record.formatted_address_string(visible_attribute: :postal_code) %>
-        <% end %>
-
-        <% table.column(label: translation(".distance"), classes: "tw:text-right tw:whitespace-nowrap") do |stolen_record| %>
-          <%= distance_texts[stolen_record.id] %>
-        <% end %>
-      <% end %>
-    </div>
-  <% else %>
-    <ul class="tw:m-0 tw:list-none tw:p-0 <%= list_classes %>">
-      <% @recoveries.each do |stolen_record| %>
-        <%= render(Pages::Org::Recoveries::Result::Component.new(stolen_record:, organization: @organization,
+      </div>
+    <% else %>
+      <ul class="tw:m-0 tw:list-none tw:px-4 tw:pb-4 tw:table-bleed:px-0 <%= list_classes %>">
+        <% @recoveries.each do |stolen_record| %>
+          <%= render(Pages::Org::Recoveries::Result::Component.new(stolen_record:, organization: @organization,
           distance_text: distance_text(stolen_record), organized: organized?(stolen_record), result_view: @result_view)) %>
-      <% end %>
-    </ul>
-  <% end %>
+        <% end %>
+      </ul>
+    <% end %>
 
-  <% if @pagy.pages > 1 %>
-    <div class="tw:mt-6">
-      <%= render(UI::Pagination::Component.new(pagy: @pagy, page_params: @params)) %>
-    </div>
+    <% if @pagy.pages > 1 %>
+      <div class="tw:px-4 tw:py-4 tw:table-bleed:px-0">
+        <%= render(UI::Pagination::Component.new(pagy: @pagy, page_params: @params)) %>
+      </div>
+    <% end %>
   <% end %>
 </div>

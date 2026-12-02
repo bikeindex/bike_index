@@ -22,6 +22,8 @@ module Pages
             @thumb_image_url ||= BikeServices::Displayer.thumb_image_url(@bike)
           end
 
+          def stock_photo? = BikeServices::Displayer.stock_photo?(@bike)
+
           def location
             @location ||= @stolen_record.formatted_address_string(visible_attribute: :postal_code)
           end
