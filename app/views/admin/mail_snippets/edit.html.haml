@@ -17,7 +17,7 @@
         Save the snippet to see the updated preview.
       %div{class: "tw:mt-6", data: {page_preview_target: "preview"}}
         = render(UI::Header::Component.new(text: "Preview", tag: :h3))
-        %iframe{src: admin_mail_snippet_path(@mail_snippet), class: "tw:h-[800px] tw:w-full tw:rounded tw:border tw:border-gray-200 tw:dark:border-gray-700"}
+        %iframe{src: admin_mail_snippet_path(@mail_snippet), loading: "lazy", class: "tw:h-[800px] tw:w-full tw:rounded tw:border tw:border-gray-200 tw:dark:border-gray-700"}
 
   = render(UI::Card::Component.new(additional_classes: "tw:mt-6")) do
     = render(UI::Header::Component.new(text: "Images", tag: :h3))
