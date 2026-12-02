@@ -191,11 +191,11 @@
       <div class="row">
         <div class="mt-4 mb-4 col-md-8 offset-md-2 col-xl-6 offset-xl-3">
           <%= render(UI::Card::Component.new) do %>
-            <h3 class="uncap">
+            <%= render(UI::Header::Component.new(tag: :h3, html_class: "uncap")) do %>
               Mark retrieved or send follow up notifications
               <br>
               <em class="small less-strong">For table rows with checks</em>
-            </h3>
+            <% end %>
 
             <%# Matching form is on parking notification show %>
             <div

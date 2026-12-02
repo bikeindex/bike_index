@@ -26,7 +26,7 @@
       = render(UI::Card::Component.new) do
         = form_for ParkingNotification.new, url: organization_parking_notifications_path(organization_id: current_organization) do |f|
           = hidden_field_tag :ids, @parking_notification.id
-          %h3.uncap
+          = render(UI::Header::Component.new(tag: :h3, html_class: "uncap")) do
             - if @parking_notification.send_email?
               Send follow up notification
             - else

@@ -1,7 +1,7 @@
 <%= form_for @impound_record_update, url: form_url, method: :patch, html: {id: form_id}, data: form_data do |f| %>
   <% card_content = capture do %>
     <% if @card %>
-      <h3 class="uncap">
+      <%= render(UI::Header::Component.new(tag: :h3, html_class: "uncap")) do %>
         <% if @multi %>
           Update multiple records
           <br>
@@ -9,7 +9,7 @@
         <% else %>
           Update impound record
         <% end %>
-      </h3>
+      <% end %>
     <% end %>
 
     <% if !@multi && @approved_impound_claim.blank? && unregistered_bike? %>
