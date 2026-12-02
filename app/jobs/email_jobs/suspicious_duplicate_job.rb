@@ -10,7 +10,7 @@ module EmailJobs
       with_redlock(suspicious_duplicate_id) do
         suspicious_duplicate = SuspiciousDuplicate.find_by_id(suspicious_duplicate_id)
         bike = suspicious_duplicate&.bike
-        # Who it was with when it was confirmed
+        # The owner when it was confirmed, who may have no account
         email = suspicious_duplicate&.user&.email || suspicious_duplicate&.evidence&.dig("owner_email")
         next if email.blank?
 

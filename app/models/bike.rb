@@ -941,7 +941,6 @@ class Bike < ApplicationRecord
       self.user_hidden = true
       self.marked_user_hidden = nil
       current_ownership.update_attribute :user_hidden, true unless current_ownership.user_hidden
-    # A suspicious duplicate stays hidden
     elsif Binxtils::InputNormalizer.boolean(marked_user_unhidden) && suspicious_duplicates.none?
       self.user_hidden = false
       self.marked_user_unhidden = nil

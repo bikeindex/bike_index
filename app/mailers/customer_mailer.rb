@@ -205,7 +205,7 @@ class CustomerMailer < ApplicationMailer
     end
   end
 
-  # To the owner of a registration an admin thinks is of someone else's stolen bike, which may have no account
+  # The owner may have no account
   def suspicious_duplicate_email(bike, email, user = nil)
     @user = user
     component = Emails::SuspiciousDuplicate::Component.new(bike:)

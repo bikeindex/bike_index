@@ -1,13 +1,9 @@
 <% suspicious_duplicate = @suspicious_duplicate %>
 
-<h1>Confirm a suspicious duplicate</h1>
-
-<p class="tw:mt-2">
-  A registration of a bike that was reported stolen or impounded, under another
-  account. Confirming hides the registration from search, keeps it and its
-  owner's account from being deleted, and emails its owner that the bike might
-  belong to someone else.
-</p>
+<%= render(UI::Header::Component.new(
+  text: "Confirm a suspicious duplicate",
+  subtitle: "A registration of a bike that was reported stolen or impounded, under another account. Confirming hides the registration from search, keeps it and its owner's account from being deleted, and emails its owner that the bike might belong to someone else."
+)) %>
 
 <% if suspicious_duplicate.bike.blank? || suspicious_duplicate.stolen_bike.blank? %>
   <%= render UI::Alerts::Base::Component.new(kind: :error, margin_classes: "tw:mt-4", header: "Both registrations are needed") do %>

@@ -11,7 +11,6 @@ module Admin
         page: permitted_page)
     end
 
-    # The confirm page a suspicious duplicate's URL opens
     def new
       @suspicious_duplicate = build_suspicious_duplicate
       @suspicious_duplicate.validate if @suspicious_duplicate.bike.present? && @suspicious_duplicate.stolen_bike.present?
@@ -28,7 +27,6 @@ module Admin
       end
     end
 
-    # The registration can be unhidden and deleted again
     def destroy
       SuspiciousDuplicate.find(params[:id]).destroy!
       flash[:success] = "Removed, and unhid the registration"

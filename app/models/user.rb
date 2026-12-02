@@ -540,8 +540,7 @@ class User < ApplicationRecord
     !superuser? && organization_roles.admin.limit(1).none? && !suspicious_duplicate?
   end
 
-  # Their registration of a bike that's likely someone else's stolen one is kept as evidence, including one they
-  # claimed after it was confirmed
+  # Ownership covers a registration claimed after it was confirmed
   def suspicious_duplicate?
     SuspiciousDuplicate.where(user_id: id).or(SuspiciousDuplicate.where(bike_id: Ownership.current.where(user_id: id).select(:bike_id)))
       .exists?

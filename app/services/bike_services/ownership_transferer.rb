@@ -23,7 +23,7 @@ module BikeServices
     )
       new_owner_email = EmailNormalizer.normalize(new_owner_email)
       return bike.current_ownership if new_owner_email.blank? || bike.owner_email == new_owner_email
-      # A suspicious duplicate stays with its owner, as evidence, unless a superuser moves it
+      # Kept with its owner as evidence
       return bike.current_ownership if bike.suspicious_duplicates.any? && !updator&.superuser?
 
       impound_record_id = processing_impound_record_id || bike.current_impound_record_id

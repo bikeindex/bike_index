@@ -12,21 +12,17 @@ RSpec.describe SuspiciousDuplicate, type: :model do
     expect(bike.reload.user_hidden).to be_truthy
     expect(EmailJobs::SuspiciousDuplicateJob.jobs.map { it["args"] }).to eq([[suspicious_duplicate.id]])
 
-    # The owner can't unhide it
     bike.update(marked_user_unhidden: true)
     expect(bike.reload.user_hidden).to be_truthy
-    # or delete it
+    # The owner asks to delete it
     FactoryBot.create(:feedback_bike_delete_request, bike:, user:)
     expect(bike.reload.deleted_at).to be_blank
-    # or their account
     expect(user.reload.deletable?).to be_falsey
-    # or transfer it away
     BikeServices::OwnershipTransferer.find_or_create(bike, updator: user, new_owner_email: "someone-else@example.com")
     expect(bike.reload.owner_email).to eq user.email
     expect(bike.user_hidden).to be_truthy
     expect(suspicious_duplicate.evidence).to include("owner_email" => user.email, "user_hidden" => false, "emails" => [user.email])
 
-    # A superuser still can
     BikeJobs::BikeDeleterJob.new.perform(bike.id, false, FactoryBot.create(:superuser).id)
     expect(bike.reload.deleted_at).to be_present
   end

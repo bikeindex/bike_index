@@ -4,8 +4,8 @@ en:
     emails:
       suspicious_duplicate:
         did_you_know: >-
-          Did you know? Bikes change hands in all kinds of ways, and plenty of people
-          buy a %{bike_type} without knowing its history.
+          Did you know? A %{bike_type} can change hands many times, and plenty of
+          people buy one without knowing its history.
         help_get_it_back: >-
           If you think it might be stolen, reply and we'll help get it back to whoever
           lost it.
