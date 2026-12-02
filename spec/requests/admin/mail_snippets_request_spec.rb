@@ -61,6 +61,16 @@ RSpec.describe Admin::MailSnippetsController, type: :request do
       expect(rendered_kind_value).to eq "custom"
     end
 
+    context "with an image" do
+      let!(:public_image) { FactoryBot.create(:public_image, imageable: mail_snippet) }
+
+      it "renders the images, with an uploader" do
+        get "#{base_url}/#{mail_snippet.id}/edit"
+        expect(response.body).to include("id=\"image-#{public_image.id}\"", "ENTER YOUR TEXT HERE",
+          "data-ui--forms--files--upload-multiple-params-value=\"{&quot;mail_snippet_id&quot;:#{mail_snippet.id}}\"")
+      end
+    end
+
     context "with a stolen_notification_oauth snippet" do
       let(:mail_snippet) { FactoryBot.create(:mail_snippet, kind: :stolen_notification_oauth) }
 
