@@ -32,8 +32,7 @@
 = render(UI::Header::Component.new(tag: :h2, html_class: "uncap mt-4")) do
   Attestations
   %small
-    %a.btn.btn-sm.btn-secondary.updateModelCert{data: {toggle: "modal", target: "#update-model-cert-modal", modelauditid: @model_audit.id, mnfgname: @model_audit.mnfg_name, framemodel: @model_audit.frame_model}}
-      submit new
+    = render(UI::Button::Component.new(text: "submit new", size: :sm, html_class: "updateModelCert", data: {toggle: "modal", target: "#update-model-cert-modal", modelauditid: @model_audit.id, mnfgname: @model_audit.mnfg_name, framemodel: @model_audit.frame_model}))
 - if @model_attestations.none?
   %p.less-strong.mt-4 No Attestations
 - else

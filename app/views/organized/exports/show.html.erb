@@ -5,7 +5,7 @@
 
       <% if @export.finished? %>
         <small>
-          <%= link_to t(".download_export"), @export.file.url, class: "btn btn-secondary pull-right" %>
+          <%= render(UI::ButtonLink::Component.new(text: t(".download_export"), href: @export.file.url, html_class: "tw:float-right")) %>
         </small>
       <% end %>
     <% end %>
