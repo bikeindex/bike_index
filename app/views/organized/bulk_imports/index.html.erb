@@ -1,12 +1,5 @@
-<div class="organized-page-header mb-4">
-  <%= render(UI::Header::Component.new(html_class: "uncap")) do %>
-    <% if current_organization.ascend_or_broken_ascend? %>
-      <%= t(".org_ascend_imports_html", org_name: current_organization.name) %>
-    <% else %>
-      <%= t(".org_bulk_imports_html", org_name: current_organization.name) %>
-    <% end %>
-  <% end %>
-</div>
+<%= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:,
+      text: current_organization.ascend_or_broken_ascend? ? t(".ascend_imports") : t(".bulk_imports"))) %>
 
 <% if @render_chart %>
   <%= render(UI::Chart::Component.new(series: time_range_counts(collection: available_bulk_imports), time_range: @time_range, stacked: true)) %>

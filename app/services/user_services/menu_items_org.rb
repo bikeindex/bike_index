@@ -13,7 +13,7 @@ module UserServices
       return [] if organization.nil? || current_user.nil?
 
       # Rails.cache.fetch gets none of the locale ApplicationComponentHelper#cache folds into fragments
-      Rails.cache.fetch(["menu_items_org_v11", organization, current_user,
+      Rails.cache.fetch(["menu_items_org_v12", organization, current_user,
         old_register_view, I18n.locale]) do
         build_items(organization, current_user, old_register_view)
       end
@@ -167,7 +167,7 @@ module UserServices
           routes.organization_exports_path(organization_id: organization.to_param), section: true)
       ]
 
-      ComponentStructs::Shapes.group(:bulk, translation(:bulk_import_and_export), "import-export", children)
+      ComponentStructs::Shapes.group(:bulk, translation(:bulk_imports_and_exports), "import-export", children)
     end
 
     # The route redirects to posintegration, which reads the id rather than the slug

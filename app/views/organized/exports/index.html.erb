@@ -1,7 +1,5 @@
 <div class="organized-exports">
-  <div class="organized-page-header">
-    <%= render(UI::Header::Component.new(text: t(".org_exports_html", org_name: current_organization.name))) %>
-  </div>
+  <%= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".exports"))) %>
 
   <div class="text-right">
     <%= link_to t(".new_export"),

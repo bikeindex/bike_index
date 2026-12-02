@@ -4271,13 +4271,13 @@ en:
     bulk_imports:
       index:
         added: Added
+        ascend_imports: Ascend Imports
+        bulk_imports: Bulk Imports
         creator: Creator
         errors: Errors
         impounded: impound import
         kind: Kind
         new_import: New import
-        org_ascend_imports_html: "<em>%{org_name}</em> Ascend Imports"
-        org_bulk_imports_html: "<em>%{org_name}</em> Bulk Imports"
         progress: Progress
         registrations: Registrations
         search_filter_all: All imports
@@ -4446,8 +4446,8 @@ en:
         delete: Delete
         download: Download
         export: Export
+        exports: Exports
         new_export: New Export
-        org_exports_html: "%{org_name} Exports"
         progress: Progress
         stickers: stickers
         stickers_assigned: Stickers assigned?
@@ -4983,8 +4983,8 @@ en:
       add_an_impounded_vehicle: Add an Impounded Vehicle
       ascend_imports: Ascend Imports
       audits: Audits
-      bulk_import_and_export: Bulk Import & Export
       bulk_imports: Bulk Imports
+      bulk_imports_and_exports: Bulk Imports & Exports
       discuss: Discuss
       e_vehicles: E-Vehicles
       ebike_rules: E-Bike Rules
