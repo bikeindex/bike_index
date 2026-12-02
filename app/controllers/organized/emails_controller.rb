@@ -34,7 +34,6 @@ module Organized
         flash[:success] = "Email updated"
         redirect_to edit_organization_email_path(@kind, organization_id: current_organization.to_param)
       else
-        flash[:error] = "Unable to update your custom email - #{@object.errors.full_messages}"
         render :edit
       end
     end

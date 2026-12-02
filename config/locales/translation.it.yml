@@ -255,6 +255,10 @@ it:
         user:
           email_already_exists: L'e-mail è già registrata su Bike Index.
           not_an_available_language: non è una lingua disponibile
+          attributes:
+            password:
+              password_too_long: è troppo lungo (il massimo è 72 caratteri, leggermente
+                meno se si includono accenti, caratteri non latini o emoji)
         marketplace_listing:
           address_required: 'L''ubicazione è obbligatoria: si prega di impostare almeno
             una città'
@@ -2450,6 +2454,12 @@ it:
           qualcosa non ti è chiaro.
         you_claimed_it: Sembra proprio che questo sia il tuo %{bike_type}! Ottimo
           lavoro, te lo sei appena aggiudicato.
+        already_claimed: Hai già rivendicato questo %{bike_type}.
+      user_emails:
+        create:
+          confirmation_sent: Un'email di conferma è in arrivo a %{email} (potrebbero
+            essere necessari alcuni minuti). Clicca sul link al suo interno per completare
+            la richiesta di questo %{bike_type}.
     public_images:
       create:
         cannot_create: Ops! Non possiamo permetterti di creare quell'immagine.
@@ -2493,6 +2503,8 @@ it:
           account vengano completamente integrati, ti preghiamo di pazientare."
         incorrect_token: Token errato per %{user_email}. Prova a inviare nuovamente
           l'email di conferma.
+        email_confirmed_without_merge: "%{user_email} è stato confermato e aggiunto
+          al tuo account."
       destroy:
         email_primary: "%{user_email} è il tuo indirizzo email principale e non può
           essere rimosso. Devi impostare un altro indirizzo email come principale
@@ -2511,6 +2523,8 @@ it:
           email principale."
       resend_confirmation:
         resend_confirmation: Conferma via email reinviata
+      redirect_signed_out_confirmation:
+        sign_in_to_confirm: Accedi per aggiungere %{user_email} al tuo account.
     users:
       confirm:
         already_confirmed: Il tuo account utente è già confermato. Effettua il login.
@@ -2641,6 +2655,12 @@ it:
         user_would_like_to_merge: "%{name} vorrebbe unire questa email al proprio
           account (%{email})."
         verify_email: Verifica l'indirizzo email
+        click_verify_email_to_add_html: Fai clic sul pulsante <em>"Verifica email"</em>
+          per aggiungerlo al loro account su BikeIndex.org!
+        if_you_didnt_request_this_addition: Se non hai richiesto questa opzione, ti
+          preghiamo di rispondere a questa email e di comunicarcelo.
+        user_would_like_to_add: "%{name} vorrebbe aggiungere questo indirizzo email
+          al proprio account (%{email})."
       subject: Conferma il tuo indirizzo email aggiuntivo
     admin_contact_stolen_email:
       html:
@@ -4526,7 +4546,6 @@ it:
         search_filter_without_empty: Solo importazioni NON vuote
         search_filter_without_errors: Solo importazioni senza errori
       new:
-        choose_file: Seleziona il file...
         correct_actual_image_url_html: '<span class="text-success">Corretto</span>
           : URL effettivo dell''immagine'
         csv_file_with_bikes: File CSV con le biciclette
@@ -4577,6 +4596,47 @@ it:
           una riga corrisponde al numero di serie e all''indirizzo email del proprietario
           di una registrazione esistente <span class="twless-strong">(abilitato per
           impostazione predefinita per evitare la perdita di dati rubati/sequestrati).</span>'
+        address_or_intersection: Indirizzo o incrocio
+        bikes_with_their_owner: Biciclette con il loro proprietario
+        csv_file_with_impounded_bikes: File CSV con l'elenco delle biciclette sequestrate.
+        department_city: Dipartimento e città
+        description_of_the_incident: Descrizione dell'incidente
+        example_impounded_csv_with_all_optional_columns: esempio di file CSV bloccato
+          con tutte le colonne opzionali
+        import_kinds: Tipi di importazione
+        importing: Importazione di %{kind}
+        impounded_at_example: (ad esempio, se si include il tempo, "%{time}")
+        impounded_at_format_html: "<code>impounded_at</code> deve essere formattato
+          <strong>YYYY-MM-DD</strong> - %{link}"
+        impounded_bikes: Biciclette sequestrate
+        impounded_headers_are_different_html: Questi header <em>sono diversi dall'importazione</em>
+          di "biciclette con il loro proprietario"
+        impounded_required_headers_are_html: Le intestazioni richieste per <em>le
+          importazioni sequestrate</em> sono <code>manufacturer</code> , <code>model</code>
+          , <code>color</code> , <code>serial</code> e <code>impounded_at</code> .
+        look_at_impounded_examples_html: Guarda %{example_link} e anche il nostro
+          %{all_options_link}
+        note: 'Nota:'
+        our_example_impounded_csv_here: il nostro esempio ha bloccato il file CSV
+          qui
+        police_report: Rapporto della polizia n.
+        show_phone_police: Mostra ai partner delle forze dell'ordine verificati
+        show_phone_shops: Mostra agli utenti del negozio di biciclette
+        show_phone_users: Mostra il numero di telefono agli utenti che hanno effettuato
+          l'accesso.
+        stolen_bikes: Biciclette rubate
+        stolen_import_intended_for_html: Questa procedura è pensata per l'importazione
+          di più biciclette rubate nello stesso luogo e nello stesso momento, un fenomeno
+          purtroppo sempre più frequente negli ultimi tempi. A tutte <em>le biciclette
+          rubate importate</em> verranno assegnati gli attributi di furto inseriti
+          nel modulo sottostante. Se desideri importare biciclette con informazioni
+          di furto diverse, contatta %{email_link}.
+        stolen_new_registrations: Verranno create nuove registrazioni per tutte le
+          biciclette. Non verrà inviata alcuna email al momento della registrazione.
+        when_was_it_stolen_at: Quando è stato rubato?
+        where_was_it_stolen: Dove è stato rubato?
+        without_a_valid_report_number_html: Senza un numero di riferimento valido,
+          la tua bici non verrà inclusa nelle ricerche dei partner di <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline.</a>
       show:
         ascend_import: Importazione Ascend
         bulk_import: Importazione massiva
@@ -4646,60 +4706,34 @@ it:
           degli adesivi? Questa operazione rimuoverà la cronologia relativa all'assegnazione
           di questi adesivi. Tale operazione non può essere annullata.
         stickers_initially_assigned: Adesivi inizialmente assegnati, ma
-    manage_impoundings:
-      edit:
-        impound_settings_html: Gestisci le impostazioni di sequestro <em>%{org_name}</em>
-        save: Salva
-    manages:
-      location_fields:
-        address: Indirizzo
-        location_name: Nome della posizione
-        name: Nome
-        phone_number: Numero di telefono
-        remove: Rimuovi posizione
-      locations:
-        add_location: Aggiungi posizione
-        bike_index_partner_map: Mappa dei partner di Bike Index
-        display_org_on_map_html: Visualizza <em>%{org_name}</em> su %{map_link}
-        location_settings_html: "<em>%{org_name}</em> impostazioni di posizione"
-        save: Salva
-      show:
-        abbreviation: Abbreviazione
-        contact_to_update_html: Contatta %{link} per aggiornare l'abbreviazione
-        delete_organization: Elimina l'organizzazione
-        i_would_like_to_terminate_my_account: Vorrei chiudere il mio account con Bike
-          Index
-        name: Nome
-        org_email_address_html: Le registrazioni delle biciclette verranno inviate
-          dall'indirizzo e-mail <em>%{org_name}.</em>
-        org_settings: "%{org_name} impostazioni del profilo"
-        organization_logo: Logo dell'organizzazione
-        organization_type: Tipo di organizzazione
-        registration_email: E-mail di registrazione
-        removal_confirmation: Sei sicuro di voler rimuovere %{org_name} da Bike Index?
-        select_email: Seleziona l'indirizzo email
-        send_emails_directly: Invia email direttamente ai proprietari delle biciclette
-          non reclamate.
-        square_image: Per ottenere risultati ottimali, utilizzare un'immagine quadrata.
-        stolen_emails: Email rubate
-        unclaimed_registration_definition: Le registrazioni in cui l'utente non possiede
-          ancora un account Bike Index sono considerate "non reclamate".
-        update: Aggiorna
-        when_checked_go_direct: Se selezionata, l'email di avviso di furto "Ho trovato
-          la tua bici" viene inviata direttamente ai proprietari della bici non reclamata.
-        why_no_direct_by_default: Di default, le email relative alle biciclette non
-          reclamate vengono inviate alla vostra organizzazione per essere esaminate
-          e inoltrate all'utente finale, poiché tali utenti non hanno attivato le
-          notifiche di Bike Index.
-        send_self_registration_email_includes_unregistered: Ciò include le notifiche
-          non registrate.
-        send_self_registration_email_note: Per impostazione predefinita, Bike Index
-          non invia più email quando un veicolo viene registrato all'indirizzo email
-          di registrazione della tua organizzazione. Seleziona questa casella se desideri
-          ricevere email per le registrazioni con un indirizzo email del proprietario
-          del tipo %{email}.
-        send_self_registration_email_to_html: Inviare l'email per le registrazioni
-          inviate a %{email}
+      new:
+        add_specific_bikes: Aggiungi biciclette specifiche da esportare
+        assign_bike_stickers: Assegna adesivi per biciclette
+        avery_label_export: Esportazione etichette Avery
+        bikes_to_export: Biciclette da esportare
+        can_also_be_ids_html: "(possono essere anche solo gli ID, ad esempio per quanto
+          sopra: %{example})"
+        create_export: Crea esportazioni
+        custom_bike_ids_placeholder: Inserisci gli URL dell'indice delle biciclette
+          per le biciclette aggiuntive specifiche da includere in questa esportazione.
+          Separa gli URL con interruzioni di riga o virgole.
+        export_file_format: Formato di esportazione del file
+        for_example: 'Per esempio:'
+        incomplete_registrations: Iscrizioni incomplete
+        initial_sticker: Adesivo iniziale n.
+        leave_blank_to_skip: Lascia vuoto per saltare l'assegnazione degli adesivi
+          alle biciclette
+        new_export_html: "<em>%{org_name}</em> nuova esportazione"
+        only_impounded_bikes_html: "<em>Solo</em> biciclette sequestrate"
+        only_include_specific_bikes_html: Includi <em>solo</em> biciclette specifiche
+        registered_after: Registrato dopo
+        registered_before: Registrato prima
+        registered_bikes: Biciclette registrate
+        remove: rimuovere
+        set_after_time: Impostato dopo il tempo
+        set_before_time: Impostato prima dell'orario
+        stickers_assigned_incrementally: Partendo dai dati forniti, gli adesivi verranno
+          assegnati gradualmente alle biciclette.
     stickers:
       edit:
         bike: Bicicletta
@@ -4784,16 +4818,6 @@ it:
         you_have_a_permitted_domain: Hai un dominio autorizzato
         you_have_invited_html: 'Hai invitato: <strong>%{users_count}</strong>'
         organization_role: Ruolo dell'organizzazione
-      organization_role_fields:
-        admin_access: Accesso completo all'organizzazione
-        admin_of_organization: Amministratore dell'organizzazione
-        member_access: Accesso all'organizzazione, ma non possibilità di modificare
-          le impostazioni dell'organizzazione o invitare nuovi utenti.
-        member_no_bikes: Membro senza modifica della bicicletta
-        member_no_bikes_access: Stesso accesso del Membro, ma non può modificare le
-          biciclette dell'organizzazione
-        member_of_organization: Membro dell'organizzazione
-        role_type: Tipo di ruolo
     impound_records:
       index:
         impound_records: Registri di sequestro
@@ -4805,6 +4829,81 @@ it:
         search_all_email_disabled: È possibile cercare le registrazioni della propria
           organizzazione solo tramite l'indirizzo email o il nome del proprietario.
         search_registrations: Cerca registrazioni
+    emails:
+      edit:
+        ask_support: Chiedi assistenza al supporto di Bike Index.
+        cant_preview_email: Impossibile visualizzare l'anteprima dell'email
+        created: Creato
+        custom_alert_message: Messaggio di avviso personalizzato da aggiungere alle
+          biciclette rubate
+        custom_email_subject: Oggetto email personalizzato
+        custom_html_message: Messaggio HTML personalizzato da aggiungere all'e-mail
+        custom_text: Testo personalizzato
+        customizations_wont_show_up_unless_checked: Le personalizzazioni non verranno
+          visualizzate a meno che non siano selezionate
+        edit_html: Modifica <em>%{kind}</em>
+        edit_the_email: Modifica l'email
+        edit_the_stolen_message: Modifica il messaggio rubato
+        email_for_preview_only: email solo per anteprima
+        email_preview: Anteprima dell'e-mail
+        enabled: Abilitato
+        enabled_question: Abilitato?
+        'false': falso
+        html_is_required_html: "<strong>L'HTML è necessario</strong> per <em>qualsiasi</em>
+          formattazione (ad esempio, le interruzioni di riga)."
+        impound_claims_not_enabled: Le richieste di risarcimento per beni sequestrati
+          non sono attualmente abilitate
+        last_updated: Ultimo aggiornamento
+        max_length_html: 'lunghezza massima: <strong>%{length}</strong> caratteri'
+        message_wont_show_up_unless_checked: Il messaggio non verrà visualizzato a
+          meno che non venga selezionato
+        need_help_with_html_html: Hai bisogno di aiuto con l'HTML? Dai un'occhiata
+          a %{tutorial_link} o invia un'e-mail a %{email_link}.
+        need_impounded_record_html: È necessario disporre di un <em>registro dei beni
+          sequestrati</em> per poter visualizzare un'anteprima di un'e-mail relativa
+          a un reclamo per beni sequestrati.
+        not_created: non creato
+        not_customizable_directly: Non personalizzabile direttamente
+        not_normally_viewable: Questa email non è normalmente visibile agli utenti
+          normali, non rientra tra le tipologie di email che l'organizzazione può
+          visualizzare.
+        other_parking_notification_html: Le notifiche di parcheggio di tipo <strong>Altro</strong>
+          (come questa) non includono un link "ho preso la bici".
+        preview_of_email_sent: 'Anteprima dell''email inviata:'
+        publicly_accessible_impound_page: pagina dei veicoli sequestrati accessibile
+          al pubblico
+        report_url: URL per denunciare il furto di una bicicletta nella tua giurisdizione
+        report_url_helper: mostrato a tutti gli utenti che segnalano il furto di una
+          bicicletta
+        save: Salva
+        save_to_see_preview: Salva l'email per visualizzare l'anteprima
+        stolen_bikes_registered_through: Le biciclette rubate registrate tramite la
+          vostra organizzazione visualizzeranno questo messaggio
+        stolen_bikes_within_html: Le biciclette rubate all'interno dell'area <em>%{radius}</em>
+          della tua organizzazione visualizzeranno questo messaggio
+        this_tutorial: questo tutorial
+        to_turn_on_impound_claims_html: Per attivare le richieste di deposito, è necessario
+          abilitare %{link}
+    hot_sheets:
+      edit:
+        add_a_location: Aggiungi una posizione
+        add_location_to_enable_html: "%{link} per poter abilitare Hot Sheet"
+        choose_timezone: Seleziona il fuso orario
+        enabled: Abilitato
+        enabled_question: Abilitato?
+        generates_at: Genera a
+        hot_sheet_configuration_html: Configurazione <em>del foglio di calcolo per
+          la bicicletta rubata</em>
+        hour_to_create: Un'ora per creare Hot Sheet ogni giorno
+        in_km: in km
+        in_miles: in miglia
+        no_base_location: L'organizzazione non ha una sede fissa
+        not_on: falso
+        recipients: Destinatari
+        save: Salva
+        search_radius: Raggio di ricerca
+        timezone: Fuso orario
+        twenty_four_hour_clock: Orologio a 24 ore
   organized_mailer:
     custom_message:
       subject: "%{org_name} - la posizione del tuo %{mnfg_name}"
@@ -5170,7 +5269,6 @@ it:
       lightspeed_integration_panel: Pannello di integrazione Lightspeed
       manage_users: Gestisci utenti
       messaging: Messaggistica
-      model_audits: Audit dei veicoli elettrici
       multi_search: Ricerca multipla
       org_dashboard: "%{org_name} Dashboard"
       org_locations: "%{org_name} posizioni"
@@ -5195,6 +5293,10 @@ it:
       registration_form_settings: Impostazioni del modulo di registrazione
       education_courses: Corsi di formazione
       org_information: "%{org_name} Informazioni"
+      audits: Audit
+      e_vehicles: Veicoli elettrici
+      ebike_rules: Regolamento sulle e-bike
+      education_acknowledgments: Ringraziamenti per l'istruzione
     organization_signup:
       address_required: Inserisci l'indirizzo completo dell'organizzazione.
       email_required: È richiesto un indirizzo email valido
@@ -5208,6 +5310,9 @@ it:
         altro nome oppure contatta support@bikeindex.org se è il tuo.'
       name_too_short: Il nome dell'organizzazione deve essere composto da almeno due
         lettere o numeri.
+      phone_invalid: Inserisci un numero di telefono valido
+      postal_code_invalid: Inserisci un codice postale valido
+      website_invalid: Inserisci un sito web valido, ad esempio example.com
   theft_alert_plans:
     theft_alert_plan:
       days: Giorni
@@ -5652,6 +5757,15 @@ it:
           state: Stato
         combobox:
           no_matches: Nessuna partita
+        input:
+          postal_code_format: Inserisci un codice postale di almeno 3 lettere o numeri,
+            come 97201 o T6E 2A4
+          telephone_format: Inserisci un numero di telefono di almeno 7 cifre
+          website_format: Inserisci un sito web, ad esempio example.com
+        persist_unsaved:
+          revert: Ripristina la versione salvata
+          unsaved_changes: Sono presenti modifiche non salvate. Queste vengono salvate
+            nel browser, anche ricaricando la pagina.
       alerts:
         base:
           error: Errore
@@ -5666,6 +5780,26 @@ it:
           signed_up_html: Ti sei registrato a Bike Index! Puoi %{link} se preferisci
             non accedere tramite un link inviato via email.
           signed_up_link: imposta una password per accedere
+          claim_confirmation_pending_html: Abbiamo inviato un'email di conferma all'indirizzo
+            a cui è stato inviato %{bike_type}. Clicca sul link presente nell'email
+            per completare la richiesta di %{bike_type} o %{link}.
+          claim_confirmation_pending_link: invialo di nuovo
+          email_confirmed_unclaimed_html: "%{user_email} è stato confermato e aggiunto
+            al tuo account. La procedura di riscatto si completa automaticamente solo
+            nel browser da cui l'hai avviata, quindi %{bike_type} inviato a quell'indirizzo
+            deve ancora essere riscattato: %{link}."
+          email_confirmed_unclaimed_link: richiedilo ora
+          signed_in_with_other_account_html: Quel %{bike_type} è stato inviato a un
+            indirizzo email che ha già un proprio account Bike Index e tu hai effettuato
+            l'accesso con un account diverso. Puoi %{link} oppure disconnetterti e
+            accedere di nuovo con quell'account.
+          signed_in_with_other_account_link: unisci quell'account al tuo conto corrente
+          signed_in_with_other_email_html: Al momento hai effettuato l'accesso con
+            un indirizzo email diverso da quello a cui è stato inviato il messaggio
+            %{bike_type}. Puoi %{link} oppure disconnetterti e accedere nuovamente
+            con quell'indirizzo email.
+          signed_in_with_other_email_link: aggiungi quell'indirizzo email al tuo account
+            attuale
         object_error:
           error_prevented_this_from_being_saved:
             one: 'L''errore %{count} ha impedito il salvataggio di %{object_name}:'
@@ -5741,6 +5875,9 @@ it:
         updated_at: Aggiornato il
       vehicle_type_badges:
         e_vehicle: veicolo elettrico
+      stock_photo_badge:
+        stock: Azione
+        stock_photo_of: Foto stock di un %{model}
     pages:
       messages:
         thread_show:
@@ -5780,14 +5917,6 @@ it:
           reprocess_instruction: Torna qui e fai clic sul pulsante "rielabora l'importazione"
             qui sotto
           unknown_ascend_name: Nome di Ascend sconosciuto
-        location_address_fields:
-          address: Indirizzo
-          choose_country: Seleziona il paese
-          city: Città
-          postal_code: Codice postale
-          region: regione / provincia
-          state: Stato
-          street: Via
         parking_notification_details:
           address: Indirizzo
           bike: Bicicletta
@@ -6042,6 +6171,127 @@ it:
             qr_code: codice QR
             set_a_password: Imposta una password
             your_public_registration_link: Il tuo link di registrazione pubblica
+        education_course_acknowledgments:
+          index:
+            acknowledged: Riconosciuto
+            all: Tutti
+            course: Corso
+            for_everyone_start_html: Il corso generale di formazione sui veicoli elettrici
+              è iniziato %{time}. Prima di allora, gli utenti non avevano seguito
+              alcun corso di formazione.
+            header: Ringraziamenti per la formazione sui veicoli elettrici
+            matching_count_html: "%{count} ringraziamenti corrispondenti"
+            organization_start_html: Il corso di formazione sui veicoli elettrici
+              %{organization_name} è iniziato %{time}. Prima di allora, gli utenti
+              non avevano seguito alcun corso di formazione.
+            organization_started_html: Il corso di formazione sui veicoli elettrici
+              %{organization_name} è iniziato %{time}.
+            owner_email: Email del proprietario
+            registered: Registrato
+            registration: Registrazione
+            source: Fonte
+            unfinished: Incompiuto
+        impound_settings:
+          bulk_import: Importazione massiva
+          days: giorni
+          default_vehicle_location_html: I veicoli vengono sequestrati e localizzati.
+            La posizione predefinita è %{name}.
+          expiration: Scadenza
+          expiration_vehicles_helper_html: Se la tua organizzazione rimuove o mette
+            all'asta automaticamente i veicoli dopo un certo periodo di tempo, inserisci
+            qui tale periodo. <em>Lascia vuoto per indicare che il periodo non scade
+            mai.</em>
+          id_prefix: Prefisso ID
+          id_prefix_numbering_html: Utilizza questa opzione per far sì che gli ID
+            in Bike Index corrispondano a un sistema esterno o per ruotarli ogni anno.
+            Un nuovo prefisso inizia da %{example}; quello precedente continua da
+            dove si era interrotto.
+          import_impounded_vehicles: Importazione di veicoli sequestrati
+          impound_email: Sequestro email
+          impound_email_helper_html: L'indirizzo email da cui verranno inviate le
+            notifiche di sequestro (e le richieste di rimborso, se abilitate) verrà
+            utilizzato. <em>Se vuoto, verrà utilizzato l'indirizzo email predefinito
+            dell'organizzazione.</em>
+          impound_location: Ubicazione del deposito
+          impound_settings_html: "<em>%{org_name}</em> impostazioni di sequestro"
+          next_id: ID del record di sequestro successivo
+          no_prefix: nessun prefisso
+          previous_prefixes: 'Prefissi precedenti:'
+          public_page: Pagina pubblica relativa ai veicoli sequestrati
+          public_page_vehicles_helper_html: Se selezionata, %{link} sarà accessibile
+            a tutti. <em>I numeri di serie non vengono mai visualizzati per i veicoli
+            sequestrati, quindi possono essere utilizzati per la verifica della proprietà.</em>
+          public_search: Ricerca pubblica
+          save: Salva
+          set_locations: Stabilire le posizioni dei depositi
+          subtitle: Come vengono individuati, numerati, contattati e sequestrati i
+            veicoli.
+          unsaved: Non salvato
+          update_locations: Aggiorna le posizioni
+          upload_csv_of_vehicles: Carica un file CSV con l'elenco dei veicoli sequestrati.
+          use_this_prefix: Utilizzare questo prefisso
+        location_fields:
+          location_name: Nome della posizione
+          phone_number: Numero di telefono
+          remove: Rimuovi posizione
+        manage_locations:
+          add_location: Aggiungi posizione
+          bike_index_partner_map: Mappa dei partner di Bike Index
+          display_org_on_map_html: Visualizza <em>%{org_name}</em> su %{map_link}
+          location_settings_html: "<em>%{org_name}</em> impostazioni di posizione"
+          save: Salva
+        profile_settings:
+          abbreviation: Abbreviazione
+          contact_to_update_html: Contatta %{link} per aggiornare l'abbreviazione
+          contact_to_update_name_html: Contatta %{link} per modificare il nome o il
+            tipo di organizzazione
+          delete_organization: Elimina l'organizzazione
+          i_would_like_to_terminate_my_account: Vorrei chiudere il mio account con
+            Bike Index
+          location: Luogo
+          name: Nome
+          org_email_address_html: Le registrazioni delle biciclette verranno inviate
+            dall'indirizzo e-mail <em>%{org_name}.</em>
+          org_settings: "%{org_name} impostazioni del profilo"
+          organization_logo: Logo dell'organizzazione
+          organization_type: Tipo di organizzazione
+          registration_email: E-mail di registrazione
+          removal_confirmation: Sei sicuro di voler rimuovere %{org_name} da Bike
+            Index?
+          select_email: Seleziona l'indirizzo email
+          send_emails_directly: Invia email direttamente ai proprietari delle biciclette
+            non reclamate.
+          send_self_registration_email_includes_unregistered: Ciò include le notifiche
+            non registrate.
+          send_self_registration_email_note: Per impostazione predefinita, Bike Index
+            non invia più email quando un veicolo viene registrato all'indirizzo email
+            di registrazione della tua organizzazione. Seleziona questa casella se
+            desideri ricevere email per le registrazioni con un indirizzo email del
+            proprietario del tipo %{email}.
+          send_self_registration_email_to_html: Inviare l'email per le registrazioni
+            inviate a %{email}
+          square_image: Per ottenere risultati ottimali, utilizzare un'immagine quadrata.
+          stolen_emails: Email rubate
+          unclaimed_registration_definition: Le registrazioni in cui l'utente non
+            possiede ancora un account Bike Index sono considerate "non reclamate".
+          update: Aggiorna
+          when_checked_go_direct: Se selezionata, l'email di avviso di furto "Ho trovato
+            la tua bici" viene inviata direttamente ai proprietari della bici non
+            reclamata.
+          why_no_direct_by_default: Di default, le email relative alle biciclette
+            non reclamate vengono inviate alla vostra organizzazione per essere esaminate
+            e inoltrate all'utente finale, poiché tali utenti non hanno attivato le
+            notifiche di Bike Index.
+        organization_role_fields:
+          admin: Amministratore
+          admin_access: Accesso completo all'organizzazione
+          member: Membro
+          member_access: Accesso all'organizzazione, ma non possibilità di modificare
+            le impostazioni dell'organizzazione o invitare nuovi utenti.
+          member_no_bikes: Membro senza modifica della bicicletta
+          member_no_bikes_access: Stesso accesso del Membro, ma non può modificare
+            le biciclette dell'organizzazione
+          role_type: Tipo di ruolo
       registrations:
         show:
           bike_details:
@@ -6055,6 +6305,7 @@ it:
             title: "%{bike_type} dettagli"
             vehicle_type: Tipo di veicolo
             year: Anno
+            view_stock_on_bikebook: Visualizza il titolo %{bike_type} su Bike Book
           bike_index_card:
             activity: Attività
             frame_material: Materiale del telaio
@@ -6240,8 +6491,8 @@ it:
           photos:
             add_photo: Aggiungi foto
             bike_photo: foto %{bike_type}
-            color_may_not_match: Il colore potrebbe non corrispondere!
-            stock_photo: Foto stock di un %{year} %{model}
+            next_photo: Foto successiva
+            previous_photo: Foto precedente
           primary_colors:
             primary_color:
               one: Colore primario
@@ -6302,6 +6553,7 @@ it:
               non sono disponibili, poiché questo %{bike_type} non è registrato presso
               la tua organizzazione.
             show_phone: Mostra il telefono
+            stock_photo: "%{bike_type} foto stock"
           marketplace_listing_card:
             condition: Condizione
             contact_seller: Contatta il venditore
@@ -6613,10 +6865,9 @@ it:
             update_listing: Aggiorna l'elenco
           bike_alerts:
             add_it_now: Aggiungilo ora!
-            generally_connect_to_org: Alcune delle tue bici sono associate a %{org_name},
-              ma questa no. In genere, dovresti collegare tutte le tue bici a %{org_name}
-              -
             ignore_this_suggestion: Ignora questo suggerimento
+            connect_to_org: Alcune delle tue registrazioni sono collegate a %{org_name},
+              ma %{bike_title} no. In generale, dovresti collegarle tutte a %{org_name}.
           add_a_lock: "+ Aggiungi un lucchetto"
           add_a_lock_empty: Aggiungi un lucchetto
           bike_index_is_free: Bike Index è gratuito grazie al contributo di ciclisti
@@ -6961,6 +7212,8 @@ it:
             looks_like_cm: Sembra che si tratti di centimetri e non di pollici, quindi
               l'abbiamo invertito.
             looks_like_inches: Sembra pollici e non centimetri, quindi l'abbiamo invertito.
+            unknown_model_year: Non disponiamo dei dettagli relativi a quell'anno
+              e a quel modello.
           color_fields:
             add_another_color: Aggiungi un altro colore
             color: Colore
@@ -8070,7 +8323,6 @@ it:
           field_message: C'è qualcos'altro che dovremmo sapere?
           field_name: Il tuo nome
           field_role: Il tuo ruolo
-          phone_hint: Un numero di telefono, con le sue cifre
           request_name: richiesta
           submit_text: Parliamone
           title: Contattaci per una prova gratuita
@@ -8996,6 +9248,26 @@ it:
           view: Visualizzazione
           view_on_the_shop: Visualizza %{name} sul negozio Bike Index (si apre in
             una nuova scheda)
+      ownerships:
+        user_emails:
+          new:
+            add_email_and_send_confirmation: Aggiungi l'indirizzo email e invia la
+              conferma
+            add_email_to_your_account: Aggiungere %{email} al tuo account?
+            confirm_email_to_claim: Conferma %{email} per richiedere questo %{bike_type}
+            confirmation_already_sent_html: Abbiamo inviato un'email di conferma a
+              %{email}. Clicca sul link in essa contenuto per aggiungere l'indirizzo
+              al tuo account e richiedere questo %{bike_type}.
+            resend_confirmation_email: Reinvia l'email di conferma
+            signed_in_as_html: Hai effettuato l'accesso come %{current_email}, ma
+              questo %{bike_type} è stato inviato a %{email}.
+            what_happens_html: Aggiungeremo %{email} al tuo account e ti invieremo
+              un'email di conferma. Una volta cliccato sul link presente in quell'email,
+              %{bike_type} verrà assegnato al tuo account.
+            what_happens_with_other_account_html: "%{email} ha già un proprio account
+              Bike Index. Aggiungeremo l'indirizzo al tuo account e ti invieremo un'email
+              di conferma. Una volta cliccato sul link presente nell'email, quell'account
+              verrà unito al tuo e %{bike_type} verrà rivendicato dal tuo account."
     shared_blocks:
       footer:
         about: Di

@@ -743,7 +743,9 @@ CREATE TABLE public.bikebook_models (
     markets character varying[] DEFAULT '{}'::character varying[] NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    deleted_at timestamp(6) without time zone
+    deleted_at timestamp(6) without time zone,
+    data jsonb,
+    data_file character varying
 );
 
 
@@ -910,9 +912,9 @@ CREATE TABLE public.blogs (
     old_title_slug character varying(255),
     description_abbr text,
     is_listicle boolean DEFAULT false NOT NULL,
-    index_image character varying(255),
+    index_image text,
     index_image_id integer,
-    index_image_lg character varying(255),
+    index_image_lg text,
     language integer DEFAULT 0 NOT NULL,
     canonical_url character varying,
     is_info boolean DEFAULT false,
@@ -961,7 +963,8 @@ CREATE TABLE public.bug_reports (
     from_name text,
     inbound_email_id bigint,
     status integer DEFAULT 0 NOT NULL,
-    receiver text
+    receiver text,
+    message_id text
 );
 
 
@@ -8311,6 +8314,9 @@ ALTER TABLE ONLY public.bug_reports
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261128170000'),
+('20261127201240'),
+('20261127170000'),
 ('20261125171521'),
 ('20261125162741'),
 ('20261125050000'),

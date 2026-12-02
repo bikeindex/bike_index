@@ -1,21 +1,26 @@
 module Organized
   class ManagesController < Organized::AdminController
     before_action :assign_organization, except: [:landing]
+    before_action :force_html_response, only: %i[show locations]
 
     def show
       @organization.ensure_auto_user
       @page_title = "#{@organization.short_name} settings"
+      render_settings
     end
 
     def locations
+      render_locations
     end
 
     def update
       if @organization.update(permitted_parameters)
         flash[:success] = translation(:updated_successfully, org_name: current_organization.name)
         redirect_back(fallback_location: current_root_path)
+      elsif params[:locations_page].present?
+        render_locations
       else
-        render :show
+        render_settings
       end
     end
 
@@ -36,6 +41,21 @@ module Organized
     end
 
     private
+
+    def render_settings
+      build_initial_location if @organization.locations.empty?
+      render Pages::Org::ProfileSettings::Component.new(organization: @organization)
+    end
+
+    def render_locations
+      build_initial_location if @organization.locations.empty?
+      render Pages::Org::ManageLocations::Component.new(organization: @organization, current_country_id:)
+    end
+
+    def build_initial_location
+      location = @organization.locations.build(name: @organization.name)
+      location.address_record = location.find_or_build_address_record(current_country_id:)
+    end
 
     def assign_organization
       @organization = current_organization

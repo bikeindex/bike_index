@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Admin::BulkImportsController, type: :request do
-  let(:base_url) { "/admin/bulk_imports/" }
+  let(:base_url) { "/admin/bulk_imports" }
   include_context :request_spec_logged_in_as_superuser
 
   describe "index" do

@@ -1,7 +1,8 @@
 import { Controller } from '@hotwired/stimulus'
 import { storage } from 'utils/storage'
+import { collapse } from 'utils/collapse_utils'
 
-/* global setTimeout, clearTimeout, Date, window, CustomEvent, Event, CSS */
+/* global setTimeout, clearTimeout, Date, window, document, CustomEvent, Event, CSS */
 
 // Connects to data-controller="form-persist"
 // Mirrors form fields to localStorage so a draft survives page reloads —
@@ -16,19 +17,24 @@ import { storage } from 'utils/storage'
 // that found no draft announces nothing. A controller whose UI hangs off restored fields
 // listens for it and reconciles in its own connect, since a lazily loaded module can
 // arrive after the announcement.
+// A scope target narrows the draft to the fields inside it. version-value ties the draft to
+// the record version it was typed over, discarding it under any other. An unsaved target
+// shows while the fields differ from what the server rendered, and revert puts them back.
 // Writes are debounced (DEBOUNCE_MS) and a restored draft is discarded once
 // older than TTL_MS.
 const DEBOUNCE_MS = 400
 const TTL_MS = 604800000 // 1 week
 
 export default class extends Controller {
-  static values = { key: String, save: Boolean }
+  static targets = ['scope', 'unsaved']
+  static values = { key: String, save: Boolean, version: String }
 
   connect () {
     // Deferred so siblings connecting alongside this one hear the restore. A later one
     // won't, whatever the delay -- it reconciles in its own connect.
     this.restoreTimer = setTimeout(() => {
       this.restore()
+      this.syncUnsaved()
       if (this.saveValue) this.write()
     }, 0)
     // Flush a pending debounced write before the page unloads, so quickly
@@ -50,6 +56,36 @@ export default class extends Controller {
   save () {
     clearTimeout(this.timer)
     this.timer = setTimeout(() => this.write(), DEBOUNCE_MS)
+    this.syncUnsaved()
+  }
+
+  // Text is reverted through execCommand so undo brings the draft back - assigning value
+  // empties the undo stack. Its input event queues a save, which clear() then cancels
+  revert () {
+    this.fields.filter((field) => this.changed(field)).forEach((field) => {
+      if (field.type === 'checkbox' || field.type === 'radio') {
+        field.checked = field.defaultChecked
+      } else if (field.tagName === 'SELECT') {
+        [...field.options].forEach((option) => { option.selected = option.defaultSelected })
+      } else {
+        field.focus()
+        field.select()
+        const command = field.defaultValue ? 'insertText' : 'delete'
+        if (!document.execCommand(command, false, field.defaultValue)) field.value = field.defaultValue
+      }
+    })
+    this.clear()
+    this.syncUnsaved()
+  }
+
+  syncUnsaved () {
+    if (this.hasUnsavedTarget) collapse(this.fields.some((field) => this.changed(field)) ? 'show' : 'hide', this.unsavedTarget)
+  }
+
+  changed (field) {
+    if (field.type === 'checkbox' || field.type === 'radio') return field.checked !== field.defaultChecked
+    if (field.tagName === 'SELECT') return [...field.options].some((option) => option.selected !== option.defaultSelected)
+    return field.value !== field.defaultValue
   }
 
   flush () {
@@ -65,7 +101,7 @@ export default class extends Controller {
     storage.removeItem(this.storageKey)
   }
 
-  // Stored values only fill fields the server rendered empty — a field the
+  // Without a version, stored values only fill fields the server rendered empty — a field the
   // server filled is at least as fresh as the draft. Checkboxes, selects and
   // comboboxes have no empty state to detect (they render with a default
   // selection), so the draft wins for them.
@@ -97,7 +133,7 @@ export default class extends Controller {
       // and assigning the value fires nothing - so say what a user pick says
       field.dispatchEvent(new Event('change', { bubbles: true }))
     } else {
-      if (field.value) return false
+      if (field.value && !this.versionValue) return false
       field.value = value
     }
     return true
@@ -120,13 +156,14 @@ export default class extends Controller {
       data[hidden.name] = hidden.value
       data[`${hidden.name}::display`] = display.value
     })
-    storage.setItem(this.storageKey, JSON.stringify({ savedAt: Date.now(), data }))
+    storage.setItem(this.storageKey, JSON.stringify({ savedAt: Date.now(), version: this.versionValue, data }))
   }
 
   read () {
     try {
-      const { savedAt, data } = JSON.parse(storage.getItem(this.storageKey)) || {}
-      if (savedAt == null || Date.now() - savedAt > TTL_MS) {
+      const { savedAt, version, data } = JSON.parse(storage.getItem(this.storageKey)) || {}
+      // ?? '' so a draft saved before versions existed still matches an unversioned form
+      if (savedAt == null || Date.now() - savedAt > TTL_MS || (version ?? '') !== this.versionValue) {
         this.clear()
         return {}
       }
@@ -137,13 +174,13 @@ export default class extends Controller {
   }
 
   radioGroupChecked (name) {
-    return this.element.querySelector(`input[type=radio][name="${CSS.escape(name)}"]:checked`)
+    return this.root.querySelector(`input[type=radio][name="${CSS.escape(name)}"]:checked`)
   }
 
   // Nameless fields would all share one key — hotwire_combobox renders two of
   // them per combobox (the display input and its small-viewport twin).
   get fields () {
-    return [...this.element.querySelectorAll(
+    return [...this.root.querySelectorAll(
       'textarea, select, input:not([type=hidden]):not([type=file]):not([type=submit]):not([type=button])'
     )].filter((field) => field.name)
   }
@@ -151,10 +188,14 @@ export default class extends Controller {
   // hotwire_combobox splits each field into a nameless display input and a
   // hidden field carrying the real name/value — persist them as a pair.
   get comboboxes () {
-    return [...this.element.querySelectorAll('fieldset.hw-combobox')].map((fieldset) => ({
+    return [...this.root.querySelectorAll('fieldset.hw-combobox')].map((fieldset) => ({
       hidden: fieldset.querySelector('input[data-hw-combobox-target="hiddenField"]'),
       display: fieldset.querySelector('.hw-combobox__input')
     })).filter(({ hidden, display }) => hidden?.name && display)
+  }
+
+  get root () {
+    return this.hasScopeTarget ? this.scopeTarget : this.element
   }
 
   get storageKey () {

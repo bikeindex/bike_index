@@ -247,6 +247,10 @@ nl:
         user:
           email_already_exists: Die e-mail is al aangemeld op Bike Index.
           not_an_available_language: geen beschikbare taal
+          attributes:
+            password:
+              password_too_long: is te lang (maximaal 72 tekens, iets minder als je
+                accenten, niet-Latijnse tekens of emoji's meerekent)
         bike_sticker:
           not_found: niet gevonden
           unauthorized_to_claim: hebben geen toestemming om dit te claimen
@@ -2011,6 +2015,12 @@ nl:
           ons op als dit niet logisch is.
         you_claimed_it: Het lijkt erop dat dit jouw %{bike_type} is! Goed gedaan,
           je hebt het net beweerd.
+        already_claimed: Je hebt dit %{bike_type} al geclaimd.
+      user_emails:
+        create:
+          confirmation_sent: Er wordt een bevestigingsmail verzonden naar %{email}
+            (het kan een paar minuten duren voordat deze aankomt). Klik op de link
+            in de e-mail om de aanvraag van %{bike_type} af te ronden.
     user_emails:
       confirm:
         already_confirmed: "%{user_email} is al bevestigd. Het kan een uur duren voordat
@@ -2020,6 +2030,8 @@ nl:
           samengevoegd, even geduld."
         incorrect_token: Onjuist token voor %{user_email}. Probeer de bevestigingsmail
           opnieuw te verzenden
+        email_confirmed_without_merge: "%{user_email} is bevestigd en toegevoegd aan
+          uw account."
       destroy:
         email_removed: "%{user_email} verwijderd."
         email_primary: "%{user_email} is je primaire e-mailadres en kan niet worden
@@ -2036,6 +2048,8 @@ nl:
         email_has_been_made_primary: "%{user_email} is uw primaire e-mailadres gemaakt."
       resend_confirmation:
         resend_confirmation: E-mailbevestiging opnieuw verzonden
+      redirect_signed_out_confirmation:
+        sign_in_to_confirm: Meld u aan om %{user_email} aan uw account toe te voegen.
     users:
       confirm:
         already_confirmed: Uw gebruikersaccount is al bevestigd. Log alsjeblieft in.
@@ -2353,6 +2367,12 @@ nl:
         user_would_like_to_merge: "%{name} wil deze e-mail samenvoegen met hun account
           (%{email})."
         verify_email: Verifieer Email
+        click_verify_email_to_add_html: Klik op de knop <em>'E-mailadres verifiëren'</em>
+          om het toe te voegen aan hun account op BikeIndex.org!
+        if_you_didnt_request_this_addition: Als u dit niet hebt aangevraagd, kunt
+          u op deze e-mail reageren en ons dit laten weten.
+        user_would_like_to_add: "%{name} wil dit e-mailadres toevoegen aan hun account
+          (%{email})."
       subject: Bevestig uw extra e-mailadres
     admin_contact_stolen_email:
       html:
@@ -3864,7 +3884,6 @@ nl:
         search_filter_without_empty: Alleen NIET-lege imports
         search_filter_without_errors: Alleen importen zonder fouten
       new:
-        choose_file: Kies bestand...
         correct_actual_image_url_html: '<span class="text-success">Juist</span> :
           werkelijke afbeeldings-URL'
         csv_file_with_bikes: CSV-bestand met fietsen
@@ -3915,6 +3934,48 @@ nl:
           de eigenaar van een bestaande registratie <span class="twless-strong">(standaard
           ingeschakeld om te voorkomen dat gestolen/in beslag genomen gegevens verloren
           gaan).</span>
+        address_or_intersection: Adres of kruispunt
+        bikes_with_their_owner: Fietsen met hun eigenaar
+        csv_file_with_impounded_bikes: CSV-bestand met in beslag genomen fietsen
+        department_city: Afdeling & stad
+        description_of_the_incident: Beschrijving van het incident
+        example_impounded_csv_with_all_optional_columns: voorbeeld van een opgeslagen
+          CSV-bestand met alle optionele kolommen
+        import_kinds: Importsoorten
+        importing: "%{kind} importeren"
+        impounded_at_example: (bijvoorbeeld als de tijd is inbegrepen, "%{time}")
+        impounded_at_format_html: "<code>impounded_at</code> moet de volgende indeling
+          hebben: <strong>YYYY-MM-DD</strong> - %{link}"
+        impounded_bikes: In beslag genomen fietsen
+        impounded_headers_are_different_html: Deze headers <em>verschillen van</em>
+          het importeren van "fietsen inclusief eigenaar".
+        impounded_required_headers_are_html: 'De vereiste headers voor <em>in beslag
+          genomen importgoederen</em> zijn: <code>manufacturer</code> , <code>model</code>
+          , <code>color</code> , <code>serial</code> en <code>impounded_at</code>
+          .'
+        look_at_impounded_examples_html: Kijk naar %{example_link} en ook naar onze
+          %{all_options_link}
+        note: 'Opmerking:'
+        our_example_impounded_csv_here: ons voorbeeld van een in beslag genomen CSV-bestand
+          vindt u hier.
+        police_report: 'Politierapport #'
+        show_phone_police: Weergeven aan geverifieerde wetshandhavingspartners
+        show_phone_shops: Laat zien aan gebruikers van fietsenwinkels
+        show_phone_users: Toon telefoon aan ingelogde gebruikers
+        stolen_bikes: Gestolen fietsen
+        stolen_import_intended_for_html: Dit is bedoeld voor het importeren van meerdere
+          fietsen die tegelijkertijd en op dezelfde plaats zijn gestolen - iets wat
+          helaas de laatste tijd steeds vaker voorkomt. Bij alle <em>gestolen importen</em>
+          worden de diefstalgegevens ingevuld in het onderstaande formulier. Als u
+          fietsen met verschillende diefstalgegevens wilt importeren, neem dan contact
+          op met %{email_link}.
+        stolen_new_registrations: Voor alle fietsen worden nieuwe registraties aangemaakt.
+          Er worden geen e-mails verzonden ter bevestiging van de registratie.
+        when_was_it_stolen_at: Wanneer is het gestolen?
+        where_was_it_stolen: Waar is het gestolen?
+        without_a_valid_report_number_html: Zonder een geldig rapportnummer wordt
+          uw fiets niet opgenomen in <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">partnerzoekopdrachten</a>
+          door <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline</a>
       show:
         ascend_import: Ascending importeren
         bulk_import: Bulk import
@@ -3984,6 +4045,35 @@ nl:
           ongedaan wilt maken? Hiermee wordt de geschiedenis van de stickertoewijzing
           verwijderd. Dit kan niet ongedaan worden gemaakt.
         stickers_initially_assigned: De stickers werden aanvankelijk toegewezen, maar
+      new:
+        add_specific_bikes: Voeg specifieke fietsen toe aan de exportlijst.
+        assign_bike_stickers: Wijs fietsstickers toe
+        avery_label_export: Avery-etiketten exporteren
+        bikes_to_export: Fietsen voor export
+        can_also_be_ids_html: "(Het kunnen ook alleen de ID's zijn - bijvoorbeeld
+          voor het bovenstaande: %{example})"
+        create_export: Export maken
+        custom_bike_ids_placeholder: Voer de URL's van de fietsindex in voor specifieke
+          extra fietsen die in deze export moeten worden opgenomen. Scheid ze met
+          nieuwe regels of komma's.
+        export_file_format: Exporteer bestandsformaat
+        for_example: 'Bijvoorbeeld:'
+        incomplete_registrations: Onvolledige registraties
+        initial_sticker: 'Initialen sticker #'
+        leave_blank_to_skip: Laat dit veld leeg om het plakken van stickers op fietsen
+          over te slaan.
+        new_export_html: "<em>%{org_name}</em> nieuwe export"
+        only_impounded_bikes_html: "<em>Alleen</em> in beslag genomen fietsen"
+        only_include_specific_bikes_html: Neem <em>alleen</em> specifieke fietsen
+          op.
+        registered_after: Geregistreerd na
+        registered_before: Geregistreerd vóór
+        registered_bikes: Geregistreerde fietsen
+        remove: verwijderen
+        set_after_time: Stel na tijd
+        set_before_time: Stel het voor tijd in
+        stickers_assigned_incrementally: Op basis van de gegeven input worden stickers
+          stapsgewijs aan de fietsen toegewezen.
     stickers:
       edit:
         bike: Fiets
@@ -4068,69 +4158,6 @@ nl:
           u automatisch lid van %{org_name}.
         you_have_a_permitted_domain: Je hebt een toegestaan domein
         organization_role: Organisatie Rol
-      organization_role_fields:
-        admin_access: Volledige toegang tot de organisatie
-        admin_of_organization: Beheerder van organisatie
-        member_access: Organisatietoegang, maar kan geen organisatie-instellingen
-          bewerken of nieuwe gebruikers uitnodigen
-        member_no_bikes: Lid zonder fietsbewerking
-        member_no_bikes_access: Dezelfde toegang als Member, maar kan organisatiefietsen
-          niet bewerken
-        member_of_organization: Lid van organisatie
-        role_type: Roltype
-    manages:
-      location_fields:
-        address: Adres
-        location_name: Locatie naam
-        name: Naam
-        phone_number: Telefoonnummer
-        remove: Locatie verwijderen
-      locations:
-        add_location: Locatie toevoegen
-        bike_index_partner_map: Bike Index-partnerkaart
-        display_org_on_map_html: "<em>%{org_name} weergeven</em> op %{map_link}"
-        location_settings_html: "<em>%{org_name}</em> locatie-instellingen"
-        save: Opslaan
-      show:
-        abbreviation: Afkorting
-        delete_organization: Organisatie verwijderen
-        i_would_like_to_terminate_my_account: Ik wil mijn account bij Bike Index beëindigen
-        name: Naam
-        org_email_address_html: E-mailadres <em>%{org_name} fietsregistraties</em>
-          worden verzonden vanaf
-        organization_logo: Organisatie logo
-        organization_type: Organisatie type
-        registration_email: Registratie email
-        removal_confirmation: Weet je zeker dat je %{org_name} van Bike Index wilt
-          verwijderen?
-        select_email: Selecteer e-mail
-        update: Bijwerken
-        org_settings: Instellingen
-        square_image: Gebruik een vierkante afbeelding voor het beste resultaat
-        contact_to_update_html: Neem contact op met %{link} om de afkorting bij te
-          werken
-        send_emails_directly: Stuur e-mails rechtstreeks naar niet-geclaimde fietsbezitters.
-        stolen_emails: Gestolen e-mails
-        unclaimed_registration_definition: Registraties waarbij de gebruiker nog geen
-          Bike Index-account heeft, zijn "niet opgeëist"
-        when_checked_go_direct: Wanneer aangevinkt, gaan de e-mails met gestolen waarschuwingen
-          van "Ik heb je fiets gevonden" rechtstreeks naar de eigenaren van de niet-opgeëiste
-          fiets.
-        why_no_direct_by_default: Standaard worden e-mails naar niet-geclaimde fietsen
-          naar uw organisatie verzonden om te bekijken en door te sturen naar de eindgebruiker,
-          omdat die gebruikers zich niet hebben aangemeld voor Bike Index-meldingen.
-        send_self_registration_email_includes_unregistered: Dit omvat ook niet-geregistreerde
-          meldingen.
-        send_self_registration_email_note: Standaard stuurt Bike Index geen e-mails
-          meer naar het e-mailadres van uw organisatie wanneer een voertuig wordt
-          geregistreerd. Vink dit vakje aan als u e-mails wilt ontvangen voor registraties
-          met een eigenaars-e-mailadres van %{email}.
-        send_self_registration_email_to_html: Stuur een e-mail voor aanmeldingen naar
-          %{email}
-    manage_impoundings:
-      edit:
-        impound_settings_html: Beheer <em>%{org_name}</em> inbeslagname-instellingen
-        save: Opslaan
     impound_records:
       index:
         impound_records: Inbeslagnamegegevens
@@ -4142,6 +4169,77 @@ nl:
         search_all_email_disabled: Je kunt de registraties van je organisatie alleen
           doorzoeken op e-mailadres of naam van de eigenaar.
         search_registrations: Zoek registraties
+    emails:
+      edit:
+        ask_support: Vraag de ondersteuning van Bike Index om hulp.
+        cant_preview_email: Kan e-mail niet bekijken
+        created: Gemaakt
+        custom_alert_message: Aangepast waarschuwingsbericht voor gestolen fietsen
+        custom_email_subject: Aangepaste e-mailonderwerp
+        custom_html_message: Aangepast HTML-bericht om aan de e-mail toe te voegen
+        custom_text: Aangepaste tekst
+        customizations_wont_show_up_unless_checked: Aanpassingen worden pas weergegeven
+          als ze zijn aangevinkt.
+        edit_html: Bewerken <em>%{kind}</em>
+        edit_the_email: E-mail bewerken
+        edit_the_stolen_message: Bewerk het gestolen bericht
+        email_for_preview_only: E-mail alleen voor preview
+        email_preview: E-mailvoorbeeld
+        enabled: Ingeschakeld
+        enabled_question: Ingeschakeld?
+        'false': vals
+        html_is_required_html: "<em>Voor</em> opmaak (zoals bijvoorbeeld regeleinden)
+          <strong>is HTML vereist</strong> ."
+        impound_claims_not_enabled: Claims voor inbeslagname zijn momenteel niet mogelijk.
+        last_updated: Laatst bijgewerkt
+        max_length_html: 'maximale lengte: <strong>%{length}</strong> tekens'
+        message_wont_show_up_unless_checked: Het bericht wordt pas weergegeven als
+          het is aangevinkt.
+        need_help_with_html_html: Hulp nodig met HTML? Bekijk %{tutorial_link} - of
+          stuur een e-mail naar %{email_link}.
+        need_impounded_record_html: Je moet een <em>dossier met een in beslag genomen
+          voertuig</em> hebben om een voorbeeld van een e-mail met een claim voor
+          een in beslag genomen voertuig te kunnen bekijken.
+        not_created: niet gemaakt
+        not_customizable_directly: Niet direct aanpasbaar
+        not_normally_viewable: Deze e-mail is normaal gesproken niet zichtbaar voor
+          gewone gebruikers; hij behoort niet tot de door de organisatie toegestane
+          soorten e-mails.
+        other_parking_notification_html: Parkeermeldingen van het type <strong>'Overig'</strong>
+          (zoals deze) bevatten geen link naar 'fiets opgehaald'.
+        preview_of_email_sent: 'Voorbeeld van de verzonden e-mail:'
+        publicly_accessible_impound_page: openbaar toegankelijke pagina voor inbeslagname
+        report_url: URL om aangifte te doen van een gestolen fiets in uw rechtsgebied.
+        report_url_helper: getoond aan alle gebruikers die een gestolen fiets melden
+        save: Opslaan
+        save_to_see_preview: Sla de e-mail op om de preview te bekijken.
+        stolen_bikes_registered_through: Gestolen fietsen die via uw organisatie geregistreerd
+          staan, zullen dit bericht zien.
+        stolen_bikes_within_html: Gestolen fietsen binnen <em>%{radius}</em> van uw
+          organisatie zullen dit bericht zien.
+        this_tutorial: deze handleiding
+        to_turn_on_impound_claims_html: Om beslagleggingen in te schakelen, moet u
+          %{link} inschakelen.
+    hot_sheets:
+      edit:
+        add_a_location: Voeg een locatie toe
+        add_location_to_enable_html: "%{link} om Hot Sheet in te schakelen"
+        choose_timezone: Kies een tijdzone
+        enabled: Ingeschakeld
+        enabled_question: Ingeschakeld?
+        generates_at: Genereert bij
+        hot_sheet_configuration_html: Configuratie <em>van het overzicht met gestolen
+          fietsen</em>
+        hour_to_create: Een uur per dag besteden aan het maken van een Hot Sheet.
+        in_km: in km
+        in_miles: in mijlen
+        no_base_location: De organisatie heeft geen vaste vestigingsplaats.
+        not_on: vals
+        recipients: Ontvangers
+        save: Opslaan
+        search_radius: Zoekradius
+        timezone: Tijdzone
+        twenty_four_hour_clock: 24-uursklok
   organized_mailer:
     custom_message:
       subject: "%{org_name} - de locatie van uw %{mnfg_name}"
@@ -4424,7 +4522,6 @@ nl:
       lightspeed_integration_panel: Lightspeed-integratiepaneel
       manage_users: Gebruikers beheren
       messaging: Berichten
-      model_audits: Audits van e-voertuigen
       multi_search: Meerdere zoekopdrachten
       org_dashboard: "%{org_name} Dashboard"
       org_locations: "%{org_name} locaties"
@@ -4449,6 +4546,10 @@ nl:
       registration_form_settings: Instellingen voor het registratieformulier
       education_courses: Onderwijscursussen
       org_information: "%{org_name} Informatie"
+      audits: Audits
+      e_vehicles: Elektrische voertuigen
+      ebike_rules: Regels voor e-bikes
+      education_acknowledgments: Erkenningen met betrekking tot onderwijs
     organization_signup:
       address_required: Voer het volledige adres van de organisatie in.
       email_required: Een geldig e-mailadres is vereist.
@@ -4462,6 +4563,9 @@ nl:
         - namen moeten binnen de eerste 30 tekens verschillen. Kies een andere naam,
         of neem contact op met support@bikeindex.org als het uw naam is.
       name_too_short: De organisatienaam moet minimaal twee letters of cijfers bevatten.
+      phone_invalid: Voer een geldig telefoonnummer in.
+      postal_code_invalid: Voer een geldige postcode in.
+      website_invalid: Voer een geldige website in, bijvoorbeeld example.com.
   users:
     accept_terms:
       i_agree_to_tos_html: Ik ga akkoord met de <strong>Servicevoorwaarden van</strong>
@@ -5561,6 +5665,15 @@ nl:
           state: Staat
         combobox:
           no_matches: Geen overeenkomsten
+        input:
+          postal_code_format: Voer een postcode in van minimaal 3 letters of cijfers,
+            zoals 97201 of T6E 2A4.
+          telephone_format: Voer een telefoonnummer in met minimaal 7 cijfers.
+          website_format: Voer een website in, bijvoorbeeld example.com.
+        persist_unsaved:
+          revert: Terugkeren naar de opgeslagen versie
+          unsaved_changes: Je hebt niet-opgeslagen wijzigingen. Deze worden wel in
+            de browser opgeslagen, zelfs na het opnieuw laden van de pagina.
       alerts:
         base:
           error: Fout
@@ -5575,6 +5688,26 @@ nl:
           signed_up_html: Je hebt je aangemeld voor Bike Index! Je kunt %{link} als
             je liever niet via een link in de e-mail wilt inloggen.
           signed_up_link: Stel een wachtwoord in om in te loggen.
+          claim_confirmation_pending_html: We hebben een bevestigingsmail gestuurd
+            naar het adres waarnaar %{bike_type} is verzonden. Klik op de link in
+            de e-mail om het claimen van %{bike_type} of %{link} af te ronden.
+          claim_confirmation_pending_link: Stuur het opnieuw.
+          email_confirmed_unclaimed_html: "%{user_email} is bevestigd en toegevoegd
+            aan je account. Het claimen wordt pas automatisch voltooid in de browser
+            waarmee je het hebt gestart, dus de %{bike_type} die naar dat adres is
+            verzonden, moet nog worden geclaimd: %{link}."
+          email_confirmed_unclaimed_link: Vraag het nu aan
+          signed_in_with_other_account_html: Dat %{bike_type} is verzonden naar een
+            e-mailadres dat al een eigen Bike Index-account heeft, en u bent ingelogd
+            met een ander account. U kunt %{link} gebruiken, of uitloggen en opnieuw
+            inloggen met dat account.
+          signed_in_with_other_account_link: Voeg dat account samen met je huidige
+            account.
+          signed_in_with_other_email_html: U bent momenteel ingelogd met een ander
+            e-mailadres dan het e-mailadres waarnaar %{bike_type} is verzonden. U
+            kunt %{link} gebruiken of uitloggen en opnieuw inloggen met dat e-mailadres.
+          signed_in_with_other_email_link: Voeg dat e-mailadres toe aan je huidige
+            account.
         object_error:
           error_prevented_this_from_being_saved:
             one: "%{count}-fout verhinderde dat dit %{object_name} werd opgeslagen:"
@@ -5651,6 +5784,9 @@ nl:
         updated_at: Bijgewerkt op
       vehicle_type_badges:
         e_vehicle: E-voertuig
+      stock_photo_badge:
+        stock: Voorraad
+        stock_photo_of: Stockfoto van een %{model}
     pages:
       messages:
         thread_show:
@@ -5691,14 +5827,6 @@ nl:
           reprocess_instruction: Ga terug naar deze pagina en klik op de knop 'import
             opnieuw verwerken' hieronder.
           unknown_ascend_name: Onbekende Ascend-naam
-        location_address_fields:
-          address: Adres
-          choose_country: Kies land
-          city: City
-          postal_code: Postcode
-          region: Regio / Provincie
-          state: Staat
-          street: Straat
         parking_notification_details:
           address: Adres
           bike: Fiets
@@ -5956,6 +6084,125 @@ nl:
             qr_code: QR-code
             set_a_password: Stel een wachtwoord in
             your_public_registration_link: Uw openbare registratielink
+        education_course_acknowledgments:
+          index:
+            acknowledged: Erkend
+            all: Alle
+            course: Cursus
+            for_everyone_start_html: De algemene e-Vehicle-educatiecursus is gestart
+              %{time}. Daarvoor volgden gebruikers geen educatiecursus.
+            header: 'E-voertuigeducatie: Dankbetuigingen'
+            matching_count_html: "%{count} overeenkomende erkenningen"
+            organization_start_html: De %{organization_name} e-Vehicle Education Course
+              is gestart %{time}. Daarvoor volgden gebruikers geen enkele educatieve
+              cursus.
+            organization_started_html: De %{organization_name} e-Vehicle Education
+              Course is %{time} van start gegaan.
+            owner_email: E-mailadres eigenaar
+            registered: Geregistreerd
+            registration: Registratie
+            source: Bron
+            unfinished: Onvoltooid
+        impound_settings:
+          bulk_import: Bulk import
+          days: dagen
+          default_vehicle_location_html: Voertuigen worden in beslag genomen met een
+            locatie. De standaardlocatie is %{name}.
+          expiration: Vervaldatum
+          expiration_vehicles_helper_html: Als uw organisatie voertuigen na een bepaalde
+            periode automatisch verwijdert of veilt, kunt u hier de periode invoeren.
+            <em>Laat dit veld leeg als de periode nooit verloopt.</em>
+          id_prefix: ID-voorvoegsel
+          id_prefix_numbering_html: Gebruik dit om ID's in Bike Index te laten overeenkomen
+            met een extern systeem, of om ze jaarlijks te laten rouleren. Een nieuw
+            voorvoegsel begint bij %{example}; een vorig voorvoegsel loopt door waar
+            het geëindigd was.
+          import_impounded_vehicles: Inbeslaggenomen voertuigen importeren
+          impound_email: Inbeslagname e-mail
+          impound_email_helper_html: E-mailadressen voor meldingen over inbeslagname
+            (en claims, indien ingeschakeld) worden vanaf dit adres verzonden. <em>Indien
+            dit adres leeg is, wordt het standaard e-mailadres van de organisatie
+            gebruikt.</em>
+          impound_location: inbeslagname locatie
+          impound_settings_html: "<em>%{org_name}</em> instellingen voor inbeslagname"
+          next_id: Volgend inbeslagname-ID
+          no_prefix: geen voorvoegsel
+          previous_prefixes: 'Vorige voorvoegsels:'
+          public_page: Openbaar toegankelijke pagina voor inbeslagname
+          public_page_vehicles_helper_html: Indien aangevinkt, is %{link} voor iedereen
+            toegankelijk. <em>Serienummers worden nooit weergegeven voor in beslag
+            genomen voertuigen, zodat ze gebruikt kunnen worden voor verificatie van
+            het eigendom.</em>
+          public_search: Openbaar zoeken
+          save: Opslaan
+          set_locations: Stel inbeslagnamelocaties in
+          subtitle: Hoe in beslag genomen voertuigen worden gevonden, genummerd, gecontacteerd
+            en hoe de geldigheidsduur ervan verloopt.
+          unsaved: Niet opgeslagen
+          update_locations: Locaties bijwerken
+          upload_csv_of_vehicles: Upload een CSV-bestand met in beslag genomen voertuigen.
+          use_this_prefix: Gebruik dit voorvoegsel
+        location_fields:
+          location_name: Locatie naam
+          phone_number: Telefoonnummer
+          remove: Locatie verwijderen
+        manage_locations:
+          add_location: Locatie toevoegen
+          bike_index_partner_map: Bike Index-partnerkaart
+          display_org_on_map_html: "<em>%{org_name} weergeven</em> op %{map_link}"
+          location_settings_html: "<em>%{org_name}</em> locatie-instellingen"
+          save: Opslaan
+        profile_settings:
+          abbreviation: Afkorting
+          contact_to_update_html: Neem contact op met %{link} om de afkorting bij
+            te werken
+          contact_to_update_name_html: Neem contact op met %{link} om de naam of het
+            organisatietype te wijzigen.
+          delete_organization: Organisatie verwijderen
+          i_would_like_to_terminate_my_account: Ik wil mijn account bij Bike Index
+            beëindigen
+          location: Plaats
+          name: Naam
+          org_email_address_html: E-mailadres <em>%{org_name} fietsregistraties</em>
+            worden verzonden vanaf
+          org_settings: "%{org_name} profielinstellingen"
+          organization_logo: Organisatie logo
+          organization_type: Organisatie type
+          registration_email: Registratie email
+          removal_confirmation: Weet je zeker dat je %{org_name} van Bike Index wilt
+            verwijderen?
+          select_email: Selecteer e-mail
+          send_emails_directly: Stuur e-mails rechtstreeks naar niet-geclaimde fietsbezitters.
+          send_self_registration_email_includes_unregistered: Dit omvat ook niet-geregistreerde
+            meldingen.
+          send_self_registration_email_note: Standaard stuurt Bike Index geen e-mails
+            meer naar het e-mailadres van uw organisatie wanneer een voertuig wordt
+            geregistreerd. Vink dit vakje aan als u e-mails wilt ontvangen voor registraties
+            met een eigenaars-e-mailadres van %{email}.
+          send_self_registration_email_to_html: Stuur een e-mail voor aanmeldingen
+            naar %{email}
+          square_image: Gebruik een vierkante afbeelding voor het beste resultaat
+          stolen_emails: Gestolen e-mails
+          unclaimed_registration_definition: Registraties waarbij de gebruiker nog
+            geen Bike Index-account heeft, zijn "niet opgeëist"
+          update: Bijwerken
+          when_checked_go_direct: Wanneer aangevinkt, gaan de e-mails met gestolen
+            waarschuwingen van "Ik heb je fiets gevonden" rechtstreeks naar de eigenaren
+            van de niet-opgeëiste fiets.
+          why_no_direct_by_default: Standaard worden e-mails naar niet-geclaimde fietsen
+            naar uw organisatie verzonden om te bekijken en door te sturen naar de
+            eindgebruiker, omdat die gebruikers zich niet hebben aangemeld voor Bike
+            Index-meldingen.
+        organization_role_fields:
+          admin: Beheerder
+          admin_access: Volledige toegang tot de organisatie
+          member: Lid
+          member_access: Organisatietoegang, maar kan geen organisatie-instellingen
+            bewerken of nieuwe gebruikers uitnodigen
+          member_no_bikes: Lid zonder fietsbewerking
+          member_no_bikes_access: Dezelfde toegang als Member, maar kan organisatiefietsen
+            niet bewerken
+          role_type: Roltype
       registrations:
         show:
           bike_details:
@@ -5969,6 +6216,7 @@ nl:
             title: "%{bike_type} details"
             vehicle_type: 'Voertuigtype:'
             year: jaar
+            view_stock_on_bikebook: Bekijk voorraad %{bike_type} op Bike Book
           bike_index_card:
             activity: Activiteit
             frame_material: Frame materiaal
@@ -6153,8 +6401,8 @@ nl:
           photos:
             add_photo: Foto toevoegen
             bike_photo: "%{bike_type} foto"
-            color_may_not_match: Kleur komt mogelijk niet overeen!
-            stock_photo: Stock foto van een %{year} %{model}
+            next_photo: Volgende foto
+            previous_photo: Vorige foto
           primary_colors:
             primary_color:
               one: Primaire kleur
@@ -6216,6 +6464,7 @@ nl:
               niet beschikbaar, aangezien dit %{bike_type} niet bij uw organisatie
               is geregistreerd.
             show_phone: Toon telefoon
+            stock_photo: "%{bike_type} stockfoto"
           marketplace_listing_card:
             condition: Voorwaarde
             contact_seller: Neem contact op met de verkoper
@@ -6520,10 +6769,10 @@ nl:
             update_listing: Lijst bijwerken
           bike_alerts:
             add_it_now: Voeg het nu toe!
-            generally_connect_to_org: Sommige van uw fietsen zijn geassocieerd met
-              %{org_name}, maar deze niet. Over het algemeen sluit u al uw fietsen
-              aan op %{org_name} -
             ignore_this_suggestion: Negeer deze suggestie
+            connect_to_org: Sommige van uw registraties zijn verbonden met %{org_name},
+              maar uw %{bike_title} niet. Over het algemeen moet u ze allemaal verbinden
+              met %{org_name}.
           add_a_lock: "+ Een slot toevoegen"
           add_a_lock_empty: Voeg een slot toe
           bike_index_is_free: Bike Index is gratis omdat fietsers zoals jij een bijdrage
@@ -6860,6 +7109,8 @@ nl:
               we het aangepast.
             looks_like_inches: Dat lijkt op inches en niet op centimeters, dus hebben
               we het aangepast.
+            unknown_model_year: We hebben geen details over dat specifieke jaar van
+              dat model.
           color_fields:
             add_another_color: Voeg nog een kleur toe
             color: Kleur
@@ -7959,7 +8210,6 @@ nl:
           field_message: Is er verder nog iets dat we moeten weten?
           field_name: Jouw naam
           field_role: Jouw rol
-          phone_hint: Een telefoonnummer, met zijn cijfers.
           request_name: verzoek
           submit_text: Laten we praten
           title: Neem contact met ons op voor een gratis proefperiode
@@ -8862,6 +9112,26 @@ nl:
           view: Weergave
           view_on_the_shop: Bekijk %{name} in de Bike Index-winkel (opent in een nieuw
             tabblad)
+      ownerships:
+        user_emails:
+          new:
+            add_email_and_send_confirmation: Voeg e-mailadres toe en verstuur de bevestiging.
+            add_email_to_your_account: "%{email} toevoegen aan je account?"
+            confirm_email_to_claim: Bevestig %{email} om dit %{bike_type} te claimen.
+            confirmation_already_sent_html: We hebben een bevestigingsmail naar %{email}
+              gestuurd. Klik op de link in de e-mail om het adres aan je account toe
+              te voegen en dit %{bike_type} te claimen.
+            resend_confirmation_email: Bevestigingsmail opnieuw verzenden
+            signed_in_as_html: Je bent ingelogd als %{current_email}, maar dit %{bike_type}
+              is naar %{email} verzonden.
+            what_happens_html: We voegen %{email} toe aan je account en sturen je
+              een bevestigingsmail. Zodra je op de link in die e-mail klikt, wordt
+              %{bike_type} aan je account gekoppeld.
+            what_happens_with_other_account_html: "%{email} heeft al een eigen Bike
+              Index-account. We voegen het adres toe aan uw account en sturen u een
+              bevestigingsmail. Zodra u op de link in die e-mail klikt, wordt dat
+              account samengevoegd met het uwe en wordt dit %{bike_type} aan uw account
+              gekoppeld."
     shared_blocks:
       footer:
         about: Over

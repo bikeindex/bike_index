@@ -89,7 +89,8 @@ RSpec.describe Organized::StickersController, type: :request do
       describe "edit" do
         it "renders" do
           get "#{base_url}/#{bike_sticker.code}/edit"
-          expect(response).to render_template(:edit)
+          expect(response.media_type).to eq "text/html"
+          expect(response.body).to include("Edit Sticker", "name=\"bike_sticker[bike_id]\"", "No updates")
           expect(assigns(:current_organization)&.id).to eq current_organization.id
         end
         context "unclaimed non-organization bike_sticker" do
@@ -97,7 +98,7 @@ RSpec.describe Organized::StickersController, type: :request do
           let!(:bike_sticker) { FactoryBot.create(:bike_sticker, organization: og_organization, code: "zzz999") }
           it "renders" do
             get "#{base_url}/#{bike_sticker.code}/edit"
-            expect(response).to render_template(:edit)
+            expect(response.media_type).to eq "text/html"
             expect(assigns(:bike_sticker)&.id).to eq bike_sticker.id
           end
         end
@@ -112,12 +113,15 @@ RSpec.describe Organized::StickersController, type: :request do
           context "when current_organization is the secondary_organization" do
             let!(:bike_sticker) do
               FactoryBot.create(:bike_sticker_claimed, organization: og_organization, code: "zzz999")
-                .tap { |s| s.update!(secondary_organization: current_organization) }
+                .tap { |s| s.update!(secondary_organization: current_organization, created_at: 2.years.ago) }
             end
             it "renders" do
               get "#{base_url}/#{bike_sticker.code}/edit"
-              expect(response).to render_template(:edit)
+              expect(response.media_type).to eq "text/html"
               expect(assigns(:bike_sticker)&.id).to eq bike_sticker.id
+              expect(response.body).to include("Remove Bike link", "Sticker assignments")
+              expect(response.body).to include(I18n.l(bike_sticker.claimed_at, format: :convert_time))
+              expect(response.body).not_to include(I18n.l(bike_sticker.created_at, format: :convert_time))
             end
           end
         end
