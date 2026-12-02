@@ -7,17 +7,18 @@ RSpec.describe UI::Forms::NestedFields::Component, type: :component do
   let!(:location) { FactoryBot.create(:location, organization:, name: "Main Office") }
   let(:options) { {} }
 
-  def rendered(organization, options)
+  def rendered(organization, options, header)
     render_in_view_context do
       form_for [:admin, organization] do |f|
         render(UI::Forms::NestedFields::Component.new(form_builder: f, association: :locations,
           fields_component: UI::Forms::NestedFields::PreviewFields::Component,
-          add_label: "Add a location", **options))
+          add_label: "Add a location", **options)) { header }
       end
     end
   end
 
-  let(:component) { rendered(organization, options) }
+  let(:header) { nil }
+  let(:component) { rendered(organization, options, header) }
   let(:template) { Nokogiri::HTML.fragment(component.at_css("template").inner_html) }
   # Nokogiri treats a template's content as ordinary children, so drop it to see only what renders
   let(:rendered_fields) { component.dup.tap { |fragment| fragment.css("template").remove } }
@@ -53,6 +54,16 @@ RSpec.describe UI::Forms::NestedFields::Component, type: :component do
       expect(component).to have_css("button.mx-auto[data-action*='#add']")
       expect(rendered_fields.at_css(".nested-fields-wrapper")["class"]).to eq "nested-fields-wrapper col-md-6"
       expect(template.at_css("input[name$='[name]']")["value"]).to eq "New location"
+    end
+  end
+
+  context "without add_label, with a block" do
+    let(:options) { {add_label: nil} }
+    let(:header) { "Locations header" }
+
+    it "renders the block above the records, and no add button of its own" do
+      expect(component.at_css("[data-controller]").children.first.text.strip).to eq "Locations header"
+      expect(component).to have_no_css("button[data-action*='#add']")
     end
   end
 end
