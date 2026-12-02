@@ -6055,8 +6055,6 @@ nl:
               <strong>%{org_name}</strong> .
             continue_where_you_were: Ga verder waar je gebleven was.
             copy_registration_link: Kopieer de registratielink
-            get_qr_code_html: Ontvang een %{qr_code_link} die de link opent wanneer
-              deze wordt gescand.
             has_paid_functionality: Uw organisatie beschikt over betaalde functionaliteit.
             invite_your_team: Nodig je team uit
             next_invoice_due_html: Volgende factuur verschuldigd %{time}.
@@ -6065,9 +6063,12 @@ nl:
               ontvangt.
             org_is_active: "%{name} is actief"
             organization_set_up_next_steps: Organisatie zet volgende stappen op
-            qr_code: QR-code
             set_a_password: Stel een wachtwoord in
             your_public_registration_link: Uw openbare registratielink
+            download_qr_code: Download QR-code
+            qr_code_alt: QR-code voor de registratielink
+            qr_code_description: Door deze code te scannen, opent u de registratielink.
+              Print de code op flyers of hang hem op bij de fietsenstalling.
         education_course_acknowledgments:
           index:
             acknowledged: Erkend

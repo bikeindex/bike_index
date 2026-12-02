@@ -6141,8 +6141,6 @@ it:
               sono associate a <strong>%{org_name}</strong> .
             continue_where_you_were: Continua da dove eri
             copy_registration_link: Copia il link di registrazione
-            get_qr_code_html: Ottieni un %{qr_code_link} che apre il collegamento
-              quando viene scansionato.
             has_paid_functionality: La tua organizzazione dispone di funzionalità
               a pagamento.
             invite_your_team: Invita la tua squadra
@@ -6151,9 +6149,13 @@ it:
             no_password_yet: Per ora, l'accesso avviene tramite link inviati via email.
             org_is_active: "%{name} è attivo"
             organization_set_up_next_steps: Prossimi passi per la definizione dell'organizzazione
-            qr_code: codice QR
             set_a_password: Imposta una password
             your_public_registration_link: Il tuo link di registrazione pubblica
+            download_qr_code: Scarica il codice QR
+            qr_code_alt: Codice QR per il link di registrazione
+            qr_code_description: Scansionando questo codice si aprirà il link per
+              la registrazione. Stampatelo su volantini o affiggetelo nei parcheggi
+              per biciclette.
         education_course_acknowledgments:
           index:
             acknowledged: Riconosciuto

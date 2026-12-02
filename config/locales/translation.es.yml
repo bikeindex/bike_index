@@ -6126,7 +6126,6 @@ es:
               están asociados con <strong>%{org_name}</strong> .
             continue_where_you_were: Continúa donde estabas
             copy_registration_link: Copiar enlace de registro
-            get_qr_code_html: Obtén un %{qr_code_link} que abre el enlace al escanearlo.
             has_paid_functionality: Su organización dispone de funcionalidades de
               pago.
             invite_your_team: Invita a tu equipo
@@ -6137,9 +6136,12 @@ es:
             org_is_active: "%{name} está activo"
             organization_set_up_next_steps: La organización establece los siguientes
               pasos
-            qr_code: Código QR
             set_a_password: Establecer una contraseña
             your_public_registration_link: Enlace a su registro público
+            download_qr_code: Descargar código QR
+            qr_code_alt: Código QR para el enlace de registro
+            qr_code_description: Escaneando este código se abrirá el enlace de registro.
+              Imprímelo en folletos o colócalo en el aparcamiento de bicicletas.
         education_course_acknowledgments:
           index:
             acknowledged: Admitido

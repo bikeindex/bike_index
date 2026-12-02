@@ -5865,7 +5865,6 @@ nb:
               <strong>%{org_name}</strong> .
             continue_where_you_were: Fortsett der du var
             copy_registration_link: Kopier registreringslenken
-            get_qr_code_html: Få en %{qr_code_link} som åpner lenken når den skannes.
             has_paid_functionality: Organisasjonen din har betalt funksjonalitet.
             invite_your_team: Inviter teamet ditt
             next_invoice_due_html: Neste faktura forfaller %{time}.
@@ -5873,9 +5872,12 @@ nb:
             no_password_yet: Du logger deg inn med e-postlenker foreløpig.
             org_is_active: "%{name} er aktiv"
             organization_set_up_next_steps: Neste trinn for oppsett av organisasjonen
-            qr_code: QR-kode
             set_a_password: Angi et passord
             your_public_registration_link: Din offentlige registreringslenke
+            download_qr_code: Last ned QR-kode
+            qr_code_alt: QR-kode for registreringslenke
+            qr_code_description: Når du skanner denne koden, åpnes registreringslenken.
+              Skriv den ut på flygeblader eller heng den opp på sykkelparkeringen.
         education_course_acknowledgments:
           index:
             acknowledged: Anerkjent
