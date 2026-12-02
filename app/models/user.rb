@@ -537,8 +537,11 @@ class User < ApplicationRecord
   end
 
   def deletable?
-    !superuser? && organization_roles.admin.limit(1).none?
+    !superuser? && organization_roles.admin.limit(1).none? && !suspicious_duplicate?
   end
+
+  # Their registration of a bike that's likely someone else's stolen one is kept as evidence
+  def suspicious_duplicate? = SuspiciousDuplicate.where(user_id: id).exists?
 
   def partner_sign_up
     (partner_data && partner_data["sign_up"].present?) ? partner_data["sign_up"] : nil

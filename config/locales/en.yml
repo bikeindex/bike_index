@@ -2279,6 +2279,8 @@ en:
           yet and it isn't marked stolen, so you have received this email to authorize
           contacting them.
       subject: Stolen %{bike_type} contact
+    suspicious_duplicate_email:
+      subject: This %{bike_type} might belong to someone else
     updated_terms_email:
       html:
         as_always_thanks_for_helping_register_bik: As always, thanks for helping register

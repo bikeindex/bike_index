@@ -119,7 +119,10 @@ class Feedback < ApplicationRecord
   end
 
   def notify_admins
-    BikeJobs::BikeDeleterJob.new.perform(bike.id, false, user_id) if delete_request? && bike.present?
+    # A suspicious duplicate is kept as evidence, so an admin sees the request instead
+    if delete_request? && bike.present? && bike.suspicious_duplicates.none?
+      BikeJobs::BikeDeleterJob.new.perform(bike.id, false, user_id)
+    end
     return true if self.class.no_notification_kinds.include?(kind)
 
     EmailJobs::FeedbackNotificationJob.perform_async(id)

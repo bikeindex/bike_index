@@ -152,6 +152,7 @@ class Bike < ApplicationRecord
   has_many :bike_stickers
   has_many :b_params, foreign_key: :created_bike_id
   has_many :duplicate_bike_groups, -> { unignored }, through: :normalized_serial_segments
+  has_many :suspicious_duplicates
   has_many :duplicate_bikes_including_self, through: :duplicate_bike_groups, class_name: "Bike", source: :bikes
   has_many :recovered_records, -> { recovered_ordered }, class_name: "StolenRecord"
   has_many :impound_records
@@ -940,7 +941,8 @@ class Bike < ApplicationRecord
       self.user_hidden = true
       self.marked_user_hidden = nil
       current_ownership.update_attribute :user_hidden, true unless current_ownership.user_hidden
-    elsif Binxtils::InputNormalizer.boolean(marked_user_unhidden)
+    # A suspicious duplicate stays hidden
+    elsif Binxtils::InputNormalizer.boolean(marked_user_unhidden) && suspicious_duplicates.none?
       self.user_hidden = false
       self.marked_user_unhidden = nil
       current_ownership.update_attribute :user_hidden, false if current_ownership.user_hidden
