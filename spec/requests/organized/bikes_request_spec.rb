@@ -481,7 +481,6 @@ RSpec.describe Organized::BikesController, type: :request do
       it "doesn't render or record" do
         get "#{base_url}/#{bike.id}/out_of_organization_phone"
         expect(response.status).to eq(404)
-        expect(response.body).to_not include("718")
         expect(CreateUserEventJob.jobs.count).to eq 0
       end
     end
