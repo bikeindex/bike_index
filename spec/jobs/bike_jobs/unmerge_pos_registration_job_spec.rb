@@ -40,7 +40,7 @@ RSpec.describe BikeJobs::UnmergePosRegistrationJob, type: :job do
       expect(VehicleSpecification.find(vehicle_specification.id)).to have_attributes(bike_obj_id: bike.id, bikebook_market: "CA")
       expect(pos_vehicle_specification.reload).to have_attributes(bikebook_model_id: 12, bikebook_market: "US")
       expect(bike.normalized_serial_segments.pluck(:segment)).to include(bike.serial_normalized_no_space)
-      expect(BikeJobs::DuplicateBikeFinderJob.jobs.map { it["args"] }).to include([bike.id])
+      expect(CallbackJobs::AfterBikeSaveJob.jobs.map { it["args"] }).to include([bike.id, false, true], [pos_bike.id, false, true])
       # Kept separate, so the finder doesn't merge it again
       BikeJobs::PosRegistrationMatchFinderJob.new.perform(bike.id)
       expect(match.reload.status).to eq "declined"

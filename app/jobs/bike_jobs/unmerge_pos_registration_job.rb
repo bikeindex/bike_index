@@ -7,8 +7,6 @@
 # when something has happened since that an admin should sort out by hand
 module BikeJobs
   class UnmergePosRegistrationJob < ApplicationJob
-    sidekiq_options queue: "high_priority", retry: false
-
     # What the merge's ownership update and its callbacks change
     OWNERSHIP_COLUMNS = %w[claimed claimed_at token user_id owner_email owner_name registration_info address_record_id].freeze
     BIKE_COLUMNS = (MergePosRegistrationJob::OWNER_ATTRIBUTES + %w[address_record_id address_set_manually user_hidden]).freeze
@@ -26,19 +24,20 @@ module BikeJobs
         raise Error, "Match #{match.id} isn't merged" unless match.merged?
         raise Error, "Match #{match.id} was merged before merges were recorded" if match.merge_record.blank?
 
-        unmerge(match, match.merge_record)
+        unmerge(match)
         match.update!(status: :declined, merge_record: match.merge_record.merge("unmerged_at" => Time.current.to_i))
       end
 
       Bike.unscoped.find(match.bike_id).create_normalized_serial_segments
-      DuplicateBikeFinderJob.perform_async(match.bike_id)
-      bike_ids.each { CallbackJobs::AfterBikeSaveJob.perform_async(it) }
+      # Resaved, so values calculated from what's restored (cached_data, all_description) are recalculated
+      bike_ids.each { CallbackJobs::AfterBikeSaveJob.perform_async(it, false, true) }
       match
     end
 
     private
 
-    def unmerge(match, record)
+    def unmerge(match)
+      record = match.merge_record
       bike = Bike.unscoped.find(match.bike_id)
       pos_bike = Bike.unscoped.find(match.pos_bike_id)
       pos_ownership = Ownership.find(record.dig("pos_ownership", "id"))
@@ -53,14 +52,14 @@ module BikeJobs
       changed = record["changes"].reject { table_model(it["table"]).where(id: it["id"]).where(it["after"].to_h).exists? }
       raise Error, "Changed since the merge: #{changed.map { "#{it["table"]} #{it["id"]}" }.join(", ")}" if changed.any?
 
-      bike.update_columns(deleted_at: nil)
+      bike.restore
       # Last changed first, so a row changed twice ends with its first before
       record["changes"].reverse_each { table_model(it["table"]).where(id: it["id"]).update_all(it["before"]) }
       pos_ownership.update_columns(record["pos_ownership"].slice(*OWNERSHIP_COLUMNS))
       pos_bike.update_columns(record["pos_bike"].slice(*BIKE_COLUMNS))
       restore_vehicle_specifications(record["vehicle_specifications"])
       record["created"].each { |table, ids| table_model(table).where(id: ids).delete_all }
-      remove_organization_access(match, bike)
+      remove_organization_access(match, bike, pos_bike)
     end
 
     # The owner's was deleted by the merge, and the shop's took its values. One the merge created is in created
@@ -72,8 +71,9 @@ module BikeJobs
     end
 
     # AfterBikeSaveJob gives the owner's account the shop's registration organizations, which can see every bike on it
-    def remove_organization_access(match, bike)
-      UserRegistrationOrganization.where(user_id: bike.user_id).where(created_at: match.merged_at..)
+    def remove_organization_access(match, bike, pos_bike)
+      UserRegistrationOrganization.where(user_id: bike.user_id, created_at: match.merged_at..)
+        .where(organization_id: BikeOrganization.where(bike_id: pos_bike.id).select(:organization_id))
         .where.not(organization_id: BikeOrganization.where(bike_id: bike.id).select(:organization_id)).destroy_all
     end
 
