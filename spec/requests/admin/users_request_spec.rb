@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Admin::UsersController, type: :request do
-  base_url = "/admin/users/"
+  base_url = "/admin/users"
   include_context :request_spec_logged_in_as_superuser
   let(:user_subject) { FactoryBot.create(:user) }
 

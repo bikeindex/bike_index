@@ -2,4 +2,10 @@
   <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :user_email_domain, label_text: "Permitted domain")) do %>
     <%= render(UI::Forms::Input::Component.new(form_builder: f, attribute: :user_email_domain, prefix: "@", html_options: {placeholder: "something.gov"})) %>
   <% end %>
+
+  <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :expiration_period_days, label_text: "Expiration")) do %>
+    <div class="tw:w-40">
+      <%= render(UI::Forms::Input::Component.new(form_builder: f, attribute: :expiration_period_days, kind: :number_field, suffix: "days")) %>
+    </div>
+  <% end %>
 <% end %>

@@ -5,13 +5,22 @@
     %em= @user_email.email
 
 %p.center-text{ style: 'margin-bottom: 3em;' }
-  = t(".html.user_would_like_to_merge", name: @user.display_name, email: @user.email)
+  - if @merging
+    = t(".html.user_would_like_to_merge", name: @user.display_name, email: @user.email)
+  - else
+    = t(".html.user_would_like_to_add", name: @user.display_name, email: @user.email)
 
 - tokenized_url = @email_preview ? @email_preview_tokenized_url : confirm_user_email_url(id: @user_email.id, confirmation_token: @user_email.confirmation_token)
 = render(Emails::Partials::TokenLink::Component.new(href: tokenized_url, text: t(".html.verify_email")))
 
-%p.center-text.less-strong= t(".html.click_verify_email_html")
+- if @merging
+  %p.center-text.less-strong= t(".html.click_verify_email_html")
+- else
+  %p.center-text.less-strong= t(".html.click_verify_email_to_add_html")
 
 %hr
 
-%p.center-text= t(".html.if_you_didnt_request_this")
+- if @merging
+  %p.center-text= t(".html.if_you_didnt_request_this")
+- else
+  %p.center-text= t(".html.if_you_didnt_request_this_addition")

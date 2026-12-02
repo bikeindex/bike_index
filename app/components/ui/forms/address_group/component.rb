@@ -7,17 +7,21 @@ module UI
       # vs free-text-region toggle. The form object must expose the geocodeable
       # address attributes (street, city, region_record_id, region_string,
       # postal_code, country_id)
+      # required: true for every field but street_2, or the attributes to require (`[:city]`)
       class Component < ApplicationComponent
         def initialize(form_builder:, street_label: nil, default_country_id: Country.united_states_id,
           required: false, street_2: false)
           @form = form_builder
           @street_label = street_label
           @default_country_id = default_country_id
-          @required = required
+          @required = required == true
+          @required_attributes = @required ? [] : Array(required.presence)
           @street_2 = street_2
         end
 
         private
+
+        def required?(attribute) = @required || @required_attributes.include?(attribute)
 
         def street_label
           @street_label || translation(".address")
@@ -51,6 +55,10 @@ module UI
         def state_required? = @required && us_selected?
 
         def region_required? = @required && !us_selected?
+
+        def without_postal_code_ids = @without_postal_code_ids ||= Country.without_postal_code_ids
+
+        def postal_code_required? = @required && !without_postal_code_ids.include?(selected_country_id.to_i)
       end
     end
   end
