@@ -30,7 +30,11 @@ module Admin
       @organization_kind = params[:search_organization_kind].presence_in(Organization.kinds + ["not_bike_shop"]) || "all"
       # Organizations are in the primary database, so no join; memoized because the chart calls this per kind
       unless @organization_kind == "all"
-        @organization_ids ||= Organization.unscoped.public_send(@organization_kind).pluck(:id)
+        @organization_ids ||= if @organization_kind == "not_bike_shop"
+          Organization.unscoped.where.not(kind: "bike_shop").pluck(:id)
+        else
+          Organization.unscoped.where(kind: @organization_kind).pluck(:id)
+        end
         user_events = user_events.where(organization_id: @organization_ids)
       end
 
