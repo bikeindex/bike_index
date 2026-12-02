@@ -24,36 +24,38 @@
 </form>
 
 <div
-  class="tw:mb-4 tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-7 tw:gap-y-2"
+  class="tw:group/filters tw:mb-4 tw:flex tw:flex-col tw:gap-y-3"
   data-controller="auto-submit"
 >
   <% if distance_filterable? %>
-    <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
-      <%= label_tag :search_distance, translation(".within"), class: "twlabel tw:m-0" %>
+    <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-7 tw:gap-y-2">
+      <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2 <%= WITHIN_FOLDS_WITH_ONLY_ORGANIZATION %>">
+        <%= label_tag :search_distance, translation(".within"), class: "twlabel tw:m-0" %>
 
-      <%= select_tag :search_distance, distance_options, class: "twinput tw:w-36! tw:disabled:cursor-not-allowed tw:disabled:opacity-50", form: FORM_ID,
-          disabled: @only_organization, data: {action: "change->auto-submit#submit"} %>
+        <%= select_tag :search_distance, distance_options, class: "twinput tw:w-36!", form: FORM_ID,
+            disabled: @only_organization, data: {action: "change->auto-submit#submit"} %>
 
-      <span>
-        <%= translation(".of_organization", org_name: @organization.short_name) %>
+        <span>
+          <%= translation(".of_organization", org_name: @organization.short_name) %>
 
-        <% if organization_location.present? %>
-          <span class="tw:text-gray-500 tw:dark:text-gray-400">(<%= organization_location %>)</span>
-        <% end %>
-      </span>
+          <% if organization_location.present? %>
+            <span class="tw:text-gray-500 tw:dark:text-gray-400">(<%= organization_location %>)</span>
+          <% end %>
+        </span>
+      </div>
+
+      <%= render(UI::Forms::Checkbox::Component.new(name: "search_only_organization", checked: @only_organization,
+        class_name: "tw:m-0", html_options: {id: "search_only_organization", form: FORM_ID,
+                                             data: {action: "change->auto-submit#submit"}})) do %>
+        <%= translation(".only_organization", org_name: @organization.short_name) %>
+        <span class="tw:font-normal tw:text-gray-500 tw:dark:text-gray-400"><%= translation(".any_distance") %></span>
+      <% end %>
     </div>
   <% end %>
 
-  <%= render(UI::PeriodSelect::Component.new(period: @period, start_time: @start_time, end_time: @end_time, form: FORM_ID)) %>
-
-  <% if distance_filterable? %>
-    <%= render(UI::Forms::Checkbox::Component.new(name: "search_only_organization", checked: @only_organization,
-      class_name: "tw:m-0", html_options: {id: "search_only_organization", form: FORM_ID,
-                                           data: {action: "change->auto-submit#submit"}})) do %>
-      <%= translation(".only_organization", org_name: @organization.short_name) %>
-      <span class="tw:font-normal tw:text-gray-500 tw:dark:text-gray-400"><%= translation(".any_distance") %></span>
-    <% end %>
-  <% end %>
+  <div class="tw:flex tw:justify-end">
+    <%= render(UI::PeriodSelect::Component.new(period: @period, start_time: @start_time, end_time: @end_time, form: FORM_ID)) %>
+  </div>
 </div>
 
 <%# The container table-bleed reads %>
