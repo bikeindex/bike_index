@@ -2022,6 +2022,8 @@ en:
           %{size}.
       destroy:
         cannot_delete: Whoops! How'd you do that? Can't delete mail snippet images.
+        cannot_delete_evidence: That image can't be deleted. Email support@bikeindex.org
+          if you need help.
         image_deleted: Image was successfully deleted
       ensure_authorized_to_update!:
         no_permission_to_edit: Sorry! You don't have permission to edit that image.

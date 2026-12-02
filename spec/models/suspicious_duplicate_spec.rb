@@ -34,6 +34,18 @@ RSpec.describe SuspiciousDuplicate, type: :model do
     expect(bike.reload.user_hidden).to be_truthy
   end
 
+  it "restores the visibility from before the first hold when the last is removed" do
+    suspicious_duplicate.save!
+    other_stolen_bike = FactoryBot.create(:stolen_bike, manufacturer:, serial_number: "WTU123C4567")
+    second = SuspiciousDuplicate.create!(bike:, stolen_bike: other_stolen_bike, user:, confirmer: suspicious_duplicate.confirmer)
+    expect(second.evidence["user_hidden"]).to be_falsey
+    suspicious_duplicate.destroy!
+    expect(bike.reload.user_hidden).to be_truthy
+    second.destroy!
+    expect(bike.reload.user_hidden).to be_falsey
+    expect(bike.current_ownership.user_hidden).to be_falsey
+  end
+
   context "when both registrations are the same owner's" do
     let(:stolen_bike) { FactoryBot.create(:stolen_bike, manufacturer:, serial_number: "WTU123C4567", owner_email: user.email) }
 

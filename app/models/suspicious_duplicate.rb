@@ -61,7 +61,10 @@ class SuspiciousDuplicate < ApplicationRecord
   # A snapshot, in case the owner changes or removes any of it
   def set_evidence
     owner = bike.user
-    self.evidence = {"owner_email" => bike.owner_email, "user_hidden" => bike.user_hidden,
+    # Another hold's, which has the visibility from before any hold
+    user_hidden = bike.suspicious_duplicates.order(:id).first&.evidence&.dig("user_hidden")
+    self.evidence = {"email" => owner&.email || bike.owner_email, "owner_email" => bike.owner_email,
+                     "user_hidden" => user_hidden.nil? ? bike.user_hidden : user_hidden,
                      "registration_info" => bike.current_ownership&.registration_info,
                      "owner_name" => owner&.name, "emails" => owner&.user_emails&.pluck(:email),
                      "phones" => owner&.user_phones&.pluck(:phone), "public_image_ids" => bike.public_images.pluck(:id)}
@@ -78,6 +81,7 @@ class SuspiciousDuplicate < ApplicationRecord
   def restore_visibility
     return if evidence&.dig("user_hidden") || bike.suspicious_duplicates.any?
 
-    bike.update(marked_user_unhidden: true)
+    bike.update_columns(user_hidden: false)
+    bike.current_ownership&.update_columns(user_hidden: false)
   end
 end
