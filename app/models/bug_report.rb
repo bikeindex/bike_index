@@ -186,7 +186,6 @@ class BugReport < ApplicationRecord
     self.email = EmailNormalizer.normalize(email)
     self.receiver = EmailNormalizer.normalize(receiver)
     self.user_id ||= User.fuzzy_email_find(email)&.id
-    self.bikebook_model_id ||= Feedback.where(id: feedback_id).pick(:bikebook_model_id) if new_record? && tags.include?(FEEDBACK_TAG)
     # booleans snapshot the sender's status - re-taken only when the sender changes, so an
     # ordinary update keeps the snapshot from when the report came in
     return unless user_id_changed? && user.present?

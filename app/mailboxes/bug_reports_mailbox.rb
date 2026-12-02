@@ -7,6 +7,7 @@ class BugReportsMailbox < ApplicationMailbox
 
     email, from_name = BugReport.sender_from_mail(mail)
     body = body_text
+    tags = BugReport.tags_from_mail(mail, body)
     bug_report = BugReport.create!(
       inbound_email:,
       message_id: mail.message_id,
@@ -15,7 +16,8 @@ class BugReportsMailbox < ApplicationMailbox
       receiver: BugReport.receiver_from_mail(mail),
       subject: mail.subject,
       body:,
-      tags: BugReport.tags_from_mail(mail, body),
+      tags:,
+      bikebook_model_id: (feedback_bikebook_model_id(body) if tags.include?(BugReport::FEEDBACK_TAG)),
       received_at: mail.date || Time.current
     )
     mail.attachments.each do |attachment|
@@ -30,6 +32,10 @@ class BugReportsMailbox < ApplicationMailbox
   end
 
   private
+
+  def feedback_bikebook_model_id(body)
+    Feedback.where(id: body[BugReport::FEEDBACK_LINK_REGEX, 1]).pick(:bikebook_model_id)
+  end
 
   def body_text
     part = mail.multipart? ? (mail.text_part || mail.html_part) : mail
