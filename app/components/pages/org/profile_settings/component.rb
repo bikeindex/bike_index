@@ -14,6 +14,10 @@ module Pages
 
         def identity_locked? = @organization.paid_money? || @organization.created_at < 1.month.ago
 
+        def all_locked? = identity_locked? && @organization.block_short_name_edit?
+
+        def contact_link = link_to("gavin@bikeindex.org", "mailto:gavin@bikeindex.org", class: "twlink")
+
         def auto_user_email = @organization.auto_user&.email
       end
     end
