@@ -8073,13 +8073,6 @@ CREATE INDEX index_superuser_abilities_on_user_id ON public.superuser_abilities 
 
 
 --
--- Name: index_suspicious_duplicates_on_bike_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_suspicious_duplicates_on_bike_id ON public.suspicious_duplicates USING btree (bike_id);
-
-
---
 -- Name: index_suspicious_duplicates_on_bike_id_and_stolen_bike_id; Type: INDEX; Schema: public; Owner: -
 --
 

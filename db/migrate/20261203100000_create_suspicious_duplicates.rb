@@ -1,7 +1,7 @@
 class CreateSuspiciousDuplicates < ActiveRecord::Migration[8.1]
   def change
     create_table :suspicious_duplicates do |t|
-      t.references :bike, index: true
+      t.references :bike, index: false
       t.references :stolen_bike, index: true
       t.references :user, index: true
       t.references :confirmer, index: false

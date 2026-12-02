@@ -206,12 +206,12 @@ class CustomerMailer < ApplicationMailer
   end
 
   # To the owner of a registration an admin thinks is of someone else's stolen bike, which may have no account
-  def suspicious_duplicate_email(suspicious_duplicate, email, user = nil)
+  def suspicious_duplicate_email(bike, email, user = nil)
     @user = user
-    component = Emails::SuspiciousDuplicate::Component.new(suspicious_duplicate:)
+    component = Emails::SuspiciousDuplicate::Component.new(bike:)
 
     I18n.with_locale(@user&.preferred_language) do
-      mail(to: email, subject: default_i18n_subject(bike_type: suspicious_duplicate.bike.type), tag: __callee__) do |format|
+      mail(to: email, subject: default_i18n_subject(bike_type: bike.type), tag: __callee__) do |format|
         format.html { render component }
       end
     end

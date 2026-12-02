@@ -39,6 +39,6 @@ RSpec.describe Admin::SuspiciousDuplicatesController, type: :request do
     expect {
       post base_url, params: {bike_id: stolen_bike.id, stolen_bike_id: bike.id}
     }.not_to change(SuspiciousDuplicate, :count)
-    expect(flash[:error]).to be_present
+    expect(response).to redirect_to("/admin/suspicious_duplicates/new?bike_id=#{stolen_bike.id}&stolen_bike_id=#{bike.id}")
   end
 end

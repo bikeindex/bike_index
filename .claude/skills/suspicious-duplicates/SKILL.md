@@ -47,4 +47,4 @@ For each candidate, give the two bike IDs, which is stolen or impounded, when ea
 https://bikeindex.org/admin/suspicious_duplicates/new?bike_id=<candidate id>&stolen_bike_id=<stolen id>
 ```
 
-Keep serials, emails and names out of the report: bike IDs and dates are enough to review from. A confirm page that says it can't be confirmed (already confirmed, not the same serial, or stolen too) needs no more from you.
+Keep serials, emails and names out of the report: bike IDs and dates are enough to review from. A confirm page that says it can't be confirmed (already confirmed, not the same serial, or stolen or impounded too — it also counts past impounds the JSON doesn't show) needs no more from you.

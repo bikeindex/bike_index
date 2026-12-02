@@ -23,16 +23,14 @@ module Admin
         flash[:success] = "Hid the registration and emailed its owner"
         redirect_to admin_suspicious_duplicates_path
       else
-        flash[:error] = suspicious_duplicate.errors.full_messages.to_sentence
+        # The confirm page shows why
         redirect_to new_admin_suspicious_duplicate_path(bike_id: params[:bike_id], stolen_bike_id: params[:stolen_bike_id])
       end
     end
 
     # The registration can be unhidden and deleted again
     def destroy
-      suspicious_duplicate = SuspiciousDuplicate.find(params[:id])
-      suspicious_duplicate.destroy!
-      suspicious_duplicate.bike.update(marked_user_unhidden: true)
+      SuspiciousDuplicate.find(params[:id]).destroy!
       flash[:success] = "Removed, and unhid the registration"
       redirect_to admin_suspicious_duplicates_path
     end

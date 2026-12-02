@@ -3,8 +3,8 @@
 module Emails
   module SuspiciousDuplicate
     class Component < ApplicationComponent
-      def initialize(suspicious_duplicate:)
-        @bike = suspicious_duplicate.bike
+      def initialize(bike:)
+        @bike = bike
       end
 
       private

@@ -20,23 +20,9 @@
     <% end %>
   <% end %>
 
-  <%= render(UI::Table::Base::Component.new(records: [["Stolen or impounded", suspicious_duplicate.stolen_bike], ["Suspicious", suspicious_duplicate.bike]], classes: "tw:mt-4")) do |table| %>
-    <% table.column(label: "Registration") do |(label, _bike)| %>
-      <%= label %>
-    <% end %>
+  <p class="tw:mt-4 tw:text-sm">Stolen or impounded, then suspicious:</p>
 
-    <% table.column(label: "Bike") do |(_label, bike)| %>
-      <%= render Atoms::Admin::TableCells::Bike::Component.new(bike:, bike_id: bike.id) %>
-    <% end %>
-
-    <% table.column(label: "Registered") do |(_label, bike)| %>
-      <%= render UI::Time::Component.new(time: bike.created_at) %>
-    <% end %>
-
-    <% table.column(label: "Owner") do |(_label, bike)| %>
-      <%= render Atoms::Admin::TableCells::User::Component.new(user: bike.user, user_id: bike.user&.id) %>
-    <% end %>
-  <% end %>
+  <%= render Pages::Admin::Bikes::Table::Component.new(bikes: [suspicious_duplicate.stolen_bike, suspicious_duplicate.bike], show_serial: true) %>
 
   <p class="tw:mt-3">
     <%= link_to "Compare the registrations", admin_duplicate_bike_path("compare", bike_ids: [suspicious_duplicate.stolen_bike_id, suspicious_duplicate.bike_id].join(",")), class: "twlink" %>

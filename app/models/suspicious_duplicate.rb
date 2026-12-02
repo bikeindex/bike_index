@@ -15,7 +15,6 @@
 #
 # Indexes
 #
-#  index_suspicious_duplicates_on_bike_id                     (bike_id)
 #  index_suspicious_duplicates_on_bike_id_and_stolen_bike_id  (bike_id,stolen_bike_id) UNIQUE
 #  index_suspicious_duplicates_on_stolen_bike_id              (stolen_bike_id)
 #  index_suspicious_duplicates_on_user_id                     (user_id)
@@ -32,9 +31,10 @@ class SuspiciousDuplicate < ApplicationRecord
   validates_uniqueness_of :stolen_bike_id, scope: :bike_id
   validate :stolen_and_not, on: :create
 
-  after_commit :hide_bike, on: :create
+  after_create_commit :hide_bike
+  after_destroy_commit :unhide_bike
 
-  # A stolen or impounded record, of the same manufacturer and serial
+  # Stolen or impounded now, or ever
   def self.stolen_or_impounded?(bike)
     bike.status_stolen? || bike.status_impounded? || StolenRecord.unscoped.where(bike_id: bike.id).exists? ||
       ImpoundRecord.where(bike_id: bike.id).exists?
@@ -56,5 +56,9 @@ class SuspiciousDuplicate < ApplicationRecord
   def hide_bike
     bike.update(marked_user_hidden: true)
     EmailJobs::SuspiciousDuplicateJob.perform_async(id)
+  end
+
+  def unhide_bike
+    bike.update(marked_user_unhidden: true)
   end
 end
