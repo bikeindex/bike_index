@@ -3,7 +3,6 @@
 module Pages
   module Org
     module SettingsSection
-      # A card of an organization's settings, titled in a column beside its fields from md up
       class Component < ApplicationComponent
         def initialize(title:, description: nil)
           @title = title
