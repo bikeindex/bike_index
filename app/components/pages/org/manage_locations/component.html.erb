@@ -7,22 +7,22 @@
   <%= hidden_field_tag :locations_page, true %>
 
   <% unless @organization.lock_show_on_map %>
-    <%= render UI::Forms::HorizontalRow::Component.new do %>
+    <div class="tw:mb-6">
       <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :show_on_map,
           html_options: {data: {"org--manage-locations-target": "showOnMap", action: "org--manage-locations#updateVisibility"}}) do %>
         <%= translation(".display_org_on_map_html", org_name: @organization.name,
             map_link: link_to(translation(".bike_index_partner_map"), where_path, target: "_blank", class: "twlink")) %>
       <% end %>
-    <% end %>
+    </div>
   <% end %>
 
   <%= render UI::Forms::NestedFields::Component.new(form_builder: f, association: :locations,
       fields_component: Pages::Org::LocationFields::Component,
       fields_args: {organization: @organization, current_country_id: @current_country_id},
       obj_attrs: {organization_id: @organization.id, name: @organization.name}, add_label: translation(".add_location"),
-      class_name: "tw:flex tw:flex-col", add_class_name: "tw:mb-6 tw:sm:ml-[calc((100%_-_4rem)/3_+_2rem)]") %>
+      class_name: "tw:grid tw:gap-x-6 tw:xl:grid-cols-2", add_class_name: "tw:mb-6 tw:justify-self-start tw:xl:col-span-2") %>
 
-  <%= render UI::Forms::HorizontalRow::Component.new(wrapper_class: "") do %>
+  <div class="tw:flex tw:justify-end">
     <%= render UI::Button::Component.new(text: translation(".save"), color: :primary, size: :lg, type: "submit") %>
-  <% end %>
+  </div>
 <% end %>
