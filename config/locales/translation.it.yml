@@ -4552,10 +4552,6 @@ it:
           valori nelle colonne facoltative, lascia vuota la cella per quelle che non
           li hanno (ad esempio, invece di inserire <em>sconosciuto</em> o <em>n/d</em>
           ).
-        if_you_are_including_photo_url_html: 'Se includi "photo_url", assicurati che
-          l''URL sia quello dell''immagine stessa. Se si tratta di una pagina web
-          contenente la foto, <em>l''importazione della foto non funzionerà</em> .
-          Esempi:'
         importing_stickers_html: Se si importano adesivi insieme alle biciclette,
           gli adesivi verranno assegnati solo se il codice dell'adesivo viene trovato
           e può essere assegnato.
@@ -4568,17 +4564,10 @@ it:
         optional_additions: 'Aggiuntive opzionali:'
         our_example_csv_here: il nostro esempio di file CSV qui
         register_bikes_from_a_csv: Registra le biciclette da un file CSV
-        required_headers_are_html: Le intestazioni richieste sono <code>manufacturer</code>
-          , <code>model</code> , <code>color</code> , <code>email</code> e <code>serial</code>
-          .
         this_will_not_work: Questo non funzionerà!
         upload_and_begin_import: Carica e avvia l'importazione
         we_support_a_few_additional: Supportiamo alcune colonne aggiuntive facoltative.
           Non è obbligatorio includerle, a meno che non lo si desideri.
-        you_must_upload_a_dot_csv_html: È necessario caricare un file <code>.CSV</code>
-        your_headers_must_match_html: Le tue intestazioni devono corrispondere <em>esattamente</em>
-          alle nostre; ad esempio, se hai "numero di serie" come intestazione, l'importazione
-          non funzionerà.
         create_duplicates_html: 'Crea duplicati: aggiungi registrazioni quando una
           riga corrisponde al numero di serie e all''indirizzo email del proprietario
           di una registrazione esistente <span class="twless-strong">(disattivato
@@ -4596,15 +4585,9 @@ it:
           con tutte le colonne opzionali
         import_kinds: Tipi di importazione
         importing: Importazione di %{kind}
-        impounded_at_example: (ad esempio, se si include il tempo, "%{time}")
-        impounded_at_format_html: "<code>impounded_at</code> deve essere formattato
-          <strong>YYYY-MM-DD</strong> - %{link}"
         impounded_bikes: Biciclette sequestrate
         impounded_headers_are_different_html: Questi header <em>sono diversi dall'importazione</em>
           di "biciclette con il loro proprietario"
-        impounded_required_headers_are_html: Le intestazioni richieste per <em>le
-          importazioni sequestrate</em> sono <code>manufacturer</code> , <code>model</code>
-          , <code>color</code> , <code>serial</code> e <code>impounded_at</code> .
         look_at_impounded_examples_html: Guarda %{example_link} e anche il nostro
           %{all_options_link}
         note: 'Nota:'
@@ -4628,6 +4611,19 @@ it:
         where_was_it_stolen: Dove è stato rubato?
         without_a_valid_report_number_html: Senza un numero di riferimento valido,
           la tua bici non verrà inclusa nelle ricerche dei partner di <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline.</a>
+        headers_must_match_exactly_html: Le tue intestazioni devono corrispondere
+          <em>esattamente</em> alle nostre intestazioni; ad esempio, se hai %{header}
+          come intestazione, l'importazione non funzionerà.
+        impounded_at_formatted_html: "%{impounded_at} deve essere formattato <strong>YYYY-MM-DD</strong>
+          - %{link}"
+        impounded_at_time_example_html: "(ad esempio, se si include il tempo, %{time})"
+        impounded_required_headers_html: Le intestazioni richieste per <em>le importazioni
+          bloccate</em> sono %{headers}.
+        photo_url_must_be_the_image_html: 'Se includi %{photo_url} assicurati che
+          l''URL sia quello dell''immagine stessa. Se è quello di una pagina web che
+          contiene la foto, <em>l''importazione della foto non funzionerà</em> . Esempi:'
+        required_headers_html: Le intestazioni richieste sono %{headers}.
+        you_must_upload_a_csv_html: È necessario caricare un %{csv}
       show:
         ascend_import: Importazione Ascend
         bulk_import: Importazione massiva
@@ -5893,8 +5889,6 @@ it:
             è riuscita</span> perché non è stata trovata alcuna organizzazione con
             il nome di ascendenza <strong>%{ascend_name}.</strong>
           contact_to_resolve_html: Contatta %{email_link} per risolvere questo problema.
-          edit_org_add_ascend_name_html: Modifica l'organizzazione e aggiungi il nome
-            Ascend <code>%{ascend_name}</code>
           file: File
           file_errors: 'Errori nei file:'
           find_org: Individua l'organizzazione a cui avrebbe dovuto essere assegnata
@@ -5908,6 +5902,8 @@ it:
           reprocess_instruction: Torna qui e fai clic sul pulsante "rielabora l'importazione"
             qui sotto
           unknown_ascend_name: Nome di Ascend sconosciuto
+          edit_org_add_the_ascend_name_html: Modifica l'organizzazione e aggiungi
+            il nome Ascend %{ascend_name}
         parking_notification_details:
           address: Indirizzo
           bike: Bicicletta

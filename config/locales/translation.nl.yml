@@ -3888,9 +3888,6 @@ nl:
         if_only_some_of_your_bikes_html: Als slechts enkele van uw fietsen waarden
           in optionele kolommen hebben, laat de cel dan leeg voor degenen die het
           niet hebben (in plaats van <em>onbekend</em> of <em>nvt</em> ).
-        if_you_are_including_photo_url_html: 'Als u "photo_url" opneemt, moet u ervoor
-          zorgen dat de URL van de afbeelding zelf is. Als het een webpagina betreft
-          met de foto erop, werkt <em>het importeren van foto''s niet</em> . Voorbeelden:'
         incorrect_image_on_webpage_html: '<span class="text-danger"">ONJUIST</span>
           : afbeelding op webpagina'
         must_have_required_headers_html: Uw CSV <em>moet</em> onze vereiste headers
@@ -3899,17 +3896,10 @@ nl:
         optional_additions: 'Optionele toevoegingen:'
         our_example_csv_here: ons voorbeeld CSV hier
         register_bikes_from_a_csv: Registreer fietsen van een CSV
-        required_headers_are_html: De benodigde headers zijn <code>manufacturer</code>
-          , <code>model</code> <code>color</code> <code>email</code> en <code>serial</code>
-          .
         this_will_not_work: dit gaat niet werken!
         upload_and_begin_import: Upload en begin met importeren
         we_support_a_few_additional: We ondersteunen een paar extra, optionele kolommen.
           U hoeft ze niet op te nemen, tenzij u dat wilt.
-        you_must_upload_a_dot_csv_html: U moet een <code>.CSV</code> uploaden
-        your_headers_must_match_html: Uw kopteksten moeten <em>exact</em> overeenkomen
-          met onze kopteksten - als u bijvoorbeeld 'serienummer' als koptekst hebt,
-          werkt de import niet.
         example_csv_with_all_options: voorbeeld CSV met alle optionele kolommen
         look_at_example_csv_and_html: Kijk naar %{link_to_example_csv}, en ook naar
           ons
@@ -3934,16 +3924,9 @@ nl:
           CSV-bestand met alle optionele kolommen
         import_kinds: Importsoorten
         importing: "%{kind} importeren"
-        impounded_at_example: (bijvoorbeeld als de tijd is inbegrepen, "%{time}")
-        impounded_at_format_html: "<code>impounded_at</code> moet de volgende indeling
-          hebben: <strong>YYYY-MM-DD</strong> - %{link}"
         impounded_bikes: In beslag genomen fietsen
         impounded_headers_are_different_html: Deze headers <em>verschillen van</em>
           het importeren van "fietsen inclusief eigenaar".
-        impounded_required_headers_are_html: 'De vereiste headers voor <em>in beslag
-          genomen importgoederen</em> zijn: <code>manufacturer</code> , <code>model</code>
-          , <code>color</code> , <code>serial</code> en <code>impounded_at</code>
-          .'
         look_at_impounded_examples_html: Kijk naar %{example_link} en ook naar onze
           %{all_options_link}
         note: 'Opmerking:'
@@ -3967,6 +3950,20 @@ nl:
         without_a_valid_report_number_html: Zonder een geldig rapportnummer wordt
           uw fiets niet opgenomen in <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">partnerzoekopdrachten</a>
           door <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline</a>
+        headers_must_match_exactly_html: Uw headers moeten <em>exact</em> overeenkomen
+          met onze headers. Als u bijvoorbeeld %{header} als header gebruikt, werkt
+          de import niet.
+        impounded_at_formatted_html: "%{impounded_at} moet worden opgemaakt als <strong>YYYY-MM-DD</strong>
+          - %{link}"
+        impounded_at_time_example_html: "(bijv. als tijd is inbegrepen, %{time})"
+        impounded_required_headers_html: De vereiste headers voor <em>in beslag genomen
+          importen</em> zijn %{headers}.
+        photo_url_must_be_the_image_html: 'Als je %{photo_url} gebruikt, zorg er dan
+          voor dat de URL naar de afbeelding zelf verwijst. Als het een URL is van
+          een webpagina waarop de foto staat, <em>werkt de foto-import niet</em> .
+          Voorbeelden:'
+        required_headers_html: De vereiste headers zijn %{headers}.
+        you_must_upload_a_csv_html: Je moet een %{csv} uploaden.
       show:
         ascend_import: Ascending importeren
         bulk_import: Bulk import
@@ -5803,8 +5800,6 @@ nl:
             naam <strong>%{ascend_name}.</strong>
           contact_to_resolve_html: Neem contact op met %{email_link} om dit op te
             lossen.
-          edit_org_add_ascend_name_html: Bewerk de organisatie en voeg de oplopende
-            naam toe <code>%{ascend_name}</code>
           file: file
           file_errors: 'Bestandsfouten:'
           find_org: Zoek de organisatie op waaraan deze bulkimport had moeten worden
@@ -5818,6 +5813,8 @@ nl:
           reprocess_instruction: Ga terug naar deze pagina en klik op de knop 'import
             opnieuw verwerken' hieronder.
           unknown_ascend_name: Onbekende Ascend-naam
+          edit_org_add_the_ascend_name_html: Bewerk de organisatie en voeg de oplopende
+            naam toe %{ascend_name}
         parking_notification_details:
           address: Adres
           bike: Fiets

@@ -4540,9 +4540,6 @@ es:
           valores en columnas opcionales, deje la celda en blanco para las que no
           lo tengan (por ejemplo, en lugar de poner <em>desconocido</em> o <em>n/a</em>
           ).
-        if_you_are_including_photo_url_html: 'Si incluyes "photo_url", asegúrate de
-          que la URL sea la de la imagen en sí. Si es la de una página web que contiene
-          la foto, <em>la importación de la foto no funcionará</em> . Ejemplos:'
         importing_stickers_html: Si importas pegatinas junto con las bicicletas, estas
           solo se asignarán si se encuentra el código de la pegatina y se puede asignar.
         incorrect_image_on_webpage_html: '<span class="text-danger"">INCORRECTO</span>
@@ -4554,17 +4551,10 @@ es:
         optional_additions: 'Complementos opcionales:'
         our_example_csv_here: Nuestro ejemplo de archivo CSV aquí
         register_bikes_from_a_csv: Registrar bicicletas desde un archivo CSV.
-        required_headers_are_html: Los encabezados requeridos son <code>manufacturer</code>
-          , <code>model</code> , <code>color</code> , <code>email</code> y <code>serial</code>
-          .
         this_will_not_work: "¡Esto no funcionará!"
         upload_and_begin_import: Cargar y comenzar la importación
         we_support_a_few_additional: Admitimos algunas columnas adicionales opcionales.
           No es necesario incluirlas a menos que lo desee.
-        you_must_upload_a_dot_csv_html: Debes subir un archivo <code>.CSV</code>
-        your_headers_must_match_html: Sus encabezados deben coincidir <em>exactamente</em>
-          con los nuestros; por ejemplo, si incluye "número de serie" como encabezado,
-          la importación no funcionará.
         create_duplicates_html: 'Crear duplicados: añade registros cuando una fila
           coincide con el número de serie y el correo electrónico del propietario
           de un registro existente <span class="twless-strong">(desactivado por defecto).</span>'
@@ -4581,15 +4571,9 @@ es:
           con todas las columnas opcionales.
         import_kinds: Tipos de importación
         importing: Importando %{kind}
-        impounded_at_example: (p. ej., si se incluye la hora, "%{time}")
-        impounded_at_format_html: "<code>impounded_at</code> debe tener el formato
-          <strong>AAAA-MM-DD</strong> - %{link}"
         impounded_bikes: Bicicletas confiscadas
         impounded_headers_are_different_html: Estos encabezados <em>son diferentes
           de</em> importar "bicicletas con su propietario".
-        impounded_required_headers_are_html: Los encabezados requeridos para <em>las
-          importaciones retenidas</em> son <code>manufacturer</code> , <code>model</code>
-          , <code>color</code> , <code>serial</code> e <code>impounded_at</code> .
         look_at_impounded_examples_html: Mira %{example_link} y también nuestro %{all_options_link}
         note: 'Nota:'
         our_example_impounded_csv_here: Nuestro ejemplo de archivo CSV incautado aquí
@@ -4610,6 +4594,19 @@ es:
         where_was_it_stolen: "¿Dónde fue robado?"
         without_a_valid_report_number_html: Sin un número de informe válido, su bicicleta
           no se incluirá en las búsquedas de socios de <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline.</a>
+        headers_must_match_exactly_html: Sus encabezados deben coincidir <em>exactamente</em>
+          con nuestros encabezados; por ejemplo, si tiene %{header} como encabezado,
+          la importación no funcionará.
+        impounded_at_formatted_html: "%{impounded_at} debe tener el formato <strong>AAAA-MM-DD</strong>
+          - %{link}"
+        impounded_at_time_example_html: "(p. ej., si se incluye la hora, %{time})"
+        impounded_required_headers_html: Los encabezados requeridos para <em>las importaciones
+          retenidas</em> son %{headers}.
+        photo_url_must_be_the_image_html: 'Si incluyes %{photo_url}, asegúrate de
+          que la URL sea la de la imagen en sí. Si es la de una página web que contiene
+          la foto, <em>la importación de la foto no funcionará</em> . Ejemplos:'
+        required_headers_html: Los encabezados requeridos son %{headers}.
+        you_must_upload_a_csv_html: Debes subir un %{csv}
       show:
         ascend_import: Importación de Ascend
         bulk_import: Importación a granel
@@ -5879,8 +5876,6 @@ es:
             se pudo procesar</span> porque no se encontró ninguna organización con
             el nombre de ascenso <strong>%{ascend_name}.</strong>
           contact_to_resolve_html: Comunícate con %{email_link} para resolver esto.
-          edit_org_add_ascend_name_html: Edita la organización y añade el nombre de
-            ascenso <code>%{ascend_name}</code>
           file: Archivo
           file_errors: 'Errores de archivo:'
           find_org: Encuentre la organización a la que se debería haber asignado esta
@@ -5894,6 +5889,8 @@ es:
           reprocess_instruction: Regrese aquí y haga clic en el botón "Reprocesar
             importación" que aparece a continuación.
           unknown_ascend_name: Nombre de Ascend desconocido
+          edit_org_add_the_ascend_name_html: Edita la organización y añade el nombre
+            de ascenso %{ascend_name}
         parking_notification_details:
           address: DIRECCIÓN
           bike: Bicicleta
