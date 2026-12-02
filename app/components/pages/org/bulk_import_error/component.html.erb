@@ -18,7 +18,7 @@
             <li><%= translation(".find_org") %></li>
 
             <li>
-              <%= translation(".edit_org_add_ascend_name_html", ascend_name: @bulk_import.ascend_name) %>
+              <%= translation(".edit_org_add_the_ascend_name_html", ascend_name: render(UI::Code::Inline::Component.new(text: @bulk_import.ascend_name))) %>
             </li>
 
             <li><%= translation(".reprocess_instruction") %></li>

@@ -8,8 +8,8 @@ en:
             Bulk Import <span class="text-danger">failed to process</span> because
             no organization was found with the ascend name of <strong>%{ascend_name}</strong>
           contact_to_resolve_html: Reach out to %{email_link} to get this resolved
-          edit_org_add_ascend_name_html: Edit the organization and add the ascend
-            name <code>%{ascend_name}</code>
+          edit_org_add_the_ascend_name_html: Edit the organization and add the ascend
+            name %{ascend_name}
           file: File
           file_errors: 'File errors:'
           find_org: Find the organization this bulk import should have been assigned
