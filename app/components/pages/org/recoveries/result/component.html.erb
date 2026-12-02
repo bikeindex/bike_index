@@ -2,7 +2,7 @@
   <% if thumb_image_url.present? %>
     <%= image_tag(thumb_image_url, alt: @bike.title_string, skip_pipeline: true, class: "tw:h-full tw:w-full tw:rounded-[inherit] tw:object-cover") %>
   <% else %>
-    <%= helpers.bike_placeholder_image_tag(alt: @bike.title_string, class: "tw:h-full tw:w-full tw:object-contain tw:p-6") %>
+    <%= helpers.bike_placeholder_image_tag(alt: @bike.title_string, class: "tw:h-full tw:w-full tw:object-contain #{@cards ? "tw:p-8" : "tw:p-4"}") %>
   <% end %>
 
   <% if stock_photo? %>
@@ -40,24 +40,25 @@
 <% if @cards %>
   <li
     class="
-      tw:relative tw:flex tw:flex-col tw:rounded-lg tw:border
-      tw:border-gray-200 tw:bg-white tw:transition-all tw:duration-300
-      tw:hover:-translate-y-1.25 tw:hover:shadow-lg tw:dark:border-gray-700
+      tw:relative tw:flex tw:flex-col tw:rounded-xl tw:border
+      tw:border-gray-200 tw:bg-white tw:transition tw:hover:-translate-y-0.5
+      tw:hover:shadow-lg tw:active:translate-y-0.5
+      tw:hover:active:translate-y-0 tw:dark:border-gray-700
       tw:dark:bg-gray-800
     "
   >
     <div
       class="
-        tw:relative tw:h-37.5 tw:rounded-t-lg tw:bg-gray-100
+        tw:relative tw:h-40 tw:rounded-t-[11px] tw:bg-gray-100
         tw:dark:bg-gray-900
       "
     >
       <%= photo %>
 
-      <span class="tw:absolute tw:top-2.5 tw:right-2.5"><%= render(recovered_badge) %></span>
+      <span class="tw:absolute tw:top-2 tw:right-2"><%= render(recovered_badge) %></span>
     </div>
 
-    <div class="tw:flex tw:flex-col tw:gap-2 tw:px-3.5 tw:pt-3.5 tw:pb-4">
+    <div class="tw:flex tw:flex-col tw:gap-2 tw:px-3 tw:pt-3 tw:pb-3.5">
       <h3 class="tw:m-0 tw:font-sans tw:text-base tw:leading-snug tw:normal-case">
         <%= title %>
       </h3>
@@ -81,10 +82,11 @@
         </p>
       <% end %>
 
+      <%# The list goes to three columns by the viewport, too narrow for a card %>
       <div
         class="
           tw:border-t tw:border-gray-200 tw:pt-3 tw:text-sm
-          tw:dark:border-gray-700
+          tw:dark:border-gray-700 tw:*:lg:grid-cols-2!
         "
       >
         <%= dates %>
@@ -98,11 +100,11 @@
     </div>
   </li>
 <% else %>
-  <li class="tw:relative tw:flex tw:items-center tw:gap-4 tw:rounded-lg tw:border tw:border-l-5 tw:border-gray-200 tw:bg-white tw:p-3 tw:transition-all tw:duration-300 tw:hover:shadow-lg tw:dark:border-gray-700 tw:dark:bg-gray-800 <%= Atoms::RegistrationStatusBadge::Component::BORDER_CLASSES[:success] %>">
+  <li class="tw:relative tw:flex tw:items-center tw:gap-3 tw:rounded-xl tw:border tw:border-l-4 tw:border-gray-200 tw:bg-white tw:p-3 tw:transition tw:hover:-translate-y-0.5 tw:hover:shadow-lg tw:active:translate-y-0.5 tw:hover:active:translate-y-0 tw:@xl:gap-x-4 tw:dark:border-gray-700 tw:dark:bg-gray-800 <%= Atoms::RegistrationStatusBadge::Component::BORDER_CLASSES[:success] %>">
     <div
       class="
-        tw:relative tw:h-16 tw:w-24 tw:shrink-0 tw:rounded-md tw:bg-gray-100
-        tw:sm:h-23.5 tw:sm:w-35 tw:dark:bg-gray-900
+        tw:relative tw:h-16 tw:w-24 tw:shrink-0 tw:rounded-lg tw:bg-gray-100
+        tw:@xl:h-24 tw:@xl:w-36 tw:dark:bg-gray-900
       "
     >
       <%= photo %>
@@ -116,7 +118,7 @@
 
       <div
         class="
-          tw:flex tw:flex-wrap tw:items-center tw:gap-x-4 tw:gap-y-1.5
+          tw:flex tw:flex-wrap tw:items-center tw:gap-x-3 tw:gap-y-1.5
           tw:text-sm tw:text-gray-500 tw:dark:text-gray-400
         "
       >
