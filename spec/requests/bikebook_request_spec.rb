@@ -274,6 +274,23 @@ RSpec.describe BikebookController, type: :request do
         end
       end
 
+      context "comparing as many models as the page allows" do
+        let(:model_ids) do
+          10.times.map do |i|
+            BikebookModel.create!(catalog_id: "m/segway/2025/turbo-vado-sl-#{i}", manufacturer: Manufacturer.friendly_find("Segway"),
+              name: "Turbo Vado SL 4.0 EQ Step-Through #{i}", model_slug: "turbo-vado-sl-#{i}", first_year: 2025).catalog_id
+          end
+        end
+        let(:page_url) { "http://www.example.com/bikebook?vehicle_models=#{model_ids.join(",")}" }
+
+        it "files it, shortening the title and naming each in the body" do
+          expect { post_correction }.to change(Feedback, :count).by(1)
+
+          expect(Feedback.last.title.length).to eq 255
+          expect(Feedback.last.body).to include("Segway Turbo Vado SL 4.0 EQ Step-Through 9 (m/segway/2025/turbo-vado-sl-9)")
+        end
+      end
+
       context "without a body" do
         let(:correction) { {body: " "} }
 

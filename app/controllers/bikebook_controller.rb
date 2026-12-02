@@ -44,7 +44,7 @@ class BikebookController < ApplicationController
     models = page_models(page_url)
     names = models.map { "#{it.manufacturer.short_name} #{it.name}" }
     feedback = Feedback.new(user: current_user, kind: :bikebook_correction, bikebook_model: models.first,
-      title: ["Bike Book correction", names.join(", ")].compact_blank.join(": "), feedback_hash: {page_url:}.compact,
+      title: ["Bike Book correction", names.join(", ")].compact_blank.join(": ").truncate(255), feedback_hash: {page_url:}.compact,
       body: [body, names.zip(models).map { |name, model| "#{name} (#{model.catalog_id})" }.join("\n")].compact_blank.join("\n\n"))
     if body.present? && feedback.save
       flash[:success] = translation(:thanks_for_the_correction)
