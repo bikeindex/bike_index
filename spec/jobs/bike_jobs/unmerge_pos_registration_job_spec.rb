@@ -1,7 +1,6 @@
 require "rails_helper"
 
 RSpec.describe BikeJobs::UnmergePosRegistrationJob, type: :job do
-  let(:instance) { described_class.new }
   let(:match) { FactoryBot.create(:pos_registration_match, :different_email, status: :confirmed) }
   let(:bike) { match.bike }
   let(:pos_bike) { match.pos_bike }
@@ -70,17 +69,20 @@ RSpec.describe BikeJobs::UnmergePosRegistrationJob, type: :job do
       end
     end
 
-    it "removes the shop's organization access the merge gave the owner's account" do
-      pos_organization_id = pos_bike.bike_organizations.first.organization_id
-      shop_access = UserRegistrationOrganization.create!(user:, organization_id: pos_organization_id, all_bikes: true)
-      own_access = UserRegistrationOrganization.create!(user:, organization: bike_organization.organization)
-      other_bike = FactoryBot.create(:bike, :with_ownership_claimed, user:)
-      shop_membership = BikeOrganization.create!(bike: other_bike, organization_id: pos_organization_id)
-      match.unmerge!
-      expect(UserRegistrationOrganization.where(id: shop_access.id)).to be_empty
-      expect(BikeOrganization.where(id: shop_membership.id)).to be_empty
-      expect(own_access.reload.deleted_at).to be_nil
-      expect(pos_bike.reload.bike_organizations.pluck(:organization_id)).to include(pos_organization_id)
+    context "when the merge gave the owner's account the shop's organization access" do
+      let(:pos_organization_id) { pos_bike.bike_organizations.first.organization_id }
+      let!(:shop_access) { UserRegistrationOrganization.create!(user:, organization_id: pos_organization_id, all_bikes: true) }
+      let!(:own_access) { UserRegistrationOrganization.create!(user:, organization: bike_organization.organization) }
+      let(:other_bike) { FactoryBot.create(:bike, :with_ownership_claimed, user:) }
+      let!(:shop_membership) { BikeOrganization.create!(bike: other_bike, organization_id: pos_organization_id) }
+
+      it "removes it" do
+        match.unmerge!
+        expect(UserRegistrationOrganization.where(id: shop_access.id)).to be_empty
+        expect(BikeOrganization.where(id: shop_membership.id)).to be_empty
+        expect(own_access.reload.deleted_at).to be_nil
+        expect(pos_bike.reload.bike_organizations.pluck(:organization_id)).to include(pos_organization_id)
+      end
     end
 
     context "when the shop's registration was transferred after the merge" do

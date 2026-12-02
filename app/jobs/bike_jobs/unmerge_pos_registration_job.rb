@@ -1,16 +1,12 @@
 # frozen_string_literal: true
 
-# Undoes a POS registration merge from what BikeJobs::MergePosRegistrationJob kept in the match's merge_record: the
-# owner's registration is restored, what moved goes back to it, and the shop's registration and its ownership take
-# their values from before. For a merge that was wrong, from the console: PosRegistrationMatch.find(id).unmerge!
-# Edits to what the merge changed are replaced; rows added to the shop's registration since stay with it. It refuses
-# when something has happened since that an admin should sort out by hand
+# Edits since to the shop's registration's merged columns are overwritten; rows added to it since stay with it
 module BikeJobs
   class UnmergePosRegistrationJob < ApplicationJob
     # What the merge's ownership update and its callbacks change
     OWNERSHIP_COLUMNS = %w[claimed claimed_at token user_id owner_email owner_name registration_info address_record_id
       user_hidden].freeze
-    BIKE_COLUMNS = (MergePosRegistrationJob::OWNER_ATTRIBUTES + %w[owner_email address_record_id address_set_manually user_hidden]).freeze
+    BIKE_COLUMNS = (BikeJobs::MergePosRegistrationJob::OWNER_ATTRIBUTES + %w[owner_email address_record_id address_set_manually user_hidden]).freeze
 
     class Error < StandardError; end
 
@@ -30,7 +26,7 @@ module BikeJobs
       end
 
       Bike.unscoped.find(match.bike_id).create_normalized_serial_segments
-      # Resaved, so values calculated from what's restored (cached_data, all_description) are recalculated
+      # update_columns skipped the callbacks that calculate cached_data and all_description
       bike_ids.each { CallbackJobs::AfterBikeSaveJob.perform_async(it, false, true) }
       match
     end
@@ -52,7 +48,7 @@ module BikeJobs
       # Without what each row was left as, a row changed since can't be told apart
       raise Error, "Match #{match.id}'s merge record is too old to undo" if record["changes"].any? { it["after"].nil? }
 
-      # Rows changed since the merge, e.g. a sticker claimed onto another bike. Locked through the restore
+      # Locked, so a row can't change between this check and the restore
       changed = record["changes"].reject { table_model(it["table"]).where(id: it["id"]).where(it["after"]).lock.pluck(:id).any? }
       raise Error, "Changed since the merge: #{changed.map { "#{it["table"]} #{it["id"]}" }.join(", ")}" if changed.any?
 
@@ -66,7 +62,7 @@ module BikeJobs
       remove_organization_access(match, bike, pos_bike)
     end
 
-    # The owner's was deleted by the merge, and the shop's took its values. One the merge created is in created
+    # The merge deleted the owner's and overwrote the shop's, or created one that record["created"] removes
     def restore_vehicle_specifications(specifications)
       VehicleSpecification.create!(specifications["bike"]) if specifications["bike"].present?
       return if specifications["pos_bike"].blank?

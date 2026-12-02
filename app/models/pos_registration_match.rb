@@ -130,7 +130,7 @@ class PosRegistrationMatch < ApplicationRecord
     recorded
   end
 
-  # For a merge that was wrong, from the console. Raises if it can't be undone
+  # For a merge that was wrong, from the console
   def unmerge! = BikeJobs::UnmergePosRegistrationJob.new.perform(id)
 
   # Reasons are only added, so a recorded stolen veto is never cleared
