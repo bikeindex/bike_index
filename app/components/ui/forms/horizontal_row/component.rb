@@ -11,15 +11,14 @@ module UI
           tag.span(id:, class: class_names("twlabel tw:sm:text-right", "tw:sm:pt-2": beside_input), &block)
         end
 
-        def initialize(wrapper_class: nil, html_options: {})
-          @wrapper_class = wrapper_class || "tw:mb-6"
-          @html_options = html_options
+        def initialize(wrapper_class: "tw:mb-6")
+          @wrapper_class = wrapper_class
         end
 
         # The content sets the label slot, so it's captured before label? is read
         def call
           field = content
-          tag.div(**@html_options, class: class_names(@wrapper_class, "tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3")) do
+          tag.div(class: class_names(@wrapper_class, "tw:gap-x-8 tw:sm:grid tw:sm:grid-cols-3")) do
             safe_join([label, tag.div(field, class: class_names("tw:max-w-md tw:sm:col-span-2", "tw:sm:col-start-2": !label?))])
           end
         end

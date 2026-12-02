@@ -4,8 +4,8 @@ require "rails_helper"
 
 RSpec.describe UI::Forms::HorizontalRow::Component, type: :component do
   it "renders the content in the field column" do
-    component = render_inline(described_class.new(html_options: {data: {controller: "example"}})) { "Some content" }
-    expect(component).to have_css("div.tw\\:mb-6.tw\\:sm\\:grid[data-controller='example'] > div.tw\\:sm\\:col-start-2", text: "Some content")
+    component = render_inline(described_class.new) { "Some content" }
+    expect(component).to have_css("div.tw\\:mb-6.tw\\:sm\\:grid > div.tw\\:sm\\:col-start-2", text: "Some content")
     expect(component).to_not have_css(".twlabel")
   end
 
