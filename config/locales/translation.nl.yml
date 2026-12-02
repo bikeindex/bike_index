@@ -3846,15 +3846,6 @@ nl:
         motorized: e-voertuig?
         vehicle_type: Type
         step: Stap
-      recoveries:
-        description: Beschrijving
-        mfg_model_color_html: fabrikant, model, <span class="less-strong">kleur</span>
-        org_recoveries_html: "<em>%{org_name}</em> Herstellingen"
-        owner: Eigenaar
-        recovery: Herstel
-        recovered_at: Datum hersteld
-        show_only_organization_recoveries: Toon alleen %{org_short_name} fietsen
-        render_chart: Toon grafiek
       sticker_header:
         connected_to_bike_html: Het is hiermee verbonden %{bike_link}.
         enter_url_of_the_bike_html: 'U kunt de URL invoeren van de fiets waaraan u
@@ -5859,7 +5850,6 @@ nl:
             over_count_matching_html: Meer dan %{number} wedstrijden
             per_page: Resultaten per pagina
             showing_html: "%{from}–%{to} van %{count} weergeven"
-            view_as: Bekijken als
             export_unavailable_search_all: U kunt alleen de registraties van uw organisatie
               exporteren. Schakel de optie 'Alle registraties doorzoeken' uit om te
               exporteren.
@@ -5867,9 +5857,6 @@ nl:
             ordered_by_desc: Gesorteerd op %{column}, aflopend
             ordered_by_tooltip: Schakel over naar de tabelweergave om de sorteervolgorde
               te wijzigen.
-            view_cards: Kaarten
-            view_list: Lijst
-            view_table: Tafel
             loading_results: Resultaten laden...
             per_page_option: "%{number} per pagina"
           chart_card:
@@ -6203,6 +6190,38 @@ nl:
           member_no_bikes_access: Dezelfde toegang als Member, maar kan organisatiefietsen
             niet bewerken
           role_type: Roltype
+        recoveries:
+          index:
+            any_distance: "(elke afstand)"
+            color: Kleur
+            distance: Afstand
+            distance_miles:
+              one: "%{count} mijl"
+              other: "%{count} mijlen"
+            manufacturer: Fabrikant
+            matching_html:
+              one: "%{number} match"
+              other: "%{number} overeenkomsten"
+            miles_away_html: "%{number} mijl verderop"
+            model: Model
+            no_organization_recoveries: Geen van de gevonden resultaten komt overeen
+              met deze filters. Probeer een breder datumbereik.
+            no_recoveries: Geen van de gevonden resultaten komt overeen met deze filters.
+              Probeer een grotere afstand of een langer datumbereik.
+            of_organization: van %{org_name}
+            only_organization: Alleen %{org_name}-registraties
+            ordered_by_recovered: Gesorteerd op teruggevonden, in aflopende volgorde
+            recovered: Hersteld
+            recoveries: terugvorderingen
+            stolen: Gestolen
+            subtitle: Gestolen voertuigen die in uw buurt zijn teruggevonden.
+            theft_location: Locatie van de diefstal
+            under_a_mile_away: minder dan 1,6 km afstand
+            within: Binnenin
+          result:
+            recovered: Hersteld
+            stolen: Gestolen
+            stolen_from: Gestolen van %{location}
       registrations:
         show:
           bike_details:
@@ -6555,6 +6574,10 @@ nl:
         result_view_select:
           cards_view: Bekijk als kaarten
           list_view: Weergeven als lijst
+          view_as: Bekijken als
+          view_cards: Kaarten
+          view_list: Lijst
+          view_table: Tafel
         marketplace_intro:
           bike_index_members: Bike Index-leden
           checked_for_theft: Gecontroleerd op diefstal
