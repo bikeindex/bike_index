@@ -4421,60 +4421,6 @@ en:
         find_an_impound_record: Find an impound record
         impound_records: Impound Records
         search_impound_records: Search impound records
-    manage_impoundings:
-      edit:
-        impound_settings_html: Manage <em>%{org_name}</em> impound settings
-        save: Save
-    manages:
-      location_fields:
-        address: Address
-        location_name: Location name
-        name: Name
-        phone_number: Phone number
-        remove: Remove location
-      locations:
-        add_location: Add location
-        bike_index_partner_map: Bike Index partner map
-        display_org_on_map_html: Display <em>%{org_name}</em> on %{map_link}
-        location_settings_html: "<em>%{org_name}</em> location settings"
-        save: Save
-      show:
-        abbreviation: Abbreviation
-        contact_to_update_html: Contact %{link} to update abbreviation
-        delete_organization: Delete organization
-        i_would_like_to_terminate_my_account: I would like to terminate my account
-          with Bike Index
-        name: Name
-        org_email_address_html: Email address <em>%{org_name}</em> bike registrations
-          will be sent from
-        org_settings: "%{org_name} profile settings"
-        organization_logo: Organization logo
-        organization_type: Organization type
-        registration_email: Registration email
-        removal_confirmation: Are you positive you want to remove %{org_name} from
-          Bike Index?
-        select_email: Select email
-        send_emails_directly: Send emails directly to unclaimed bike owners.
-        send_self_registration_email_includes_unregistered: This includes unregistered
-          notifications.
-        send_self_registration_email_note: >-
-          By default, Bike Index no longer sends email when a vehicle is registered
-          to your organization registration email. Check this box if you want to receive
-          email for registrations with an owner email of %{email}.
-        send_self_registration_email_to_html: Send email for registrations sent to
-          %{email}
-        square_image: Use a square image for best results
-        stolen_emails: Stolen emails
-        unclaimed_registration_definition: >-
-          Registrations where the user doesn't have a Bike Index account yet are "unclaimed"
-        update: Update
-        when_checked_go_direct: >-
-          When checked, "I found your bike" stolen alert emails go directly to the
-          owners of unclaimed bike.
-        why_no_direct_by_default: >-
-          By default, emails to unclaimed bikes are sent to your organization to review
-          and forward to the final user, because those users haven't opted in to Bike
-          Index notifications.
     registrations:
       index:
         find_a_registration: Find a registration

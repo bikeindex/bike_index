@@ -431,6 +431,44 @@ RSpec.describe "RegistrationsController#show", type: :request do
     end
   end
 
+  context "organization member viewer" do
+    let(:organization) { FactoryBot.create(:organization) }
+    let(:current_user) { FactoryBot.create(:organization_user, organization:) }
+    let(:bike) { FactoryBot.create(:bike, :with_ownership_claimed) }
+    let(:bike_sticker) { FactoryBot.create(:bike_sticker_claimed, bike:, user: bike.reload.user) }
+    it "records the view once, and leaves a scan to bikes#scanned" do
+      get "#{base_url}/#{bike.id}"
+      expect(response.status).to eq(200)
+      get "#{base_url}/#{bike.id}"
+      expect(response.status).to eq(200)
+      get "#{base_url}/#{bike.id}", params: {scanned_id: bike_sticker.code}
+      expect(response.status).to eq(200)
+      expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
+      expect(UserEvent.last).to have_attributes(kind: "registration_view", user_id: current_user.id,
+        organization_id: organization.id, bike_id: bike.id)
+    end
+
+    context "user without an organization" do
+      let(:current_user) { FactoryBot.create(:user_confirmed) }
+      it "doesn't record" do
+        get "#{base_url}/#{bike.id}"
+        expect(response.status).to eq(200)
+        expect(CreateUserEventJob.jobs.count).to eq 0
+      end
+    end
+
+    context "superuser" do
+      let(:current_user) { FactoryBot.create(:superuser) }
+      it "records for any organization" do
+        get "#{base_url}/#{bike.id}", params: {view_as: organization.to_param}
+        expect(response.status).to eq(200)
+        expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
+        expect(UserEvent.last).to have_attributes(kind: "registration_view", user_id: current_user.id,
+          organization_id: organization.id, bike_id: bike.id)
+      end
+    end
+  end
+
   context "admin panel" do
     let(:organization) { FactoryBot.create(:organization) }
     let(:bike) { FactoryBot.create(:bike_organized, :with_ownership_claimed, creation_organization: organization) }

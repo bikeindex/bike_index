@@ -359,7 +359,7 @@ Rails.application.routes.draw do
       notifications organization_landing_pages organization_messages organization_statuses paper_trail_versions
       parking_notifications public_images
       strava_activities strava_gears strava_requests
-      stripe_prices stripe_subscriptions user_alerts user_bans user_registration_organizations
+      stripe_prices stripe_subscriptions user_alerts user_bans user_events user_registration_organizations
     ].each { resources it, only: %i[index] }
 
     %i[

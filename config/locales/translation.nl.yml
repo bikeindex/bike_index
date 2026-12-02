@@ -4098,59 +4098,6 @@ nl:
           niet bewerken
         member_of_organization: Lid van organisatie
         role_type: Roltype
-    manages:
-      location_fields:
-        address: Adres
-        location_name: Locatie naam
-        name: Naam
-        phone_number: Telefoonnummer
-        remove: Locatie verwijderen
-      locations:
-        add_location: Locatie toevoegen
-        bike_index_partner_map: Bike Index-partnerkaart
-        display_org_on_map_html: "<em>%{org_name} weergeven</em> op %{map_link}"
-        location_settings_html: "<em>%{org_name}</em> locatie-instellingen"
-        save: Opslaan
-      show:
-        abbreviation: Afkorting
-        delete_organization: Organisatie verwijderen
-        i_would_like_to_terminate_my_account: Ik wil mijn account bij Bike Index beëindigen
-        name: Naam
-        org_email_address_html: E-mailadres <em>%{org_name} fietsregistraties</em>
-          worden verzonden vanaf
-        organization_logo: Organisatie logo
-        organization_type: Organisatie type
-        registration_email: Registratie email
-        removal_confirmation: Weet je zeker dat je %{org_name} van Bike Index wilt
-          verwijderen?
-        select_email: Selecteer e-mail
-        update: Bijwerken
-        org_settings: Instellingen
-        square_image: Gebruik een vierkante afbeelding voor het beste resultaat
-        contact_to_update_html: Neem contact op met %{link} om de afkorting bij te
-          werken
-        send_emails_directly: Stuur e-mails rechtstreeks naar niet-geclaimde fietsbezitters.
-        stolen_emails: Gestolen e-mails
-        unclaimed_registration_definition: Registraties waarbij de gebruiker nog geen
-          Bike Index-account heeft, zijn "niet opgeëist"
-        when_checked_go_direct: Wanneer aangevinkt, gaan de e-mails met gestolen waarschuwingen
-          van "Ik heb je fiets gevonden" rechtstreeks naar de eigenaren van de niet-opgeëiste
-          fiets.
-        why_no_direct_by_default: Standaard worden e-mails naar niet-geclaimde fietsen
-          naar uw organisatie verzonden om te bekijken en door te sturen naar de eindgebruiker,
-          omdat die gebruikers zich niet hebben aangemeld voor Bike Index-meldingen.
-        send_self_registration_email_includes_unregistered: Dit omvat ook niet-geregistreerde
-          meldingen.
-        send_self_registration_email_note: Standaard stuurt Bike Index geen e-mails
-          meer naar het e-mailadres van uw organisatie wanneer een voertuig wordt
-          geregistreerd. Vink dit vakje aan als u e-mails wilt ontvangen voor registraties
-          met een eigenaars-e-mailadres van %{email}.
-        send_self_registration_email_to_html: Stuur een e-mail voor aanmeldingen naar
-          %{email}
-    manage_impoundings:
-      edit:
-        impound_settings_html: Beheer <em>%{org_name}</em> inbeslagname-instellingen
-        save: Opslaan
     impound_records:
       index:
         impound_records: Inbeslagnamegegevens
@@ -5749,14 +5696,6 @@ nl:
           reprocess_instruction: Ga terug naar deze pagina en klik op de knop 'import
             opnieuw verwerken' hieronder.
           unknown_ascend_name: Onbekende Ascend-naam
-        location_address_fields:
-          address: Adres
-          choose_country: Kies land
-          city: City
-          postal_code: Postcode
-          region: Regio / Provincie
-          state: Staat
-          street: Straat
         parking_notification_details:
           address: Adres
           bike: Fiets
@@ -6033,6 +5972,96 @@ nl:
             registration: Registratie
             source: Bron
             unfinished: Onvoltooid
+        impound_settings:
+          bulk_import: Bulk import
+          days: dagen
+          default_vehicle_location_html: Voertuigen worden in beslag genomen met een
+            locatie. De standaardlocatie is %{name}.
+          expiration: Vervaldatum
+          expiration_vehicles_helper_html: Als uw organisatie voertuigen na een bepaalde
+            periode automatisch verwijdert of veilt, kunt u hier de periode invoeren.
+            <em>Laat dit veld leeg als de periode nooit verloopt.</em>
+          id_prefix: ID-voorvoegsel
+          id_prefix_numbering_html: Gebruik dit om ID's in Bike Index te laten overeenkomen
+            met een extern systeem, of om ze jaarlijks te laten rouleren. Een nieuw
+            voorvoegsel begint bij %{example}; een vorig voorvoegsel loopt door waar
+            het geëindigd was.
+          import_impounded_vehicles: Inbeslaggenomen voertuigen importeren
+          impound_email: Inbeslagname e-mail
+          impound_email_helper_html: E-mailadressen voor meldingen over inbeslagname
+            (en claims, indien ingeschakeld) worden vanaf dit adres verzonden. <em>Indien
+            dit adres leeg is, wordt het standaard e-mailadres van de organisatie
+            gebruikt.</em>
+          impound_location: inbeslagname locatie
+          impound_settings_html: "<em>%{org_name}</em> instellingen voor inbeslagname"
+          next_id: Volgend inbeslagname-ID
+          no_prefix: geen voorvoegsel
+          previous_prefixes: 'Vorige voorvoegsels:'
+          public_page: Openbaar toegankelijke pagina voor inbeslagname
+          public_page_vehicles_helper_html: Indien aangevinkt, is %{link} voor iedereen
+            toegankelijk. <em>Serienummers worden nooit weergegeven voor in beslag
+            genomen voertuigen, zodat ze gebruikt kunnen worden voor verificatie van
+            het eigendom.</em>
+          public_search: Openbaar zoeken
+          save: Opslaan
+          set_locations: Stel inbeslagnamelocaties in
+          subtitle: Hoe in beslag genomen voertuigen worden gevonden, genummerd, gecontacteerd
+            en hoe de geldigheidsduur ervan verloopt.
+          unsaved: Niet opgeslagen
+          update_locations: Locaties bijwerken
+          upload_csv_of_vehicles: Upload een CSV-bestand met in beslag genomen voertuigen.
+          use_this_prefix: Gebruik dit voorvoegsel
+        location_fields:
+          location_name: Locatie naam
+          phone_number: Telefoonnummer
+          remove: Locatie verwijderen
+        manage_locations:
+          add_location: Locatie toevoegen
+          bike_index_partner_map: Bike Index-partnerkaart
+          display_org_on_map_html: "<em>%{org_name} weergeven</em> op %{map_link}"
+          location_settings_html: "<em>%{org_name}</em> locatie-instellingen"
+          save: Opslaan
+        profile_settings:
+          abbreviation: Afkorting
+          contact_to_update_html: Neem contact op met %{link} om de afkorting bij
+            te werken
+          contact_to_update_name_html: Neem contact op met %{link} om de naam of het
+            organisatietype te wijzigen.
+          delete_organization: Organisatie verwijderen
+          i_would_like_to_terminate_my_account: Ik wil mijn account bij Bike Index
+            beëindigen
+          location: Plaats
+          name: Naam
+          org_email_address_html: E-mailadres <em>%{org_name} fietsregistraties</em>
+            worden verzonden vanaf
+          org_settings: "%{org_name} profielinstellingen"
+          organization_logo: Organisatie logo
+          organization_type: Organisatie type
+          registration_email: Registratie email
+          removal_confirmation: Weet je zeker dat je %{org_name} van Bike Index wilt
+            verwijderen?
+          select_email: Selecteer e-mail
+          send_emails_directly: Stuur e-mails rechtstreeks naar niet-geclaimde fietsbezitters.
+          send_self_registration_email_includes_unregistered: Dit omvat ook niet-geregistreerde
+            meldingen.
+          send_self_registration_email_note: Standaard stuurt Bike Index geen e-mails
+            meer naar het e-mailadres van uw organisatie wanneer een voertuig wordt
+            geregistreerd. Vink dit vakje aan als u e-mails wilt ontvangen voor registraties
+            met een eigenaars-e-mailadres van %{email}.
+          send_self_registration_email_to_html: Stuur een e-mail voor aanmeldingen
+            naar %{email}
+          square_image: Gebruik een vierkante afbeelding voor het beste resultaat
+          stolen_emails: Gestolen e-mails
+          unclaimed_registration_definition: Registraties waarbij de gebruiker nog
+            geen Bike Index-account heeft, zijn "niet opgeëist"
+          update: Bijwerken
+          when_checked_go_direct: Wanneer aangevinkt, gaan de e-mails met gestolen
+            waarschuwingen van "Ik heb je fiets gevonden" rechtstreeks naar de eigenaren
+            van de niet-opgeëiste fiets.
+          why_no_direct_by_default: Standaard worden e-mails naar niet-geclaimde fietsen
+            naar uw organisatie verzonden om te bekijken en door te sturen naar de
+            eindgebruiker, omdat die gebruikers zich niet hebben aangemeld voor Bike
+            Index-meldingen.
       registrations:
         show:
           bike_details:

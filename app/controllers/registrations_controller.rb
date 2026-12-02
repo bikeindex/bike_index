@@ -24,6 +24,8 @@ class RegistrationsController < ApplicationController
 
     bike_sticker = BikeSticker.lookup_with_fallback(params[:scanned_id],
       organization_id: params[:organization_id], user: current_user)
+    # bikes#scanned records the scan
+    record_user_event(:registration_view, organization: view.last, bike_id: @bike.id) if params[:scanned_id].blank?
 
     render(Pages::Registrations::Show::Wrapper::Component.new(bike: @bike, current_user:, view:,
       available_views:, bike_sticker:, current_alerts:, show_legacy: RegistrationView.show_legacy?(user: current_user, session:),

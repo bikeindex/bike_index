@@ -1,3 +1,44 @@
+/* Lexxy declares its palette on :root, where the derived colors (canvas, link, code-bg...) resolve
+   against the light ink scale, so dark mode re-declares those too, not just the scale */
+:where(lexxy-editor, .lexxy-content, .lexxy-prompt-menu, .lexxy-floating-controls) {
+  @variant dark {
+    --lexxy-color-ink: var(--tw-color-gray-100);
+    --lexxy-color-ink-medium: var(--tw-color-gray-300);
+    --lexxy-color-ink-light: var(--tw-color-gray-400);
+    --lexxy-color-ink-lighter: var(--tw-color-gray-600);
+    --lexxy-color-ink-lightest: var(--tw-color-gray-800);
+    --lexxy-color-ink-inverted: var(--tw-color-gray-700);
+
+    --lexxy-color-accent-dark: oklch(75% 0.15 258);
+    --lexxy-color-accent-light: oklch(45% 0.12 258);
+    --lexxy-color-accent-lightest: oklch(38% 0.1 258);
+
+    --lexxy-color-code-token-att: #f97583;
+    --lexxy-color-code-token-comment: #959da5;
+    --lexxy-color-code-token-function: #b392f0;
+    --lexxy-color-code-token-operator: #f97583;
+    --lexxy-color-code-token-property: #79b8ff;
+    --lexxy-color-code-token-punctuation: #e1e4e8;
+    --lexxy-color-code-token-selector: #85e89d;
+    --lexxy-color-code-token-variable: #ffab70;
+
+    --lexxy-color-canvas: var(--lexxy-color-ink-inverted);
+    --lexxy-color-text: var(--lexxy-color-ink);
+    --lexxy-color-text-subtle: var(--lexxy-color-ink-medium);
+    --lexxy-color-link: var(--lexxy-color-accent-dark);
+    --lexxy-color-selected: var(--lexxy-color-accent-lightest);
+    --lexxy-color-selected-hover: var(--lexxy-color-accent-light);
+    --lexxy-color-code-bg: var(--lexxy-color-ink-lightest);
+    --lexxy-color-table-header-bg: var(--lexxy-color-ink-lightest);
+    --lexxy-color-table-cell-border: var(--lexxy-color-ink-lighter);
+    --lexxy-color-table-cell-selected: var(--lexxy-color-selected);
+    --lexxy-color-table-cell-selected-bg: var(--lexxy-color-accent-lightest);
+    --lexxy-color-table-cell-toggle: var(--lexxy-color-accent-lightest);
+    --lexxy-focus-ring-color: var(--lexxy-color-accent-dark);
+    --lexxy-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+}
+
 /* Opt-in compact variant (UI::Forms::TextEditor::Component size: :single_line) for inline single-line Lexxy
    editors: shrink the toolbar and the editing box well below the defaults (8lh-tall content area,
    2lh toolbar buttons). Sizes use em (predictable) rather than lh, and line-height is tamed so
@@ -9,6 +50,10 @@ lexxy-editor.lexxy-editor--compact {
   /* keep the input box (matches .twinput) rather than the gem's heavier frame */
   border: 1px solid #d1d5db; /* gray-300 */
   border-radius: 0.25rem; /* rounded-sm */
+
+  @variant dark {
+    border-color: var(--tw-color-gray-700);
+  }
 
   /* content box: a single line (it still grows as text wraps) instead of the default 8 */
   --lexxy-editor-rows: 1.4em;

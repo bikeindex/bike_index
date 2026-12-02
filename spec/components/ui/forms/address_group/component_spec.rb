@@ -32,6 +32,16 @@ RSpec.describe UI::Forms::AddressGroup::Component, type: :component do
     end
   end
 
+  context "with required attributes" do
+    let(:options) { {required: [:city]} }
+
+    it "requires only those" do
+      expect(component).to have_css("input[name='address_record[city]'][required]")
+      expect(component).to have_css("[required]", count: 1)
+      expect(component.at_css("[data-ui--forms--address-group-required-value]")["data-ui--forms--address-group-required-value"]).to eq "false"
+    end
+  end
+
   context "with required" do
     let(:options) { {required: true, street_2: true} }
 
