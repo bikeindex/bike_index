@@ -7,21 +7,11 @@ class BugReportsMailbox < ApplicationMailbox
 
     body = body_text
     feedback_id = BugReport.feedback_id_from_mail(mail, body)
-    mail_attributes = {inbound_email:, message_id: mail.message_id, receiver: BugReport.receiver_from_mail(mail)}
-    # The feedback created its report already
-    feedback_bug_report = feedback_id && BugReport.find_by(feedback_id:)
-    return feedback_bug_report.update!(mail_attributes) if feedback_bug_report
-
     email, from_name = BugReport.sender_from_mail(mail)
-    bug_report = BugReport.create!(
-      **mail_attributes,
-      feedback_id:,
-      email:,
-      from_name:,
-      subject: mail.subject,
-      body:,
-      received_at: mail.date || Time.current
-    )
+    # The feedback created its report already
+    bug_report = feedback_id && BugReport.find_by(feedback_id:) ||
+      BugReport.new(feedback_id:, email:, from_name:, subject: mail.subject, body:, received_at: mail.date || Time.current)
+    bug_report.update!(inbound_email:, message_id: mail.message_id, receiver: BugReport.receiver_from_mail(mail))
     mail.attachments.each do |attachment|
       next unless attachment.mime_type&.start_with?("image/")
 

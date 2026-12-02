@@ -54,7 +54,6 @@ class Feedback < ApplicationRecord
   # On save rather than validation, so a lead that fails doesn't come back to the form saying "lead"
   before_save { self.body = "lead" if lead? && body.blank? }
 
-  after_create :create_notification_bug_report, unless: :no_notification?
   after_create :notify_admins
 
   scope :notification, -> { where.not(feedback_type: no_notification_kinds) }
@@ -122,8 +121,9 @@ class Feedback < ApplicationRecord
 
   def notify_admins
     BikeJobs::BikeDeleterJob.new.perform(bike.id, false, user_id) if delete_request? && bike.present?
-    return true if no_notification?
+    return true if self.class.no_notification_kinds.include?(kind)
 
+    create_bug_report!(email:, from_name: name, user:, subject: title, body:, received_at: created_at)
     EmailJobs::FeedbackNotificationJob.perform_async(id)
   end
 
@@ -218,14 +218,6 @@ class Feedback < ApplicationRecord
   end
 
   private
-
-  def no_notification?
-    self.class.no_notification_kinds.include?(kind)
-  end
-
-  def create_notification_bug_report
-    create_bug_report!(email:, from_name: name, user_id:, subject: title, body:, received_at: created_at)
-  end
 
   # Temporary fix - migrating to enum from a string
   # Some types have been removed - they no longer are relevant: organization_map, spokecard, shop_submission
