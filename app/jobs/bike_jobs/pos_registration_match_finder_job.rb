@@ -1,4 +1,5 @@
-# Recorded so the owner, or the other email the shop registered it to, can be asked to merge the two registrations
+# Recorded so the owner can be asked to merge the two registrations. One the shop registered to another email is
+# merged without asking, since the owner registering the same bike is enough, and that email is told after
 module BikeJobs
   class PosRegistrationMatchFinderJob < ApplicationJob
     sidekiq_options queue: "droppable", retry: 2
@@ -26,9 +27,13 @@ module BikeJobs
           other_matches.each { add_reasons(it, ["multiple_registrations"]) }
           record_match(bike, pos_bike, duplicate_bike_group_id, reasons)
         end
-        # After the lock's transaction commits, so the email job finds the match. Until it's sent, so a failed
-        # enqueue or send is retried while the new registration is still being matched
-        if match.pending? && match.merge_candidate? && !Notification.pos_registration_match.settled.exists?(notifiable: match)
+        # After the lock's transaction commits, so the jobs find the match
+        next unless match.pending? && match.merge_candidate?
+
+        if match.different_email?
+          match.merge_without_asking!
+        # Until it's sent, so a failed enqueue or send is retried while the new registration is still being matched
+        elsif !Notification.pos_registration_match.settled.exists?(notifiable: match)
           EmailJobs::PosRegistrationMatchJob.perform_async(match.id)
         end
       end
@@ -63,7 +68,6 @@ module BikeJobs
       match = PosRegistrationMatch.create_or_find_by!(bike_id: bike.id, pos_bike_id: pos_bike.id) do
         it.duplicate_bike_group_id = duplicate_bike_group_id
         it.review_reasons = PosRegistrationMatch.ordered_reasons(reasons)
-        it.token = SecurityTokenizer.new_token unless PosRegistrationMatch.owners_pos_registration?(bike, pos_bike)
       end
       # The group may have been replaced since
       add_reasons(match, reasons, duplicate_bike_group_id:) unless match.previously_new_record?

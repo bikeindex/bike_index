@@ -43,7 +43,7 @@ RSpec.describe BikeJobs::PosRegistrationMatchFinderJob, type: :job do
     }.to change(PosRegistrationMatch, :count).by 1
     duplicate_bike_group = bike.normalized_serial_segments.find_by(segment: bike.serial_normalized_no_space).duplicate_bike_group
     expect(PosRegistrationMatch.last).to have_attributes(bike_id: bike.id, pos_bike_id: pos_bike.id, duplicate_bike_group:,
-      status: "pending", bucket: "merge_candidate", review_reasons: [], token: nil)
+      status: "pending", bucket: "merge_candidate", review_reasons: [])
     expect(duplicate_bike_group.pos_registration_matches.pluck(:id)).to eq([PosRegistrationMatch.last.id])
   end
 
@@ -191,12 +191,12 @@ RSpec.describe BikeJobs::PosRegistrationMatchFinderJob, type: :job do
   context "pos bike registered to another email" do
     let(:pos_owner_email) { "shop-customer@example.com" }
 
-    it "records a match that email answers, and asks it" do
+    it "records a match and merges it without asking" do
       perform_for(bike)
       match = PosRegistrationMatch.sole
-      expect(match).to have_attributes(pos_bike_id: pos_bike.id, bucket: "merge_candidate", different_email?: true)
-      expect(match.token.length).to be > 20
-      expect(EmailJobs::PosRegistrationMatchJob.jobs.map { it["args"] }).to eq([[match.id]])
+      expect(match).to have_attributes(pos_bike_id: pos_bike.id, bucket: "merge_candidate", status: "confirmed", different_email?: true)
+      expect(BikeJobs::MergePosRegistrationJob.jobs.map { it["args"] }).to eq([[match.id]])
+      expect(EmailJobs::PosRegistrationMatchJob.jobs).to be_empty
     end
 
     context "that another account has claimed" do
@@ -213,7 +213,8 @@ RSpec.describe BikeJobs::PosRegistrationMatchFinderJob, type: :job do
     it "records a match the owner answers" do
       expect(pos_bike.user_id).to be_nil
       perform_for(bike)
-      expect(PosRegistrationMatch.sole).to have_attributes(pos_bike_id: pos_bike.id, token: nil)
+      expect(PosRegistrationMatch.sole).to have_attributes(pos_bike_id: pos_bike.id, status: "pending", different_email?: false)
+      expect(EmailJobs::PosRegistrationMatchJob.jobs.count).to eq 1
     end
   end
 

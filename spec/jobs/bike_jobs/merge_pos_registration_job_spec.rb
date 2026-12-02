@@ -56,6 +56,17 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
         expect(CallbackJobs::AfterBikeSaveJob.jobs.map { it["args"] }).to include([bike.id], [pos_bike.id])
         expect(PosRegistrationMatch.merged_into(Bike.unscoped.find(bike.id))).to eq pos_bike
         expect(EmailJobs::PosRegistrationMergedJob.jobs).to be_empty
+        # What's needed to undo it
+        record = match.merge_record
+        expect(record).to include("different_email" => false)
+        expect(record["pos_bike"]).to include("frame_model" => nil, "year" => 2023, "user_hidden" => true)
+        expect(record["pos_ownership"]).to include("id" => pos_bike.current_ownership.id, "claimed" => false, "registration_info" => {})
+        expect(record["vehicle_specifications"]["bike"]).to include("id" => vehicle_specification.id, "bikebook_market" => "CA")
+        expect(record["vehicle_specifications"]["pos_bike"]).to include("bikebook_market" => "US")
+        expect(record["moved"]).to include("public_images.imageable_id" => match_array([public_image.id, private_image.id]),
+          "components.bike_id" => [component.id], "bike_stickers.bike_id" => [bike_sticker.id],
+          "bike_organizations.bike_id" => [bike_organization.id], "customer_contacts.bike_id" => [customer_contact.id],
+          "notifications.bike_id" => [notification.id], "bike_sticker_updates.created" => [BikeStickerUpdate.last.id])
       end
     end
 
@@ -66,7 +77,7 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
       end
 
       # Written because confirming an account with the shop's email reassigned the claimed registration to it
-      it "claims it for the owner's account, with their Strava gear, and tells them" do
+      it "claims it for the owner's account, with their Strava gear, and tells the shop's email" do
         expect(pos_bike.user).to be_blank
         instance.perform(match.id)
         expect(match.reload.status).to eq "merged"
@@ -76,6 +87,8 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
         expect(pos_bike.reload.user).to eq user
         expect(strava_gear.reload.item_id).to eq pos_bike.id
         expect(EmailJobs::PosRegistrationMergedJob.jobs.map { it["args"] }).to eq([[match.id]])
+        expect(match.merged_from_email).to eq "shop-customer@example.com"
+        expect(match.merge_record["pos_ownership"]).to include("user_id" => nil, "owner_email" => "shop-customer@example.com")
       end
     end
 

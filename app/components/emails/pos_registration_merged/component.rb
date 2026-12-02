@@ -11,6 +11,8 @@ module Emails
 
       def bike_type = @pos_bike.type
 
+      def bike_title = @pos_bike.title_string
+
       def shop_name = @pos_bike.creation_organization&.short_name
     end
   end

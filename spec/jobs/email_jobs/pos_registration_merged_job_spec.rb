@@ -2,38 +2,40 @@ require "rails_helper"
 
 RSpec.describe EmailJobs::PosRegistrationMergedJob, type: :job do
   let(:instance) { described_class.new }
-  let(:match) { FactoryBot.create(:pos_registration_match, :different_email, status: :merged) }
-  let(:user) { match.bike.user }
+  let(:match) { FactoryBot.create(:pos_registration_match, :different_email, status: :confirmed) }
 
-  before { ActionMailer::Base.deliveries = [] }
+  before do
+    BikeJobs::MergePosRegistrationJob.new.perform(match.id)
+    ActionMailer::Base.deliveries = []
+  end
 
-  it "emails the owner once" do
+  it "emails the address the shop registered it to, once" do
+    expect(match.reload.status).to eq "merged"
     expect {
       instance.perform(match.id)
       instance.perform(match.id)
     }.to change(Notification, :count).by 1
-    expect(ActionMailer::Base.deliveries.map(&:to)).to eq([[user.email]])
-    expect(Notification.last).to have_attributes(kind: "pos_registration_merged", notifiable: match, user_id: user.id,
-      bike_id: match.pos_bike_id, delivery_status: "delivery_success")
+    expect(ActionMailer::Base.deliveries.map(&:to)).to eq([["shop-customer@example.com"]])
+    expect(Notification.last).to have_attributes(kind: "pos_registration_merged", notifiable: match, user_id: nil,
+      message_channel_target: "shop-customer@example.com", bike_id: match.pos_bike_id, delivery_status: "delivery_success")
   end
 
-  context "when it doesn't email" do
-    context "when the owner asked for no email but theft alerts" do
-      before { user.update!(no_non_theft_notification: true) }
+  context "when that email's account asked for no email but theft alerts" do
+    before { FactoryBot.create(:user_confirmed, email: "shop-customer@example.com", no_non_theft_notification: true) }
 
-      it "doesn't send" do
-        instance.perform(match.id)
-        expect(ActionMailer::Base.deliveries.count).to eq 0
-      end
+    it "doesn't send" do
+      instance.perform(match.id)
+      expect(ActionMailer::Base.deliveries.count).to eq 0
     end
+  end
 
-    context "when the owner answered, with the same email" do
-      let(:match) { FactoryBot.create(:pos_registration_match, status: :merged) }
+  context "when the owner answered, with the same email" do
+    let(:match) { FactoryBot.create(:pos_registration_match, status: :confirmed) }
 
-      it "doesn't send" do
-        instance.perform(match.id)
-        expect(ActionMailer::Base.deliveries.count).to eq 0
-      end
+    it "doesn't send" do
+      expect(match.reload.status).to eq "merged"
+      instance.perform(match.id)
+      expect(ActionMailer::Base.deliveries.count).to eq 0
     end
   end
 end

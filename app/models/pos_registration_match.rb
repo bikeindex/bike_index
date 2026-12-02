@@ -4,10 +4,10 @@
 # Database name: primary
 #
 #  id                      :bigint           not null, primary key
+#  merge_record            :jsonb
 #  merged_at               :datetime
 #  review_reasons          :text             default([]), not null, is an Array
 #  status                  :integer          default("pending"), not null
-#  token                   :string
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
 #  bike_id                 :bigint           not null
@@ -21,15 +21,14 @@
 #  index_pos_registration_matches_on_duplicate_bike_group_id  (duplicate_bike_group_id)
 #  index_pos_registration_matches_on_merger_id                (merger_id)
 #  index_pos_registration_matches_on_pos_bike_id              (pos_bike_id)
-#  index_pos_registration_matches_on_token                    (token) UNIQUE
 #
 # A new self-registration of a bike a shop's POS registered to the same owner, or to an email that isn't
 # theirs: a pair within the whole-serial DuplicateBikeGroup, recorded by BikeJobs::PosRegistrationMatchFinderJob.
-# For another email, the token emailed to it says whether to merge, not the owner
+# The owner is asked whether to merge their own; another email's is merged, and that email is told after.
+# merge_record is what BikeJobs::MergePosRegistrationJob moved and replaced, so a merge can be undone
 class PosRegistrationMatch < ApplicationRecord
   STATUS_ENUM = {pending: 0, confirmed: 1, declined: 2, merged: 3}.freeze
   BUCKETS = %w[merge_candidate review_candidate].freeze
-  ANSWERS = {"merge" => true, "decline" => false}.freeze
   REVIEW_REASONS = {
     "stolen_history" => "Stolen history on the serial",
     "multiple_pos_bikes" => "More than one POS registration matches",
@@ -95,45 +94,43 @@ class PosRegistrationMatch < ApplicationRecord
 
   def merge_candidate? = review_reasons.none?
 
-  # The shop registered it to an email that isn't the owner's, so that email is asked, with the token
-  def different_email? = token.present?
+  # The shop registered it to an email that isn't the owner's, so it's merged without asking, and that email is told
+  def different_email? = !self.class.owners_pos_registration?(bike, pos_bike)
 
-  # The owner said yes and BikeJobs::MergePosRegistrationJob hasn't run yet
+  # After a merge, the email the shop registered it to, when it wasn't the owner's
+  def merged_from_email = merge_record&.dig("different_email") ? merge_record.dig("pos_ownership", "owner_email") : nil
+
+  # The owner said yes, or it's another email's, and BikeJobs::MergePosRegistrationJob hasn't run yet
   def merging? = confirmed? && merge_candidate?
 
-  # Whether the owner can still be asked
+  # Whether the owner can still be asked, or another email's merged
   def confirmable? = pending? && mergeable?
 
   # Still the same bike (an edited serial or manufacturer could otherwise slip past the stolen veto), both live,
-  # and both theirs - or for another email, the shop's still with that email and unclaimed by any account
+  # and both theirs - or for another email, the shop's still with its first owner and unclaimed by any account
   def mergeable?
     merge_candidate? && [bike, pos_bike].all? { it&.current_with_user_hidden? } && bike.user_id.present? &&
-      pos_registration_still_matched? &&
+      (self.class.owners_pos_registration?(bike, pos_bike) || unclaimed_pos_registration?) &&
       bike.serial_normalized_no_space == pos_bike.serial_normalized_no_space && bike.manufacturer_id == pos_bike.manufacturer_id
   end
 
-  # Who's asked: the owner, or for another email, that email (and its account, if it has one)
-  def asked_user = different_email? ? pos_bike&.user : bike&.user
-
-  def asked_email = different_email? ? pos_bike&.current_ownership&.owner_email : bike&.user&.email
-
-  # The owner, or for another email, whoever has the token emailed to it
-  def answerable_by?(user: nil, token: nil)
-    return token.present? && ActiveSupport::SecurityUtils.secure_compare(token, self.token) if different_email?
-
-    bike&.user_id.present? && bike.user_id == user&.id
-  end
-
-  # The answer (merge is true or false), while one can still be given. Returns whether it was recorded.
+  # The owner's answer (merge is true or false), while they can still give one. Returns whether it was recorded.
   # A yes is rechecked and merged by BikeJobs::MergePosRegistrationJob
-  def answer!(merge:, user: nil, token: nil)
+  def answer!(user:, merge:)
     recorded = with_lock do
-      next false unless merge.in?([true, false]) && confirmable? && answerable_by?(user:, token:)
+      next false unless merge.in?([true, false]) && confirmable? && bike.user_id == user&.id
 
       merge ? update!(status: :confirmed, merger: user) : update!(status: :declined)
     end
     # After the lock's transaction commits, so the job finds the match confirmed
     BikeJobs::MergePosRegistrationJob.perform_async(id) if recorded && merge
+    recorded
+  end
+
+  # Another email's is merged without asking: the owner registering the same bike is enough. Returns whether it's merging
+  def merge_without_asking!
+    recorded = with_lock { confirmable? && different_email? && update!(status: :confirmed) }
+    BikeJobs::MergePosRegistrationJob.perform_async(id) if recorded
     recorded
   end
 
@@ -146,10 +143,7 @@ class PosRegistrationMatch < ApplicationRecord
 
   private
 
-  def pos_registration_still_matched?
-    return self.class.owners_pos_registration?(bike, pos_bike) unless different_email?
-
-    # Both still with who the token's email was asked about
+  def unclaimed_pos_registration?
     pos_bike.current_ownership&.initial? && !pos_bike.claimed? && bike.current_ownership&.initial?
   end
 end

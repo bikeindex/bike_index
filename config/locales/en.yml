@@ -2217,7 +2217,7 @@ en:
     pos_registration_match_email:
       subject: Is this the same %{bike_type}?
     pos_registration_merged_email:
-      subject: We combined your %{bike_type}'s registrations
+      subject: We combined two registrations for a %{bike_type}
     recovered_from_link:
       html:
         marked_recovered_by: 'Marked recovered by:'

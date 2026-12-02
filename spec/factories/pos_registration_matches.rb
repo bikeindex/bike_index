@@ -19,7 +19,6 @@ FactoryBot.define do
     # The shop registered it to an email that isn't the owner's, as the finder records it
     trait :different_email do
       pos_owner_email { "shop-customer@example.com" }
-      token { SecurityTokenizer.new_token }
     end
 
     after(:build) do |pos_registration_match|

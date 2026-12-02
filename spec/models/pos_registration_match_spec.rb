@@ -39,15 +39,19 @@ RSpec.describe PosRegistrationMatch, type: :model do
     let(:match) { FactoryBot.create(:pos_registration_match, :different_email) }
     let(:user) { match.bike.user }
 
-    it "is asked there, and only its token answers" do
-      expect(match).to have_attributes(different_email?: true, asked_email: "shop-customer@example.com", asked_user: nil)
-      expect(match.answer!(user:, merge: true)).to be_falsey
-      expect(match.answer!(token: "wrong", merge: true)).to be_falsey
-      expect(match.reload.status).to eq "pending"
-
-      expect(match.answer!(token: match.token, merge: true)).to be_truthy
+    it "merges without asking, once" do
+      expect(match).to have_attributes(different_email?: true, merged_from_email: nil)
+      expect(match.merge_without_asking!).to be_truthy
       expect(match.reload).to have_attributes(status: "confirmed", merger_id: nil)
+      expect(match.merge_without_asking!).to be_falsey
       expect(BikeJobs::MergePosRegistrationJob.jobs.map { it["args"] }).to eq([[match.id]])
+    end
+
+    it "asks the owner instead when it's theirs" do
+      own_match = FactoryBot.create(:pos_registration_match)
+      expect(own_match.different_email?).to be_falsey
+      expect(own_match.merge_without_asking!).to be_falsey
+      expect(own_match.reload.status).to eq "pending"
     end
 
     it "isn't mergeable once another account claims the POS registration" do
@@ -56,12 +60,12 @@ RSpec.describe PosRegistrationMatch, type: :model do
       expect(match.reload.mergeable?).to be_falsey
     end
 
-    it "isn't mergeable once the owner's registration is transferred, since its account was who the email was asked about" do
+    it "isn't mergeable once the owner's registration is transferred" do
       BikeServices::OwnershipTransferer.find_or_create(match.bike, updator: user, new_owner_email: "next-owner@example.com")
       expect(match.reload.mergeable?).to be_falsey
     end
 
-    it "isn't mergeable once the POS registration is transferred, so the next owner isn't asked" do
+    it "isn't mergeable once the POS registration is transferred" do
       BikeServices::OwnershipTransferer.find_or_create(match.pos_bike, updator: match.pos_bike.creator,
         new_owner_email: "next-owner@example.com")
       expect(match.reload.mergeable?).to be_falsey
@@ -84,9 +88,9 @@ RSpec.describe PosRegistrationMatch, type: :model do
     context "another address" do
       let(:pos_owner_email) { "john.smith@example.com" }
 
-      it "is false" do
+      it "is false, so it's another email's" do
         expect(described_class.owners_pos_registration?(match.bike, match.pos_bike)).to be_falsey
-        expect(match.mergeable?).to be_falsey
+        expect(match.different_email?).to be_truthy
       end
     end
   end
