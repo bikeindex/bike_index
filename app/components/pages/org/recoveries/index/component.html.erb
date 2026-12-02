@@ -27,21 +27,31 @@
   class="tw:group/filters tw:mb-4 tw:flex tw:flex-col tw:gap-y-3"
   data-controller="auto-submit"
 >
+  <div class="tw:flex tw:justify-end">
+    <%= render(UI::PeriodSelect::Component.new(period: @period, start_time: @start_time, end_time: @end_time, form: FORM_ID)) %>
+  </div>
+
   <% if distance_filterable? %>
     <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-7 tw:gap-y-2">
-      <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2 <%= WITHIN_FOLDS_WITH_ONLY_ORGANIZATION %>">
-        <%= label_tag :search_distance, translation(".within"), class: "twlabel tw:m-0" %>
+      <div class="<%= WITHIN_FOLDS_WITH_ONLY_ORGANIZATION %>">
+        <%# The grid track is what animates, so this clips the row to it, with room for the select's focus ring %>
+        <div class="tw:min-w-0 tw:overflow-hidden tw:py-px">
+          <%# Max-content wide where there's room, so it's revealed rather than reflowed %>
+          <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:sm:w-max">
+            <%= label_tag :search_distance, translation(".within"), class: "twlabel tw:m-0" %>
 
-        <%= select_tag :search_distance, distance_options, class: "twinput tw:w-36!", form: FORM_ID,
-            disabled: @only_organization, data: {action: "change->auto-submit#submit"} %>
+            <%= select_tag :search_distance, distance_options, class: "twinput tw:w-36!", form: FORM_ID,
+                disabled: @only_organization, data: {action: "change->auto-submit#submit"} %>
 
-        <span>
-          <%= translation(".of_organization", org_name: @organization.short_name) %>
+            <span>
+              <%= translation(".of_organization", org_name: @organization.short_name) %>
 
-          <% if organization_location.present? %>
-            <span class="tw:text-gray-500 tw:dark:text-gray-400">(<%= organization_location %>)</span>
-          <% end %>
-        </span>
+              <% if organization_location.present? %>
+                <span class="tw:text-gray-500 tw:dark:text-gray-400">(<%= organization_location %>)</span>
+              <% end %>
+            </span>
+          </div>
+        </div>
       </div>
 
       <%= render(UI::Forms::Checkbox::Component.new(name: "search_only_organization", checked: @only_organization,
@@ -52,10 +62,6 @@
       <% end %>
     </div>
   <% end %>
-
-  <div class="tw:flex tw:justify-end">
-    <%= render(UI::PeriodSelect::Component.new(period: @period, start_time: @start_time, end_time: @end_time, form: FORM_ID)) %>
-  </div>
 </div>
 
 <%# The container table-bleed reads %>

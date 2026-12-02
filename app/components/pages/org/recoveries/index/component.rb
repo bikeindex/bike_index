@@ -14,13 +14,10 @@ module Pages
           # Folds away the moment the checkbox beside it is ticked, before the submit it triggers
           # comes back, its gap taken back too. Single-quoted, since tailwind scans the source text
           # and an arbitrary selector's underscore otherwise reads as a space
-          WITHIN_FOLDS_WITH_ONLY_ORGANIZATION = "tw:max-w-160 tw:transition-all tw:duration-200 " \
+          WITHIN_FOLDS_WITH_ONLY_ORGANIZATION = "tw:grid tw:grid-cols-[1fr] tw:transition-all tw:duration-300 " \
+            'tw:group-has-[#search\_only\_organization:checked]/filters:grid-cols-[0fr] ' \
             'tw:group-has-[#search\_only\_organization:checked]/filters:invisible ' \
             'tw:group-has-[#search\_only\_organization:checked]/filters:opacity-0 ' \
-            'tw:group-has-[#search\_only\_organization:checked]/filters:max-w-0 ' \
-            'tw:group-has-[#search\_only\_organization:checked]/filters:overflow-hidden ' \
-            'tw:group-has-[#search\_only\_organization:checked]/filters:flex-nowrap ' \
-            'tw:group-has-[#search\_only\_organization:checked]/filters:whitespace-nowrap ' \
             'tw:group-has-[#search\_only\_organization:checked]/filters:-mr-7'
 
           def self.permitted_distance(distance)
