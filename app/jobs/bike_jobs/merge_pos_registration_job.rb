@@ -31,6 +31,8 @@ module BikeJobs
       "pos_registration_matches.pos_bike_id" => "the owner's registration isn't a POS one",
       "bike_stickers.previous_bike_id" => "where a sticker was before, like a re-claim records",
       "stolen_records.bike_id" => "stolen history is a review reason, so there's none",
+      "suspicious_duplicates.bike_id" => "one is of a stolen bike's serial, and stolen history is a review reason",
+      "suspicious_duplicates.stolen_bike_id" => "stolen history is a review reason",
       "theft_alerts.bike_id" => "these need a stolen record, which is a review reason",
       "impound_records.bike_id" => "a review reason",
       "impound_claims.bike_claimed_id" => "the impounded bike, which is a review reason",
