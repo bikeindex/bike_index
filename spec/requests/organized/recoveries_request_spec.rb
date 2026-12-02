@@ -68,9 +68,4 @@ RSpec.describe Organized::RecoveriesController, type: :request do
       expect(response).to redirect_to(organization_registrations_path(organization_id: current_organization.to_param))
     end
   end
-
-  it "redirects the old path" do
-    get "/o/#{current_organization.to_param}/bikes/recoveries"
-    expect(response).to redirect_to(base_url)
-  end
 end

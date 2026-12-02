@@ -528,7 +528,6 @@ Rails.application.routes.draw do
       end
     end
     resources :recoveries, only: %i[index]
-    get "bikes/recoveries", to: redirect("/o/%{organization_id}/recoveries")
     resources :bikes, only: %i[new create show update] do
       collection do
         get :incompletes
