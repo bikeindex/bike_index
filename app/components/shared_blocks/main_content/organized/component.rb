@@ -11,7 +11,7 @@ module SharedBlocks
                            %w[registrations settings] => "container",
                            %w[bulk_imports show] => "container-fluid"}.freeze
         FLUID_CONTROLLERS = %w[parking_notifications impound_records impound_claims graduated_notifications
-          model_audits registrations].freeze
+          model_audits recoveries registrations].freeze
 
         def initialize(current_organization:, current_user:, show_general_alert:, controller_name:, action_name:)
           @current_organization = current_organization

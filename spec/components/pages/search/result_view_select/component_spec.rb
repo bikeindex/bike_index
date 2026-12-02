@@ -23,4 +23,16 @@ RSpec.describe Pages::Search::ResultViewSelect::Component, type: :component do
       expect(component).to have_no_css "#search_result_view_cards[checked]", visible: :all
     end
   end
+
+  context "toggle" do
+    let(:options) { {result_view: :list, kind: :toggle, search_params: {organization_id: "brakebills", query: "x"}} }
+
+    it "links each organized view, keeping the search" do
+      with_request_url("/o/brakebills/recoveries") do
+        expect(component).to have_link("Table", href: "/o/brakebills/recoveries?query=x&search_result_view=table")
+        expect(component).to have_css("a[aria-current]", text: "List")
+        expect(component).to have_no_css("input[type=radio]", visible: :all)
+      end
+    end
+  end
 end

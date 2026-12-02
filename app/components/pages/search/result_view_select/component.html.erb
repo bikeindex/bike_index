@@ -1,0 +1,20 @@
+<% if toggle? %>
+  <div class="tw:flex tw:items-baseline tw:gap-2">
+    <span
+      class="
+        tw:text-2xs tw:font-bold tw:tracking-wider tw:text-gray-400
+        tw:uppercase
+      "
+    >
+      <%= translation(".view_as") %>
+    </span>
+
+    <%= render(UI::ButtonGroup::Component.new(entries: toggle_entries, kind: :toggle)) %>
+  </div>
+<% else %>
+  <div class="tw:mt-2 tw:flex tw:justify-end">
+    <%# The result component is chosen server-side, so switching layout re-runs the search %>
+    <%= render(UI::Forms::RadioButtonGroup::Component.new(name: :search_result_view, entries: radio_entries,
+      selected: @selected_result_view, html_options: {data: {action: "change->search--form#submit"}})) %>
+  </div>
+<% end %>
