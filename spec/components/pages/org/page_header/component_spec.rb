@@ -59,7 +59,7 @@ RSpec.describe Pages::Org::PageHeader::Component, type: :component do
 
   context "on a top-level link's page below a group's link" do
     let(:url) { "/o/#{organization.to_param}/registrations/new" }
-    it "is Admin" do
+    it "is Admin, not the group it sits below" do
       expect(eyebrow).to eq "Admin"
     end
   end

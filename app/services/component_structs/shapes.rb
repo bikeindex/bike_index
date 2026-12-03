@@ -13,8 +13,7 @@ module ComponentStructs
   #   {type: :group, key:, label:, icon:, children: [...], eyebrow:}
   #   {type: :link, label:, path:, icon:, match_paths:, match_params:, eyebrow:} — plus whatever
   #     the menu rendering it reads back: id:, data:, danger:
-  #   eyebrow: is what Pages::Org::PageHeader names the item by, without the label's org name.
-  #   A top-level link without one gives its pages none
+  #   eyebrow: is what Pages::Org::PageHeader names the item by, without the label's org name
   #   {type: :disabled, label:}
   #
   # A tab is rendered by UI::Tabs, which Pages::Admin::Headers::Tabs passes it through to; an
