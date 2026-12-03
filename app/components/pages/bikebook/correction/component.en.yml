@@ -5,8 +5,8 @@ en:
       bikebook:
         correction:
           affected_vehicles: Affected vehicles
-          affected_vehicles_placeholder: Vehicle IDs, manufacturers, models, components
-            - whatever you're reporting about
+          affected_vehicles_help: Vehicle IDs, manufacturers, models, components -
+            whatever you're reporting about
           hide: Hide
           see_something_wrong: See something wrong or missing?
           send: Send

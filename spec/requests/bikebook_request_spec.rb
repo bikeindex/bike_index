@@ -255,7 +255,8 @@ RSpec.describe BikebookController, type: :request do
         get "/bikebook"
         dialog = Capybara.string(response.body).find("dialog#bikebook-correction")
         expect(dialog).to have_field("correction[body]")
-          .and have_field("Affected vehicles", placeholder: "Vehicle IDs, manufacturers, models, components - whatever you're reporting about")
+        expect(dialog.find_field("Affected vehicles")["aria-describedby"]).to eq "correction_vehicles_helper"
+        expect(dialog).to have_css("#correction_vehicles_helper", text: "Vehicle IDs, manufacturers, models, components - whatever you're reporting about")
 
         expect { post_correction }.to change(Feedback, :count).by(1)
         expect(response).to redirect_to(page_url)
