@@ -6,7 +6,7 @@
   <%= render(Pages::Admin::BugReports::EmailForm::Component.new) %>
 
   <%= render(UI::Table::InCard::Component.new(records: @collection, cache_key: self.class.cache_digest, render_sortable: @render_sortable, sort_state: @sort_state,
-  column_settings: {storage_key: "adminBugReportsColumns", columns: COLUMNS, defaults: COLUMNS.keys, narrow_hidden: %i[receiver_cell member_cell invoiced_cell pull_request_cell]},
+  column_settings: {storage_key: "adminBugReportsColumns", columns: COLUMNS, defaults: COLUMNS.keys, narrow_hidden: %i[receiver_cell feedback_type_cell member_cell invoiced_cell pull_request_cell]},
   form: {url: assign_tags_admin_bug_reports_path, method: :post, id: FORM_ID},
   cache_records: ->(bug_report) { bug_report.user },
   data: sortable_links_data)) do |table| %>
@@ -50,11 +50,18 @@
 
     <% table.column(sortable: "receiver", hideable: :receiver_cell) do |bug_report| %>
       <% if bug_report.feedback_id.present? %>
-        <%= render(UI::Badge::Component.new(text: "F", title: "Feedback", color: :success, size: :sm)) %>
-        <%= link_to search_emoji, admin_bug_reports_path(search_receiver: Admin::BugReportsController::RECEIVER_FILTER_FEEDBACK), class: "display-sortable-link tw:text-sm" %>
+        <small>feedback</small>
+        <%= link_to search_emoji, admin_bug_reports_path(search_feedback_type: Admin::BugReportsController::FEEDBACK_TYPE_FILTER_ANY), class: "display-sortable-link tw:text-sm" %>
       <% elsif bug_report.receiver.present? %>
         <small><%= BugReport.display_receiver(bug_report.receiver) %></small>
         <%= link_to search_emoji, admin_bug_reports_path(search_receiver: bug_report.receiver), class: "display-sortable-link tw:text-sm" %>
+      <% end %>
+    <% end %>
+
+    <% table.column(hideable: :feedback_type_cell) do |bug_report| %>
+      <% if bug_report.feedback&.feedback_type.present? %>
+        <small><%= Feedback.kind_humanized(bug_report.feedback.feedback_type) %></small>
+        <%= link_to search_emoji, admin_bug_reports_path(search_feedback_type: bug_report.feedback.feedback_type), class: "display-sortable-link tw:text-sm" %>
       <% end %>
     <% end %>
 
