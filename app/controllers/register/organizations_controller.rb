@@ -13,7 +13,6 @@ module Register
       else register_organization_url(@organization)
       end
 
-      # public, so Cloudflare serves it: it encodes nothing but the organization's public links
       expires_in 1.day, public: true
       send_data RQRCode::QRCode.new(@qr_url).as_png(size: 1200, border_modules: 0).to_s, type: "image/png", disposition: "inline"
     end
