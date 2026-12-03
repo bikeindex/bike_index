@@ -91,6 +91,7 @@ RSpec.describe Pages::Org::SearchResults::BikesTable::Component, type: :componen
       end
     end
 
+    # Regression: BikeDeleterJob's really_delete leaves the bike's impound records behind
     context "with the bike really deleted" do
       it "renders the record's own columns and leaves the bike's empty" do
         BikeJobs::BikeDeleterJob.new.perform(bike.id, true, impound_record.user_id)

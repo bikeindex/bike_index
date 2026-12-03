@@ -166,6 +166,7 @@ RSpec.describe Organized::ImpoundRecordsController, type: :request do
         expect(response.body).to include("1300 W 14th Pl")
       end
     end
+    # Regression: BikeDeleterJob's really_delete leaves the bike's impound records behind
     context "with the bike really deleted" do
       let(:enabled_feature_slugs) { %w[parking_notifications impound_bikes impound_bikes_public] }
 
