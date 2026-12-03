@@ -49,7 +49,6 @@ module Organized
       @bike = @parking_notification.bike
       # The bike's own page title (SharedBlocks::HeaderTags), "Abandoned Trek"
       @bike_title = [(@bike.status_humanized.titleize unless @bike.status_with_owner?), @bike.title_string].compact.join(" ")
-      @page_title = "#{@bike_title} Parking Notification"
     end
 
     def create

@@ -5,7 +5,6 @@ module Organized
     before_action :ensure_access_to_model_audits!
 
     def index
-      @page_title = "E-Vehicle Audits"
       @per_page = permitted_per_page
       @pagy, @organization_model_audits = pagy(:countish, organization_model_audits
         .reorder(sort_ordered), limit: @per_page, page: permitted_page)

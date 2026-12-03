@@ -17,23 +17,29 @@ module Pages
           @subtitle = subtitle
         end
 
-        # A show page falls back to the group of the link it sits below: widening that link
-        # would light it up on a sibling too (parking notifications' search on its new page)
+        # Sets the tab title too, which HeaderTagHelper prefers to a controller's @page_title
         def before_render
           # The menu's links name the organization by its slug, a URL can by its id
           @path = request.path.sub(%r{\A/o/#{@organization.id}(?=/|\z)}, "/o/#{@organization.to_param}")
-          items = UserServices::MenuItemsOrg.for(organization: @organization, current_user: @current_user)
-          if (link = items.find { link?(it) && covers_page?(it) })
-            return @group = link[:eyebrow]
-          end
-
-          groups = items.select { it[:type] == :group }
-          @group = (group_with(groups) { covers_page?(it) } || group_with(groups) { below_link?(it) })&.then { it[:eyebrow] || it[:label] }
+          @group = menu_group || translation(".admin")
+          helpers.content_for(:page_title, translation(".tab_title", org_name: @organization.short_name, group: @group,
+            title: Nokogiri::HTML.fragment(page_title.to_s).text.squish))
         end
 
         private
 
         def page_title = @text || content
+
+        # A show page falls back to the group of the link it sits below: widening that link
+        # would light it up on a sibling too (parking notifications' search on its new page)
+        def menu_group
+          items = UserServices::MenuItemsOrg.for(organization: @organization, current_user: @current_user)
+          link = items.find { link?(it) && covers_page?(it) }
+          return link[:eyebrow] if link
+
+          groups = items.select { it[:type] == :group }
+          (group_with(groups) { covers_page?(it) } || group_with(groups) { below_link?(it) })&.then { it[:eyebrow] || it[:label] }
+        end
 
         def link?(item) = item[:type] == :link
 

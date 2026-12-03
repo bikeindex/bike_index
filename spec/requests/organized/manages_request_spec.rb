@@ -80,6 +80,8 @@ RSpec.describe Organized::ManagesController, type: :request do
         get base_url
         expect(response.status).to eq(200)
         expect(Capybara.string(response.body)).to have_css("h1", text: "Profile")
+        # Rendered from the controller, so the header's content_for has to reach the layout all the same
+        expect(Capybara.string(response.body)).to have_title("#{current_organization.short_name} Settings · Profile")
         expect(current_organization.reload.auto_user_id).to be_blank
       end
     end
