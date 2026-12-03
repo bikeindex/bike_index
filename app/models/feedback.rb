@@ -124,7 +124,7 @@ class Feedback < ApplicationRecord
     return true if self.class.no_notification_kinds.include?(kind)
 
     unless lead? || organization_created? || self.class.stolen_tip_kinds.include?(kind)
-      create_bug_report!(email:, from_name: name, user:, subject: title, body:, received_at: created_at)
+      create_bug_report!(subject: title, body:, received_at: created_at)
     end
     EmailJobs::FeedbackNotificationJob.perform_async(id)
   end

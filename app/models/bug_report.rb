@@ -174,6 +174,7 @@ class BugReport < ApplicationRecord
   private
 
   def set_calculated_attributes
+    assign_feedback_sender if feedback_id_changed? && feedback.present?
     self.email = EmailNormalizer.normalize(email)
     self.receiver = EmailNormalizer.normalize(receiver)
     self.user_id ||= User.fuzzy_email_find(email)&.id
@@ -186,6 +187,12 @@ class BugReport < ApplicationRecord
     self.is_invoiced_organization = user.invoiced_org?
     self.is_invoiced_organization_staff = user.organization_roles.admin
       .where(organization_id: Organization.invoiced).limit(1).any?
+  end
+
+  def assign_feedback_sender
+    self.email = feedback.email
+    self.from_name = feedback.name
+    self.user_id = feedback.user_id
   end
 
   def enqueue_prioritizing_job

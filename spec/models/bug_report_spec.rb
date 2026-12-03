@@ -201,6 +201,20 @@ RSpec.describe BugReport, type: :model do
       bug_report = FactoryBot.create(:bug_report, feedback_id: 12, tags: %w[bug])
       expect(bug_report.tags).to eq %w[bug feedback]
     end
+
+    context "with the feedback" do
+      let(:user) { FactoryBot.create(:user_confirmed, name: "Feedback User") }
+      let(:feedback) { Feedback.create!(user:, title: "Help", body: "Please help") }
+      let(:bug_report) { FactoryBot.create(:bug_report, email: "contact@bikeindex.org", from_name: "Bike Index") }
+
+      it "takes the sender from the feedback" do
+        bug_report.update!(feedback_id: feedback.id)
+        expect(bug_report.reload).to have_attributes(email: user.email, from_name: "Feedback User", user_id: user.id)
+
+        bug_report.update!(email: "someone@example.com")
+        expect(bug_report.reload).to have_attributes(email: "someone@example.com", user_id: user.id)
+      end
+    end
   end
 
   describe "display_subject" do
