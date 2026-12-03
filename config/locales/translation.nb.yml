@@ -3982,7 +3982,6 @@ nb:
     register_step_2: Legg til detaljene dine for %{cycle_type}
     search_marketplace_index: Sykkelindeksmarkedsplass
     strava_search_index: Sykkelindeks Strava-søk
-    registration_form_settings: Innstillinger for registreringsskjema
     marketplace_how_it_works: Slik fungerer Bike Index Marketplace
     register_landing: Registrer sykkelen din gratis
     organization_signup_confirm: Aktiver organisasjonen din
@@ -6039,6 +6038,7 @@ nb:
         page_header:
           admin: Admin
           eyebrow_html: "%{org_name} %{group}"
+          tab_title: "%{org_name} %{group} · %{title}"
       registrations:
         show:
           bike_details:
