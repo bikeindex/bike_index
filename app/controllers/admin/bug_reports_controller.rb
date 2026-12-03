@@ -16,7 +16,7 @@ module Admin
 
     def index
       @per_page = permitted_per_page(default: 50)
-      # Only the JSON serializes images and feedback, and only the table reads the rest
+      # Only the JSON serializes images, and only the table reads the rest
       bug_reports = if request.format.json?
         matching_bug_reports.with_attached_images.includes(:feedback)
       else

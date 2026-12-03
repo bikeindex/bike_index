@@ -25,7 +25,7 @@
   <% end %>
 <% end %>
 
-<% searched_terms = {"receiver" => @searched_receiver, "feedback type" => @searched_feedback_type,"tags" => @searched_tags.join(", "), "sender email" => params[:search_email],
+<% searched_terms = {"receiver" => @searched_receiver, "feedback type" => @searched_feedback_type, "tags" => @searched_tags.join(", "), "sender email" => params[:search_email],
   "user" => params[:user_id], "PR" => params[:search_pull_request], "text" => params[:query]}
   .filter_map { |label, value| safe_join(["#{label}: ", render(UI::Code::Inline::Component.new(text: value))]) if value.present? } %>
 

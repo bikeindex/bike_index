@@ -29,7 +29,7 @@
           %small.less-strong no bike
         - else
           Bike permanently deleted
-    - if @feedback.bug_report.present?
+    - if @feedback.bug_report
       = link_to "View Bug Report", admin_bug_report_path(@feedback.bug_report), class: "twlink"
   = render(UI::Card::Component.new) do
     = render(UI::Header::Component.new(text: "Message text", tag: :h2))
