@@ -8,8 +8,8 @@ class BugReportsMailbox < ApplicationMailbox
     return if mail.header[REPLY_HEADER].present?
 
     body = body_text
-    feedback_id = mail[FEEDBACK_HEADER]&.value.presence&.to_i
     email, from_name = BugReport.sender_from_mail(mail)
+    feedback_id = mail[FEEDBACK_HEADER]&.value.presence&.to_i if BugReport.our_address?(mail.from&.first)
     # The feedback created its report already, with the feedback's text rather than the email's
     bug_report = feedback_id && BugReport.find_by(feedback_id:) ||
       BugReport.new(feedback_id:, email:, from_name:, received_at: mail.date || Time.current)

@@ -125,11 +125,11 @@ class BugReport < ApplicationRecord
       value.map { it.to_s.strip.downcase }.reject(&:blank?).uniq.sort
     end
 
-    private
-
     def our_address?(value)
       value.to_s.downcase.end_with?("@#{OUR_EMAIL_DOMAIN}")
     end
+
+    private
 
     # The forward to Postmark rewrites the envelope recipient, but the hop that accepted the
     # message for us still names it

@@ -92,6 +92,19 @@ RSpec.describe BugReportsMailbox do
       expect(BugReport.last).to have_attributes(feedback_id: 12, tags: [])
     end
 
+    context "from someone else" do
+      let!(:bug_report) { FactoryBot.create(:bug_report, feedback_id: 12, body: "Help me") }
+
+      before { mail.from = "spammer@example.com" }
+
+      it "ignores the header" do
+        expect { receive_inbound_email_from_source(mail.to_s) }.to change(BugReport, :count).by 1
+
+        expect(BugReport.last).to have_attributes(feedback_id: nil, email: "spammer@example.com")
+        expect(bug_report.reload.body).to eq "Help me"
+      end
+    end
+
     context "with the feedback's bug report" do
       let!(:bug_report) do
         FactoryBot.create(:bug_report, feedback_id: 12, email: "sender@example.com", receiver: nil, body: "Help me")
