@@ -41,6 +41,6 @@ class UserEvent < AnalyticsRecord
   validates_presence_of :kind, :user_id
 
   def self.kind_humanized(kind)
-    KIND_HUMANIZED[kind.to_s] || kind.to_s.humanize
+    KIND_HUMANIZED[kind] || kind.humanize
   end
 end

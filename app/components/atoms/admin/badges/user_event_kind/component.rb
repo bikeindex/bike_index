@@ -20,7 +20,7 @@ module Atoms
           }.freeze
 
           def initialize(kind:)
-            @kind = kind.to_s
+            @kind = kind
           end
 
           def call
@@ -32,11 +32,7 @@ module Atoms
 
           private
 
-          def description
-            return DESCRIPTIONS[@kind] unless CreateUserEventJob::DEDUPED_KINDS.include?(@kind)
-
-            "#{DESCRIPTIONS[@kind]} (at most once an hour)"
-          end
+          def description = "#{DESCRIPTIONS[@kind]}#{" (deduped within #{CreateUserEventJob::DEDUPE_PERIOD.inspect})" if CreateUserEventJob::DEDUPED_KINDS.include?(@kind)}"
         end
       end
     end

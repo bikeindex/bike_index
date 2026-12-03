@@ -6,8 +6,7 @@ module Atoms
       module UserEventKind
         class ComponentPreview < ApplicationComponentPreview
           def default
-            render_with_template(template: "atoms/admin/badges/user_event_kind/component_preview/default",
-              locals: {kinds: UserEvent.kinds.keys})
+            render_with_template(template: "atoms/admin/badges/user_event_kind/component_preview/default")
           end
         end
       end

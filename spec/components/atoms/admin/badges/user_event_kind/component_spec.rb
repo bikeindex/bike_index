@@ -8,11 +8,11 @@ RSpec.describe Atoms::Admin::Badges::UserEventKind::Component, type: :component 
 
   it "renders the humanized kind and a tooltip explaining it" do
     expect(component.text).to match(/Non-org phone reveal/)
-    expect(component.css("[role='tooltip']").text).to match(/Show phone.*at most once an hour/)
+    expect(component.css("[role='tooltip']").text).to match(/Show phone.*deduped within 1 hour/)
   end
 
   context "sticker_scan" do
-    let(:kind) { :sticker_scan }
+    let(:kind) { "sticker_scan" }
 
     it "isn't deduped" do
       expect(component.text).to match(/Sticker scan/)
