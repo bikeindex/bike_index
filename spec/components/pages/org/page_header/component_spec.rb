@@ -41,6 +41,13 @@ RSpec.describe Pages::Org::PageHeader::Component, type: :component do
     end
   end
 
+  context "on a top-level link's page below a group's link" do
+    let(:url) { "/o/#{organization.to_param}/registrations/new" }
+    it "has no eyebrow" do
+      expect(component.at_css("header > p:first-child")).to be_nil
+    end
+  end
+
   context "where groups share a path and differ by params" do
     let(:enabled_feature_slugs) { %w[impound_bikes parking_notifications] }
     let(:url) { "/o/#{organization.to_param}/parking_notifications/new?kind=impound_notification" }
