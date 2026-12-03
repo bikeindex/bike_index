@@ -135,7 +135,7 @@ RSpec.describe Admin::BugReportsController, type: :request do
           expect(response.body).to include("Only feedback")
 
           get base_url, params: {search_feedback_type: "bikebook_correction", search_status: "all"}
-          expect(response.body).to include("Feedback: Bikebook correction")
+          expect(response.body).to include("Feedback: Bike Book correction")
           expect(Capybara.string(response.body)).to have_link("Message", href: %r{search_feedback_type=message})
         end
       end

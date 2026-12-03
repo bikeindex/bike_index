@@ -101,7 +101,7 @@ class Feedback < ApplicationRecord
     return nil unless str.present?
     return "#{str.gsub("lead_for_", "").strip.humanize} lead" if str.match?("lead")
 
-    str.gsub("_request", "").strip.humanize
+    str.gsub("_request", "").strip.humanize.sub("Bikebook", "Bike Book")
   end
 
   def contact_role=(val)

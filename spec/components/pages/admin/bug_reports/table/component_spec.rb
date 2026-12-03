@@ -25,7 +25,7 @@ RSpec.describe Pages::Admin::BugReports::Table::Component, type: :component do
     it "says feedback for the receiver, and links to its type" do
       expect(component).to have_css("td.receiver_cell small", exact_text: "feedback")
       expect(component).to have_link(href: "/admin/bug_reports?search_feedback_type=any")
-      expect(component).to have_css("td.feedback_type_cell small", exact_text: "Bikebook correction")
+      expect(component).to have_css("td.feedback_type_cell small", exact_text: "Bike Book correction")
       expect(component).to have_link(href: "/admin/bug_reports?search_feedback_type=bikebook_correction")
     end
   end
