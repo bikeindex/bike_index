@@ -1,4 +1,4 @@
-= render(UI::Header::Component.new(text: t(".manage_users"), html_class: "uncap"))
+= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".manage_users_heading")))
 
 
 - unless @show_matching_count

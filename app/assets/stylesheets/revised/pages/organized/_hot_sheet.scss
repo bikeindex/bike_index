@@ -51,8 +51,7 @@
 }
 
 // Basically like alert, but the text isn't colored by default
-.hot-sheet-notification-panel,
-.hot-sheet-notification-panel-warning {
+.hot-sheet-notification-panel {
   @extend .alert;
   margin-top: 30px;
   h3,
@@ -74,12 +73,5 @@
   h3,
   h4 {
     color: $brand-info;
-  }
-}
-.hot-sheet-notification-panel-warning {
-  border: 1px solid $brand-warning;
-  h3,
-  h4 {
-    color: $brand-warning;
   }
 }

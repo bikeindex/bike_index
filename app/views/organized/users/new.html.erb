@@ -1,4 +1,4 @@
-<%= render UI::Header::Component.new(text: t(".invite_user")) %>
+<%= render Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".invite_user")) %>
 
 <%= form_for @organization_role, as: :organization_role, url: organization_users_path(organization_id: current_organization.to_param),
     html: {class: "tw:flex tw:flex-col tw:gap-6", data: {controller: "org--field-expander"}} do |f| %>

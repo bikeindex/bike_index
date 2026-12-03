@@ -1,5 +1,4 @@
-.organized-page-header
-  = render(UI::Header::Component.new(text: "Impound Claims", html_class: "uncap"))
+= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: "Impound Claims"))
 
 - if @render_chart
   = render(UI::Chart::Component.new(series: time_range_counts(collection: available_impound_claims), time_range: @time_range, stacked: true))

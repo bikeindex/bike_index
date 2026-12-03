@@ -2644,6 +2644,11 @@ it:
         link_resent: Abbiamo inviato un nuovo link a %{email}.
         no_more_links: Abbiamo già inviato diversi link a %{email}, quindi non possiamo
           inviarne altri. Controlla la cartella spam o contatta support@bikeindex.org.
+    bikebook:
+      correction:
+        correction_failed: La tua correzione non è stata inviata. Per favore, indica
+          qual è il problema.
+        thanks_for_the_correction: Grazie per la correzione! Ci occuperemo della questione.
   customer_mailer:
     additional_email_confirmation:
       html:
@@ -4488,7 +4493,7 @@ it:
           tua comunità. Qui troverai documenti, consigli, articoli e raccomandazioni
           per aiutare i ciclisti nella tua zona e per entrare in contatto con altri
           ambasciatori in tutto il mondo che fanno lo stesso nelle loro comunità.
-        welcome_to_your_ambassador_homepage: Benvenuto nella tua homepage da Ambassador.
+        ambassador_homepage: Pagina iniziale dell'ambasciatore
     bikes:
       incompletes:
         bike: Bicicletta
@@ -4498,7 +4503,6 @@ it:
         motorized: veicolo elettrico?
         only_resend_with_permission: Reinvia le registrazioni parziali solo con il
           permesso dell'utente! In caso contrario, le email saranno considerate spam.
-        org_incomplete_registrations_html: "<em>%{org_name}</em> Registrazioni incomplete"
         re_send: reinvia
         registration: registrazione
         search: Cerca
@@ -4507,6 +4511,7 @@ it:
         through_org: attraverso %{org_name}
         vehicle_type: Tipo
         step: Fare un passo
+        incomplete_registrations: Iscrizioni incomplete
       sticker_header:
         connected_to_bike_html: È collegato a questo %{bike_link}.
         enter_url_of_the_bike_html: 'Puoi inserire l''URL della bicicletta a cui desideri
@@ -4710,7 +4715,6 @@ it:
         initial_sticker: Adesivo iniziale n.
         leave_blank_to_skip: Lascia vuoto per saltare l'assegnazione degli adesivi
           alle biciclette
-        new_export_html: "<em>%{org_name}</em> nuova esportazione"
         only_impounded_bikes_html: "<em>Solo</em> biciclette sequestrate"
         only_include_specific_bikes_html: Includi <em>solo</em> biciclette specifiche
         registered_after: Registrato dopo
@@ -4721,6 +4725,7 @@ it:
         set_before_time: Impostato prima dell'orario
         stickers_assigned_incrementally: Partendo dai dati forniti, gli adesivi verranno
           assegnati gradualmente alle biciclette.
+        new_export: Nuova esportazione
     stickers:
       edit:
         bike: Bicicletta
@@ -4745,8 +4750,8 @@ it:
         search_bike_url_or_id: Cerca URL o ID della bici
         search_sticker_id: Cerca ID adesivo
         sticker: Adesivo
-        stickers: Adesivi
         unclaimed: Non reclamati
+        registration_stickers: Adesivi di registrazione
     users:
       edit:
         confirmation: Sei sicuro di voler rimuovere %{user_name} da %{org_name}? (Potranno
@@ -4769,7 +4774,6 @@ it:
           da <em>%{email}</em> .
         find_by_name_or_email: Cerca per nome o email
         invite_more_users: Invita altri utenti
-        manage_users: Gestisci utenti
         manually_invite_email: Inviti via email manuali
         matching_user: Corrispondenza utente
         member: membro
@@ -4786,6 +4790,7 @@ it:
         user: utente
         you_can_also: Puoi anche
         you_have_invited_html: 'Hai invitato: <strong>%{users_count}</strong>'
+        manage_users_heading: Gestisci utenti
       new:
         1_email_per_line: 1 indirizzo email per riga
         automatic_passwordless: La tua organizzazione è configurata con l'accesso
@@ -4807,9 +4812,9 @@ it:
         organization_role: Ruolo dell'organizzazione
     impound_records:
       index:
-        impound_records: Registri di sequestro
         find_an_impound_record: Trovare un registro dei sequestri
         search_impound_records: Consultare i registri dei sequestri
+        search_impounded_vehicles: Perquisizione dei veicoli sequestrati
     registrations:
       index:
         find_a_registration: Trova una registrazione
@@ -4879,8 +4884,6 @@ it:
         enabled: Abilitato
         enabled_question: Abilitato?
         generates_at: Genera a
-        hot_sheet_configuration_html: Configurazione <em>del foglio di calcolo per
-          la bicicletta rubata</em>
         hour_to_create: Un'ora per creare Hot Sheet ogni giorno
         in_km: in km
         in_miles: in miglia
@@ -4891,6 +4894,7 @@ it:
         search_radius: Raggio di ricerca
         timezone: Fuso orario
         twenty_four_hour_clock: Orologio a 24 ore
+        stolen_bike_hot_sheet: Foglio informativo sui furti di biciclette
   organized_mailer:
     custom_message:
       subject: "%{org_name} - la posizione del tuo %{mnfg_name}"
@@ -5284,6 +5288,9 @@ it:
       ebike_rules: Regolamento sulle e-bike
       education_acknowledgments: Ringraziamenti per l'istruzione
       bulk_imports_and_exports: Importazioni ed esportazioni di merci alla rinfusa
+      information: Informazione
+      registrations: Iscrizioni
+      settings: Impostazioni
     organization_signup:
       address_required: Inserisci l'indirizzo completo dell'organizzazione.
       email_required: È richiesto un indirizzo email valido
@@ -6080,11 +6087,11 @@ it:
         parking_notifications:
           index:
             matches_visible: visibile
-            parking_notifications: Notifiche di parcheggio
             find_a_parking_notification: Trova una notifica di parcheggio
             search_parking_notifications: Cerca notifiche di parcheggio
             search_notification_message_or_notes: Messaggio/note di notifica della
               ricerca
+            search_parking_notifications_heading: Cerca avvisi di parcheggio
           table:
             address: Indirizzo
             bike: Bicicletta
@@ -6105,6 +6112,7 @@ it:
             serial_number: Numero di serie
             vehicle_info: Informazioni sul veicolo
             vehicle_type: Tipo di veicolo
+            add_an_impounded_vehicle: Aggiungi un veicolo sequestrato
         register_settings:
           browser_only: Queste impostazioni vengono applicate solo al tuo browser
             e non influiranno sugli altri utenti.
@@ -6147,7 +6155,6 @@ it:
             next_invoice_due_html: Prossima fattura in scadenza %{time}.
             no_invoices_upcoming: Nessuna fattura in arrivo.
             no_password_yet: Per ora, l'accesso avviene tramite link inviati via email.
-            org_is_active: "%{name} è attivo"
             organization_set_up_next_steps: Prossimi passi per la definizione dell'organizzazione
             set_a_password: Imposta una password
             your_public_registration_link: Il tuo link di registrazione pubblica
@@ -6156,6 +6163,7 @@ it:
             qr_code_description: Scansionando questo codice si aprirà il link per
               la registrazione. Stampatelo su volantini o affiggetelo nei parcheggi
               per biciclette.
+            org_bike_index_account_is_active: "%{name} L'account Bike Index è attivo"
         education_course_acknowledgments:
           index:
             acknowledged: Riconosciuto
@@ -6164,7 +6172,6 @@ it:
             for_everyone_start_html: Il corso generale di formazione sui veicoli elettrici
               è iniziato %{time}. Prima di allora, gli utenti non avevano seguito
               alcun corso di formazione.
-            header: Ringraziamenti per la formazione sui veicoli elettrici
             matching_count_html: "%{count} ringraziamenti corrispondenti"
             organization_start_html: Il corso di formazione sui veicoli elettrici
               %{organization_name} è iniziato %{time}. Prima di allora, gli utenti
@@ -6176,6 +6183,7 @@ it:
             registration: Registrazione
             source: Fonte
             unfinished: Incompiuto
+            education_acknowledgments: Ringraziamenti per l'istruzione
         impound_settings:
           bulk_import: Importazione massiva
           days: giorni
@@ -6198,7 +6206,6 @@ it:
             utilizzato. <em>Se vuoto, verrà utilizzato l'indirizzo email predefinito
             dell'organizzazione.</em>
           impound_location: Ubicazione del deposito
-          impound_settings_html: "<em>%{org_name}</em> impostazioni di sequestro"
           next_id: ID del record di sequestro successivo
           no_prefix: nessun prefisso
           previous_prefixes: 'Prefissi precedenti:'
@@ -6215,6 +6222,7 @@ it:
           update_locations: Aggiorna le posizioni
           upload_csv_of_vehicles: Carica un file CSV con l'elenco dei veicoli sequestrati.
           use_this_prefix: Utilizzare questo prefisso
+          impounding: Sequestro
         location_fields:
           location_name: Nome della posizione
           phone_number: Numero di telefono
@@ -6223,8 +6231,8 @@ it:
           add_location: Aggiungi posizione
           bike_index_partner_map: Mappa dei partner di Bike Index
           display_org_on_map_html: Visualizza <em>%{org_name}</em> su %{map_link}
-          location_settings_html: "<em>%{org_name}</em> impostazioni di posizione"
           save: Salva
+          locations: Luoghi
         profile_settings:
           abbreviation: Abbreviazione
           contact_to_update_html: Contatta %{link} per aggiornare l'abbreviazione
@@ -6237,7 +6245,6 @@ it:
           name: Nome
           org_email_address_html: Le registrazioni delle biciclette verranno inviate
             dall'indirizzo e-mail <em>%{org_name}.</em>
-          org_settings: "%{org_name} impostazioni del profilo"
           organization_logo: Logo dell'organizzazione
           organization_type: Tipo di organizzazione
           registration_email: E-mail di registrazione
@@ -6315,7 +6322,8 @@ it:
             stolen: Rubata
             stolen_from: Rubato da %{location}
         page_header:
-          title_html: "%{org_name} %{page}"
+          admin: Amministratore
+          eyebrow_html: "%{org_name} %{group}"
       registrations:
         show:
           bike_details:
@@ -7529,6 +7537,17 @@ it:
           view_on_github: Visualizza questo file su GitHub
         schema:
           unreachable: Il repository Bike Book non risponde. Riprova tra un minuto.
+        correction:
+          affected_vehicles: Veicoli interessati
+          hide: Nascondere
+          see_something_wrong: Hai notato qualcosa di sbagliato o mancante?
+          send: Inviare
+          submit_a_correction: Invia una correzione
+          tell_us_whats_wrong: Descrivici il problema e lo risolveremo.
+          vehicles_helper: 'Identificativi dei veicoli, produttori, modelli, componenti:
+            qualsiasi informazione tu stia cercando, gli identificativi dei veicoli
+            che stai visualizzando sono inclusi.'
+          whats_wrong: Cosa c'è che non va?
       ebike_rules:
         class_tile:
           class: Classe

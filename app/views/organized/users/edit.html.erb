@@ -1,4 +1,5 @@
-<%= render UI::Header::Component.new(text: t(".edit_organization_role_html", email: @organization_role.invited_email), html_class: "uncap") %>
+<%= render Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:,
+      text: t(".edit_organization_role_html", email: @organization_role.invited_email)) %>
 
 <div class="tw:mb-4 tw:flex tw:justify-end">
   <%= render UI::ButtonLink::Component.new(text: t(".remove_from_organization"), href: organization_user_path(id: @organization_role.id, organization_id: current_organization.to_param),

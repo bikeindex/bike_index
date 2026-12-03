@@ -5,7 +5,8 @@ require "rails_helper"
 RSpec.describe Pages::Org::ImpoundSettings::Component, type: :component do
   let(:impound_configuration) { FactoryBot.create(:impound_configuration, display_id_prefix: "BB-") }
   let(:organization) { impound_configuration.organization }
-  let(:component) { render_inline(described_class.new(organization:, impound_configuration:)) }
+  let(:current_user) { FactoryBot.create(:organization_admin, organization:) }
+  let(:component) { render_inline(described_class.new(organization:, current_user:, impound_configuration:)) }
   let(:form) { component.at_css("form[action='/o/#{organization.to_param}/manage_impounding'][method=post]") }
 
   it "renders the settings, with the next ID and a prefix preview" do

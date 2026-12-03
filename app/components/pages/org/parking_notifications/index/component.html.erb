@@ -1,6 +1,5 @@
-<div class="organized-page-header">
-  <%= render(UI::Header::Component.new(text: translation(".parking_notifications"))) %>
-</div>
+<%= render(Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user,
+      text: translation(".search_parking_notifications_heading"))) %>
 
 <%= render partial: "organized/parking_notifications/repeated_updates_information", locals: {notifications_failed_resolved: @notifications_failed_resolved, repeated_kind: @repeated_kind} %>
 

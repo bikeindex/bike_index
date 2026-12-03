@@ -1,6 +1,6 @@
 - help_link = link_to "gavin@bikeindex.org", "mailto:gavin@bikeindex.org"
 
-= render(UI::Header::Component.new(text: t(".welcome_to_your_ambassador_homepage"), html_class: "header-font-uncap"))
+= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".ambassador_homepage")))
 
 %p= t(".this_page_contains_the_resources_you_need")
 %p= t(".being_a_bike_index_ambassador")
