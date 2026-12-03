@@ -2434,6 +2434,8 @@ es:
             usuarios. Comuníquese con support@bikeindex.org."
           user_was_invited: "%{invited_email} fue invitado a %{org_name}!"
           users_invited: "%{invite_count} usuarios invitados a %{org_name}"
+          invalid_emails: 'Correos electrónicos no válidos: %{emails}'
+          no_emails_invited: Introduce un correo electrónico para invitarte
         destroy:
           deleted_user: Usuario eliminado de su organización.
         reject_self_updates:
@@ -4744,6 +4746,7 @@ es:
         signed_up: Me registré
         update: Actualizar
         edit_organization_role_html: Editar la membresía para <em class="small">%{email}</em>
+        membership_details: Detalles de la membresía
       index:
         claimed: Afirmado
         created: Creado
@@ -4772,7 +4775,6 @@ es:
         no_bike_edit: sin edición de bicicleta
         manage_users_heading: Gestionar usuarios
       new:
-        1_email_per_line: 1 correo electrónico por línea
         automatic_passwordless: Su organización cuenta con inicio de sesión automático
           sin contraseña. Las personas que usted invite podrán iniciar sesión mediante
           el botón "Enlace de inicio de sesión por correo electrónico" en la página
@@ -4792,6 +4794,8 @@ es:
         you_have_a_permitted_domain: Tienes un dominio permitido
         you_have_invited_html: 'Has invitado a: <strong>%{users_count}</strong>'
         organization_role: Rol de la organización
+        one_email_per_line: Un correo electrónico por línea. También se pueden usar
+          comas.
     impound_records:
       index:
         find_an_impound_record: Encontrar un registro de depósito
@@ -6273,6 +6277,7 @@ es:
           member_no_bikes_access: Mismo acceso que un miembro, pero no puede editar
             las bicicletas de la organización.
           role_type: Tipo de rol
+          role: Role
         recoveries:
           index:
             any_distance: "(cualquier distancia)"

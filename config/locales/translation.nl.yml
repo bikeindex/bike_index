@@ -2191,6 +2191,8 @@ nl:
             meer. Neem contact op met support@bikeindex.org."
           user_was_invited: "%{invited_email} was uitgenodigd voor %{org_name}!"
           users_invited: "%{invite_count} gebruikers uitgenodigd voor %{org_name}"
+          invalid_emails: 'Ongeldige e-mailadressen: %{emails}'
+          no_emails_invited: Voer een e-mailadres in om een uitnodiging te versturen.
         destroy:
           deleted_user: Verwijderde gebruiker uit uw organisatie.
         reject_self_updates:
@@ -4105,6 +4107,7 @@ nl:
         last_login: Laatste login
         last_login_ip: Laatste login ip
         edit_organization_role_html: Lidmaatschap bewerken voor <em class="small">%{email}</em>
+        membership_details: Lidmaatschapsgegevens
       index:
         claimed: beweerde
         created: Gemaakt
@@ -4133,7 +4136,6 @@ nl:
         no_bike_edit: geen fietsbewerking
         manage_users_heading: Gebruikers beheren
       new:
-        1_email_per_line: 1 e-mail per regel
         automatic_passwordless: Uw organisatie is ingesteld met automatisch inloggen
           zonder wachtwoord. De e-mails die u toevoegt, ontvangen een bericht met
           een link om in te loggen.
@@ -4151,6 +4153,7 @@ nl:
           u automatisch lid van %{org_name}.
         you_have_a_permitted_domain: Je hebt een toegestaan domein
         organization_role: Organisatie Rol
+        one_email_per_line: Eén e-mailadres per regel. Komma's zijn ook toegestaan.
     impound_records:
       index:
         find_an_impound_record: Zoek een inbeslagnameverslag
@@ -6199,6 +6202,7 @@ nl:
           member_no_bikes_access: Dezelfde toegang als Member, maar kan organisatiefietsen
             niet bewerken
           role_type: Roltype
+          role: Rol
         recoveries:
           index:
             any_distance: "(elke afstand)"

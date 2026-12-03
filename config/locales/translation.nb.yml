@@ -2380,6 +2380,8 @@ nb:
             Kontakt support@bikeindex.org."
           user_was_invited: "%{invited_email} ble invitert til %{org_name}!"
           users_invited: "%{invite_count} brukere invitert til %{org_name}"
+          invalid_emails: 'Ugyldige e-postadresser: %{emails}'
+          no_emails_invited: Skriv inn en e-postadresse for å invitere
         destroy:
           deleted_user: Slettet bruker fra organisasjonen din.
         reject_self_updates:
@@ -4543,6 +4545,7 @@ nb:
         signed_up: Meldt seg
         update: Oppdater
         edit_organization_role_html: Rediger medlemskap for <em class="small">%{email}</em>
+        membership_details: Medlemskapsdetaljer
       index:
         claimed: Hevdet
         created: Opprettet
@@ -4571,7 +4574,6 @@ nb:
         no_bike_edit: ingen sykkelredigering
         manage_users_heading: Administrer brukere
       new:
-        1_email_per_line: 1 e-post per linje
         automatic_passwordless: Organisasjonen din er konfigurert med automatisk passordløs
           pålogging. E-poster du inviterer vil kunne logge på ved å bruke "E-post
           påloggingslenke"-knappen på påloggingssiden.
@@ -4589,6 +4591,7 @@ nb:
         you_have_a_permitted_domain: Du har et tillatt domene
         you_have_invited_html: 'Du har invitert: <strong>%{users_count}</strong>'
         organization_role: Organisasjonsrolle
+        one_email_per_line: Én e-post per linje. Komma fungerer også.
     impound_records:
       index:
         find_an_impound_record: Finn en beslaglagt registrering
@@ -6000,6 +6003,7 @@ nb:
           member_no_bikes_access: Samme tilgang som medlem, men kan ikke redigere
             organisasjonssykler
           role_type: Rolletype
+          role: Rolle
         recoveries:
           index:
             any_distance: "(hvilken som helst avstand)"
