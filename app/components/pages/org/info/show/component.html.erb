@@ -50,8 +50,7 @@
     <%= render Atoms::CopyableCode::Component.new(value: registration_url, label: translation(".copy_registration_link"), large: true) %>
 
     <%= render UI::Card::Component.new(additional_classes: "tw:flex tw:flex-wrap tw:items-center tw:gap-5") do %>
-      <%= image_tag(qr_code_path, alt: translation(".qr_code_alt"), width: 140, height: 140, loading: :lazy,
-          class: "tw:rounded-sm tw:bg-white") %>
+      <%= qr_code_svg %>
 
       <div class="tw:flex tw:max-w-sm tw:flex-col tw:gap-2">
         <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">

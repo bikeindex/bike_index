@@ -2,7 +2,7 @@
 
 <% if @render_chart %>
   <% rendered_chart = capture do %>
-    <% counts_by_kind = (@kind == "all" ? UserEvent.kinds.keys : [@kind]).map { |kind| {name: kind.humanize, data: UI::Chart::Component.time_range_counts(collection: matching_user_events.where(kind:), time_range: @time_range)} } %>
+    <% counts_by_kind = (@kind == "all" ? UserEvent.kinds.keys : [@kind]).map { |kind| {name: UserEvent.kind_humanized(kind), data: UI::Chart::Component.time_range_counts(collection: matching_user_events.where(kind:), time_range: @time_range)} } %>
 
     <%= render(UI::Chart::Component.new(series: counts_by_kind, time_range: @time_range, stacked: true)) %>
   <% end %>
@@ -21,7 +21,7 @@
       <% end %>
 
       <% table.column(sortable: "kind") do |user_event| %>
-        <%= render(UI::Code::Inline::Component.new(text: user_event.kind, word_break: false)) %>
+        <%= render(Atoms::Admin::Badges::UserEventKind::Component.new(kind: user_event.kind)) %>
         <%= link_to search_emoji, url_for(sort_state.search_params.merge(search_kind: user_event.kind)), class: "display-sortable-link tw:text-sm" %>
       <% end %>
 
@@ -48,12 +48,12 @@
   table_view:,
 )) do |skeleton| %>
   <% skeleton.with_nav_item do %>
-    <%= render(UI::Dropdown::Component.new(name: @kind == "all" ? "All kinds" : @kind.humanize, button_size: :sm, active: @kind != "all")) do |dropdown| %>
+    <%= render(UI::Dropdown::Component.new(name: @kind == "all" ? "All kinds" : UserEvent.kind_humanized(@kind), button_size: :sm, active: @kind != "all")) do |dropdown| %>
       <% dropdown.with_entry_item { render UI::ActiveLink::Component.new(text: "All kinds", path: url_for(sortable_search_params.merge(search_kind: nil)), match_params: {search_kind: nil}) } %>
       <% dropdown.with_entry_divider %>
 
       <% UserEvent.kinds.keys.each do |kind| %>
-        <% dropdown.with_entry_item { render UI::ActiveLink::Component.new(text: kind.humanize, path: url_for(sortable_search_params.merge(search_kind: @kind == kind ? nil : kind)), match_params: {search_kind: kind}) } %>
+        <% dropdown.with_entry_item { render UI::ActiveLink::Component.new(text: UserEvent.kind_humanized(kind), path: url_for(sortable_search_params.merge(search_kind: @kind == kind ? nil : kind)), match_params: {search_kind: kind}) } %>
       <% end %>
     <% end %>
   <% end %>

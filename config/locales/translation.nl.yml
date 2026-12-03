@@ -2356,6 +2356,11 @@ nl:
         no_more_links: We hebben al meerdere links naar %{email} verzonden, dus we
           kunnen er geen nieuwe meer sturen. Controleer uw spammap of neem contact
           op met support@bikeindex.org.
+    bikebook:
+      correction:
+        correction_failed: Uw correctie is niet verzonden. Kunt u aangeven wat er
+          mis is?
+        thanks_for_the_correction: Bedankt voor de correctie! We zullen het onderzoeken.
   customer_mailer:
     additional_email_confirmation:
       html:
@@ -7427,6 +7432,17 @@ nl:
         schema:
           unreachable: De Bike Book-database reageert niet. Probeer het over een minuut
             opnieuw.
+        correction:
+          affected_vehicles: Betrokken voertuigen
+          hide: Verbergen
+          see_something_wrong: Ziet u iets dat niet klopt of ontbreekt?
+          send: Versturen
+          submit_a_correction: Een correctie indienen
+          tell_us_whats_wrong: Vertel ons wat er mis is en we lossen het op.
+          vehicles_helper: Voertuig-ID's, fabrikanten, modellen, onderdelen - alles
+            waarover u rapporteert. De ID's van de voertuigen waarnaar u op zoek bent,
+            worden meegeleverd.
+          whats_wrong: Wat is er mis?
       ebike_rules:
         class_tile:
           class: Klas

@@ -1,0 +1,7 @@
+<div class="tw:flex tw:flex-col tw:items-start tw:gap-2">
+  <% UserEvent.kinds.keys.each do |kind| %>
+    <div>
+      <%= render(Atoms::Admin::Badges::UserEventKind::Component.new(kind:)) %>
+    </div>
+  <% end %>
+</div>
