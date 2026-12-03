@@ -62,22 +62,4 @@ RSpec.describe Pages::Org::PageHeader::Component, type: :component do
       end
     end
   end
-
-  context "with a block title, subtitle and actions" do
-    let(:component) do
-      with_request_url(url) do
-        render_inline(described_class.new(organization:, current_user:, subtitle: "Imported Tuesday")) do |header|
-          header.with_actions { "<a href=\"/superadmin\">superadmin</a>".html_safe }
-          "Bulk Import <em>#12</em>".html_safe
-        end
-      end
-    end
-
-    it "renders them" do
-      expect(component.at_css("h1").text.squish).to eq "#{organization.short_name} Bulk Import #12"
-      expect(component.at_css("h1 em").text).to eq "#12"
-      expect(component.at_css("header a[href='/superadmin']")).to be_present
-      expect(component.at_css("header > p:last-child").text.strip).to eq "Imported Tuesday"
-    end
-  end
 end

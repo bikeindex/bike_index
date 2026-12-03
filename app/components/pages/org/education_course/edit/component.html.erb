@@ -1,4 +1,4 @@
-<% page_count = safe_join([helpers.number_display(pages.size), "page".pluralize(pages.size)], " ") %>
+<% page_count = safe_join([number_display(pages.size), "page".pluralize(pages.size)], " ") %>
 
 <% if @editable %>
   <% add_page = capture do %>
