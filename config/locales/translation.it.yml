@@ -2644,6 +2644,11 @@ it:
         link_resent: Abbiamo inviato un nuovo link a %{email}.
         no_more_links: Abbiamo già inviato diversi link a %{email}, quindi non possiamo
           inviarne altri. Controlla la cartella spam o contatta support@bikeindex.org.
+    bikebook:
+      correction:
+        correction_failed: La tua correzione non è stata inviata. Per favore, indica
+          qual è il problema.
+        thanks_for_the_correction: Grazie per la correzione! Ci occuperemo della questione.
   customer_mailer:
     additional_email_confirmation:
       html:
@@ -7529,6 +7534,17 @@ it:
           view_on_github: Visualizza questo file su GitHub
         schema:
           unreachable: Il repository Bike Book non risponde. Riprova tra un minuto.
+        correction:
+          affected_vehicles: Veicoli interessati
+          hide: Nascondere
+          see_something_wrong: Hai notato qualcosa di sbagliato o mancante?
+          send: Inviare
+          submit_a_correction: Invia una correzione
+          tell_us_whats_wrong: Descrivici il problema e lo risolveremo.
+          vehicles_helper: 'Identificativi dei veicoli, produttori, modelli, componenti:
+            qualsiasi informazione tu stia cercando, gli identificativi dei veicoli
+            che stai visualizzando sono inclusi.'
+          whats_wrong: Cosa c'è che non va?
       ebike_rules:
         class_tile:
           class: Classe
