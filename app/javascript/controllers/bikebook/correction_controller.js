@@ -1,16 +1,25 @@
 import { Controller } from '@hotwired/stimulus'
 import { collapse } from 'utils/collapse_utils'
 import { storage } from 'utils/storage'
+import { vehicleIds } from 'bikebook/vehicle_models'
 
 const KEY = 'bikebook_correction_dismissed'
 
 // Connects to data-controller='bikebook--correction'
 export default class extends Controller {
-  static targets = ['floating', 'link']
+  static targets = ['floating', 'link', 'vehicles']
   static values = { modalParam: String }
 
   connect () {
     if (storage.getItem(KEY) !== '1') collapse('show', this.floatingTarget)
+    this.fill()
+  }
+
+  // The page's vehicles as they are at opening, unless the field's been edited since
+  fill () {
+    if (!this.hasVehiclesTarget || this.vehiclesTarget.value !== (this.filled ?? '')) return
+
+    this.filled = this.vehiclesTarget.value = [...new Set(vehicleIds(new URL(window.location.href)))].join('\n')
   }
 
   dismiss () {

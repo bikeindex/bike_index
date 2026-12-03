@@ -13,9 +13,12 @@ module Pages
 
         private
 
-        # bikebook--correction swaps the current page into return_to on click
+        # bikebook--correction fills in the page's vehicles, or swaps the current page into return_to, on click
         def trigger(text, color:, data: {}, **options)
-          return render(UI::Button::Component.new(text:, color:, commandfor: MODAL_ID, command: "show-modal", data:, **options)) if @user
+          if @user
+            return render(UI::Button::Component.new(text:, color:, commandfor: MODAL_ID, command: "show-modal",
+              data: data.merge(action: "bikebook--correction#fill"), **options))
+          end
 
           render(UI::ButtonLink::Component.new(text:, color:, href: new_session_path(return_to: "#{bikebook_path}?modal_#{MODAL_ID}=1"),
             data: data.merge(action: "bikebook--correction#signIn"), **options))

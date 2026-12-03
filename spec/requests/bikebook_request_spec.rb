@@ -227,7 +227,8 @@ RSpec.describe BikebookController, type: :request do
 
   describe "correction" do
     let(:page_url) { "http://www.example.com/bikebook?vehicle_models=m/segway/2025/gt3-pro,m/segway/2025/gt3-pro%7Bsize:M%7D" }
-    let(:correction) { {body: "The GT3 Pro's top speed is 50 mph"} }
+    let(:vehicles) { "m/segway/2025/gt3-pro" }
+    let(:correction) { {body: "The GT3 Pro's top speed is 50 mph", vehicles:} }
 
     def post_correction
       post "/bikebook/corrections", params: {correction:}, headers: {"HTTP_REFERER" => page_url}
@@ -250,49 +251,49 @@ RSpec.describe BikebookController, type: :request do
       include_context :request_spec_logged_in_as_user
       before { sync_bikebook_models }
 
-      it "files feedback as the user's, linked to the model and naming it, and goes back there" do
+      it "files feedback as the user's, linked to the model it names, and goes back there" do
         get "/bikebook"
-        expect(Capybara.string(response.body).find("dialog#bikebook-correction")).to have_field("correction[body]")
+        dialog = Capybara.string(response.body).find("dialog#bikebook-correction")
+        expect(dialog).to have_field("correction[body]")
+          .and have_field("Affected vehicles", placeholder: "Vehicle IDs, manufacturers, models, components - whatever you're reporting about")
 
         expect { post_correction }.to change(Feedback, :count).by(1)
         expect(response).to redirect_to(page_url)
         expect(flash[:success]).to eq "Thanks for the correction! We'll look into it."
         expect(Feedback.last).to have_attributes(user_id: current_user.id, email: current_user.email, kind: "bikebook_correction",
           bikebook_model: BikebookModel.find_by!(catalog_id: "m/segway/2025/gt3-pro"), feedback_hash: {"page_url" => page_url},
-          title: "Bike Book correction: Segway GT3 Pro", body: "The GT3 Pro's top speed is 50 mph\n\nSegway GT3 Pro (m/segway/2025/gt3-pro)")
+          title: "Bike Book correction: Segway GT3 Pro", body: "The GT3 Pro's top speed is 50 mph\n\nAffected vehicles:\nm/segway/2025/gt3-pro")
         expect(EmailJobs::FeedbackNotificationJob.jobs.map { it["args"] }).to eq [[Feedback.last.id]]
       end
 
-      context "comparing models, one the catalog doesn't have" do
-        let(:page_url) { "http://www.example.com/bikebook?vehicle_models=m/segway/2025/not-a-model,m/specialized/2025/haul-st,m/segway/2025/gt3-pro" }
+      context "naming models, one the catalog doesn't have, among other things" do
+        let(:vehicles) { "m/segway/2025/not-a-model\nm/specialized/2025/haul-st@EU, the Haul's motor\nm/segway/2025/gt3-pro" }
 
         it "links the first the catalog has, naming each it has" do
           post_correction
 
           expect(Feedback.last).to have_attributes(bikebook_model: BikebookModel.find_by!(catalog_id: "m/specialized/2025/haul-st"),
-            title: "Bike Book correction: Specialized Haul ST, Segway GT3 Pro")
+            title: "Bike Book correction: Specialized Haul ST, Segway GT3 Pro", body: "#{correction[:body]}\n\nAffected vehicles:\n#{vehicles}")
         end
       end
 
-      context "comparing as many models as the page allows" do
-        let(:model_ids) do
+      context "naming as many models as the page compares" do
+        let(:vehicles) do
           10.times.map do |i|
             BikebookModel.create!(catalog_id: "m/segway/2025/turbo-vado-sl-#{i}", manufacturer: Manufacturer.friendly_find("Segway"),
               name: "Turbo Vado SL 4.0 EQ Step-Through #{i}", model_slug: "turbo-vado-sl-#{i}", first_year: 2025).catalog_id
-          end
+          end.join("\n")
         end
-        let(:page_url) { "http://www.example.com/bikebook?vehicle_models=#{model_ids.join(",")}" }
 
-        it "files it, shortening the title and naming each in the body" do
+        it "files it, shortening the title" do
           expect { post_correction }.to change(Feedback, :count).by(1)
 
           expect(Feedback.last.title.length).to eq 255
-          expect(Feedback.last.body).to include("Segway Turbo Vado SL 4.0 EQ Step-Through 9 (m/segway/2025/turbo-vado-sl-9)")
         end
       end
 
       context "without a body" do
-        let(:correction) { {body: " "} }
+        let(:correction) { {body: " ", vehicles:} }
 
         it "saves nothing, and says so" do
           expect { post_correction }.not_to change(Feedback, :count)
@@ -302,10 +303,11 @@ RSpec.describe BikebookController, type: :request do
         end
       end
 
-      context "from another site" do
+      context "from another site, naming no vehicles" do
         let(:page_url) { "https://example.org/bikebook?vehicle_models=m/segway/2025/gt3-pro" }
+        let(:vehicles) { " " }
 
-        it "goes back to Bike Book, leaving the URL and its vehicles out" do
+        it "goes back to Bike Book, leaving the URL and vehicles out" do
           post_correction
 
           expect(response).to redirect_to("/bikebook")

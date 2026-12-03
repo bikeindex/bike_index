@@ -40,12 +40,12 @@ class BikebookController < ApplicationController
 
   def correction
     body = params.dig(:correction, :body)
+    vehicles = params.dig(:correction, :vehicles).to_s.strip
     page_url = url_from(request.referer)
-    models = page_models(page_url)
-    names = models.map { "#{it.manufacturer.short_name} #{it.name}" }
+    models = named_models(vehicles)
     feedback = Feedback.new(user: current_user, kind: :bikebook_correction, bikebook_model: models.first,
-      title: ["Bike Book correction", names.join(", ")].compact_blank.join(": ").truncate(255), feedback_hash: {page_url:}.compact,
-      body: [body, names.zip(models).map { |name, model| "#{name} (#{model.catalog_id})" }.join("\n")].compact_blank.join("\n\n"))
+      title: ["Bike Book correction", models.map { "#{it.manufacturer.short_name} #{it.name}" }.join(", ")].compact_blank.join(": ").truncate(255),
+      feedback_hash: {page_url:}.compact, body: [body, ("Affected vehicles:\n#{vehicles}" if vehicles.present?)].compact_blank.join("\n\n"))
     if body.present? && feedback.save
       flash[:success] = translation(:thanks_for_the_correction)
     else
@@ -73,13 +73,10 @@ class BikebookController < ApplicationController
 
   private
 
-  # The page's picked models the catalog has, in the order picked
-  def page_models(page_url)
-    vehicle_models = Rack::Utils.parse_query(URI(page_url.to_s).query)["vehicle_models"]
-    ids = Integrations::Bikebook::Catalog.vehicle_entries(vehicle_models)
-      .map { Integrations::Bikebook::Catalog.base_id(Integrations::Bikebook::Catalog.vehicle_id(it)) }
-    BikebookModel.includes(:manufacturer).where(catalog_id: ids.grep(Integrations::Bikebook::Catalog::MODEL_ID))
-      .index_by(&:catalog_id).values_at(*ids.uniq).compact
+  # The catalog's models among those named, in the order named
+  def named_models(text)
+    ids = text.split(/[\s,]+/).map { Integrations::Bikebook::Catalog.base_id(it) }.grep(Integrations::Bikebook::Catalog::MODEL_ID).uniq
+    BikebookModel.includes(:manufacturer).where(catalog_id: ids).index_by(&:catalog_id).values_at(*ids).compact
   end
 
   # A model picked alone is its own page, canonically without the search's other params
