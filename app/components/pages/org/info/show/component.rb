@@ -33,7 +33,7 @@ module Pages
           # Inline, as the PNG endpoint draws a 1200px image uncached on every request
           def qr_code_svg
             qr_code = RQRCode::QRCode.new(registration_url)
-            size = qr_code.modules.size
+            size = qr_code.qrcode.module_count
             tag.svg(qr_code.as_svg(standalone: false, use_path: true, module_size: 1).html_safe,
               viewBox: "0 0 #{size} #{size}", "shape-rendering": "crispEdges", class: "tw:size-35 tw:bg-white",
               role: "img", aria: {label: translation(".qr_code_alt")})
