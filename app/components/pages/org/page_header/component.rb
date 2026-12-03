@@ -23,7 +23,7 @@ module Pages
           return if items.any? { link?(it) && covers_page?(it) }
 
           groups = items.select { it[:type] == :group }
-          @eyebrow = (group_with(groups) { covers_page?(it) } || group_with(groups) { below_link?(it) })&.dig(:label)
+          @eyebrow = (group_with(groups) { covers_page?(it) } || group_with(groups) { below_link?(it) })&.then { it[:eyebrow] || it[:label] }
         end
 
         private

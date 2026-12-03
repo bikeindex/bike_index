@@ -33,6 +33,13 @@ RSpec.describe Pages::Org::PageHeader::Component, type: :component do
     end
   end
 
+  context "in a group whose label names the organization" do
+    let(:url) { "/o/#{organization.to_param}/manage" }
+    it "leaves the organization out of the eyebrow" do
+      expect(eyebrow).to eq "Settings"
+    end
+  end
+
   context "on a page no group holds" do
     let(:url) { "/o/#{organization.to_param}/hot_sheet" }
     it "has no eyebrow" do

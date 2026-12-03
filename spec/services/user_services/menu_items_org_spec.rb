@@ -12,8 +12,8 @@ RSpec.describe UserServices::MenuItemsOrg do
       {type: :link, label:, path:, icon:, **attributes}
     end
 
-    define_method(:group_item) do |key, label, icon, children|
-      {type: :group, key:, label:, icon:, children:}
+    define_method(:group_item) do |key, label, icon, children, **attributes|
+      {type: :group, key:, label:, icon:, children:, **attributes}
     end
 
     context "with no organization" do
@@ -55,7 +55,7 @@ RSpec.describe UserServices::MenuItemsOrg do
           group_item(:registrations, "#{organization.short_name} Registrations", "bike", [
             link_item("Search Registrations", "/o/#{organization.to_param}/registrations"),
             link_item("Multi search", "/o/#{organization.to_param}/registrations/multi_search")
-          ]),
+          ], eyebrow: "Registrations"),
           link_item("Add a registration", "/o/#{organization.to_param}/registrations/new",
             icon: "plus-circle", match_params: {parking_notification: nil}),
           {type: :divider},

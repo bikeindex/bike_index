@@ -5013,6 +5013,7 @@ en:
       recoveries: Recoveries
       registration_form_settings: Registration form settings
       registration_stickers: Registration stickers
+      registrations: Registrations
       registrations_index: Organization Registrations
       reports: Reports
       resources: Resources
@@ -5020,6 +5021,7 @@ en:
       search_impounded_vehicles: Search Impounded Vehicles
       search_parking_notifications: Search Parking Notifications
       search_registrations: Search Registrations
+      settings: Settings
       stolen_hot_sheet: Stolen Bike Hot Sheet
       stolen_message: Stolen Message
     organization_signup:

@@ -33,7 +33,8 @@ RSpec.describe "Me API V3", type: :request do
               path: "/o/#{organization.slug}/registrations", icon: nil},
              {type: "link", label: "Multi search",
               path: "/o/#{organization.slug}/registrations/multi_search", icon: nil}
-           ]},
+           ],
+           eyebrow: "Registrations"},
           {type: "link", label: "Add a registration", path: "/o/#{organization.slug}/registrations/new",
            icon: "plus-circle", match_params: {parking_notification: nil}},
           {type: "divider"},
