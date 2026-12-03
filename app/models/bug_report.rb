@@ -19,6 +19,7 @@
 #  created_at                     :datetime         not null
 #  updated_at                     :datetime         not null
 #  bikebook_model_id              :bigint
+#  feedback_id                    :bigint
 #  inbound_email_id               :bigint
 #  message_id                     :text
 #  user_id                        :bigint
@@ -26,6 +27,7 @@
 # Indexes
 #
 #  index_bug_reports_on_bikebook_model_id  (bikebook_model_id)
+#  index_bug_reports_on_feedback_id        (feedback_id)
 #  index_bug_reports_on_inbound_email_id   (inbound_email_id)
 #  index_bug_reports_on_receiver           (receiver)
 #  index_bug_reports_on_status             (status)
@@ -48,7 +50,6 @@ class BugReport < ApplicationRecord
   INTERNAL_NOTIFICATION_TAG = "bike_index_notification"
   AUTO_REPLY_TAG = "auto_replies"
   SPAM_TAG = "spam"
-  FEEDBACK_TAG = "feedback"
   FEEDBACK_LINK_REGEX = %r{/admin/feedbacks/(\d+)}
   # Tags marking reports that aren't real bug reports and can be auto-ignored
   IGNORED_TAGS = [INTERNAL_NOTIFICATION_TAG, AUTO_REPLY_TAG, SPAM_TAG].freeze
@@ -59,6 +60,7 @@ class BugReport < ApplicationRecord
   belongs_to :bikebook_model, -> { with_deleted }
   has_many :reply_notifications, -> { bug_report_reply.order(:id) }, as: :notifiable, class_name: "Notification"
   belongs_to :inbound_email, class_name: "ActionMailbox::InboundEmail"
+  belongs_to :feedback
 
   has_many_attached :images
 
@@ -110,16 +112,7 @@ class BugReport < ApplicationRecord
       [EmailNormalizer.normalize(field&.addresses&.first), field&.display_names&.first]
     end
 
-    # A feedback panel notification we sent - not a reply quoting one, which carries the same link
-    def tags_from_mail(mail, body)
-      feedback = our_address?(mail.from&.first) && mail.in_reply_to.blank? && body.to_s.match?(FEEDBACK_LINK_REGEX)
-      feedback ? [FEEDBACK_TAG] : []
-    end
-
-    # Feedback notifications link to the full message, which the email only previews
-    def feedback_id(body)
-      body.to_s[FEEDBACK_LINK_REGEX, 1]&.to_i
-    end
+    def feedback_id_from_body(body) = body.to_s[FEEDBACK_LINK_REGEX, 1]&.to_i
 
     # Which of our addresses the email was sent to (contact@, support@, bugs@, ...) - nil when none of
     # the recipients is ours. X-Original-To is the envelope recipient Postmark's ingress prepends,
@@ -135,11 +128,11 @@ class BugReport < ApplicationRecord
       value.map { it.to_s.strip.downcase }.reject(&:blank?).uniq.sort
     end
 
-    private
-
     def our_address?(value)
       value.to_s.downcase.end_with?("@#{OUR_EMAIL_DOMAIN}")
     end
+
+    private
 
     # The forward to Postmark rewrites the envelope recipient, but the hop that accepted the
     # message for us still names it
@@ -163,8 +156,6 @@ class BugReport < ApplicationRecord
     subject.presence || "(no subject)"
   end
 
-  def feedback_id = self.class.feedback_id(body)
-
   def body_stripped
     @body_stripped ||= Binxtils::InputNormalizer.plain_text(body)
   end
@@ -185,6 +176,7 @@ class BugReport < ApplicationRecord
   private
 
   def set_calculated_attributes
+    assign_feedback_sender if feedback_id_changed? && feedback.present?
     self.email = EmailNormalizer.normalize(email)
     self.receiver = EmailNormalizer.normalize(receiver)
     self.user_id ||= User.fuzzy_email_find(email)&.id
@@ -196,6 +188,12 @@ class BugReport < ApplicationRecord
     self.is_invoiced_organization = user.invoiced_org?
     self.is_invoiced_organization_staff = user.organization_roles.admin
       .where(organization_id: Organization.invoiced).limit(1).any?
+  end
+
+  def assign_feedback_sender
+    self.email = feedback.email
+    self.from_name = feedback.name
+    self.user_id = feedback.user_id
   end
 
   def enqueue_prioritizing_job

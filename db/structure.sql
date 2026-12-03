@@ -965,7 +965,8 @@ CREATE TABLE public.bug_reports (
     status integer DEFAULT 0 NOT NULL,
     receiver text,
     message_id text,
-    bikebook_model_id bigint
+    bikebook_model_id bigint,
+    feedback_id bigint
 );
 
 
@@ -6969,6 +6970,13 @@ CREATE INDEX index_bug_reports_on_bikebook_model_id ON public.bug_reports USING 
 
 
 --
+-- Name: index_bug_reports_on_feedback_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_bug_reports_on_feedback_id ON public.bug_reports USING btree (feedback_id);
+
+
+--
 -- Name: index_bug_reports_on_inbound_email_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -8323,6 +8331,7 @@ SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261201172105'),
+('20261201170000'),
 ('20261128170000'),
 ('20261127201240'),
 ('20261127170000'),

@@ -49,7 +49,10 @@
     <% end %>
 
     <% table.column(sortable: "receiver", hideable: :receiver_cell) do |bug_report| %>
-      <% if bug_report.receiver.present? %>
+      <% if bug_report.feedback_id.present? %>
+        <%= render(UI::Badge::Component.new(text: "F", title: "Feedback", color: :success, size: :sm)) %>
+        <%= link_to search_emoji, admin_bug_reports_path(search_receiver: Admin::BugReportsController::RECEIVER_FILTER_FEEDBACK), class: "display-sortable-link tw:text-sm" %>
+      <% elsif bug_report.receiver.present? %>
         <small><%= BugReport.display_receiver(bug_report.receiver) %></small>
         <%= link_to search_emoji, admin_bug_reports_path(search_receiver: bug_report.receiver), class: "display-sortable-link tw:text-sm" %>
       <% end %>

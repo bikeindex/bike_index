@@ -81,16 +81,15 @@ RSpec.describe BugReportsMailbox do
   end
 
   context "a feedback panel notification" do
-    let(:sender) { "contact@bikeindex.org" }
-    let(:in_reply_to) { nil }
     let(:mail) do
-      Mail.new(from: sender, reply_to: "sender@example.com", to: "contact@bikeindex.org", subject: "Found Bike",
-        in_reply_to:, body: %(Help me\nread full message: https://bikeindex.org/admin/feedbacks/12))
+      Mail.new(from: "contact@bikeindex.org", reply_to: "sender@example.com", to: "contact@bikeindex.org",
+        subject: "Found Bike", body: %(Help me\nread full message: https://bikeindex.org/admin/feedbacks/12))
+        .tap { it[BugReportsMailbox::FEEDBACK_HEADER] = "12" }
     end
 
-    it "tags it feedback" do
+    it "links it to the feedback" do
       receive_inbound_email_from_source(mail.to_s)
-      expect(BugReport.last.tags).to eq %w[feedback]
+      expect(BugReport.last).to have_attributes(feedback_id: 12, tags: [])
     end
 
     context "for a Bike Book correction" do
@@ -109,21 +108,42 @@ RSpec.describe BugReportsMailbox do
     end
 
     context "from someone else" do
-      let(:sender) { "sender@example.com" }
+      let!(:bug_report) { FactoryBot.create(:bug_report, feedback_id: 12, body: "Help me") }
 
-      it "does not tag it" do
-        receive_inbound_email_from_source(mail.to_s)
-        expect(BugReport.last.tags).to eq []
+      before { mail.from = "spammer@example.com" }
+
+      it "ignores the header" do
+        expect { receive_inbound_email_from_source(mail.to_s) }.to change(BugReport, :count).by 1
+
+        expect(BugReport.last).to have_attributes(feedback_id: nil, email: "spammer@example.com")
+        expect(bug_report.reload.body).to eq "Help me"
       end
     end
 
-    context "replying to the notification" do
-      let(:sender) { "staff@bikeindex.org" }
-      let(:in_reply_to) { "<original@bikeindex.org>" }
+    context "with the feedback's bug report" do
+      let!(:bug_report) do
+        FactoryBot.create(:bug_report, feedback_id: 12, email: "sender@example.com", receiver: nil, body: "Help me")
+      end
 
-      it "does not tag it" do
-        receive_inbound_email_from_source(mail.to_s)
-        expect(BugReport.last.tags).to eq []
+      it "associates the email with it" do
+        expect { receive_inbound_email_from_source(mail.to_s) }.not_to change(BugReport, :count)
+
+        expect(bug_report.reload).to have_attributes(inbound_email_id: ActionMailbox::InboundEmail.last.id,
+          message_id: ActionMailbox::InboundEmail.last.message_id, receiver: "contact@bikeindex.org",
+          email: "sender@example.com", subject: "Found Bike", body: %(Help me\nread full message: https://bikeindex.org/admin/feedbacks/12))
+      end
+    end
+
+    context "forwarded, without the header" do
+      let(:mail) do
+        Mail.new(from: "staff@bikeindex.org", to: "contact@bikeindex.org", subject: "Fwd: Found Bike",
+          body: %(Help me\nread full message: https://bikeindex.org/admin/feedbacks/12))
+      end
+      let!(:bug_report) { FactoryBot.create(:bug_report, feedback_id: 12) }
+
+      it "creates a separate report" do
+        expect { receive_inbound_email_from_source(mail.to_s) }.to change(BugReport, :count).by 1
+        expect(BugReport.last).to have_attributes(feedback_id: nil, tags: [])
       end
     end
   end
