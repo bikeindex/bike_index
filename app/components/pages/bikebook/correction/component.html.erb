@@ -31,13 +31,26 @@
             <%= translation(".tell_us_whats_wrong") %>
           </p>
 
-          <%= form_with scope: :correction, url: bikebook_corrections_path, id: FORM_ID, authenticity_token: false do |f| %>
-            <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :body, kind: :text_area, required: true,
-              label_text: translation(".whats_wrong"), html_options: {rows: 5})) %>
+          <%= form_with scope: :correction, url: bikebook_corrections_path, id: FORM_ID, authenticity_token: false,
+            data: {controller: "form-persist", action: "input->form-persist#save submit->form-persist#clear submit->bikebook--correction#submitted"} do |f| %>
+            <%# The vehicles are bikebook--correction's to keep, as only an edited list outlasts the page %>
+            <div data-form-persist-target="scope">
+              <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :body, kind: :text_area, required: true,
+                label_text: translation(".whats_wrong"), html_options: {rows: 5})) %>
+            </div>
 
             <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :vehicles, kind: :text_area, label_text: translation(".affected_vehicles"),
-              html_options: {rows: 3, data: {"bikebook--correction-target": "vehicles"}})) do |group| %>
-              <% group.with_helper_text { translation(".affected_vehicles_help") } %>
+              html_options: {rows: 3, data: {"bikebook--correction-target": "vehicles", action: "bikebook--correction#edited"}})) do |group| %>
+              <% group.with_helper_text do %>
+                <%= translation(".whatever_youre_reporting_about") %>
+
+                <span
+                  class="tw:hidden"
+                  data-bikebook--correction-target="included"
+                >
+                  <%= translation(".vehicle_ids_included") %>
+                </span>
+              <% end %>
             <% end %>
 
             <%= render(UI::Button::Component.new(text: translation(".send"), color: :primary, type: "submit",

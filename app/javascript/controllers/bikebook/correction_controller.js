@@ -4,10 +4,11 @@ import { storage } from 'utils/storage'
 import { vehicleIds } from 'bikebook/vehicle_models'
 
 const KEY = 'bikebook_correction_dismissed'
+const VEHICLES_KEY = 'bikebook_correction_vehicles'
 
 // Connects to data-controller='bikebook--correction'
 export default class extends Controller {
-  static targets = ['floating', 'link', 'vehicles']
+  static targets = ['floating', 'link', 'vehicles', 'included']
   static values = { modalParam: String }
 
   connect () {
@@ -15,11 +16,22 @@ export default class extends Controller {
     this.fill()
   }
 
-  // The page's vehicles as they are at opening, unless the field's been edited since
+  // The vehicles as edited, or untouched, the page's as they are at opening
   fill () {
-    if (!this.hasVehiclesTarget || this.vehiclesTarget.value !== (this.filled ?? '')) return
+    if (!this.hasVehiclesTarget) return
 
-    this.filled = this.vehiclesTarget.value = [...new Set(vehicleIds(new URL(window.location.href)))].join('\n')
+    this.filled = [...new Set(vehicleIds(new URL(window.location.href)))].join('\n')
+    this.vehiclesTarget.value = storage.getItem(VEHICLES_KEY) ?? this.filled
+    this.includedTarget.classList.toggle('tw:hidden', !this.filled)
+  }
+
+  edited () {
+    const { value } = this.vehiclesTarget
+    value === this.filled ? storage.removeItem(VEHICLES_KEY) : storage.setItem(VEHICLES_KEY, value)
+  }
+
+  submitted () {
+    storage.removeItem(VEHICLES_KEY)
   }
 
   dismiss () {

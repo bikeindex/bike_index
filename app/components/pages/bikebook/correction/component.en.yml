@@ -5,11 +5,13 @@ en:
       bikebook:
         correction:
           affected_vehicles: Affected vehicles
-          affected_vehicles_help: Vehicle IDs, manufacturers, models, components -
-            whatever you're reporting about
           hide: Hide
           see_something_wrong: See something wrong or missing?
           send: Send
           submit_a_correction: Submit a correction
           tell_us_whats_wrong: Tell us what's wrong and we'll fix it.
+          vehicle_ids_included: The IDs for the vehicles you're looking at are included.
+          whatever_youre_reporting_about: >-
+            Vehicle IDs, manufacturers, models, components - whatever you're reporting
+            about.
           whats_wrong: What's wrong?
