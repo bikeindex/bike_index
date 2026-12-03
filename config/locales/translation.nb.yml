@@ -2582,6 +2582,11 @@ nb:
         link_resent: Vi har sendt en ny lenke til %{email}.
         no_more_links: Vi har allerede sendt flere lenker til %{email}, så vi kan
           ikke sende en til. Sjekk spam-mappen din, eller kontakt support@bikeindex.org.
+    bikebook:
+      correction:
+        correction_failed: Rettelsen din ble ikke sendt. Vennligst forklar hva som
+          er galt.
+        thanks_for_the_correction: Takk for rettelsen! Vi skal se på det.
   customer_mailer:
     additional_email_confirmation:
       html:
@@ -7187,6 +7192,16 @@ nb:
           view_on_github: Se denne filen på GitHub
         schema:
           unreachable: Sykkelbok-arkivet svarer ikke. Prøv igjen om et øyeblikk.
+        correction:
+          affected_vehicles: Berørte kjøretøy
+          hide: Gjemme
+          see_something_wrong: Ser du noe som er galt eller mangler?
+          send: Sende
+          submit_a_correction: Send inn en rettelse
+          tell_us_whats_wrong: Fortell oss hva som er galt, så fikser vi det.
+          vehicles_helper: Kjøretøy-ID-er, produsenter, modeller, komponenter – hva
+            enn du rapporterer om. ID-ene for kjøretøyene du ser på er inkludert.
+          whats_wrong: Hva er galt?
       ebike_rules:
         class_tile:
           class: Klasse
