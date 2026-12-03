@@ -40,6 +40,11 @@ export default class extends Controller {
     this.linkTarget.focus()
   }
 
+  restore () {
+    storage.removeItem(KEY)
+    collapse('show', this.floatingTarget)
+  }
+
   // The page as it is at the click, which bikebook--page keeps in the URL. Appended rather than set through
   // URLSearchParams, which would re-encode the slashes in its vehicle_models
   signIn (event) {
