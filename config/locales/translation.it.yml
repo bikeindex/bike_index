@@ -2430,6 +2430,8 @@ it:
             Contattare support@bikeindex.org."
           user_was_invited: "%{invited_email} è stato invitato a %{org_name}!"
           users_invited: "%{invite_count} Gli utenti sono invitati a %{org_name}"
+          invalid_emails: 'Indirizzi email non validi: %{emails}'
+          no_emails_invited: Inserisci l'indirizzo email per invitare
         destroy:
           deleted_user: Utente eliminato dalla tua organizzazione.
         reject_self_updates:
@@ -4765,6 +4767,7 @@ it:
         signed_up: Iscritto
         update: Aggiorna
         edit_organization_role_html: Modifica l'iscrizione per <em class="small">%{email}</em>
+        membership_details: Dettagli sull'iscrizione
       index:
         admin: amministratore
         claimed: Rivendicato
@@ -4792,7 +4795,6 @@ it:
         you_have_invited_html: 'Hai invitato: <strong>%{users_count}</strong>'
         manage_users_heading: Gestisci utenti
       new:
-        1_email_per_line: 1 indirizzo email per riga
         automatic_passwordless: La tua organizzazione è configurata con l'accesso
           automatico senza password. Gli indirizzi email che hai invitato potranno
           accedere utilizzando il pulsante "Link di accesso inviato via email" nella
@@ -4810,6 +4812,7 @@ it:
         you_have_a_permitted_domain: Hai un dominio autorizzato
         you_have_invited_html: 'Hai invitato: <strong>%{users_count}</strong>'
         organization_role: Ruolo dell'organizzazione
+        one_email_per_line: Un indirizzo email per riga. Anche le virgole sono valide.
     impound_records:
       index:
         find_an_impound_record: Trovare un registro dei sequestri
@@ -6288,6 +6291,7 @@ it:
           member_no_bikes_access: Stesso accesso del Membro, ma non può modificare
             le biciclette dell'organizzazione
           role_type: Tipo di ruolo
+          role: Ruolo
         recoveries:
           index:
             any_distance: "(qualsiasi distanza)"
