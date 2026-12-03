@@ -7,7 +7,7 @@
 %p{class: "tw:mb-4"}
   Badges add or subtract value from that score (max of #{CredibilityScorer::MAX_SCORE}, min of 0)
 
-= render(UI::Container::Component.new) do
+= render(UI::Container::Component.new(width: :form)) do
   = render(UI::Table::Base::Component.new(records: CredibilityScorer::BADGES.flat_map { |category, badges| badges.map { |key, value| [category, key, value] } })) do |table|
     - table.column(label: "Category") do |(category, _key, _value)|
       %small.less-strong= category.to_s.humanize

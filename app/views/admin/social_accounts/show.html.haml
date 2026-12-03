@@ -2,7 +2,7 @@
   - nav.with_item { render(UI::ButtonLink::Component.new(text: "Edit", href: edit_admin_social_account_url(@social_account), size: :sm)) }
   - nav.with_item { render(UI::ButtonLink::Component.new(text: "Check Credentials", href: check_credentials_admin_social_account_url(@social_account), size: :sm)) }
 - if @social_account.errored?
-  = render(UI::Container::Component.new) do
+  = render(UI::Container::Component.new(width: :form)) do
     = render(UI::Card::Component.new(additional_classes: "tw:my-6")) do
       = render(UI::Header::Component.new(text: tag.em("#{@social_account.screen_name} has an Error!", class: UI::Alerts::Base::Component::TEXT_CLASSES[:error]), tag: :h3))
       = render(UI::Table::List::Component.new(classes: "tw:mt-6")) do |list|

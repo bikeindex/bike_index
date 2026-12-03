@@ -61,7 +61,8 @@ RSpec.describe Organized::BulkImportsController, type: :request do
           Country.united_states # Read replica
           get "#{base_url}/new"
           expect(response.status).to eq(200)
-          expect(response).to render_template :new
+          expect(response.media_type).to eq "text/html"
+          expect(response.body).to include("Register bikes from a CSV")
           expect(assigns(:current_organization)).to eq current_organization
         end
       end
@@ -115,6 +116,9 @@ RSpec.describe Organized::BulkImportsController, type: :request do
             expect(response).to render_template :index
             expect(assigns(:current_organization)).to eq current_organization
             expect(assigns(:permitted_kinds)).to eq(["ascend"])
+            expect(response.body).to_not include("New import")
+            get "#{base_url}/new"
+            expect(response).to redirect_to(base_url)
           end
         end
         context "show_bulk_import_impound" do
@@ -142,10 +146,11 @@ RSpec.describe Organized::BulkImportsController, type: :request do
         it "renders" do
           get "#{base_url}/new"
           expect(response.status).to eq(200)
-          expect(response).to render_template :new
+          expect(response.media_type).to eq "text/html"
           expect(assigns(:current_organization)).to eq current_organization
           expect(assigns(:bulk_import)&.kind).to eq "organization_import"
           expect(response.body).to include("bulk_import[allow_duplicate]")
+          expect(response.body).to_not include("Import kinds")
           get "#{base_url}/new?kind=stolen"
           expect(assigns(:bulk_import)&.kind).to eq "organization_import"
         end
@@ -155,18 +160,27 @@ RSpec.describe Organized::BulkImportsController, type: :request do
             Country.united_states # Read replica
             get "#{base_url}/new"
             expect(response.status).to eq(200)
-            expect(response).to render_template :new
+            expect(response.media_type).to eq "text/html"
             expect(assigns(:current_organization)).to eq current_organization
             expect(assigns(:permitted_kinds)).to eq(%w[organization_import impounded stolen])
             expect(assigns(:bulk_import)&.kind).to eq "organization_import"
             page = Capybara.string(response.body)
+            expect(page).to have_link("Impounded bikes", href: "#{base_url}/new?kind=impounded")
+            expect(page).to have_field("bulk_import_kind", type: :hidden, with: "organization_import")
             expect(page).to have_unchecked_field("bulk_import_allow_duplicate")
-            expect(page).to have_checked_field("impounded_bulk_import_allow_duplicate")
-            expect(page).to have_checked_field("stolen_bulk_import_allow_duplicate")
+            expect(page).to_not have_field("stolen_record_theft_description")
             get "#{base_url}/new?kind=impounded"
             expect(assigns(:bulk_import)&.kind).to eq "impounded"
+            page = Capybara.string(response.body)
+            expect(page).to have_field("bulk_import_kind", type: :hidden, with: "impounded")
+            expect(page).to have_checked_field("bulk_import_allow_duplicate")
             get "#{base_url}/new?kind=stolen"
             expect(assigns(:bulk_import)&.kind).to eq "stolen"
+            page = Capybara.string(response.body)
+            expect(page).to have_field("bulk_import_kind", type: :hidden, with: "stolen")
+            expect(page).to have_checked_field("bulk_import_allow_duplicate")
+            expect(page).to have_field("stolen_record_theft_description")
+            expect(page).to have_field("stolen_record_street")
             get "#{base_url}/new?kind=ascend"
             expect(assigns(:bulk_import)&.kind).to eq "organization_import"
             get "#{base_url}/new?kind=unorganized"
@@ -198,6 +212,17 @@ RSpec.describe Organized::BulkImportsController, type: :request do
         end
       end
       describe "create" do
+        context "without a file" do
+          it "renders the form" do
+            expect {
+              post base_url, params: {bulk_import: {kind: "organization_import"}}
+            }.to_not change(BulkImport, :count)
+            expect(response.status).to eq(200)
+            expect(response.media_type).to eq "text/html"
+            expect(flash[:error]).to be_present
+            expect(Capybara.string(response.body)).to have_field("bulk_import_kind", type: :hidden, with: "organization_import")
+          end
+        end
         context "valid create" do
           let(:bulk_import_params) { {file: file, no_notify: "1", kind: "unorganized"} }
           it "creates" do
@@ -337,6 +362,19 @@ RSpec.describe Organized::BulkImportsController, type: :request do
               expect(stolen_record2.date_stolen.to_i).to be_within(1).of 1649804400 # 2022-04-12 18:00 CT
               expect(stolen_record2.proof_of_ownership).to be_truthy
               expect(stolen_record2.receive_notifications).to be_truthy
+            end
+            it "re-renders a failed create with the submitted stolen attributes" do
+              expect {
+                post base_url, params: {bulk_import: {kind: "stolen"}, stolen_record: stolen_record_params}
+              }.to_not change(BulkImport, :count)
+              expect(response.status).to eq(200)
+              form = Capybara.string(response.body)
+              expect(form).to have_field("stolen_record[phone]", with: "2223335555")
+              expect(form).to have_field("stolen_record[city]", with: "San Francisco")
+              expect(form).to have_field("stolen_record[theft_description]", with: "Someone something")
+              expect(form).to have_field("stolen_record[police_report_number]", with: "333444")
+              expect(form).to have_checked_field("stolen_record[phone_for_police]", visible: :all)
+              expect(form).to have_no_checked_field("stolen_record[phone_for_shops]", visible: :all)
             end
             context "with legacy stolen attribute names" do
               let(:legacy_stolen_record_params) do

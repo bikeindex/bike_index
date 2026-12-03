@@ -2,7 +2,7 @@
   <%= render(Pages::Admin::Headers::Nav::Component.new(title: "New Superuser Ability")) %>
 </div>
 
-<%= render(UI::Container::Component.new(alignment: :left)) do %>
+<%= render(UI::Container::Component.new(width: :form, alignment: :left)) do %>
   <%= render(UI::Card::Component.new(additional_classes: "tw:mb-6")) do %>
     <%= form_for [:admin, @superuser_ability] do |f| %>
       <%= render(UI::Alerts::ObjectError::Component.new(object: @superuser_ability)) %>

@@ -7,7 +7,6 @@ module Organized
     def index
       @page_title = "E-Vehicle Audits"
       @per_page = permitted_per_page
-      @model_attestation ||= ModelAttestation.new
       @pagy, @organization_model_audits = pagy(:countish, organization_model_audits
         .reorder(sort_ordered), limit: @per_page, page: permitted_page)
     end
@@ -15,7 +14,6 @@ module Organized
     def show
       @model_audit = ModelAudit.find(params[:id])
       @model_attestations = @model_audit.model_attestations
-      @model_attestation ||= ModelAttestation.new
       @organization_model_audit = @model_audit.organization_model_audits.where(organization_id: current_organization.id).first
       bikes = @organization_model_audit&.bikes&.reorder(created_at: :desc) || Bike.none
       @bikes_count = @organization_model_audit&.bikes_count || 0

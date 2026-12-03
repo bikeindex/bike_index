@@ -3846,15 +3846,6 @@ nl:
         motorized: e-voertuig?
         vehicle_type: Type
         step: Stap
-      recoveries:
-        description: Beschrijving
-        mfg_model_color_html: fabrikant, model, <span class="less-strong">kleur</span>
-        org_recoveries_html: "<em>%{org_name}</em> Herstellingen"
-        owner: Eigenaar
-        recovery: Herstel
-        recovered_at: Datum hersteld
-        show_only_organization_recoveries: Toon alleen %{org_short_name} fietsen
-        render_chart: Toon grafiek
       sticker_header:
         connected_to_bike_html: Het is hiermee verbonden %{bike_link}.
         enter_url_of_the_bike_html: 'U kunt de URL invoeren van de fiets waaraan u
@@ -3872,8 +3863,6 @@ nl:
         creator: Schepper
         errors: fouten
         new_import: Nieuwe import
-        org_ascend_imports_html: "<em>%{org_name}</em> Importeren <em>ascenderen</em>"
-        org_bulk_imports_html: "<em>%{org_name} Bulkimport</em>"
         progress: Vooruitgang
         kind: Soort
         registrations: Registraties
@@ -3883,8 +3872,9 @@ nl:
         search_filter_with_errors: Alleen importen met fouten
         search_filter_without_empty: Alleen NIET-lege imports
         search_filter_without_errors: Alleen importen zonder fouten
+        ascend_imports: Opvoer importeren
+        bulk_imports: Bulkinvoer
       new:
-        choose_file: Kies bestand...
         correct_actual_image_url_html: '<span class="text-success">Juist</span> :
           werkelijke afbeeldings-URL'
         csv_file_with_bikes: CSV-bestand met fietsen
@@ -3898,9 +3888,6 @@ nl:
         if_only_some_of_your_bikes_html: Als slechts enkele van uw fietsen waarden
           in optionele kolommen hebben, laat de cel dan leeg voor degenen die het
           niet hebben (in plaats van <em>onbekend</em> of <em>nvt</em> ).
-        if_you_are_including_photo_url_html: 'Als u "photo_url" opneemt, moet u ervoor
-          zorgen dat de URL van de afbeelding zelf is. Als het een webpagina betreft
-          met de foto erop, werkt <em>het importeren van foto''s niet</em> . Voorbeelden:'
         incorrect_image_on_webpage_html: '<span class="text-danger"">ONJUIST</span>
           : afbeelding op webpagina'
         must_have_required_headers_html: Uw CSV <em>moet</em> onze vereiste headers
@@ -3909,17 +3896,10 @@ nl:
         optional_additions: 'Optionele toevoegingen:'
         our_example_csv_here: ons voorbeeld CSV hier
         register_bikes_from_a_csv: Registreer fietsen van een CSV
-        required_headers_are_html: De benodigde headers zijn <code>manufacturer</code>
-          , <code>model</code> <code>color</code> <code>email</code> en <code>serial</code>
-          .
         this_will_not_work: dit gaat niet werken!
         upload_and_begin_import: Upload en begin met importeren
         we_support_a_few_additional: We ondersteunen een paar extra, optionele kolommen.
           U hoeft ze niet op te nemen, tenzij u dat wilt.
-        you_must_upload_a_dot_csv_html: U moet een <code>.CSV</code> uploaden
-        your_headers_must_match_html: Uw kopteksten moeten <em>exact</em> overeenkomen
-          met onze kopteksten - als u bijvoorbeeld 'serienummer' als koptekst hebt,
-          werkt de import niet.
         example_csv_with_all_options: voorbeeld CSV met alle optionele kolommen
         look_at_example_csv_and_html: Kijk naar %{link_to_example_csv}, en ook naar
           ons
@@ -3935,6 +3915,55 @@ nl:
           de eigenaar van een bestaande registratie <span class="twless-strong">(standaard
           ingeschakeld om te voorkomen dat gestolen/in beslag genomen gegevens verloren
           gaan).</span>
+        address_or_intersection: Adres of kruispunt
+        bikes_with_their_owner: Fietsen met hun eigenaar
+        csv_file_with_impounded_bikes: CSV-bestand met in beslag genomen fietsen
+        department_city: Afdeling & stad
+        description_of_the_incident: Beschrijving van het incident
+        example_impounded_csv_with_all_optional_columns: voorbeeld van een opgeslagen
+          CSV-bestand met alle optionele kolommen
+        import_kinds: Importsoorten
+        importing: "%{kind} importeren"
+        impounded_bikes: In beslag genomen fietsen
+        impounded_headers_are_different_html: Deze headers <em>verschillen van</em>
+          het importeren van "fietsen inclusief eigenaar".
+        look_at_impounded_examples_html: Kijk naar %{example_link} en ook naar onze
+          %{all_options_link}
+        note: 'Opmerking:'
+        our_example_impounded_csv_here: ons voorbeeld van een in beslag genomen CSV-bestand
+          vindt u hier.
+        police_report: 'Politierapport #'
+        show_phone_police: Weergeven aan geverifieerde wetshandhavingspartners
+        show_phone_shops: Laat zien aan gebruikers van fietsenwinkels
+        show_phone_users: Toon telefoon aan ingelogde gebruikers
+        stolen_bikes: Gestolen fietsen
+        stolen_import_intended_for_html: Dit is bedoeld voor het importeren van meerdere
+          fietsen die tegelijkertijd en op dezelfde plaats zijn gestolen - iets wat
+          helaas de laatste tijd steeds vaker voorkomt. Bij alle <em>gestolen importen</em>
+          worden de diefstalgegevens ingevuld in het onderstaande formulier. Als u
+          fietsen met verschillende diefstalgegevens wilt importeren, neem dan contact
+          op met %{email_link}.
+        stolen_new_registrations: Voor alle fietsen worden nieuwe registraties aangemaakt.
+          Er worden geen e-mails verzonden ter bevestiging van de registratie.
+        when_was_it_stolen_at: Wanneer is het gestolen?
+        where_was_it_stolen: Waar is het gestolen?
+        without_a_valid_report_number_html: Zonder een geldig rapportnummer wordt
+          uw fiets niet opgenomen in <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">partnerzoekopdrachten</a>
+          door <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline</a>
+        headers_must_match_exactly_html: Uw headers moeten <em>exact</em> overeenkomen
+          met onze headers. Als u bijvoorbeeld %{header} als header gebruikt, werkt
+          de import niet.
+        impounded_at_formatted_html: "%{impounded_at} moet worden opgemaakt als <strong>YYYY-MM-DD</strong>
+          - %{link}"
+        impounded_at_time_example_html: "(bijv. als tijd is inbegrepen, %{time})"
+        impounded_required_headers_html: De vereiste headers voor <em>in beslag genomen
+          importen</em> zijn %{headers}.
+        photo_url_must_be_the_image_html: 'Als je %{photo_url} gebruikt, zorg er dan
+          voor dat de URL naar de afbeelding zelf verwijst. Als het een URL is van
+          een webpagina waarop de foto staat, <em>werkt de foto-import niet</em> .
+          Voorbeelden:'
+        required_headers_html: De vereiste headers zijn %{headers}.
+        you_must_upload_a_csv_html: Je moet een %{csv} uploaden.
       show:
         ascend_import: Ascending importeren
         bulk_import: Bulk import
@@ -3957,7 +3986,6 @@ nl:
         download: te downloaden
         export: Exporteren
         new_export: Nieuwe export
-        org_exports_html: "%{org_name} Exporteert"
         progress: Vooruitgang
         stickers_assigned: Stickers toegewezen?
         stickers: stickers
@@ -3968,6 +3996,7 @@ nl:
           toegewezen.
         stickers_undone_title: Er werden stickers uitgedeeld, maar die toewijzing
           werd vervolgens weer ongedaan gemaakt.
+        exports: Uitvoer
       show:
         avery_export: Avery Export
         bikes_exported: Fietsen geëxporteerd
@@ -4004,6 +4033,35 @@ nl:
           ongedaan wilt maken? Hiermee wordt de geschiedenis van de stickertoewijzing
           verwijderd. Dit kan niet ongedaan worden gemaakt.
         stickers_initially_assigned: De stickers werden aanvankelijk toegewezen, maar
+      new:
+        add_specific_bikes: Voeg specifieke fietsen toe aan de exportlijst.
+        assign_bike_stickers: Wijs fietsstickers toe
+        avery_label_export: Avery-etiketten exporteren
+        bikes_to_export: Fietsen voor export
+        can_also_be_ids_html: "(Het kunnen ook alleen de ID's zijn - bijvoorbeeld
+          voor het bovenstaande: %{example})"
+        create_export: Export maken
+        custom_bike_ids_placeholder: Voer de URL's van de fietsindex in voor specifieke
+          extra fietsen die in deze export moeten worden opgenomen. Scheid ze met
+          nieuwe regels of komma's.
+        export_file_format: Exporteer bestandsformaat
+        for_example: 'Bijvoorbeeld:'
+        incomplete_registrations: Onvolledige registraties
+        initial_sticker: 'Initialen sticker #'
+        leave_blank_to_skip: Laat dit veld leeg om het plakken van stickers op fietsen
+          over te slaan.
+        new_export_html: "<em>%{org_name}</em> nieuwe export"
+        only_impounded_bikes_html: "<em>Alleen</em> in beslag genomen fietsen"
+        only_include_specific_bikes_html: Neem <em>alleen</em> specifieke fietsen
+          op.
+        registered_after: Geregistreerd na
+        registered_before: Geregistreerd vóór
+        registered_bikes: Geregistreerde fietsen
+        remove: verwijderen
+        set_after_time: Stel na tijd
+        set_before_time: Stel het voor tijd in
+        stickers_assigned_incrementally: Op basis van de gegeven input worden stickers
+          stapsgewijs aan de fietsen toegewezen.
     stickers:
       edit:
         bike: Fiets
@@ -4088,16 +4146,6 @@ nl:
           u automatisch lid van %{org_name}.
         you_have_a_permitted_domain: Je hebt een toegestaan domein
         organization_role: Organisatie Rol
-      organization_role_fields:
-        admin_access: Volledige toegang tot de organisatie
-        admin_of_organization: Beheerder van organisatie
-        member_access: Organisatietoegang, maar kan geen organisatie-instellingen
-          bewerken of nieuwe gebruikers uitnodigen
-        member_no_bikes: Lid zonder fietsbewerking
-        member_no_bikes_access: Dezelfde toegang als Member, maar kan organisatiefietsen
-          niet bewerken
-        member_of_organization: Lid van organisatie
-        role_type: Roltype
     impound_records:
       index:
         impound_records: Inbeslagnamegegevens
@@ -4109,6 +4157,77 @@ nl:
         search_all_email_disabled: Je kunt de registraties van je organisatie alleen
           doorzoeken op e-mailadres of naam van de eigenaar.
         search_registrations: Zoek registraties
+    emails:
+      edit:
+        ask_support: Vraag de ondersteuning van Bike Index om hulp.
+        cant_preview_email: Kan e-mail niet bekijken
+        created: Gemaakt
+        custom_alert_message: Aangepast waarschuwingsbericht voor gestolen fietsen
+        custom_email_subject: Aangepaste e-mailonderwerp
+        custom_html_message: Aangepast HTML-bericht om aan de e-mail toe te voegen
+        custom_text: Aangepaste tekst
+        customizations_wont_show_up_unless_checked: Aanpassingen worden pas weergegeven
+          als ze zijn aangevinkt.
+        edit_html: Bewerken <em>%{kind}</em>
+        edit_the_email: E-mail bewerken
+        edit_the_stolen_message: Bewerk het gestolen bericht
+        email_for_preview_only: E-mail alleen voor preview
+        email_preview: E-mailvoorbeeld
+        enabled: Ingeschakeld
+        enabled_question: Ingeschakeld?
+        'false': vals
+        html_is_required_html: "<em>Voor</em> opmaak (zoals bijvoorbeeld regeleinden)
+          <strong>is HTML vereist</strong> ."
+        impound_claims_not_enabled: Claims voor inbeslagname zijn momenteel niet mogelijk.
+        last_updated: Laatst bijgewerkt
+        max_length_html: 'maximale lengte: <strong>%{length}</strong> tekens'
+        message_wont_show_up_unless_checked: Het bericht wordt pas weergegeven als
+          het is aangevinkt.
+        need_help_with_html_html: Hulp nodig met HTML? Bekijk %{tutorial_link} - of
+          stuur een e-mail naar %{email_link}.
+        need_impounded_record_html: Je moet een <em>dossier met een in beslag genomen
+          voertuig</em> hebben om een voorbeeld van een e-mail met een claim voor
+          een in beslag genomen voertuig te kunnen bekijken.
+        not_created: niet gemaakt
+        not_customizable_directly: Niet direct aanpasbaar
+        not_normally_viewable: Deze e-mail is normaal gesproken niet zichtbaar voor
+          gewone gebruikers; hij behoort niet tot de door de organisatie toegestane
+          soorten e-mails.
+        other_parking_notification_html: Parkeermeldingen van het type <strong>'Overig'</strong>
+          (zoals deze) bevatten geen link naar 'fiets opgehaald'.
+        preview_of_email_sent: 'Voorbeeld van de verzonden e-mail:'
+        publicly_accessible_impound_page: openbaar toegankelijke pagina voor inbeslagname
+        report_url: URL om aangifte te doen van een gestolen fiets in uw rechtsgebied.
+        report_url_helper: getoond aan alle gebruikers die een gestolen fiets melden
+        save: Opslaan
+        save_to_see_preview: Sla de e-mail op om de preview te bekijken.
+        stolen_bikes_registered_through: Gestolen fietsen die via uw organisatie geregistreerd
+          staan, zullen dit bericht zien.
+        stolen_bikes_within_html: Gestolen fietsen binnen <em>%{radius}</em> van uw
+          organisatie zullen dit bericht zien.
+        this_tutorial: deze handleiding
+        to_turn_on_impound_claims_html: Om beslagleggingen in te schakelen, moet u
+          %{link} inschakelen.
+    hot_sheets:
+      edit:
+        add_a_location: Voeg een locatie toe
+        add_location_to_enable_html: "%{link} om Hot Sheet in te schakelen"
+        choose_timezone: Kies een tijdzone
+        enabled: Ingeschakeld
+        enabled_question: Ingeschakeld?
+        generates_at: Genereert bij
+        hot_sheet_configuration_html: Configuratie <em>van het overzicht met gestolen
+          fietsen</em>
+        hour_to_create: Een uur per dag besteden aan het maken van een Hot Sheet.
+        in_km: in km
+        in_miles: in mijlen
+        no_base_location: De organisatie heeft geen vaste vestigingsplaats.
+        not_on: vals
+        recipients: Ontvangers
+        save: Opslaan
+        search_radius: Zoekradius
+        timezone: Tijdzone
+        twenty_four_hour_clock: 24-uursklok
   organized_mailer:
     custom_message:
       subject: "%{org_name} - de locatie van uw %{mnfg_name}"
@@ -4378,7 +4497,6 @@ nl:
     menu_items_org:
       add_an_impounded_vehicle: Voeg een in beslag genomen voertuig toe
       ascend_imports: Opvoer importeren
-      bulk_import_and_export: Import en export van grote hoeveelheden
       bulk_imports: Bulkinvoer
       discuss: Bespreken
       exports: Uitvoer
@@ -4419,6 +4537,7 @@ nl:
       e_vehicles: Elektrische voertuigen
       ebike_rules: Regels voor e-bikes
       education_acknowledgments: Erkenningen met betrekking tot onderwijs
+      bulk_imports_and_exports: Import en export van grote hoeveelheden
     organization_signup:
       address_required: Voer het volledige adres van de organisatie in.
       email_required: Een geldig e-mailadres is vereist.
@@ -5681,8 +5800,6 @@ nl:
             naam <strong>%{ascend_name}.</strong>
           contact_to_resolve_html: Neem contact op met %{email_link} om dit op te
             lossen.
-          edit_org_add_ascend_name_html: Bewerk de organisatie en voeg de oplopende
-            naam toe <code>%{ascend_name}</code>
           file: file
           file_errors: 'Bestandsfouten:'
           find_org: Zoek de organisatie op waaraan deze bulkimport had moeten worden
@@ -5696,6 +5813,8 @@ nl:
           reprocess_instruction: Ga terug naar deze pagina en klik op de knop 'import
             opnieuw verwerken' hieronder.
           unknown_ascend_name: Onbekende Ascend-naam
+          edit_org_add_the_ascend_name_html: Bewerk de organisatie en voeg de oplopende
+            naam toe %{ascend_name}
         parking_notification_details:
           address: Adres
           bike: Fiets
@@ -5728,7 +5847,6 @@ nl:
             over_count_matching_html: Meer dan %{number} wedstrijden
             per_page: Resultaten per pagina
             showing_html: "%{from}–%{to} van %{count} weergeven"
-            view_as: Bekijken als
             export_unavailable_search_all: U kunt alleen de registraties van uw organisatie
               exporteren. Schakel de optie 'Alle registraties doorzoeken' uit om te
               exporteren.
@@ -5736,9 +5854,6 @@ nl:
             ordered_by_desc: Gesorteerd op %{column}, aflopend
             ordered_by_tooltip: Schakel over naar de tabelweergave om de sorteervolgorde
               te wijzigen.
-            view_cards: Kaarten
-            view_list: Lijst
-            view_table: Tafel
             loading_results: Resultaten laden...
             per_page_option: "%{number} per pagina"
           chart_card:
@@ -5940,8 +6055,6 @@ nl:
               <strong>%{org_name}</strong> .
             continue_where_you_were: Ga verder waar je gebleven was.
             copy_registration_link: Kopieer de registratielink
-            get_qr_code_html: Ontvang een %{qr_code_link} die de link opent wanneer
-              deze wordt gescand.
             has_paid_functionality: Uw organisatie beschikt over betaalde functionaliteit.
             invite_your_team: Nodig je team uit
             next_invoice_due_html: Volgende factuur verschuldigd %{time}.
@@ -5950,9 +6063,12 @@ nl:
               ontvangt.
             org_is_active: "%{name} is actief"
             organization_set_up_next_steps: Organisatie zet volgende stappen op
-            qr_code: QR-code
             set_a_password: Stel een wachtwoord in
             your_public_registration_link: Uw openbare registratielink
+            download_qr_code: Download QR-code
+            qr_code_alt: QR-code voor de registratielink
+            qr_code_description: Door deze code te scannen, opent u de registratielink.
+              Print de code op flyers of hang hem op bij de fietsenstalling.
         education_course_acknowledgments:
           index:
             acknowledged: Erkend
@@ -6062,6 +6178,54 @@ nl:
             naar uw organisatie verzonden om te bekijken en door te sturen naar de
             eindgebruiker, omdat die gebruikers zich niet hebben aangemeld voor Bike
             Index-meldingen.
+          organization: Organisatie
+          profile: Profiel
+          profile_description: Hoe uw organisatie wordt weergegeven op Bike Index.
+          registrations: Registraties
+        organization_role_fields:
+          admin: Beheerder
+          admin_access: Volledige toegang tot de organisatie
+          member: Lid
+          member_access: Organisatietoegang, maar kan geen organisatie-instellingen
+            bewerken of nieuwe gebruikers uitnodigen
+          member_no_bikes: Lid zonder fietsbewerking
+          member_no_bikes_access: Dezelfde toegang als Member, maar kan organisatiefietsen
+            niet bewerken
+          role_type: Roltype
+        recoveries:
+          index:
+            any_distance: "(elke afstand)"
+            color: Kleur
+            distance: Afstand
+            distance_miles:
+              one: "%{count} mijl"
+              other: "%{count} mijlen"
+            manufacturer: Fabrikant
+            matching_html:
+              one: "%{number} match"
+              other: "%{number} overeenkomsten"
+            miles_away_html: "%{number} mijl verderop"
+            model: Model
+            no_organization_recoveries: Geen van de gevonden resultaten komt overeen
+              met deze filters. Probeer een breder datumbereik.
+            no_recoveries: Geen van de gevonden resultaten komt overeen met deze filters.
+              Probeer een grotere afstand of een langer datumbereik.
+            of_organization: van %{org_name}
+            only_organization: Alleen %{org_name}-registraties
+            ordered_by_recovered: Gesorteerd op teruggevonden, in aflopende volgorde
+            recovered: Hersteld
+            recoveries: terugvorderingen
+            stolen: Gestolen
+            subtitle: Gestolen voertuigen die in uw buurt zijn teruggevonden.
+            theft_location: Locatie van de diefstal
+            under_a_mile_away: minder dan 1,6 km afstand
+            within: Binnenin
+          result:
+            recovered: Hersteld
+            stolen: Gestolen
+            stolen_from: Gestolen van %{location}
+        page_header:
+          title_html: "%{org_name} %{page}"
       registrations:
         show:
           bike_details:
@@ -6414,6 +6578,10 @@ nl:
         result_view_select:
           cards_view: Bekijk als kaarten
           list_view: Weergeven als lijst
+          view_as: Bekijken als
+          view_cards: Kaarten
+          view_list: Lijst
+          view_table: Tafel
         marketplace_intro:
           bike_index_members: Bike Index-leden
           checked_for_theft: Gecontroleerd op diefstal

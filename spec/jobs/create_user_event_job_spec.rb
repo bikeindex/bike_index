@@ -24,7 +24,9 @@ RSpec.describe CreateUserEventJob, type: :job do
         described_class.new.perform("registration_view", user.id, organization_id, 43, time.to_f)
         described_class.new.perform("hot_sheet_view", user.id, organization_id + 1, nil, time.to_f)
         described_class.new.perform("sticker_scan", user.id, organization_id, 42, time.to_f)
-      }.to change(UserEvent, :count).by 3
+        described_class.new.perform("out_of_organization_phone_reveal", user.id, organization_id, 42, time.to_f)
+        described_class.new.perform("out_of_organization_phone_reveal", user.id, organization_id, 42, time.to_f)
+      }.to change(UserEvent, :count).by 4
       [view, hot_sheet_view].each { it.update(created_at: time - 61.minutes) }
       expect {
         described_class.new.perform("registration_view", user.id, organization_id, 42, time.to_f)

@@ -11,6 +11,7 @@ module Pages
           include BikeHelper
 
           OTHER_REGISTRATIONS_LIMIT = 10
+          PHONE_FRAME_ID = "out_of_organization_phone"
 
           # org_role is what this renders as — a superadmin can view any org either way
           def initialize(bike:, current_user:, organization:, org_role:, available_views: [], bike_sticker: nil,

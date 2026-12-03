@@ -21,6 +21,15 @@ RSpec.describe Admin::UserEventsController, type: :request do
 
       get base_url, params: {organization_id: user_event.organization_id}
       expect(assigns(:user_events).pluck(:id)).to eq([user_event.id])
+
+      user_event_hot_sheet.organization.update(kind: "law_enforcement")
+      get base_url, params: {search_organization_kind: "law_enforcement"}
+      expect(response.status).to eq(200)
+      expect(assigns(:user_events).pluck(:id)).to eq([user_event_hot_sheet.id])
+
+      user_event.organization.update(kind: "bike_shop")
+      get base_url, params: {search_organization_kind: "not_bike_shop"}
+      expect(assigns(:user_events).pluck(:id)).to eq([user_event_hot_sheet.id])
     end
   end
 end

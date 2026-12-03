@@ -59,7 +59,7 @@
         class="tw:mt-4 <%= "tw:hidden!" unless @user.banned? %>"
         data-admin--user-edit-form-target="banFields"
       >
-        <%= render(UI::Container::Component.new) do %>
+        <%= render(UI::Container::Component.new(width: :form)) do %>
           <%= render(UI::Card::Component.new) do %>
             <div class="twwiderow">
               <%= render(UI::Header::Component.new(text: "Ban information", tag: :h3)) %>

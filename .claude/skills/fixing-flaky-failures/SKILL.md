@@ -164,11 +164,17 @@ failing runs, as the failure can be rare.
 ### 4. Try to reproduce, and treat failure-to-reproduce as information
 
 ```bash
-for i in 1 2 3; do bundle exec rspec <the spec file> 2>&1 | grep -E "examples, " | tail -1; done
+uptime; pgrep -fl rspec   # another session's suite on this machine is contention you'd be measuring
+for i in 1 2 3; do bundle exec rspec <the spec file> > tmp/flaky_run_$i.log 2>&1; done
+grep -hE "examples, |Failure/Error|rspec \./spec" tmp/flaky_run_*.log
 ```
 
 Keep that loop on the one spec file — escalating it to `bin/ci` costs minutes of
 parallel workers and browsers per iteration, and answers the same question no better.
+A request spec riding along in the loop is the same waste at a smaller scale: it has no
+browser to race. **Write each run to a file rather than piping it through `grep`/`tail`** —
+a filter that keeps only the counts leaves a red iteration with no failing line or error,
+and the run after it is spent finding out what the first one already said.
 
 Green locally three times doesn't mean "not reproducible, add a retry". It
 narrows the cause to something CI has and you don't: **contention** (browser,
@@ -225,7 +231,9 @@ Blocking the handler doesn't stall the driver, so Capybara still polls while it 
 
 Caveat when measuring locally: after a heavy record-creating run (seeding,
 probe scripts, a big suite), `:js` specs fail spuriously for a while. Re-measure
-in a quiet environment before concluding a spec is flaky.
+in a quiet environment before concluding a spec is flaky. Another
+checkout's suite counts: at a load average of 50–75 from a second session's `rspec`,
+clicks on the sign-in form failed one run in two, and the same files went 6/6 green once it eased.
 
 ### 5. Blaming your own change needs both arms measured together
 
