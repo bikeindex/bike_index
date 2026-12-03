@@ -8,10 +8,11 @@ module Pages
         class Component < ApplicationComponent
           STATUSES = %w[acknowledged unfinished].freeze
 
-          def initialize(pagy:, acknowledgments:, organization:, sort_state:, status:, period:, start_time:, end_time:, first_course:)
+          def initialize(pagy:, acknowledgments:, organization:, current_user:, sort_state:, status:, period:, start_time:, end_time:, first_course:)
             @pagy = pagy
             @acknowledgments = acknowledgments
             @organization = organization
+            @current_user = current_user
             @sort_state = sort_state
             @status = status
             @period = period

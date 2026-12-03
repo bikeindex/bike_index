@@ -4220,6 +4220,7 @@ en:
           in your area about successful strategies. If you have any questions, post
           them in our Slack channel or email %{help_link}.
         activity: Activity
+        ambassador_homepage: Ambassador homepage
         being_a_bike_index_ambassador: >-
           Being a Bike Index Ambassador means helping people, where you live, to register
           and protect their bikes in case of theft. Share Bike Index with bike shops,
@@ -4235,18 +4236,17 @@ en:
           in your community. Here you will find documents, tips, articles, and recommendations
           for helping cyclists where you live and connecting with Ambassadors around
           the world doing the same in their communities.
-        welcome_to_your_ambassador_homepage: Welcome to your Ambassador homepage
     bikes:
       incompletes:
         bike: Bike
         email: email
         incomplete: incomplete
+        incomplete_registrations: Incomplete Registrations
         matching: matching
         motorized: e-vehicle?
         only_resend_with_permission: >-
           Only re-send partial registrations with the user's permission! Otherwise
           the emails qualify as spam.
-        org_incomplete_registrations_html: "<em>%{org_name}</em> Incomplete Registrations"
         re_send: re-send
         registration: registration
         search: Search
@@ -4471,7 +4471,7 @@ en:
         incomplete_registrations: Incomplete registrations
         initial_sticker: 'Initial Sticker #'
         leave_blank_to_skip: Leave blank to skip assigning stickers to bikes
-        new_export_html: "<em>%{org_name}</em> new export"
+        new_export: New export
         only_impounded_bikes_html: "<em>Only</em> impounded bikes"
         only_include_specific_bikes_html: "<em>Only</em> include specific bikes"
         registered_after: Registered after

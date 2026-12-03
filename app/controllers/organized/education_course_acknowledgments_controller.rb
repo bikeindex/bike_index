@@ -9,7 +9,7 @@ module Organized
         limit: permitted_per_page, page: permitted_page)
 
       render Pages::Org::EducationCourseAcknowledgments::Index::Component.new(pagy:, acknowledgments:,
-        organization: current_organization, sort_state:, status:, period: @period, start_time: @start_time, end_time: @end_time,
+        organization: current_organization, current_user:, sort_state:, status:, period: @period, start_time: @start_time, end_time: @end_time,
         first_course: EducationCourse.first_for(current_organization))
     end
 

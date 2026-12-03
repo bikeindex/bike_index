@@ -11,7 +11,7 @@
     </div>
 
     <div>
-      <%= render UI::Header::Component.new(text: translation(".org_is_active", name: @organization.name), html_class: "uncap#{" tw:mb-1!" if invoiced?}",
+      <%= render Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user, text: translation(".is_active"),
           subtitle: (translation(".organization_set_up_next_steps") if !invoiced? && (@few_registrations || @few_members))) %>
 
       <% if invoiced? %>

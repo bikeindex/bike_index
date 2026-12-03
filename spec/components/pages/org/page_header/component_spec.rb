@@ -10,7 +10,7 @@ RSpec.describe Pages::Org::PageHeader::Component, type: :component do
   let(:component) do
     with_request_url(url) { render_inline(described_class.new(organization:, current_user:, text: "Bulk Imports")) }
   end
-  let(:eyebrow) { component.at_css("header > p")&.text&.strip }
+  let(:eyebrow) { component.at_css("header > p:first-child")&.text&.strip }
 
   it "names the menu group as the eyebrow, with the organization bold in the title" do
     expect(eyebrow).to eq "Bulk Imports & Exports"
@@ -25,10 +25,18 @@ RSpec.describe Pages::Org::PageHeader::Component, type: :component do
     end
   end
 
+  context "on a show page below a link that covers only its index" do
+    let(:enabled_feature_slugs) { %w[impound_bikes parking_notifications] }
+    let(:url) { "/o/#{organization.to_param}/parking_notifications/12" }
+    it "is the link's group" do
+      expect(eyebrow).to eq "Parking Notifications"
+    end
+  end
+
   context "on a page no group holds" do
     let(:url) { "/o/#{organization.to_param}/hot_sheet" }
     it "has no eyebrow" do
-      expect(component.at_css("header > p")).to be_nil
+      expect(component.at_css("header > p:first-child")).to be_nil
       expect(component.at_css("h1")).to be_present
     end
   end
@@ -45,6 +53,24 @@ RSpec.describe Pages::Org::PageHeader::Component, type: :component do
       it "is the other group" do
         expect(eyebrow).to eq "Parking Notifications"
       end
+    end
+  end
+
+  context "with a block title, subtitle and actions" do
+    let(:component) do
+      with_request_url(url) do
+        render_inline(described_class.new(organization:, current_user:, subtitle: "Imported Tuesday")) do |header|
+          header.with_actions { "<a href=\"/superadmin\">superadmin</a>".html_safe }
+          "Bulk Import <em>#12</em>".html_safe
+        end
+      end
+    end
+
+    it "renders them" do
+      expect(component.at_css("h1").text.squish).to eq "#{organization.short_name} Bulk Import #12"
+      expect(component.at_css("h1 em").text).to eq "#12"
+      expect(component.at_css("header a[href='/superadmin']")).to be_present
+      expect(component.at_css("header > p:last-child").text.strip).to eq "Imported Tuesday"
     end
   end
 end

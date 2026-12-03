@@ -4,14 +4,12 @@
 <% impound_record_updates = @impound_record.impound_record_updates.reorder(created_at: :desc) %>
 
 <%# TODO: add translations %>
-<div class="organized-page-header">
-  <%= render(UI::Header::Component.new) do %>
-    Impound Record
-    <% if @bike.present? && @bike.creator_unregistered_parking_notification? %>
-      <%= render(Atoms::RegistrationStatusBadge::Component.new(bike: @bike, override_status: "unregistered")) %>
-    <% end %>
+<%= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:)) do %>
+  Impound Record
+  <% if @bike.present? && @bike.creator_unregistered_parking_notification? %>
+    <%= render(Atoms::RegistrationStatusBadge::Component.new(bike: @bike, override_status: "unregistered")) %>
   <% end %>
-</div>
+<% end %>
 
 <div class="row">
   <div class="col-md-6">

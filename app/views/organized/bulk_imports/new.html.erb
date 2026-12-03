@@ -6,7 +6,7 @@
   example_csv_url = "https://raw.githubusercontent.com/bikeindex/bike_index/main/public"
   code = ->(text) { render(UI::Code::Inline::Component.new(text:)) } %>
 
-<%= render UI::Header::Component.new(text: t(".register_bikes_from_a_csv"), html_class: "uncap") %>
+<%= render Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".register_bikes_from_a_csv")) %>
 
 <%= render UI::Header::Component.new(text: t(".notes_on_successfully_importing"), tag: :h3, html_class: "tw:mt-6") %>
 

@@ -74,7 +74,7 @@ RSpec.describe Organized::EducationCoursesController, type: :request do
         get "#{base_url}/#{draft.id}"
         expect(response.status).to eq(200)
         expect(response).to render_template(:show)
-        expect(response.body).to match(%r{Previewing.{0,40}<strong>Draft</strong>.{0,20}education\s+course}m)
+        expect(response.body).to match(%r{Previewing.{0,40}<em>Draft</em>.{0,20}education\s+course}m)
         # Back link to the index, next to the pagination
         expect(response.body).to include(">← Education Courses</a>")
       end
@@ -95,7 +95,7 @@ RSpec.describe Organized::EducationCoursesController, type: :request do
           get "#{base_url}/#{active.id}"
           expect(response.status).to eq(200)
           expect(response).to render_template(:show)
-          expect(response.body).to match(%r{Previewing.{0,40}<strong>Current</strong>.{0,20}education\s+course}m)
+          expect(response.body).to match(%r{Previewing.{0,40}<em>Current</em>.{0,20}education\s+course}m)
         end
       end
     end

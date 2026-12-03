@@ -86,7 +86,7 @@ RSpec.describe OrganizationSignupController, type: :request do
 
     get response.location
     expect(response.status).to eq 200
-    expect(response.body).to include "Shifty Bike Shop is active"
+    expect(Nokogiri::HTML(response.body).at_css("h1").text.squish).to eq "#{organization.short_name} is active"
     expect(response.body).to include register_organization_url(organization)
 
     post "#{base_url}/confirm_email", params: accepted_params

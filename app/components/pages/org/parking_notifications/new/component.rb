@@ -8,8 +8,9 @@ module Pages
         # it records the notification - always one page, whatever the registration form
         # settings say, and with the serial optional
         class Component < ApplicationComponent
-          def initialize(organization:, kind: nil)
+          def initialize(organization:, current_user:, kind: nil)
             @organization = organization
+            @current_user = current_user
             @kind = kind || ParkingNotification.kinds.first
           end
 

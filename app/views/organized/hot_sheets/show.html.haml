@@ -1,6 +1,6 @@
 -# TODO: translations
 
-= render(UI::Header::Component.new(text: "Stolen Bike Hot Sheet", html_class: "uncap"))
+= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: "Stolen Bike Hot Sheet"))
 
 - if current_organization.hot_sheet_on?
   .row

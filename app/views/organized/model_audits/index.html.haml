@@ -1,7 +1,6 @@
 -# TODO: add translations
 
-.organized-page-header
-  = render(UI::Header::Component.new(text: "E-Vehicle audits"))
+= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: "E-Vehicle audits"))
 
 %div{class: "tw:flex tw:justify-end"}
   = render UI::PeriodSelect::Component.new(period: @period, start_time: @start_time, end_time: @end_time, sortable_search_params:)

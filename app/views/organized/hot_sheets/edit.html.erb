@@ -1,5 +1,5 @@
 <% metric = @hot_sheet_configuration.search_radius_metric_units? %>
-<%= render UI::Header::Component.new(text: t(".hot_sheet_configuration_html"), html_class: "uncap") %>
+<%= render Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".hot_sheet_configuration_html")) %>
 
 <% unless current_organization.search_coordinates_set? %>
   <%= render UI::Alerts::Base::Component.new(kind: :error, header: t(".no_base_location"), margin_classes: "tw:mb-8") do %>

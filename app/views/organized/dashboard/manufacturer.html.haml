@@ -1,7 +1,4 @@
-.organized-page-header.mb-4
-  = render(UI::Header::Component.new(html_class: "text-center")) do
-    %em= current_organization.name
-    Dashboard
+= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: "Dashboard"))
 
 -# colors = { green: "#178813", red: "#d12310", orange: "#ffc281", blue: "#88a2e0" }
 - org_manufacturer_counts = [{name: "#{current_organization.name} registrations", data: time_range_counts(collection: @manufacturer_bikes, column: "bikes.created_at")}]
