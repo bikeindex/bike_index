@@ -6,4 +6,4 @@ en:
         page_header:
           admin: Admin
           eyebrow_html: "%{org_name} %{group}"
-          tab_title: "%{org_name} %{group} - %{title}"
+          tab_title: "%{org_name} %{group} · %{title}"
