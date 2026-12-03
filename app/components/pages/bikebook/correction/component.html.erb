@@ -1,4 +1,4 @@
-<% cache(@user.present?) do %>
+<% cache([self.class.cache_digest, @user.present?]) do %>
   <div
     data-controller="bikebook--correction"
     data-bikebook--correction-modal-param-value="modal_<%= MODAL_ID %>"
