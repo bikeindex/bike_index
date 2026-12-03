@@ -8,7 +8,7 @@ const VEHICLES_KEY = 'bikebook_correction_vehicles'
 
 // Connects to data-controller='bikebook--correction'
 export default class extends Controller {
-  static targets = ['floating', 'link', 'vehicles', 'included']
+  static targets = ['floating', 'link', 'vehicles']
   static values = { modalParam: String }
 
   connect () {
@@ -22,7 +22,6 @@ export default class extends Controller {
 
     this.filled = [...new Set(vehicleIds(new URL(window.location.href)))].join('\n')
     this.vehiclesTarget.value = storage.getItem(VEHICLES_KEY) ?? this.filled
-    this.includedTarget.classList.toggle('tw:hidden', !this.filled)
   }
 
   edited () {

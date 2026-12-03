@@ -50,13 +50,7 @@
               html_options: {rows: 3, data: {"bikebook--correction-target": "vehicles", action: "bikebook--correction#edited"}})) do |group| %>
               <% group.with_helper_text do %>
                 <%= translation(".whatever_youre_reporting_about") %>
-
-                <span
-                  class="tw:hidden"
-                  data-bikebook--correction-target="included"
-                >
-                  <%= translation(".vehicle_ids_included") %>
-                </span>
+                <%= translation(".vehicle_ids_included") %>
               <% end %>
             <% end %>
 
