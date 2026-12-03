@@ -3,7 +3,7 @@ import { collapse } from 'utils/collapse_utils'
 import { storage } from 'utils/storage'
 import { vehicleIds } from 'bikebook/vehicle_models'
 
-const KEY = 'bikebook_correction_dismissed'
+const DISMISSED_KEY = 'bikebook_correction_dismissed'
 const VEHICLES_KEY = 'bikebook_correction_vehicles'
 
 // Connects to data-controller='bikebook--correction'
@@ -12,7 +12,7 @@ export default class extends Controller {
   static values = { modalParam: String }
 
   connect () {
-    if (storage.getItem(KEY) !== '1') collapse('show', this.floatingTarget)
+    if (storage.getItem(DISMISSED_KEY) !== '1') collapse('show', this.floatingTarget)
     this.fill()
   }
 
@@ -34,13 +34,13 @@ export default class extends Controller {
   }
 
   dismiss () {
-    storage.setItem(KEY, '1')
+    storage.setItem(DISMISSED_KEY, '1')
     collapse('hide', this.floatingTarget)
     this.linkTarget.focus()
   }
 
   restore () {
-    storage.removeItem(KEY)
+    storage.removeItem(DISMISSED_KEY)
     collapse('show', this.floatingTarget)
   }
 

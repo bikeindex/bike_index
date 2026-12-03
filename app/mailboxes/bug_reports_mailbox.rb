@@ -34,7 +34,7 @@ class BugReportsMailbox < ApplicationMailbox
   private
 
   def feedback_bikebook_model_id(body)
-    Feedback.where(id: body[BugReport::FEEDBACK_LINK_REGEX, 1]).pick(:bikebook_model_id)
+    Feedback.where(id: BugReport.feedback_id(body)).pick(:bikebook_model_id)
   end
 
   def body_text

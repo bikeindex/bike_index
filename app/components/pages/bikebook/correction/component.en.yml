@@ -10,8 +10,7 @@ en:
           send: Send
           submit_a_correction: Submit a correction
           tell_us_whats_wrong: Tell us what's wrong and we'll fix it.
-          vehicle_ids_included: The IDs for the vehicles you're looking at are included.
-          whatever_youre_reporting_about: >-
+          vehicles_helper: >-
             Vehicle IDs, manufacturers, models, components - whatever you're reporting
-            about.
+            about. The IDs for the vehicles you're looking at are included.
           whats_wrong: What's wrong?

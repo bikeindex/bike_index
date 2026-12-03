@@ -116,6 +116,11 @@ class BugReport < ApplicationRecord
       feedback ? [FEEDBACK_TAG] : []
     end
 
+    # Feedback notifications link to the full message, which the email only previews
+    def feedback_id(body)
+      body.to_s[FEEDBACK_LINK_REGEX, 1]&.to_i
+    end
+
     # Which of our addresses the email was sent to (contact@, support@, bugs@, ...) - nil when none of
     # the recipients is ours. X-Original-To is the envelope recipient Postmark's ingress prepends,
     # which for anything forwarded is Postmark's own inbound address rather than one of ours
@@ -158,10 +163,7 @@ class BugReport < ApplicationRecord
     subject.presence || "(no subject)"
   end
 
-  # Feedback notifications link to the full message, which the email only previews
-  def feedback_id
-    body.to_s[FEEDBACK_LINK_REGEX, 1]&.to_i
-  end
+  def feedback_id = self.class.feedback_id(body)
 
   def body_stripped
     @body_stripped ||= Binxtils::InputNormalizer.plain_text(body)
