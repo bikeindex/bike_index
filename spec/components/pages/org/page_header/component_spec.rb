@@ -10,12 +10,14 @@ RSpec.describe Pages::Org::PageHeader::Component, type: :component do
   let(:component) do
     with_request_url(url) { render_inline(described_class.new(organization:, current_user:, text: "Bulk Imports")) }
   end
-  let(:eyebrow) { component.at_css("header > p:first-child")&.text&.strip }
+  let(:eyebrow_strong) { component.at_css("header > p:first-child strong").text }
+  # The menu group, after the organization's name
+  let(:eyebrow) { component.at_css("header > p:first-child").text.squish.delete_prefix(eyebrow_strong).strip }
 
-  it "names the menu group as the eyebrow, with the organization bold in the title" do
+  it "names the organization in bold, then the menu group, in the eyebrow" do
+    expect(eyebrow_strong).to eq organization.short_name
     expect(eyebrow).to eq "Bulk Imports & Exports"
-    expect(component.at_css("h1").text.squish).to eq "#{organization.short_name} Bulk Imports"
-    expect(component.at_css("h1 strong").text).to eq organization.short_name
+    expect(component.at_css("h1").text.squish).to eq "Bulk Imports"
   end
 
   context "below a section's index" do
@@ -33,6 +35,13 @@ RSpec.describe Pages::Org::PageHeader::Component, type: :component do
     end
   end
 
+  context "with the organization's id in the URL" do
+    let(:url) { "/o/#{organization.id}/exports/12" }
+    it "is the group of the slug's page" do
+      expect(eyebrow).to eq "Bulk Imports & Exports"
+    end
+  end
+
   context "in a group whose label names the organization" do
     let(:url) { "/o/#{organization.to_param}/manage" }
     it "leaves the organization out of the eyebrow" do
@@ -42,16 +51,31 @@ RSpec.describe Pages::Org::PageHeader::Component, type: :component do
 
   context "on a page no group holds" do
     let(:url) { "/o/#{organization.to_param}/hot_sheet" }
-    it "has no eyebrow" do
-      expect(component.at_css("header > p:first-child")).to be_nil
-      expect(component.at_css("h1")).to be_present
+    it "is Admin" do
+      expect(eyebrow_strong).to eq organization.short_name
+      expect(eyebrow).to eq "Admin"
     end
   end
 
   context "on a top-level link's page below a group's link" do
     let(:url) { "/o/#{organization.to_param}/registrations/new" }
-    it "has no eyebrow" do
-      expect(component.at_css("header > p:first-child")).to be_nil
+    it "is Admin" do
+      expect(eyebrow).to eq "Admin"
+    end
+  end
+
+  context "on a top-level link's page" do
+    let(:url) { "/o/#{organization.to_param}/info" }
+    it "is the link's eyebrow" do
+      expect(eyebrow).to eq "Information"
+    end
+  end
+
+  context "below a top-level link" do
+    let(:enabled_feature_slugs) { %w[customize_emails] }
+    let(:url) { "/o/#{organization.to_param}/emails/finished_registration/edit" }
+    it "is the link's eyebrow" do
+      expect(eyebrow).to eq "Messaging"
     end
   end
 

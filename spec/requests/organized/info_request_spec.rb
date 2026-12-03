@@ -9,7 +9,7 @@ RSpec.describe Organized::InfoController, type: :request do
     it "renders, with the way back when there is one" do
       get base_url, params: {return_to: "/lightspeed_interface"}
       expect(response.status).to eq 200
-      expect(Capybara.string(response.body)).to have_css "h1", exact_text: "#{current_organization.short_name} is active", normalize_ws: true
+      expect(Capybara.string(response.body)).to have_css "h1", exact_text: "#{current_organization.short_name} Bike Index account is Active", normalize_ws: true
       expect(Capybara.string(response.body)).to have_link "Continue where you were", href: "/lightspeed_interface"
 
       ["//evil.com", "/\\evil.com", "/\t/evil.com", "https://evil.com"].each do |return_to|

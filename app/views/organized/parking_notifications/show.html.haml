@@ -1,6 +1,7 @@
 - # TODO: add translations
 
 = render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:)) do
+  %strong= @bike_title
   Parking Notification
   - if @parking_notification.unregistered_bike
     = render(Atoms::RegistrationStatusBadge::Component.new(bike: @bike, override_status: "unregistered"))

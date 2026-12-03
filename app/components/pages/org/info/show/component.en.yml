@@ -13,10 +13,10 @@ en:
             download_qr_code: Download QR code
             has_paid_functionality: Your organization has paid functionality.
             invite_your_team: Invite your team
-            is_active: is active
             next_invoice_due_html: Next invoice due %{time}.
             no_invoices_upcoming: No invoices upcoming.
             no_password_yet: You sign in with emailed links for now.
+            org_bike_index_account_is_active: "%{name} Bike Index account is Active"
             organization_set_up_next_steps: Organization set up next steps
             qr_code_alt: QR code for registration link
             qr_code_description: >-

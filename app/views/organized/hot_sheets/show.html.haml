@@ -42,15 +42,12 @@
 - else
   .row
     .col-md-8
-      .hot-sheet-notification-panel-warning
-        %h3.uncap
-          %em Stolen Bike Hot Sheets
-          are not turned on!
+      = render(UI::Alerts::Base::Component.new(kind: :warning, header: "Stolen Bike Hot Sheets are not turned on!", margin_classes: "tw:mt-8 tw:mb-4")) do
         - if current_user.admin_of?(current_organization)
           Enable them on the
-          %span{ style: "text-decoration: underline;" } #{link_to "Hot Sheet configuration page", edit_organization_hot_sheet_path(organization_id: current_organization.to_param)}
+          = link_to "Hot Sheet configuration page", edit_organization_hot_sheet_path(organization_id: current_organization.to_param), class: "twlink-underlined"
         - else
-          ask a #{current_organization.short_name} administrator to turn them on.
+          Ask a #{current_organization.short_name} administrator to turn them on.
 
       = render(UI::Header::Component.new(tag: :h2, html_class: "uncap")) do
         %span.text-danger

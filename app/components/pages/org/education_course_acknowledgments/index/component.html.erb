@@ -13,7 +13,7 @@
   <% end %>
 <% end %>
 
-<%= render(Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user, text: translation(".header"), subtitle:)) %>
+<%= render(Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user, text: translation(".education_acknowledgments"), subtitle:)) %>
 
 <div class="tw:mt-4 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
   <%= render(UI::ButtonGroup::Component.new(entries: status_entries, kind: :toggle)) %>

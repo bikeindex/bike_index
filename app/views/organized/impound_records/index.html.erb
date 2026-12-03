@@ -1,4 +1,4 @@
-<%= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".impound_records"))) %>
+<%= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".search_impounded_vehicles"))) %>
 
 <% form_interpreted_params = @interpreted_params.merge(search_email: params[:search_email]).compact %>
 

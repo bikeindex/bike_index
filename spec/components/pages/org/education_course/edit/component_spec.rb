@@ -37,9 +37,9 @@ RSpec.describe Pages::Org::EducationCourse::Edit::Component, type: :component do
       placeholder: EducationCourse::DEFAULT_ACKNOWLEDGMENT_TEXT)
   end
 
-  it "titles the course with the organization, and badges an organization-specific page with its name" do
+  it "names the organization in the header, and badges an organization-specific page with its name" do
     render_inline(described_class.new(education_course:, current_user:))
-    expect(page).to have_css("h1 strong", text: organization.short_name)
+    expect(page).to have_css("header > p strong", text: organization.short_name)
     expect(page.find("[data-controller='sortable']")).to_not have_content(organization.short_name)
 
     education_course.education_course_pages.first.update!(organization_specific: true)

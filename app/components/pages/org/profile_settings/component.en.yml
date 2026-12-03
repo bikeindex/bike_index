@@ -20,7 +20,6 @@ en:
           organization_type: Organization type
           profile: Profile
           profile_description: How your organization appears on Bike Index.
-          profile_settings: Profile settings
           registration_email: Registration email
           registrations: Registrations
           removal_confirmation: Are you positive you want to remove %{org_name} from

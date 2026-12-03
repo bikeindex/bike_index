@@ -68,9 +68,9 @@ module UI
 
       # isActive in ui/active_link_controller.js, short of its origin check, for prose naming
       # where a link is — Pages::Org::PageHeader's eyebrow is the menu group holding it
-      def covers_request?(request)
-        @match_paths.any? { self.class.covers?(it, request.path) } &&
-          @match_params.to_h.all? { |param, values| values.include?(request.query_parameters[param.to_s].to_s) }
+      def covers_page?(path, query_parameters)
+        @match_paths.any? { self.class.covers?(it, path) } &&
+          @match_params.to_h.all? { |param, values| values.include?(query_parameters[param.to_s].to_s) }
       end
 
       private

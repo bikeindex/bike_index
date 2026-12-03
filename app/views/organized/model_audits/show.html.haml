@@ -2,7 +2,7 @@
 
 = render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:)) do
   E-Vehicle audit:
-  = @model_audit.mnfg_name
+  %strong= @model_audit.mnfg_name
   %em= model_audit_frame_model_display(@model_audit)
 
 .row.mt-4

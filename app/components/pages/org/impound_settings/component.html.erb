@@ -1,5 +1,5 @@
 <%= render Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user,
-    text: translation(".impound_settings"), subtitle: translation(".subtitle")) %>
+    text: translation(".impounding"), subtitle: translation(".subtitle")) %>
 
 <%= form_for @impound_configuration, url: organization_manage_impounding_path(organization_id: @organization.to_param), html: {data: {controller: "org--impound-settings",
       "org--impound-settings-saved-prefix-value": saved_prefix,

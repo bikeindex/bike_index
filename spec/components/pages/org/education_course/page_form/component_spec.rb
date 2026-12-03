@@ -12,7 +12,7 @@ RSpec.describe Pages::Org::EducationCourse::PageForm::Component, type: :componen
     it "posts a new page to the course, without a preview or a delete" do
       render_inline(described_class.new(page: education_course.education_course_pages.new, current_user:))
 
-      expect(page).to have_css("h1", text: "#{organization.short_name} Add page")
+      expect(page.find("h1").text.strip).to eq "Add page"
       expect(page).to have_link("Back to course overview", href: "/o/#{organization_id}/education_courses/#{education_course.id}/edit")
       expect(page).to have_css("form[action='/o/#{organization_id}/education_courses/#{education_course.id}/pages']")
       expect(page).to_not have_content("Preview")

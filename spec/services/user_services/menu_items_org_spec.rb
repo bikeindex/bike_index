@@ -64,7 +64,7 @@ RSpec.describe UserServices::MenuItemsOrg do
             link_item("Education Acknowledgments", "/o/#{organization.to_param}/education_course_acknowledgments")
           ]),
           {type: :divider},
-          link_item("#{organization.short_name} Information", "/o/#{organization.to_param}/info")
+          link_item("#{organization.short_name} Information", "/o/#{organization.to_param}/info", eyebrow: "Information")
         ]
       end
 
@@ -185,7 +185,8 @@ RSpec.describe UserServices::MenuItemsOrg do
 
       it "points messaging at the custom emails index, rather than at a single email" do
         expect(items.find { |item| item[:label] == "Messaging" })
-          .to eq(link_item("Messaging", "/o/#{slug}/emails", icon: "chat", match_paths: "/o/#{slug}/emails/**"))
+          .to eq(link_item("Messaging", "/o/#{slug}/emails", icon: "chat", match_paths: "/o/#{slug}/emails/**",
+            eyebrow: "Messaging"))
         expect(organization.enabled?("organization_stolen_message")).to be true
         expect(items.map { |item| item[:label] }).to_not include("Stolen Message")
       end

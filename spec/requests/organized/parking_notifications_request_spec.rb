@@ -103,13 +103,17 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
       expect(response.body).to include("parking_notification[kind]")
       expect(response.body).to include("/o/#{current_organization.to_param}/registrations/settings")
       expect(checked_kind).to eq "appears_abandoned_notification"
+      expect(header_text).to eq "#{current_organization.short_name} Parking Notifications New unregistered notification"
 
       get "#{base_url}/new", params: {kind: "impound_notification"}
       expect(checked_kind).to eq "impound_notification"
+      expect(header_text).to eq "#{current_organization.short_name} Impounded Vehicles Add an impounded vehicle"
 
       get "#{base_url}/new", params: {kind: "not_a_kind"}
       expect(checked_kind).to eq "appears_abandoned_notification"
     end
+
+    def header_text = Nokogiri::HTML(response.body).at_css("header:has(h1)").text.squish
 
     def checked_kind
       Nokogiri::HTML(response.body).at_css("input[name='parking_notification[kind]'][checked]")["value"]
@@ -187,6 +191,10 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
       expect(response).to render_template :show
       expect(response.body).to include('data-registrations--show--map-latitude-value="40.7143528"')
       expect(response.body).to_not match("maps.googleapis.com")
+      bike_title = parking_notification.bike.title_string
+      page = Capybara.string(response.body)
+      expect(page).to have_title("#{bike_title} Parking Notification", exact: false)
+      expect(page).to have_css("h1 strong", text: bike_title)
     end
   end
 

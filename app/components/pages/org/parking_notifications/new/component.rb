@@ -16,6 +16,8 @@ module Pages
 
           private
 
+          def impound? = @kind == "impound_notification"
+
           def cycle_type_options
             CycleType.select_options(traditional_bike: true).map { |display, value| {display:, value:} }
           end

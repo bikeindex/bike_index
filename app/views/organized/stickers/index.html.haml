@@ -1,4 +1,4 @@
-= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".stickers")))
+= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".registration_stickers")))
 
 - claimedness = "claimed" if params[:search_claimedness] == "claimed"
 - claimedness ||= "unclaimed" if params[:search_claimedness] == "unclaimed"

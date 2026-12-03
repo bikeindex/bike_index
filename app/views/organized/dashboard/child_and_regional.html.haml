@@ -1,4 +1,4 @@
-= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: "Dashboard"))
+= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: "Reports"))
 
 -# colors = { green: "#178813", red: "#d12310", orange: "#ffc281", blue: "#88a2e0" }
 = render(UI::Chart::Component.new(series: organization_dashboard_bikes_graph_data, time_range: @time_range, stacked: true, colors: ["#5cb85c", "#3498db"]))

@@ -1,14 +1,12 @@
 <header class="tw:mb-6">
-  <% if @eyebrow %>
-    <p
-      class="
-        tw:m-0 tw:mb-1.5 tw:text-[13px] tw:font-bold tw:tracking-[0.08em]
-        tw:uppercase tw:text-gray-500 tw:dark:text-gray-400
-      "
-    >
-      <%= @eyebrow %>
-    </p>
-  <% end %>
+  <p
+    class="
+      tw:m-0 tw:mb-1.5 tw:text-[13px] tw:tracking-[0.08em] tw:text-gray-500
+      tw:uppercase tw:dark:text-gray-400
+    "
+  >
+    <%= translation(".eyebrow_html", org_name: tag.strong(@organization.short_name), group: @group || translation(".admin")) %>
+  </p>
 
   <div
     class="
@@ -22,7 +20,7 @@
         tw:tracking-tight tw:normal-case tw:twtext-color
       "
     >
-      <%= translation(".title_html", org_name: tag.strong(@organization.short_name, class: "tw:font-extrabold"), page: page_title) %>
+      <%= page_title %>
     </h1>
 
     <% if actions? %>

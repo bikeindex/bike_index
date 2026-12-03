@@ -4241,7 +4241,7 @@ en:
         bike: Bike
         email: email
         incomplete: incomplete
-        incomplete_registrations: Incomplete Registrations
+        incomplete_registrations: Incomplete registrations
         matching: matching
         motorized: e-vehicle?
         only_resend_with_permission: >-
@@ -4526,7 +4526,6 @@ en:
         enabled: Enabled
         enabled_question: Enabled?
         generates_at: Generates at
-        hot_sheet_configuration_html: "<em>Stolen Bike Hot Sheet</em> Configuration"
         hour_to_create: Hour to create Hot Sheet every day
         in_km: in km
         in_miles: in miles
@@ -4535,13 +4534,14 @@ en:
         recipients: Recipients
         save: Save
         search_radius: Search Radius
+        stolen_bike_hot_sheet: Stolen Bike Hot Sheet
         timezone: Timezone
         twenty_four_hour_clock: 24 hour clock
     impound_records:
       index:
         find_an_impound_record: Find an impound record
-        impound_records: Impound Records
         search_impound_records: Search impound records
+        search_impounded_vehicles: Search Impounded Vehicles
     registrations:
       index:
         find_a_registration: Find a registration
@@ -4567,11 +4567,11 @@ en:
         bike: Bike
         claimed: Claimed
         coded: Code
+        registration_stickers: Registration stickers
         search: Search
         search_bike_url_or_id: Search Bike URL or ID
         search_sticker_id: Search Sticker ID
         sticker: Sticker
-        stickers: Stickers
         unclaimed: Unclaimed
     users:
       edit:
@@ -4595,7 +4595,7 @@ en:
         emails_are_currently_sent_from_html: Emails are currently sent from <em>%{email}</em>.
         find_by_name_or_email: Find by name or email
         invite_more_users: Invite more users
-        manage_users: Manage Users
+        manage_users_heading: Manage users
         manually_invite_email: manually invite emails
         matching_user: Matching user
         member: member
@@ -4998,6 +4998,7 @@ en:
       impounding: Impounding
       in_super_admin: "%{org_name} in super admin"
       incomplete_registrations: Incomplete registrations
+      information: Information
       lightspeed_integration_panel: Lightspeed Integration Panel
       manage_users: Manage users
       messaging: Messaging
