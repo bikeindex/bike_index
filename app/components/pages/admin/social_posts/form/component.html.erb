@@ -2,7 +2,7 @@
   <%= render(UI::Alerts::ObjectError::Component.new(object: @social_post)) %>
 
   <%= form_for [:admin, @social_post] do |f| %>
-    <%= render(UI::Container::Component.new) do %>
+    <%= render(UI::Container::Component.new(width: :form)) do %>
       <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :kind, required: true)) do %>
         <%= render(UI::Forms::Select::Component.new(form_builder: f, attribute: :kind, option_tags: kind_options,
           options: {prompt: "Choose kind"}, required: true,

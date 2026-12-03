@@ -1,0 +1,21 @@
+<header class="tw:mb-6">
+  <% if @eyebrow %>
+    <p
+      class="
+        tw:m-0 tw:mb-1.5 tw:text-[13px] tw:font-bold tw:tracking-[0.08em]
+        tw:uppercase tw:text-gray-500 tw:dark:text-gray-400
+      "
+    >
+      <%= @eyebrow %>
+    </p>
+  <% end %>
+
+  <h1
+    class="
+      tw:m-0 tw:font-header tw:text-[34px] tw:leading-tight tw:font-normal
+      tw:tracking-tight tw:normal-case tw:twtext-color
+    "
+  >
+    <%= translation(".title_html", org_name: tag.strong(@organization.short_name, class: "tw:font-extrabold"), page: @text) %>
+  </h1>
+</header>

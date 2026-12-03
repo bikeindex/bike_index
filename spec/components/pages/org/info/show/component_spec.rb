@@ -7,11 +7,13 @@ RSpec.describe Pages::Org::Info::Show::Component, type: :component do
   let(:organization) { FactoryBot.create(:organization) }
   let(:current_user) { FactoryBot.create(:organization_admin, organization:) }
 
-  it "offers to copy the registration link, and to show its QR code" do
+  it "offers to copy the registration link, and shows its QR code" do
     registration_url = "http://test.host/register/#{organization.slug}"
-    expect(component).to have_text registration_url
+    expect(component).to have_css "code.tw\\:text-base", text: registration_url
     expect(component).to have_css "button[data-ui--copy-button-text-value='#{registration_url}'][title='Copy registration link']"
-    expect(component).to have_link "QR code", href: "/register/#{organization.slug}.png"
+    qr_code_path = "/register/#{organization.slug}.png"
+    expect(component).to have_css "img[src='#{qr_code_path}']"
+    expect(component).to have_link "Download QR code", href: qr_code_path
   end
 
   it "suggests adding registrations and inviting the team while there are few of either" do

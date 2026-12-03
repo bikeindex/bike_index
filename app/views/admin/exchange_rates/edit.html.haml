@@ -1,4 +1,4 @@
-= render(UI::Container::Component.new(width: :wide)) do
+= render(UI::Container::Component.new) do
   = render(Pages::Admin::Headers::Nav::Component.new(title: "Edit Exchange Rate")) do |nav|
     - nav.with_item { render(UI::ButtonLink::Component.new(text: "Delete exchange rate", href: admin_exchange_rate_path(@exchange_rate), method: :delete, color: :error, size: :sm, confirm: "Are you sure you want to delete this? This can't be undone")) }
 

@@ -23,24 +23,21 @@
   .row
     -# similar form on parking notification index
     .mt-4.mb-4.col-md-8.offset-md-2.col-xl-6.offset-xl-3
-      .card
+      = render(UI::Card::Component.new) do
         = form_for ParkingNotification.new, url: organization_parking_notifications_path(organization_id: current_organization) do |f|
           = hidden_field_tag :ids, @parking_notification.id
-          .card-block
-            .card-title
-              %h3.uncap
-                - if @parking_notification.send_email?
-                  Send follow up notification
-                - else
-                  Create follow up notification
-                or mark retrieved
-            .card-body
-              -# Matching form is on parking notification index
-              .row{ data: {controller: "org--parking-notification-repeat", "org--parking-notification-repeat-resolve-text-value": "Resolve notification"} }
-                .col-xs-12.col-sm-6
-                  = select_tag :kind, options_for_select(parking_notification_repeat_kinds, selected: @parking_notification.kind), class: "form-control", data: {action: "org--parking-notification-repeat#updateSubmitText"}
-                .col-xs-12.col-sm-6.text-center
-                  = submit_tag "Create notification", class: "btn btn-success btn-md-lg", data: {"org--parking-notification-repeat-target": "submit"}
+          = render(UI::Header::Component.new(tag: :h3, html_class: "uncap")) do
+            - if @parking_notification.send_email?
+              Send follow up notification
+            - else
+              Create follow up notification
+            or mark retrieved
+          -# Matching form is on parking notification index
+          .row{ data: {controller: "org--parking-notification-repeat", "org--parking-notification-repeat-resolve-text-value": "Resolve notification"} }
+            .col-xs-12.col-sm-6
+              = select_tag :kind, options_for_select(parking_notification_repeat_kinds, selected: @parking_notification.kind), class: "form-control", data: {action: "org--parking-notification-repeat#updateSubmitText"}
+            .col-xs-12.col-sm-6.text-center
+              = render(UI::Button::Component.new(text: "Create notification", color: :primary, type: "submit", data: {"org--parking-notification-repeat-target": "submit"}))
 
 - if related_notifications.any?
   = render(UI::Header::Component.new(tag: :h2, html_class: "uncap tw:mt-15")) do
