@@ -10,6 +10,7 @@ module Admin
                            "banned" => "Only banned users", "not_banned" => "Only not banned users"}.freeze
     STATUS_FILTER_ALL = "all"
     STATUS_FILTER_INVESTIGATE = "investigate"
+    RECEIVER_FILTER_FEEDBACK = "feedback"
 
     before_action :find_bug_report, only: %i[show update]
 
@@ -103,7 +104,7 @@ module Admin
     end
 
     helper_method :matching_bug_reports, :searchable_tags, :tag_combobox_options, :searchable_receivers,
-      :user_status_filters, :status_filters, :status_only_filters
+      :user_status_filters, :status_filters, :status_only_filters, :receiver_filter_name
 
     def searchable_tags
       @searchable_tags ||= BugReport.all_tags
@@ -115,6 +116,13 @@ module Admin
 
     def searchable_receivers
       @searchable_receivers ||= BugReport.all_receivers
+    end
+
+    def receiver_filter_name
+      return "All receivers" if @searched_receiver.blank?
+      return "Only feedback" if @searched_receiver == RECEIVER_FILTER_FEEDBACK
+
+      "To: #{BugReport.display_receiver(@searched_receiver)}"
     end
 
     def user_status_filters
@@ -146,7 +154,7 @@ module Admin
       @searched_tags = BugReport.normalized_tags(params[:search_tag])
       bug_reports = bug_reports.with_tag(@searched_tags) if @searched_tags.any?
       @searched_receiver = params[:search_receiver]
-      bug_reports = bug_reports.where(receiver: @searched_receiver) if @searched_receiver.present?
+      bug_reports = filter_by_receiver(bug_reports)
       bug_reports = bug_reports.where(user_id: params[:user_id]) if params[:user_id].present?
       # The table shows "#4064", so a search can carry the hash
       pull_request = params[:search_pull_request].to_s.delete("^0-9")
@@ -157,6 +165,13 @@ module Admin
       bug_reports = filter_by_status(bug_reports)
       bug_reports = bug_reports.text_search(params[:query]) if params[:query].present?
       bug_reports.where(created_at: @time_range)
+    end
+
+    def filter_by_receiver(bug_reports)
+      return bug_reports if @searched_receiver.blank?
+      return bug_reports.where.not(feedback_id: nil) if @searched_receiver == RECEIVER_FILTER_FEEDBACK
+
+      bug_reports.where(receiver: @searched_receiver)
     end
 
     # Explicit scopes rather than a dynamic key, so no user input reaches the query
@@ -194,7 +209,7 @@ module Admin
     end
 
     def bug_report_json(bug_report)
-      bug_report.as_json(only: %w[id user_id email from_name receiver subject body tags status github_pull_request
+      bug_report.as_json(only: %w[id user_id feedback_id email from_name receiver subject body tags status github_pull_request
         is_member is_invoiced_organization is_invoiced_organization_staff received_at created_at updated_at])
         .merge("images" => bug_report.images.map { image_json(it) })
     end

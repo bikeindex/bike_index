@@ -4,7 +4,7 @@ base_url = "/admin/bug_reports"
 RSpec.describe Admin::BugReportsController, type: :request do
   let(:bug_report) { FactoryBot.create(:bug_report, tags: ["parking"]) }
   let(:target_json) do
-    bug_report.as_json(only: %w[id user_id email from_name receiver subject body tags status github_pull_request
+    bug_report.as_json(only: %w[id user_id feedback_id email from_name receiver subject body tags status github_pull_request
       is_member is_invoiced_organization is_invoiced_organization_staff received_at created_at updated_at])
       .merge("images" => [])
   end
@@ -117,6 +117,19 @@ RSpec.describe Admin::BugReportsController, type: :request do
         get base_url, params: {search_receiver: "support@bikeindex.org", search_status: "all"}
         expect(response.body).to match(/1<\/strong>\s*Matching/)
         expect(response.body).to match(%r{receiver: <code[^>]*>support@bikeindex.org</code>})
+      end
+
+      context "feedback" do
+        let!(:bug_report_feedback) { FactoryBot.create(:feedback).bug_report }
+
+        it "filters to the reports from feedback" do
+          expect(bug_report).to be_present
+          get "#{base_url}.json", params: {search_receiver: "feedback", search_status: "all"}
+          expect(json_result["bug_reports"].map { it["id"] }).to eq([bug_report_feedback.id])
+
+          get base_url, params: {search_receiver: "feedback", search_status: "all"}
+          expect(response.body).to include("Only feedback")
+        end
       end
     end
 

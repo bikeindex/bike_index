@@ -87,9 +87,9 @@ RSpec.describe BugReportsMailbox do
         .tap { it[BugReportsMailbox::FEEDBACK_HEADER] = "12" }
     end
 
-    it "tags it feedback" do
+    it "links it to the feedback" do
       receive_inbound_email_from_source(mail.to_s)
-      expect(BugReport.last).to have_attributes(feedback_id: 12, tags: %w[feedback])
+      expect(BugReport.last).to have_attributes(feedback_id: 12, tags: [])
     end
 
     context "with the feedback's bug report" do

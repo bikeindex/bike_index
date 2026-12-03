@@ -197,11 +197,6 @@ RSpec.describe BugReport, type: :model do
   end
 
   describe "feedback_id" do
-    it "tags it feedback" do
-      bug_report = FactoryBot.create(:bug_report, feedback_id: 12, tags: %w[bug])
-      expect(bug_report.tags).to eq %w[bug feedback]
-    end
-
     context "with the feedback" do
       let(:user) { FactoryBot.create(:user_confirmed, name: "Feedback User") }
       let(:feedback) { Feedback.create!(user:, title: "Help", body: "Please help") }

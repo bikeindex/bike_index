@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Backfills
-  # Organization ticket systems used to get their own auto_replies_organization tag, reports from
-  # the feedback panel weren't tagged at all, and the subject rules have widened since
+  # Organization ticket systems used to get their own auto_replies_organization tag, and the subject
+  # rules have widened since
   class BugReportTagsJob < ApplicationJob
     sidekiq_options queue: "low_priority", retry: false
 
@@ -13,22 +13,11 @@ module Backfills
       BugReport.with_tag(LEGACY_TAG).find_each do |bug_report|
         bug_report.update(tags: bug_report.tags - [LEGACY_TAG] + [BugReport::AUTO_REPLY_TAG])
       end
-      BugReport.where("body LIKE ?", "%/admin/feedbacks/%").find_each do |bug_report|
-        bug_report.update(tags: bug_report.tags | [BugReport::FEEDBACK_TAG]) if feedback_notification?(bug_report)
-      end
       BugReport.with_tag(BugReport::INTERNAL_NOTIFICATION_TAG).find_each { untag_person_written_recovery(it) }
       BugReport.find_each { tag_by_subject(it) }
     end
 
     private
-
-    # The mailbox checks the headers, but most inbound emails have been incinerated. The
-    # notification's subject and Reply-To are the feedback's own, which a reply or forward's aren't
-    def feedback_notification?(bug_report)
-      feedback = Feedback.find_by(id: BugReport.feedback_id_from_body(bug_report.body))
-      feedback&.title == bug_report.subject &&
-        EmailNormalizer.normalize(feedback.email) == bug_report.email
-    end
 
     # Recovery subjects used to count as notifications whoever sent them
     def untag_person_written_recovery(bug_report)

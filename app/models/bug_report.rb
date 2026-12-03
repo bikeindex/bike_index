@@ -48,7 +48,6 @@ class BugReport < ApplicationRecord
   INTERNAL_NOTIFICATION_TAG = "bike_index_notification"
   AUTO_REPLY_TAG = "auto_replies"
   SPAM_TAG = "spam"
-  FEEDBACK_TAG = "feedback"
   FEEDBACK_LINK_REGEX = %r{/admin/feedbacks/(\d+)}
   # Tags marking reports that aren't real bug reports and can be auto-ignored
   IGNORED_TAGS = [INTERNAL_NOTIFICATION_TAG, AUTO_REPLY_TAG, SPAM_TAG].freeze
@@ -178,7 +177,6 @@ class BugReport < ApplicationRecord
     self.email = EmailNormalizer.normalize(email)
     self.receiver = EmailNormalizer.normalize(receiver)
     self.user_id ||= User.fuzzy_email_find(email)&.id
-    self.tags |= [FEEDBACK_TAG] if feedback_id_changed? && feedback_id.present?
     # booleans snapshot the sender's status - re-taken only when the sender changes, so an
     # ordinary update keeps the snapshot from when the report came in
     return unless user_id_changed? && user.present?
