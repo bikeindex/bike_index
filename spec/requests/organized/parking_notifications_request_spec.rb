@@ -193,7 +193,7 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
       expect(response.body).to_not match("maps.googleapis.com")
       bike_title = parking_notification.bike.title_string
       page = Capybara.string(response.body)
-      expect(page).to have_title("#{bike_title} Parking Notification", exact: false)
+      expect(page).to have_title("#{current_organization.short_name} Parking Notifications - #{bike_title} Parking Notification")
       expect(page).to have_css("h1 strong", text: bike_title)
     end
   end

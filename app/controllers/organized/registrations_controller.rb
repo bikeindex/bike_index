@@ -71,7 +71,6 @@ module Organized
     end
 
     def settings
-      @page_title = I18n.t("meta_titles.registration_form_settings")
       render Pages::Org::RegisterSettings::Component.new(organization: current_organization, current_user:, old_view: old_register_view?,
         old_unregistered_notification_view: old_unregistered_notification_view?,
         **BikeServices::Register.session_settings(session[:register_settings], current_organization.id))

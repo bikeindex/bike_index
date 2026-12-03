@@ -10,7 +10,6 @@ module Organized
 
     def edit
       @organization.ensure_auto_user
-      @page_title = "#{@organization.short_name} impound settings"
       render_settings
     end
 
