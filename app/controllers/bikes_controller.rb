@@ -38,6 +38,8 @@ class BikesController < Bikes::BaseController
         render :show
       end
       format.png do
+        # Not public: a shared cache would serve a hidden bike's code past find_bike's check
+        expires_in 1.day
         qrcode = RQRCode::QRCode.new(bike_url(@bike))
         render plain: qrcode.as_png(size: 1200, border_modules: 0), template: nil, format: :png
       end
