@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class BikebookController < ApplicationController
+  before_action :authenticate_user, only: :correction
+
   def show
     entries = Integrations::Bikebook::Catalog.vehicle_entries(params[:vehicle_models])
     model = Integrations::Bikebook::Catalog.vehicle_id(entries.first) if entries.one?
@@ -36,6 +38,22 @@ class BikebookController < ApplicationController
       status: record ? :ok : :service_unavailable
   end
 
+  def correction
+    body = params.dig(:correction, :body)
+    vehicles = params.dig(:correction, :vehicles).to_s.strip
+    page_url = url_from(request.referer)
+    models = named_models(vehicles)
+    feedback = Feedback.new(user: current_user, kind: :bikebook_correction,
+      title: ["Bike Book correction", models.map { "#{it.manufacturer.short_name} #{it.name}" }.join(", ")].compact_blank.join(": ").truncate(255),
+      feedback_hash: {page_url:, vehicles: vehicles.presence}.compact, body:)
+    if body.present? && feedback.save
+      flash[:success] = translation(:thanks_for_the_correction)
+    else
+      flash[:error] = translation(:correction_failed)
+    end
+    redirect_to page_url || bikebook_path
+  end
+
   # For uptime monitoring: the page breaks whenever the catalog doesn't answer in the format it reads. Green or red, as /up is
   def up
     up = Integrations::Bikebook::Catalog.readable?
@@ -55,6 +73,12 @@ class BikebookController < ApplicationController
 
   private
 
+  # The catalog's models among those named, in the order named
+  def named_models(text)
+    ids = text.split(/[\s,]+/).map { Integrations::Bikebook::Catalog.base_id(it) }.grep(Integrations::Bikebook::Catalog::MODEL_ID).uniq
+    BikebookModel.includes(:manufacturer).where(catalog_id: ids).index_by(&:catalog_id).values_at(*ids).compact
+  end
+
   # A model picked alone is its own page, canonically without the search's other params
   def render_vehicle(id)
     @page_url = "#{bikebook_url}?vehicle_models=#{id}"
@@ -72,7 +96,7 @@ class BikebookController < ApplicationController
     # the icon is taller than wide, which the large card crops to a banner
     @twitter_card = "summary" unless @page_image
     @page_image ||= helpers.image_url("logos/bikebook.png")
-    render Pages::Bikebook::Show::Component.new(manifest_url: Integrations::Bikebook::Catalog::MANIFEST_URL,
+    render Pages::Bikebook::Show::Component.new(current_user:, manifest_url: Integrations::Bikebook::Catalog::MANIFEST_URL,
       market: request.env["HTTP_CF_IPCOUNTRY"], state: EbikeRuleServices::StateLaws.state_from_location(request_location_hash),
       query: request.query_parameters, paint_colors: Color.displays, framed: request.headers["Sec-Fetch-Dest"] == "iframe"), status:
   end
