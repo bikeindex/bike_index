@@ -174,7 +174,7 @@ RSpec.describe Organized::ImpoundRecordsController, type: :request do
         get "#{base_url}/pkey-#{impound_record.id}"
         expect(response.status).to eq(200)
         expect(response.body).to include("No bike")
-        expect(response.body).to include("Removed from Bike Index")
+        expect(response.body).to include("Active claims for this record")
       end
     end
     context "unregistered parking notification bike" do

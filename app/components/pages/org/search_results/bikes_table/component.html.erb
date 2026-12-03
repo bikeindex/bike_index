@@ -9,7 +9,7 @@
     record's bike - and doesn't sort, since the search orders by the record. A really deleted
     bike leaves its records behind, with nothing to render
   %>
-  <% column = ->(sortable: nil, **options, &cell) { table.column(sortable: (sortable unless impound), **options) { |row| (bike = impound ? row.bike : row) && instance_exec(bike, &cell) } } %>
+  <% column = ->(sortable: nil, **options, &cell) { table.column(sortable: (sortable unless impound), **options) { |row| (impound ? row.bike : row)&.then { instance_exec(it, &cell) } } } %>
 
   <%# Called per cell rather than captured: each tooltip mints its own id %>
   <% hidden_html = method(:hidden_not_registered_tag) %>

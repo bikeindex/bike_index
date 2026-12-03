@@ -42,9 +42,7 @@
           <span class="text-danger">No bike</span>
         <% end %>
 
-        <% og_bike = Bike.unscoped.find_by_id(@impound_record.bike_id) if display_dev_info? && @impound_record.impound_claim_retrieved? %>
-
-        <% if og_bike.present? %>
+        <% if display_dev_info? && @impound_record.impound_claim_retrieved? && (og_bike = Bike.unscoped.find_by_id(@impound_record.bike_id)) %>
           <div class="only-dev-visible">
             <em class="small less-strong">
               Retrieved by impound claim, original bike:

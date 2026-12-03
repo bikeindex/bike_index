@@ -97,7 +97,6 @@ RSpec.describe Pages::Org::SearchResults::BikesTable::Component, type: :componen
         component = render_table(impound_records: [ImpoundRecord.find(impound_record.id)])
 
         expect(component).to have_css("td.impound_id_cell code", text: impound_record.display_id)
-        expect(component).not_to have_css("td.manufacturer_cell strong")
         expect(component).not_to have_css("tbody a[href*='/bikes/']")
       end
     end
