@@ -188,11 +188,27 @@ RSpec.describe Admin::BugReportsController, type: :request do
     end
 
     context "from the feedback panel" do
-      let(:bug_report) { FactoryBot.create(:bug_report, feedback_id: 12) }
+      let(:feedback) { FactoryBot.create(:feedback, title: "FEEDBACK-TITLE", body: "FEEDBACK-BODY") }
+      let(:bug_report) { feedback.bug_report }
+      before { bug_report.update!(subject: "EMAIL-SUBJECT", body: "EMAIL-BODY") }
 
-      it "links to the feedback" do
+      it "renders the feedback, with the email collapsed" do
         get "#{base_url}/#{bug_report.to_param}"
-        expect(response.body).to include(%(href="/admin/feedbacks/12"))
+        expect(response.body).to include(%(href="/admin/feedbacks/#{feedback.id}"))
+        expect(response.body).to include("Message:", "FEEDBACK-TITLE", "FEEDBACK-BODY")
+        collapsed = Nokogiri::HTML(response.body).css("[data-ui--collapse-target='content']").text
+        expect(collapsed).to include("EMAIL-SUBJECT", "EMAIL-BODY")
+        expect(collapsed).not_to include("FEEDBACK-BODY")
+      end
+
+      context "with the feedback deleted" do
+        before { feedback.destroy }
+
+        it "renders the email" do
+          get "#{base_url}/#{bug_report.to_param}"
+          expect(response.body).to include("EMAIL-BODY")
+          expect(response.body).not_to include("show email")
+        end
       end
     end
 

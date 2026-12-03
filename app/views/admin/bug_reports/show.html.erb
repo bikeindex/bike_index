@@ -86,28 +86,52 @@
   </p>
 <% end %>
 
+<% email = capture do %>
+  <%= render(UI::Card::Component.new) do %>
+    <p class="tw:mb-4">
+      <strong>Subject:</strong> <%= @bug_report.display_subject %>
+    </p>
+
+    <%= render(UI::UserTextBlockDisplay::Component.new(text: @bug_report.body_stripped, max_height_class: "")) %>
+  <% end %>
+
+  <% if @bug_report.body_significant_tags? %>
+    <div data-controller="ui--collapse">
+      <div class="tw:flex tw:justify-end">
+        <%= render UI::Collapse::Component.new(text: "show with tags", color: :link) %>
+      </div>
+
+      <div data-ui--collapse-target="content" class="tw:hidden">
+        <%= render(UI::Card::Component.new) do %>
+          <pre class="tw:mb-4 tw:overflow-x-auto"><code class="tw:text-sm"><%= @bug_report.body %></code></pre>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+
 <div class="twwiderow tw:items-start">
   <div>
-    <%= render(UI::Card::Component.new) do %>
-      <p class="tw:mb-4">
-        <strong>Subject:</strong> <%= @bug_report.display_subject %>
-      </p>
+    <% if @bug_report.feedback.present? %>
+      <%= render(UI::Card::Component.new) do %>
+        <p class="tw:mb-4">
+          <strong><%= @bug_report.feedback.kind_humanized %>:</strong> <%= @bug_report.feedback.title %>
+        </p>
 
-      <%= render(UI::UserTextBlockDisplay::Component.new(text: @bug_report.body_stripped, max_height_class: "")) %>
-    <% end %>
+        <%= render(UI::UserTextBlockDisplay::Component.new(text: @bug_report.feedback.body, max_height_class: "")) %>
+      <% end %>
 
-    <% if @bug_report.body_significant_tags? %>
       <div data-controller="ui--collapse">
         <div class="tw:flex tw:justify-end">
-          <%= render UI::Collapse::Component.new(text: "show with tags", color: :link) %>
+          <%= render UI::Collapse::Component.new(text: "show email", color: :link) %>
         </div>
 
         <div data-ui--collapse-target="content" class="tw:hidden">
-          <%= render(UI::Card::Component.new) do %>
-            <pre class="tw:mb-4 tw:overflow-x-auto"><code class="tw:text-sm"><%= @bug_report.body %></code></pre>
-          <% end %>
+          <%= email %>
         </div>
       </div>
+    <% else %>
+      <%= email %>
     <% end %>
   </div>
 

@@ -93,13 +93,16 @@ RSpec.describe BugReportsMailbox do
     end
 
     context "with the feedback's bug report" do
-      let!(:bug_report) { FactoryBot.create(:bug_report, feedback_id: 12, email: "sender@example.com", receiver: nil) }
+      let!(:bug_report) do
+        FactoryBot.create(:bug_report, feedback_id: 12, email: "sender@example.com", receiver: nil, body: "Help me")
+      end
 
       it "associates the email with it" do
         expect { receive_inbound_email_from_source(mail.to_s) }.not_to change(BugReport, :count)
 
         expect(bug_report.reload).to have_attributes(inbound_email_id: ActionMailbox::InboundEmail.last.id,
-          message_id: ActionMailbox::InboundEmail.last.message_id, receiver: "contact@bikeindex.org")
+          message_id: ActionMailbox::InboundEmail.last.message_id, receiver: "contact@bikeindex.org",
+          email: "sender@example.com", subject: "Found Bike", body: %(Help me\nread full message: https://bikeindex.org/admin/feedbacks/12))
       end
     end
 
