@@ -42,8 +42,9 @@
           <span class="text-danger">No bike</span>
         <% end %>
 
-        <% if display_dev_info? && @impound_record.impound_claim_retrieved? %>
-          <% og_bike = Bike.unscoped.find_by_id(@impound_record.bike_id) %>
+        <% og_bike = Bike.unscoped.find_by_id(@impound_record.bike_id) if display_dev_info? && @impound_record.impound_claim_retrieved? %>
+
+        <% if og_bike.present? %>
           <div class="only-dev-visible">
             <em class="small less-strong">
               Retrieved by impound claim, original bike:
@@ -105,7 +106,7 @@
 
 <% if current_organization.impound_claims? %>
   <%= render(UI::Header::Component.new(tag: :h3, html_class: "uncap mt-4 pt-4")) do %>
-    Active claims for this <%= @impound_record.bike.type %>
+    Active claims for this <%= @bike&.type || "record" %>
     <small><%= link_to "view all claims (#{@impound_record.impound_claims.count})", organization_impound_claims_path(sortable_search_params.merge(search_impound_record_id: @impound_record.id, search_status: "all")), class: "gray-link" %></small>
   <% end %>
   <% if @impound_record.impound_claims.any? %>

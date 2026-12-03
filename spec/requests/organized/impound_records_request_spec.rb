@@ -166,6 +166,17 @@ RSpec.describe Organized::ImpoundRecordsController, type: :request do
         expect(response.body).to include("1300 W 14th Pl")
       end
     end
+    context "with the bike really deleted" do
+      let(:enabled_feature_slugs) { %w[parking_notifications impound_bikes impound_bikes_public] }
+
+      it "renders without the bike" do
+        BikeJobs::BikeDeleterJob.new.perform(impound_record.bike_id, true, current_user.id)
+        get "#{base_url}/pkey-#{impound_record.id}"
+        expect(response.status).to eq(200)
+        expect(response.body).to include("No bike")
+        expect(response.body).to include("Removed from Bike Index")
+      end
+    end
     context "unregistered parking notification bike" do
       let(:parking_notification) do
         FactoryBot.create(:parking_notification_unregistered, organization: current_organization, user: current_user,
