@@ -186,7 +186,7 @@ RSpec.describe Admin::BugReportsController, type: :request do
       get "#{base_url}/#{bug_report.to_param}"
       expect(response.status).to eq(200)
       expect(response).to render_template(:show)
-      expect(response.body).not_to include("View the full feedback")
+      expect(response.body).not_to include("Show feedback email")
       expect(response.body).not_to include(admin_notifications_path(search_bug_report_id: bug_report.id))
     end
 
@@ -203,11 +203,13 @@ RSpec.describe Admin::BugReportsController, type: :request do
     context "from the feedback panel" do
       let(:feedback) { FactoryBot.create(:feedback, title: "FEEDBACK-TITLE", body: "FEEDBACK-BODY") }
       let(:bug_report) { feedback.bug_report }
-      before { bug_report.update!(subject: "EMAIL-SUBJECT", body: "EMAIL-BODY") }
+      before { bug_report.update!(subject: "EMAIL-SUBJECT", body: "EMAIL-BODY", receiver: "contact@bikeindex.org") }
 
       it "renders the feedback, with the email collapsed" do
         get "#{base_url}/#{bug_report.to_param}"
         expect(response.body).to include(%(href="/admin/feedbacks/#{feedback.id}"))
+        expect(Nokogiri::HTML(response.body).text.squish).to include("Feedback kind: Message, ID: #{feedback.id}")
+        expect(response.body).to include("Show feedback email sent to contact@bikeindex.org")
         expect(response.body).to include("Message:", "FEEDBACK-TITLE", "FEEDBACK-BODY")
         collapsed = Nokogiri::HTML(response.body).css("[data-ui--collapse-target='content']").text
         expect(collapsed).to include("EMAIL-SUBJECT", "EMAIL-BODY")
@@ -220,7 +222,7 @@ RSpec.describe Admin::BugReportsController, type: :request do
         it "renders the email" do
           get "#{base_url}/#{bug_report.to_param}"
           expect(response.body).to include("EMAIL-BODY")
-          expect(response.body).not_to include("show email")
+          expect(response.body).not_to include("Show feedback email")
         end
       end
     end
