@@ -1991,6 +1991,8 @@ en:
           insufficient_invitations: >-
             You tried to invite %{invite_count} users, but %{org_name} only can invite
             *%{remaining_invite_count} more*. Invite fewer or contact support.
+          invalid_emails: 'Not valid emails: %{emails}'
+          no_emails_invited: Enter an email to invite
           no_remaining_user_invitations: "%{org_name} is out of user invitations.
             Contact support@bikeindex.org."
           user_was_invited: "%{invited_email} was invited to %{org_name}!"
@@ -4588,6 +4590,7 @@ en:
         invited: Invited
         last_login: Last login
         last_login_ip: Last login ip
+        membership_details: Membership Details
         remove_from_organization: remove from organization
         signed_up: Signed up
         update: Update
@@ -4618,7 +4621,6 @@ en:
         you_can_also: You can also
         you_have_invited_html: 'You have invited: <strong>%{users_count}</strong>'
       new:
-        1_email_per_line: 1 email per line
         automatic_passwordless: >-
           Your organization is set up with automatic passwordless log in. Emails you
           invite will be able to sign in by using the "Emailed sign in link" button
@@ -4627,6 +4629,7 @@ en:
         invite_multiple_emails: Invite multiple emails
         invite_user: Invite user
         multiple_emails: Multiple emails
+        one_email_per_line: One email per line. Commas also work
         organization_role: Organization Role
         remaining_invites_html: You can add <strong>%{invitations_count}</strong>
           more
