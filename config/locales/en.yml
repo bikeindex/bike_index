@@ -4224,6 +4224,7 @@ en:
           in your area about successful strategies. If you have any questions, post
           them in our Slack channel or email %{help_link}.
         activity: Activity
+        ambassador_homepage: Ambassador homepage
         being_a_bike_index_ambassador: >-
           Being a Bike Index Ambassador means helping people, where you live, to register
           and protect their bikes in case of theft. Share Bike Index with bike shops,
@@ -4239,18 +4240,17 @@ en:
           in your community. Here you will find documents, tips, articles, and recommendations
           for helping cyclists where you live and connecting with Ambassadors around
           the world doing the same in their communities.
-        welcome_to_your_ambassador_homepage: Welcome to your Ambassador homepage
     bikes:
       incompletes:
         bike: Bike
         email: email
         incomplete: incomplete
+        incomplete_registrations: Incomplete registrations
         matching: matching
         motorized: e-vehicle?
         only_resend_with_permission: >-
           Only re-send partial registrations with the user's permission! Otherwise
           the emails qualify as spam.
-        org_incomplete_registrations_html: "<em>%{org_name}</em> Incomplete Registrations"
         re_send: re-send
         registration: registration
         search: Search
@@ -4475,7 +4475,7 @@ en:
         incomplete_registrations: Incomplete registrations
         initial_sticker: 'Initial Sticker #'
         leave_blank_to_skip: Leave blank to skip assigning stickers to bikes
-        new_export_html: "<em>%{org_name}</em> new export"
+        new_export: New export
         only_impounded_bikes_html: "<em>Only</em> impounded bikes"
         only_include_specific_bikes_html: "<em>Only</em> include specific bikes"
         registered_after: Registered after
@@ -4530,7 +4530,6 @@ en:
         enabled: Enabled
         enabled_question: Enabled?
         generates_at: Generates at
-        hot_sheet_configuration_html: "<em>Stolen Bike Hot Sheet</em> Configuration"
         hour_to_create: Hour to create Hot Sheet every day
         in_km: in km
         in_miles: in miles
@@ -4539,13 +4538,14 @@ en:
         recipients: Recipients
         save: Save
         search_radius: Search Radius
+        stolen_bike_hot_sheet: Stolen Bike Hot Sheet
         timezone: Timezone
         twenty_four_hour_clock: 24 hour clock
     impound_records:
       index:
         find_an_impound_record: Find an impound record
-        impound_records: Impound Records
         search_impound_records: Search impound records
+        search_impounded_vehicles: Search Impounded Vehicles
     registrations:
       index:
         find_a_registration: Find a registration
@@ -4571,11 +4571,11 @@ en:
         bike: Bike
         claimed: Claimed
         coded: Code
+        registration_stickers: Registration stickers
         search: Search
         search_bike_url_or_id: Search Bike URL or ID
         search_sticker_id: Search Sticker ID
         sticker: Sticker
-        stickers: Stickers
         unclaimed: Unclaimed
     users:
       edit:
@@ -4599,7 +4599,7 @@ en:
         emails_are_currently_sent_from_html: Emails are currently sent from <em>%{email}</em>.
         find_by_name_or_email: Find by name or email
         invite_more_users: Invite more users
-        manage_users: Manage Users
+        manage_users_heading: Manage users
         manually_invite_email: manually invite emails
         matching_user: Matching user
         member: member
@@ -5002,6 +5002,7 @@ en:
       impounding: Impounding
       in_super_admin: "%{org_name} in super admin"
       incomplete_registrations: Incomplete registrations
+      information: Information
       lightspeed_integration_panel: Lightspeed Integration Panel
       manage_users: Manage users
       messaging: Messaging
@@ -5017,6 +5018,7 @@ en:
       recoveries: Recoveries
       registration_form_settings: Registration form settings
       registration_stickers: Registration stickers
+      registrations: Registrations
       registrations_index: Organization Registrations
       reports: Reports
       resources: Resources
@@ -5024,6 +5026,7 @@ en:
       search_impounded_vehicles: Search Impounded Vehicles
       search_parking_notifications: Search Parking Notifications
       search_registrations: Search Registrations
+      settings: Settings
       stolen_hot_sheet: Stolen Bike Hot Sheet
       stolen_message: Stolen Message
     organization_signup:

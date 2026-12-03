@@ -4,8 +4,9 @@ module Pages
   module Org
     module ProfileSettings
       class Component < ApplicationComponent
-        def initialize(organization:)
+        def initialize(organization:, current_user:)
           @organization = organization
+          @current_user = current_user
         end
 
         private

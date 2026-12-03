@@ -44,12 +44,12 @@ module Organized
 
     def render_settings
       build_initial_location if @organization.locations.empty?
-      render Pages::Org::ProfileSettings::Component.new(organization: @organization)
+      render Pages::Org::ProfileSettings::Component.new(organization: @organization, current_user:)
     end
 
     def render_locations
       build_initial_location if @organization.locations.empty?
-      render Pages::Org::ManageLocations::Component.new(organization: @organization, current_country_id:)
+      render Pages::Org::ManageLocations::Component.new(organization: @organization, current_user:, current_country_id:)
     end
 
     def build_initial_location

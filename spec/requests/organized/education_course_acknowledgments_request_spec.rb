@@ -41,7 +41,8 @@ RSpec.describe Organized::EducationCourseAcknowledgmentsController, type: :reque
       it "lists the acknowledgments on the organization's bikes, unfinished ones too" do
         get base_url
         expect(response).to be_ok
-        expect(response.body).to include("E-Vehicle Education Acknowledgments", "Unfinished")
+        expect(Capybara.string(response.body)).to have_css("h1", text: "Education Acknowledgments")
+        expect(response.body).to include("Unfinished")
         # Started after the general course, so it follows that course's start
         expect(response.body).to include("The general e-Vehicle Education Course started",
           "The #{current_organization.name} e-Vehicle Education Course started")

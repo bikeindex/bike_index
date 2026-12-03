@@ -27,7 +27,7 @@ module Organized
     private
 
     def render_settings
-      render Pages::Org::ImpoundSettings::Component.new(organization: @organization, impound_configuration: @impound_configuration)
+      render Pages::Org::ImpoundSettings::Component.new(organization: @organization, current_user:, impound_configuration: @impound_configuration)
     end
 
     def assign_organization

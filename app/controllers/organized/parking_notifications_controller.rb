@@ -41,12 +41,15 @@ module Organized
         return redirect_to(new_organization_bike_path(organization_id: current_organization.to_param, parking_notification: true, kind:))
       end
 
-      render Pages::Org::ParkingNotifications::New::Component.new(organization: current_organization, kind:)
+      render Pages::Org::ParkingNotifications::New::Component.new(organization: current_organization, current_user:, kind:)
     end
 
     def show
       @parking_notification = parking_notifications.find(params[:id])
       @bike = @parking_notification.bike
+      # The bike's own page title (SharedBlocks::HeaderTags), "Abandoned Trek"
+      @bike_title = [(@bike.status_humanized.titleize unless @bike.status_with_owner?), @bike.title_string].compact.join(" ")
+      @page_title = "#{@bike_title} Parking Notification"
     end
 
     def create
@@ -127,6 +130,7 @@ module Organized
       )
       Pages::Org::ParkingNotifications::Index::Component.new(
         organization: current_organization,
+        current_user:,
         parking_notifications:,
         total_count: (parking_notifications.size < @per_page) ? parking_notifications.size : matching_parking_notifications.count,
         per_page: @per_page,

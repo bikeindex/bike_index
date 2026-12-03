@@ -1,7 +1,4 @@
-.organized-page-header.mb-4
-  = render(UI::Header::Component.new) do
-    %em= current_organization.name
-    = t(".stickers")
+= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".registration_stickers")))
 
 - claimedness = "claimed" if params[:search_claimedness] == "claimed"
 - claimedness ||= "unclaimed" if params[:search_claimedness] == "unclaimed"

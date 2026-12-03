@@ -79,7 +79,7 @@ RSpec.describe Organized::ManagesController, type: :request do
         expect(current_organization.users).to be_empty
         get base_url
         expect(response.status).to eq(200)
-        expect(response.body).to include "profile settings"
+        expect(Capybara.string(response.body)).to have_css("h1", text: "Profile")
         expect(current_organization.reload.auto_user_id).to be_blank
       end
     end

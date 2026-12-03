@@ -1,4 +1,5 @@
-<%= render(UI::Header::Component.new(text: translation(".recoveries"), subtitle: translation(".subtitle"))) %>
+<%= render(Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user,
+      text: translation(".recoveries"), subtitle: translation(".subtitle"))) %>
 
 <%#
   The filters sit outside the form, joined to it by its id, since the period chips'

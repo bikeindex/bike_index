@@ -1,4 +1,4 @@
-<%= render UI::Header::Component.new(text: t(".invite_user")) %>
+<%= render Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".invite_user")) %>
 
 <% if current_organization.restrict_invitations? %>
   <p>

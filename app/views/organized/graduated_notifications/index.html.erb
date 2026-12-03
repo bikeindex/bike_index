@@ -1,8 +1,6 @@
 <%# TODO: add translations %>
 
-<div class="organized-page-header">
-  <%= render(UI::Header::Component.new(text: "Graduated notifications")) %>
-</div>
+<%= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: "Search graduated notifications")) %>
 
 <% unless current_organization.deliver_graduated_notifications? %>
   <div class="row mt-5 mb-5">

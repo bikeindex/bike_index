@@ -4282,8 +4282,7 @@ nb:
           du dokumenter, tips, artikler og anbefalinger for å hjelpe syklister der
           du bor og få kontakt med ambassadører rundt om i verden som gjør det samme
           i deres lokalsamfunn.
-        welcome_to_your_ambassador_homepage: Velkommen til Ambassador-hjemmesiden
-          din
+        ambassador_homepage: Ambassadørens hjemmeside
     bikes:
       incompletes:
         bike: Sykkel
@@ -4292,7 +4291,6 @@ nb:
         matching: matchende
         only_resend_with_permission: Send kun delvise registreringer på nytt med brukerens
           tillatelse! Ellers kvalifiserer e-postene som spam.
-        org_incomplete_registrations_html: "<em>%{org_name}</em> Ufullstendige registreringer"
         re_send: sende på nytt
         registration: registrering
         search: Søk
@@ -4302,6 +4300,7 @@ nb:
         motorized: e-kjøretøy?
         vehicle_type: Type
         step: Skritt
+        incomplete_registrations: Ufullstendige registreringer
       sticker_header:
         connected_to_bike_html: Den er koblet til denne %{bike_link}.
         enter_url_of_the_bike_html: 'Du kan skrive inn URL-en til sykkelen du vil
@@ -4495,7 +4494,6 @@ nb:
         initial_sticker: 'Initial klistremerke #'
         leave_blank_to_skip: La feltet stå tomt for å hoppe over å tilordne klistremerker
           til sykler
-        new_export_html: "<em>%{org_name}</em> ny eksport"
         only_impounded_bikes_html: "<em>Kun</em> beslaglagte sykler"
         only_include_specific_bikes_html: Inkluder <em>kun</em> spesifikke sykler
         registered_after: Registrert etter
@@ -4506,6 +4504,7 @@ nb:
         set_before_time: Satt før tiden
         stickers_assigned_incrementally: Med utgangspunkt i de gitte inputene vil
           klistremerker bli tildelt sykler trinnvis.
+        new_export: Ny eksport
     stickers:
       edit:
         bike: Sykkel
@@ -4529,8 +4528,8 @@ nb:
         search_bike_url_or_id: Søk på sykkel-URL eller ID
         search_sticker_id: Søk klistremerke-ID
         sticker: Klistremerke
-        stickers: Klistremerker
         unclaimed: Ikke gjort krav på
+        registration_stickers: Registreringsklistremerker
     users:
       edit:
         confirmation: Er du sikker på at du vil fjerne %{user_name} fra %{org_name}?
@@ -4552,7 +4551,6 @@ nb:
           .
         find_by_name_or_email: Finn etter navn eller e-post
         invite_more_users: Inviter flere brukere
-        manage_users: Administrer brukere
         manually_invite_email: invitere e-poster manuelt
         matching_user: Matchende bruker
         permitted_domain_info_html: Du har et tillatt domene, alle som registrerer
@@ -4571,6 +4569,7 @@ nb:
         admin: admin
         member: medlem
         no_bike_edit: ingen sykkelredigering
+        manage_users_heading: Administrer brukere
       new:
         1_email_per_line: 1 e-post per linje
         automatic_passwordless: Organisasjonen din er konfigurert med automatisk passordløs
@@ -4592,9 +4591,9 @@ nb:
         organization_role: Organisasjonsrolle
     impound_records:
       index:
-        impound_records: Beslaglegg poster
         find_an_impound_record: Finn en beslaglagt registrering
         search_impound_records: Søk i beslaglagte poster
+        search_impounded_vehicles: Søk etter beslaglagte kjøretøy
     registrations:
       index:
         find_a_registration: Finn en registrering
@@ -4659,7 +4658,6 @@ nb:
         enabled: Aktivert
         enabled_question: Aktivert?
         generates_at: Genererer ved
-        hot_sheet_configuration_html: Konfigurasjon av <em>hotsheet for stjålet sykkel</em>
         hour_to_create: Time for å lage Hot Sheet hver dag
         in_km: i km
         in_miles: i miles
@@ -4670,6 +4668,7 @@ nb:
         search_radius: Søkeradius
         timezone: Tidssone
         twenty_four_hour_clock: 24-timers klokke
+        stolen_bike_hot_sheet: Stjålet Bike Hot Sheet
   organized_mailer:
     custom_message:
       subject: "%{org_name} - plasseringen av din %{mnfg_name}"
@@ -5041,6 +5040,9 @@ nb:
       ebike_rules: Regler for elsykkel
       education_acknowledgments: Utdanningsanerkjennelser
       bulk_imports_and_exports: Import og eksport av store mengder
+      information: Informasjon
+      registrations: Registreringer
+      settings: Innstillinger
     organization_signup:
       address_required: Vennligst skriv inn organisasjonens fullstendige adresse
       email_required: En gyldig e-postadresse er nødvendig
@@ -5812,10 +5814,10 @@ nb:
         parking_notifications:
           index:
             matches_visible: synlig
-            parking_notifications: Parkeringsmeldinger
             find_a_parking_notification: Finn et parkeringsvarsel
             search_parking_notifications: Søk etter parkeringsvarsler
             search_notification_message_or_notes: Søk etter varslingsmelding/-notater
+            search_parking_notifications_heading: Søk etter parkeringsvarsler
           table:
             address: Adresse
             bike: Sykkel
@@ -5836,6 +5838,7 @@ nb:
             serial_number: Serienummer
             vehicle_info: Kjøretøyinformasjon
             vehicle_type: Bil type
+            add_an_impounded_vehicle: Legg til et beslaglagt kjøretøy
         register_settings:
           browser_only: Disse innstillingene brukes kun i nettleseren din – de påvirker
             ikke andre brukere
@@ -5875,7 +5878,6 @@ nb:
             next_invoice_due_html: Neste faktura forfaller %{time}.
             no_invoices_upcoming: Ingen fakturaer på vei.
             no_password_yet: Du logger deg inn med e-postlenker foreløpig.
-            org_is_active: "%{name} er aktiv"
             organization_set_up_next_steps: Neste trinn for oppsett av organisasjonen
             set_a_password: Angi et passord
             your_public_registration_link: Din offentlige registreringslenke
@@ -5883,6 +5885,7 @@ nb:
             qr_code_alt: QR-kode for registreringslenke
             qr_code_description: Når du skanner denne koden, åpnes registreringslenken.
               Skriv den ut på flygeblader eller heng den opp på sykkelparkeringen.
+            org_bike_index_account_is_active: "%{name} Bike Index-kontoen er aktiv"
         education_course_acknowledgments:
           index:
             acknowledged: Anerkjent
@@ -5890,7 +5893,6 @@ nb:
             course: Kurs
             for_everyone_start_html: Det generelle opplæringskurset for elbiler startet
               %{time}. Før det tok ikke brukerne noe opplæringskurs.
-            header: Takk til opplæring i elbiler
             matching_count_html: "%{count} samsvarende takksigelser"
             organization_start_html: "%{organization_name}-kurset i elbiler startet
               %{time}. Før det tok ikke brukerne noen opplæringskurs."
@@ -5901,6 +5903,7 @@ nb:
             registration: Registrering
             source: Kilde
             unfinished: Uferdig
+            education_acknowledgments: Utdanningsanerkjennelser
         impound_settings:
           bulk_import: Masseimport
           days: dager
@@ -5919,7 +5922,6 @@ nb:
           impound_email_helper_html: E-postadressen varsler om beslag (og krav, hvis
             aktivert) sendes fra. <em>Hvis tom, brukes standard organisasjons-e-postadresse.</em>
           impound_location: Beslagsplassering
-          impound_settings_html: "<em>%{org_name}</em> beslagsinnstillinger"
           next_id: ID for neste beslagspost
           no_prefix: ingen prefiks
           previous_prefixes: 'Tidligere prefikser:'
@@ -5936,6 +5938,7 @@ nb:
           update_locations: Oppdater steder
           upload_csv_of_vehicles: Last opp CSV-fil med beslaglagte kjøretøy
           use_this_prefix: Bruk dette prefikset
+          impounding: Beslagleggelse
         location_fields:
           location_name: Stedsnavn
           phone_number: Telefonnummer
@@ -5944,8 +5947,8 @@ nb:
           add_location: Legg til plassering
           bike_index_partner_map: Bike Index partner kart
           display_org_on_map_html: Vis <em>%{org_name}</em> på %{map_link}
-          location_settings_html: "<em>%{org_name}</em> plasseringsinnstillinger"
           save: Lagre
+          locations: Steder
         profile_settings:
           abbreviation: Forkortelse
           contact_to_update_html: Kontakt %{link} for å oppdatere forkortelsen
@@ -5957,7 +5960,6 @@ nb:
           name: Navn
           org_email_address_html: E-postadresse <em>%{org_name}</em> sykkelregistreringer
             vil bli sendt fra
-          org_settings: "%{org_name} profilinnstillinger"
           organization_logo: Organisasjonslogo
           organization_type: Organisasjonstype
           registration_email: E-post for registrering
@@ -6031,7 +6033,8 @@ nb:
             stolen: Stjålet
             stolen_from: Stjålet fra %{location}
         page_header:
-          title_html: "%{org_name} %{page}"
+          admin: Admin
+          eyebrow_html: "%{org_name} %{group}"
       registrations:
         show:
           bike_details:
