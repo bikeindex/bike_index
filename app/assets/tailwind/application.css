@@ -194,19 +194,6 @@
   .ui-table tbody:first-child tr:first-child :is(td, th):last-child {
     @apply tw:rounded-tr-sm;
   }
-  /* UI::Table::List(in_card:) runs to its card's edges, which draw the sides and bottom */
-  .ui-table-in-card :is(td, th) {
-    @apply tw:rounded-none!;
-  }
-  .ui-table-in-card tr :is(td, th):first-child {
-    @apply tw:border-l-0!;
-  }
-  .ui-table-in-card tr :is(td, th):last-child {
-    @apply tw:border-r-0!;
-  }
-  .ui-table-in-card tr:last-child :is(td, th) {
-    @apply tw:border-b-0!;
-  }
   /* A 🔎 or tooltip "?" stays on the line of what it follows. Only the whole cell
      works: Chromium still breaks after a preceding element that wraps. A .keep-together
      already holds it with its last word, so the rest of the cell can wrap. UI::Table::List

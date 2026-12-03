@@ -96,7 +96,7 @@ module Organized
     end
 
     def multiple_emails_invited
-      params[:multiple_emails_invited].split(/[\s,]+/).flatten.reject(&:blank?).uniq
+      params[:multiple_emails_invited].split(/[\s,]+/).reject(&:blank?).uniq
     end
 
     def permitted_update_params

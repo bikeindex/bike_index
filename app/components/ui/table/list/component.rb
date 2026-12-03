@@ -6,8 +6,12 @@ module UI
       # The legacy .table-list's label-beside-value rows, striped and bordered by UI::Table::Base's CSS
       class Component < ApplicationComponent
         # .ui-table-list is .only-dev-visible's hook
-        TABLE_CLASSES = "ui-table ui-table-bordered ui-table-list tw:mb-4 tw:w-full tw:border-separate tw:border-spacing-0 " \
+        TABLE_CLASSES = "ui-table ui-table-bordered ui-table-list tw:w-full tw:border-separate tw:border-spacing-0 " \
           "tw:leading-normal"
+
+        # Runs to its card's edges, which draw the sides and bottom
+        IN_CARD_CLASSES = "tw:[&_:is(td,th)]:rounded-none! tw:[&_tr>:first-child]:border-l-0! tw:[&_tr>:last-child]:border-r-0! " \
+          "tw:[&_tr:last-child>*]:border-b-0!"
 
         CELL_CLASSES = "#{UI::TableColumn::Component::BORDERED_TD_CLASSES} tw:align-top"
 
@@ -38,7 +42,7 @@ module UI
         def render? = rows.any? { it.to_s.present? }
 
         def call
-          tag.table(class: token_list(TABLE_CLASSES, {"ui-table-in-card tw:mb-0!": @in_card}, @classes)) { tag.tbody { safe_join(rows) } }
+          tag.table(class: token_list(TABLE_CLASSES, @in_card ? IN_CARD_CLASSES : "tw:mb-4", @classes)) { tag.tbody { safe_join(rows) } }
         end
 
         private

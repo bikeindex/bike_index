@@ -35,8 +35,10 @@ RSpec.describe UI::Table::List::Component, type: :component do
   context "with in_card" do
     let(:options) { {in_card: true} }
 
-    it "marks the table to run to the card's edges" do
-      expect(component).to have_css("table.ui-table-in-card")
+    it "runs the table to the card's edges, without a bottom margin" do
+      classes = component.at_css("table")[:class]
+      expect(classes).to include(described_class::IN_CARD_CLASSES)
+      expect(classes.split).not_to include("tw:mb-4")
     end
   end
 
