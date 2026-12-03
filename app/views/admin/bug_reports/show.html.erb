@@ -33,10 +33,11 @@
 
     <% list.with_row(label: "Feedback", if: @bug_report.feedback_id.present?) do %>
       <% if @bug_report.feedback.present? %>
-        kind: <%= @bug_report.feedback.kind_humanized %>,
+        <%= Feedback.kind_humanized(@bug_report.feedback.feedback_type) %>
+        <%= bug_report_search_link(search_feedback_type: @bug_report.feedback.feedback_type) %>
       <% end %>
-      ID:
-      <%= link_to @bug_report.feedback_id, admin_feedback_path(@bug_report.feedback_id), class: "twlink" %>
+
+      <%= link_to "ID: #{@bug_report.feedback_id}", admin_feedback_path(@bug_report.feedback_id), class: "twlink tw:ml-2 tw:text-sm" %>
     <% end %>
 
     <% list.with_row(label: "Receiver") do %>
@@ -112,7 +113,7 @@
   <% end %>
 <% end %>
 
-<div class="twwiderow tw:items-start">
+<div class="twwiderow tw:mt-4 tw:items-start">
   <div>
     <% if @bug_report.feedback.present? %>
       <%= render(UI::Card::Component.new) do %>
@@ -121,12 +122,29 @@
         </p>
 
         <%= render(UI::UserTextBlockDisplay::Component.new(text: @bug_report.feedback.body, max_height_class: "")) %>
+
+        <p class="tw:mt-8 tw:mb-2"><strong>Feedback data</strong></p>
+
+        <% if @bug_report.feedback.feedback_hash.present? %>
+          <%# Out past UI::Card's p-4 to its border, which rounded-sm leaves 3px of radius inside %>
+          <div
+            class="
+              tw:-mx-4 tw:-mb-4 tw:[&_pre]:rounded-t-none
+              tw:[&_pre]:rounded-b-[3px] tw:[&_pre]:border-x-0
+              tw:[&_pre]:border-b-0 tw:[&_pre]:px-4 tw:[&_pre]:py-2
+            "
+          >
+            <%= render(UI::Code::Json::Component.new(data: @bug_report.feedback.feedback_hash, small: true)) %>
+          </div>
+        <% else %>
+          <span class="less-strong">none</span>
+        <% end %>
       <% end %>
 
       <% if @bug_report.receiver.present? %>
         <div data-controller="ui--collapse">
           <div class="tw:flex tw:justify-end">
-            <%= render UI::Collapse::Component.new(text: "Show feedback email sent to #{@bug_report.receiver}", color: :link) %>
+            <%= render UI::Collapse::Component.new(text: "Show email sent to #{@bug_report.receiver.delete_suffix(BugReport::OUR_EMAIL_DOMAIN)}", color: :link) %>
           </div>
 
           <div data-ui--collapse-target="content" class="tw:hidden">

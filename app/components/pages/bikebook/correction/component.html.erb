@@ -38,7 +38,7 @@
             <%= translation(".tell_us_whats_wrong") %>
           </p>
 
-          <%= form_with scope: :correction, url: bikebook_corrections_path, id: FORM_ID, authenticity_token: false,
+          <%= form_with scope: :correction, url: bikebook_correction_path, id: FORM_ID, authenticity_token: false,
             data: {controller: "form-persist", action: "submit->form-persist#clear submit->bikebook--correction#submitted"} do |f| %>
             <%# The vehicles are bikebook--correction's to keep, as only an edited list outlasts the page %>
             <div

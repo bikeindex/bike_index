@@ -13,13 +13,11 @@
 #  title              :string(255)
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
-#  bikebook_model_id  :bigint
 #  mailchimp_datum_id :bigint
 #  user_id            :integer
 #
 # Indexes
 #
-#  index_feedbacks_on_bikebook_model_id   (bikebook_model_id)
 #  index_feedbacks_on_mailchimp_datum_id  (mailchimp_datum_id)
 #  index_feedbacks_on_user_id             (user_id)
 #
@@ -45,7 +43,6 @@ class Feedback < ApplicationRecord
 
   belongs_to :user
   belongs_to :mailchimp_datum
-  belongs_to :bikebook_model, -> { with_deleted }
   has_one :bug_report
 
   validates_presence_of :email, :title

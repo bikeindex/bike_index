@@ -18,7 +18,6 @@
 #  tags                           :text             default([]), not null, is an Array
 #  created_at                     :datetime         not null
 #  updated_at                     :datetime         not null
-#  bikebook_model_id              :bigint
 #  feedback_id                    :bigint
 #  inbound_email_id               :bigint
 #  message_id                     :text
@@ -26,13 +25,12 @@
 #
 # Indexes
 #
-#  index_bug_reports_on_bikebook_model_id  (bikebook_model_id)
-#  index_bug_reports_on_feedback_id        (feedback_id)
-#  index_bug_reports_on_inbound_email_id   (inbound_email_id)
-#  index_bug_reports_on_receiver           (receiver)
-#  index_bug_reports_on_status             (status)
-#  index_bug_reports_on_tags               (tags) USING gin
-#  index_bug_reports_on_user_id            (user_id)
+#  index_bug_reports_on_feedback_id       (feedback_id)
+#  index_bug_reports_on_inbound_email_id  (inbound_email_id)
+#  index_bug_reports_on_receiver          (receiver)
+#  index_bug_reports_on_status            (status)
+#  index_bug_reports_on_tags              (tags) USING gin
+#  index_bug_reports_on_user_id           (user_id)
 #
 # Foreign Keys
 #
@@ -57,7 +55,6 @@ class BugReport < ApplicationRecord
   enum :status, STATUS_ENUM
 
   belongs_to :user
-  belongs_to :bikebook_model, -> { with_deleted }
   has_many :reply_notifications, -> { bug_report_reply.order(:id) }, as: :notifiable, class_name: "Notification"
   belongs_to :inbound_email, class_name: "ActionMailbox::InboundEmail"
   belongs_to :feedback

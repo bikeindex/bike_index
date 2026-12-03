@@ -231,7 +231,7 @@ RSpec.describe BikebookController, type: :request do
     let(:correction) { {body: "The GT3 Pro's top speed is 50 mph", vehicles:} }
 
     def post_correction
-      post "/bikebook/corrections", params: {correction:}, headers: {"HTTP_REFERER" => page_url}
+      post "/bikebook/correction", params: {correction:}, headers: {"HTTP_REFERER" => page_url}
     end
 
     context "signed out" do
@@ -251,7 +251,7 @@ RSpec.describe BikebookController, type: :request do
       include_context :request_spec_logged_in_as_user
       before { sync_bikebook_models }
 
-      it "files feedback as the user's, linked to the model it names, and goes back there" do
+      it "files feedback as the user's, titled with the model it names, and goes back there" do
         get "/bikebook"
         dialog = Capybara.string(response.body).find("dialog#bikebook-correction")
         expect(dialog).to have_field("correction[body]")
@@ -261,19 +261,19 @@ RSpec.describe BikebookController, type: :request do
         expect(response).to redirect_to(page_url)
         expect(flash[:success]).to eq "Thanks for the correction! We'll look into it."
         expect(Feedback.last).to have_attributes(user_id: current_user.id, email: current_user.email, kind: "bikebook_correction",
-          bikebook_model: BikebookModel.find_by!(catalog_id: "m/segway/2025/gt3-pro"), feedback_hash: {"page_url" => page_url},
-          title: "Bike Book correction: Segway GT3 Pro", body: "The GT3 Pro's top speed is 50 mph\n\nAffected vehicles:\nm/segway/2025/gt3-pro")
+          feedback_hash: {"page_url" => page_url, "vehicles" => vehicles},
+          title: "Bike Book correction: Segway GT3 Pro", body: "The GT3 Pro's top speed is 50 mph")
         expect(EmailJobs::FeedbackNotificationJob.jobs.map { it["args"] }).to eq [[Feedback.last.id]]
       end
 
       context "naming models, one the catalog doesn't have, among other things" do
         let(:vehicles) { "m/segway/2025/not-a-model\nm/specialized/2025/haul-st@EU, the Haul's motor\nm/segway/2025/gt3-pro" }
 
-        it "links the first the catalog has, naming each it has" do
+        it "names each the catalog has, keeping the vehicles as sent" do
           post_correction
 
-          expect(Feedback.last).to have_attributes(bikebook_model: BikebookModel.find_by!(catalog_id: "m/specialized/2025/haul-st"),
-            title: "Bike Book correction: Specialized Haul ST, Segway GT3 Pro", body: "#{correction[:body]}\n\nAffected vehicles:\n#{vehicles}")
+          expect(Feedback.last).to have_attributes(feedback_hash: {"page_url" => page_url, "vehicles" => vehicles},
+            title: "Bike Book correction: Specialized Haul ST, Segway GT3 Pro", body: correction[:body])
         end
       end
 
@@ -311,7 +311,7 @@ RSpec.describe BikebookController, type: :request do
           post_correction
 
           expect(response).to redirect_to("/bikebook")
-          expect(Feedback.last).to have_attributes(title: "Bike Book correction", body: correction[:body], bikebook_model: nil, feedback_hash: {})
+          expect(Feedback.last).to have_attributes(title: "Bike Book correction", body: correction[:body], feedback_hash: {})
         end
       end
     end

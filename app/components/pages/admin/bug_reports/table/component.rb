@@ -11,6 +11,7 @@ module Pages
             pull_request_cell: "PR",
             sender_cell: "Sender",
             receiver_cell: "Receiver",
+            feedback_type_cell: "Feedback type",
             subject_cell: "Subject",
             status_cell: "Status",
             replied_cell: "Replied",

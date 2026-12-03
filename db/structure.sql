@@ -965,7 +965,6 @@ CREATE TABLE public.bug_reports (
     status integer DEFAULT 0 NOT NULL,
     receiver text,
     message_id text,
-    bikebook_model_id bigint,
     feedback_id bigint
 );
 
@@ -1665,8 +1664,7 @@ CREATE TABLE public.feedbacks (
     user_id integer,
     feedback_hash jsonb,
     kind integer,
-    mailchimp_datum_id bigint,
-    bikebook_model_id bigint
+    mailchimp_datum_id bigint
 );
 
 
@@ -6963,13 +6961,6 @@ CREATE INDEX index_blog_content_tags_on_content_tag_id ON public.blog_content_ta
 
 
 --
--- Name: index_bug_reports_on_bikebook_model_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_bug_reports_on_bikebook_model_id ON public.bug_reports USING btree (bikebook_model_id);
-
-
---
 -- Name: index_bug_reports_on_feedback_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -7198,13 +7189,6 @@ CREATE INDEX index_external_registry_bikes_on_serial_normalized ON public.extern
 --
 
 CREATE INDEX index_external_registry_bikes_on_type ON public.external_registry_bikes USING btree (type);
-
-
---
--- Name: index_feedbacks_on_bikebook_model_id; Type: INDEX; Schema: public; Owner: -
---
-
-CREATE INDEX index_feedbacks_on_bikebook_model_id ON public.feedbacks USING btree (bikebook_model_id);
 
 
 --
@@ -8330,7 +8314,6 @@ ALTER TABLE ONLY public.bug_reports
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
-('20261201172105'),
 ('20261201170000'),
 ('20261128170000'),
 ('20261127201240'),

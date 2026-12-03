@@ -10,17 +10,17 @@ module Admin
                            "banned" => "Only banned users", "not_banned" => "Only not banned users"}.freeze
     STATUS_FILTER_ALL = "all"
     STATUS_FILTER_INVESTIGATE = "investigate"
-    RECEIVER_FILTER_FEEDBACK = "feedback"
+    FEEDBACK_TYPE_FILTER_ANY = "any"
 
     before_action :find_bug_report, only: %i[show update]
 
     def index
       @per_page = permitted_per_page(default: 50)
-      # Only the JSON serializes images, and only the table reads the rest
+      # Only the JSON serializes images and feedback, and only the table reads the rest
       bug_reports = if request.format.json?
-        matching_bug_reports.with_attached_images
+        matching_bug_reports.with_attached_images.includes(:feedback)
       else
-        matching_bug_reports.includes(:reply_notifications, user: %i[membership_active email_bans_active])
+        matching_bug_reports.includes(:feedback, :reply_notifications, user: %i[membership_active email_bans_active])
       end
       @pagy, @collection = pagy(:countish,
         bug_reports.reorder(sortable_order(BugReport)),
@@ -104,7 +104,8 @@ module Admin
     end
 
     helper_method :matching_bug_reports, :searchable_tags, :tag_combobox_options, :searchable_receivers,
-      :user_status_filters, :status_filters, :status_only_filters, :receiver_filter_name
+      :user_status_filters, :status_filters, :status_only_filters, :receiver_filter_name, :searchable_feedback_types,
+      :feedback_type_filter_name
 
     def searchable_tags
       @searchable_tags ||= BugReport.all_tags
@@ -120,9 +121,19 @@ module Admin
 
     def receiver_filter_name
       return "All receivers" if @searched_receiver.blank?
-      return "Only feedback" if @searched_receiver == RECEIVER_FILTER_FEEDBACK
 
       "To: #{BugReport.display_receiver(@searched_receiver)}"
+    end
+
+    def searchable_feedback_types
+      @searchable_feedback_types ||= Feedback.where(id: BugReport.select(:feedback_id)).distinct.pluck(:feedback_type).compact.sort
+    end
+
+    def feedback_type_filter_name
+      return "All feedback types" if @searched_feedback_type.blank?
+      return "Only feedback" if @searched_feedback_type == FEEDBACK_TYPE_FILTER_ANY
+
+      "Feedback: #{Feedback.kind_humanized(@searched_feedback_type)}"
     end
 
     def user_status_filters
@@ -155,6 +166,8 @@ module Admin
       bug_reports = bug_reports.with_tag(@searched_tags) if @searched_tags.any?
       @searched_receiver = params[:search_receiver]
       bug_reports = filter_by_receiver(bug_reports)
+      @searched_feedback_type = params[:search_feedback_type]
+      bug_reports = filter_by_feedback_type(bug_reports)
       bug_reports = bug_reports.where(user_id: params[:user_id]) if params[:user_id].present?
       # The table shows "#4064", so a search can carry the hash
       pull_request = params[:search_pull_request].to_s.delete("^0-9")
@@ -169,9 +182,15 @@ module Admin
 
     def filter_by_receiver(bug_reports)
       return bug_reports if @searched_receiver.blank?
-      return bug_reports.where.not(feedback_id: nil) if @searched_receiver == RECEIVER_FILTER_FEEDBACK
 
       bug_reports.where(receiver: @searched_receiver)
+    end
+
+    def filter_by_feedback_type(bug_reports)
+      return bug_reports if @searched_feedback_type.blank?
+      return bug_reports.where.not(feedback_id: nil) if @searched_feedback_type == FEEDBACK_TYPE_FILTER_ANY
+
+      bug_reports.where(feedback_id: Feedback.where(feedback_type: @searched_feedback_type).select(:id))
     end
 
     # Explicit scopes rather than a dynamic key, so no user input reaches the query
@@ -211,7 +230,7 @@ module Admin
     def bug_report_json(bug_report)
       bug_report.as_json(only: %w[id user_id feedback_id email from_name receiver subject body tags status github_pull_request
         is_member is_invoiced_organization is_invoiced_organization_staff received_at created_at updated_at])
-        .merge("images" => bug_report.images.map { image_json(it) })
+        .merge("feedback_hash" => bug_report.feedback&.feedback_hash, "images" => bug_report.images.map { image_json(it) })
     end
 
     # BlobUrl serves the CDN rather than a signed redirect, so the url doesn't expire

@@ -43,9 +43,9 @@ class BikebookController < ApplicationController
     vehicles = params.dig(:correction, :vehicles).to_s.strip
     page_url = url_from(request.referer)
     models = named_models(vehicles)
-    feedback = Feedback.new(user: current_user, kind: :bikebook_correction, bikebook_model: models.first,
+    feedback = Feedback.new(user: current_user, kind: :bikebook_correction,
       title: ["Bike Book correction", models.map { "#{it.manufacturer.short_name} #{it.name}" }.join(", ")].compact_blank.join(": ").truncate(255),
-      feedback_hash: {page_url:}.compact, body: [body, ("Affected vehicles:\n#{vehicles}" if vehicles.present?)].compact_blank.join("\n\n"))
+      feedback_hash: {page_url:, vehicles: vehicles.presence}.compact, body:)
     if body.present? && feedback.save
       flash[:success] = translation(:thanks_for_the_correction)
     else
