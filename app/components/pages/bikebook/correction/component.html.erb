@@ -16,20 +16,18 @@
         data: {"bikebook--correction-target": "link", action: "bikebook--correction#restore"}) %>
     </div>
 
+    <%# The X sits over the button's end rather than in it, as a button can't hold another %>
     <div
-      class="
-        tw:fixed tw:right-4 tw:bottom-4 tw:z-40 tw:flex tw:hidden!
-        tw:items-center tw:gap-2 tw:print:hidden
-      "
+      class="tw:fixed tw:right-4 tw:bottom-4 tw:z-40 tw:hidden! tw:print:hidden"
       data-bikebook--correction-target="floating"
     >
-      <%= render(UI::Button::Component.new(color: :secondary, size: :sm, html_class: "tw:shadow-lg", aria: {label: translation(".hide")},
-        data: {action: "bikebook--correction#dismiss"})) do %>
+      <%= trigger(safe_join([helpers.inline_svg_tag("icons/chat.svg", class: "tw:size-4", aria_hidden: true), translation(".submit_a_correction")]),
+        color: :primary, size: :callout_sm, html_class: "tw:shadow-lg tw:pr-10!") %>
+
+      <%= render(UI::Button::Component.new(color: :primary, size: :sm, aria: {label: translation(".hide")}, data: {action: "bikebook--correction#dismiss"},
+        html_class: "tw:absolute tw:top-1/2 tw:right-2 tw:-translate-y-1/2 tw:rounded-full! tw:border-0! tw:p-1!")) do %>
         <%= helpers.inline_svg_tag("icons/x.svg", class: "tw:size-3", aria_hidden: true) %>
       <% end %>
-
-      <%= trigger(safe_join([helpers.inline_svg_tag("icons/chat.svg", class: "tw:size-4", aria_hidden: true), translation(".submit_a_correction")]),
-        color: :primary, size: :callout_sm, html_class: "tw:shadow-lg") %>
     </div>
 
     <% if @user %>
