@@ -28,15 +28,17 @@ module UI
         }
 
         # wide_definition: full-size labels take the width, beside short values (counts, amounts) that don't wrap
-        def initialize(wide_definition: false, classes: nil)
+        # in_card: fills a padless UI::Card edge to edge, under its title
+        def initialize(wide_definition: false, in_card: false, classes: nil)
           @wide_definition = wide_definition
+          @in_card = in_card
           @classes = classes
         end
 
         def render? = rows.any? { it.to_s.present? }
 
         def call
-          tag.table(class: token_list(TABLE_CLASSES, @classes)) { tag.tbody { safe_join(rows) } }
+          tag.table(class: token_list(TABLE_CLASSES, {"ui-table-in-card tw:mb-0!": @in_card}, @classes)) { tag.tbody { safe_join(rows) } }
         end
 
         private

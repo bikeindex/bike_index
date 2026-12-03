@@ -247,14 +247,14 @@ RSpec.describe Organized::UsersController, type: :request do
       context "multiple invitations" do
         let(:multiple_emails_invited) { %w[stuff@stuff.com stuff@stuff2.com stuff@stuff.com stuff3@stuff.com stuff4@stuff.com stuff4@stuff.com stuff4@stuff.com] }
         let(:target_invited_emails) { %w[stuff@stuff.com stuff@stuff2.com stuff3@stuff.com stuff4@stuff.com] + [current_user.email] }
-        it "invites, dedupes" do
+        it "invites, dedupes, splits on commas" do
           Sidekiq::Testing.inline! do
             ActionMailer::Base.deliveries = []
             expect(current_organization.remaining_invitation_count).to eq 4
             expect {
               post base_url, params: {
                 organization_role: organization_role_params,
-                multiple_emails_invited: multiple_emails_invited.join("\n ") + "\n"
+                multiple_emails_invited: multiple_emails_invited.join(", ") + "\n"
               }
             }.to change(OrganizationRole, :count).by 4
             expect(current_organization.remaining_invitation_count).to eq 0
