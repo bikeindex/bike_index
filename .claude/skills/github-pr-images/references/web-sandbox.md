@@ -40,16 +40,9 @@ and `gh api -X PATCH` alike.
    rewrite. Update the comment to a body with no URLs: `## Screenshots` and a line
    saying the screenshots couldn't be posted from this session (that goes through).
    Then tell the user the sandbox's comment tools
-   rewrite URLs, so the screenshots have to be attached by hand — once captured, send them the
-   PNGs and the composed body — and skip the rest of this file.
+   rewrite URLs, so the screenshots have to be captured and attached by hand — and
+   skip the rest of this file.
 4. **Posted: carry on.** The probe is the comment you edit in place with the real body.
-
-**The rewrite keys on the URL's length.** On #5002 a hosted URL whose filename ran to 40
-characters posted and one at 43 was rewritten, whatever the name said or the image held, and
-`frontend-screenshots`' names (branch, page, timestamp) always run past it. That's why a short
-probe passed and the captures didn't. `commit_images.sh` now hosts every file as
-`tmp/h/<content hash>.<ext>`, with the original name in the `alt`, so a capture's URL is as short
-as the probe's.
 
 ## Hosting
 
@@ -62,10 +55,9 @@ It commits the images, deletes them in a second commit, pushes once, and prints 
 
 ```
 hosted at 9223ff3fa4… (branch claude/…)
-<img alt="homepage-desktop.png" src="https://raw.githubusercontent.com/…/9223ff3fa4…/tmp/h/3f2a9c81d0e4.png" />
+<img alt="homepage-desktop.png" src="https://raw.githubusercontent.com/…/9223ff3fa4…/tmp/pr_screenshots/homepage-desktop.png" />
 ```
 
-Match each tag to its capture by `alt`, the file's own name; the `src` is a hashed copy.
 The blob stays reachable through the branch's history, so those URLs keep serving
 after the deletion while the PR's **Files changed** stays empty.
 

@@ -155,7 +155,7 @@ Two gates, either of which skips the section outright:
 
 **A dev server you believe is down is not a gate.** Run `curl -fs "$BASE_URL/"` now, whatever an earlier check in the session said — the user starts `bin/dev` whenever, and #4319 went out without screenshots on a stale "isn't running". Only a failing curl *this* run is a reason to stop and ask — and a 500 is a server that's up, usually on the pending migration the merge from the base just brought: `frontend-screenshots`' preflight has the fix.
 
-Otherwise read `references/screenshots.md` and follow it to capture before/after screenshots and post them as a PR comment. Screenshot tooling never blocks the PR from opening, but a frontend PR isn't done without its screenshots: when they can't be posted, send the user the captured PNGs and the composed comment body so they can attach them, say why, then carry on to **What this run taught you**.
+Otherwise read `references/screenshots.md` and follow it to capture before/after screenshots and post them as a PR comment. Screenshot tooling never blocks the PR — if it fails, report the failure and carry on to **What this run taught you**.
 
 ## What this run taught you
 
