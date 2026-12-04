@@ -67,7 +67,7 @@ class InfoController < ApplicationController
       stripe_prices: StripePrice.active_for(current_currency),
       recovery_displays: RecoveryDisplay.with_photo,
       initial_amount: params[:initial_amount],
-      referral_source: params[:source],
+      referral_source: referral_source_param(:source),
       current_user:
     ))
   end
@@ -76,7 +76,7 @@ class InfoController < ApplicationController
     render_donate_page(Pages::Donate::YearEnd::Component.new(
       stripe_prices: StripePrice.active_for(current_currency),
       initial_amount: params[:initial_amount],
-      referral_source: params[:source],
+      referral_source: referral_source_param(:source),
       current_user:
     ))
   end
@@ -118,10 +118,10 @@ class InfoController < ApplicationController
   end
 
   def redirect_to_donation_or_payment
-    params[:amount].present? ? redirect_to_payment : redirect_to(donate_url(params.permit(:source, :initial_amount, :currency)))
+    params[:amount].present? ? redirect_to_payment : redirect_to(donate_url(params.permit(:source, :utm_campaign, :initial_amount, :currency)))
   end
 
   def redirect_to_payment
-    redirect_to new_payment_path(amount: params[:amount], source: params[:source])
+    redirect_to new_payment_path(amount: params[:amount], source: referral_source_param(:source))
   end
 end
