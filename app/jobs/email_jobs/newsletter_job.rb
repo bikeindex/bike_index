@@ -14,8 +14,7 @@ module EmailJobs
 
     # A send mostly waits on Postmark, so each goes out in its own job, in parallel
     def each_iteration(users, *)
-      notification_ids = users.map { it.notifications.newsletter.find_or_create_by(notifiable: @mail_snippet).id }
-      EmailJobs::NewsletterDeliveryJob.perform_bulk(notification_ids.zip)
+      EmailJobs::NewsletterDeliveryJob.perform_bulk(users.map { [it.notifications.newsletter.find_or_create_by(notifiable: @mail_snippet).id] })
     end
 
     private
