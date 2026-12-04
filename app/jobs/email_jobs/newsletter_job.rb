@@ -9,15 +9,13 @@ module EmailJobs
     def build_enumerator(mail_snippet_id, skip_mailchimp_subscribed = false, cursor:)
       @mail_snippet = MailSnippet.newsletter.find(mail_snippet_id)
 
-      active_record_records_enumerator(users_to_send(skip_mailchimp_subscribed), cursor:)
+      active_record_batches_enumerator(users_to_send(skip_mailchimp_subscribed), cursor:)
     end
 
-    def each_iteration(user, *)
-      notification = user.notifications.newsletter.find_or_create_by(notifiable: @mail_snippet)
-
-      Notifications::Deliver.track_email(notification) do
-        CustomerMailer.newsletter(user:, mail_snippet: @mail_snippet).deliver_now
-      end
+    # A send mostly waits on Postmark, so each goes out in its own job, in parallel
+    def each_iteration(users, *)
+      notification_ids = users.map { it.notifications.newsletter.find_or_create_by(notifiable: @mail_snippet).id }
+      EmailJobs::NewsletterDeliveryJob.perform_bulk(notification_ids.zip)
     end
 
     private

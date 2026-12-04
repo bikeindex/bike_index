@@ -26,7 +26,10 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
         described_class.new.perform(mail_snippet.id)
         described_class.new.perform(mail_snippet.id)
       end.to change(Notification, :count).by 1
+      expect(ActionMailer::Base.deliveries).to be_empty
+      expect(EmailJobs::NewsletterDeliveryJob.jobs.count).to eq 2
 
+      EmailJobs::NewsletterDeliveryJob.drain
       expect(ActionMailer::Base.deliveries.count).to eq 1
       mail = ActionMailer::Base.deliveries.last
       expect(mail.subject).to eq(mail_snippet.subject)
@@ -41,6 +44,7 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
       it "sends it with that notification" do
         expect do
           described_class.new.perform(mail_snippet.id)
+          EmailJobs::NewsletterDeliveryJob.drain
         end.to_not change(Notification, :count)
 
         expect(ActionMailer::Base.deliveries.map(&:to)).to eq([[user.email]])
@@ -59,9 +63,11 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
         expect(mailchimp_datum.reload.subscribed?).to be_truthy
 
         described_class.new.perform(mail_snippet.id, true)
+        EmailJobs::NewsletterDeliveryJob.drain
         expect(ActionMailer::Base.deliveries.map(&:to)).to eq([[user.email]])
 
         described_class.new.perform(mail_snippet.id)
+        EmailJobs::NewsletterDeliveryJob.drain
         expect(ActionMailer::Base.deliveries.map(&:to)).to eq([[user.email], [user_mailchimp.email]])
       end
     end
@@ -73,7 +79,7 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
         expect do
           described_class.new.perform(mail_snippet.id)
         end.to raise_error(ActiveRecord::RecordNotFound)
-        expect(ActionMailer::Base.deliveries).to be_empty
+        expect(EmailJobs::NewsletterDeliveryJob.jobs).to be_empty
       end
     end
   end
