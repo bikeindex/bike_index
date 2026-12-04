@@ -6,9 +6,9 @@ The flow: decide what to capture → capture the branch → capture the same URL
 
 ## Preflight: can this session upload?
 
-**Run `github-pr-images`' preflight before anything else in this phase** — before the dev server and the captures. When it says this session can't upload, skip the whole thing — don't capture, don't post anything in its place — say so in your summary, and hand back the PR URL. The one exception: the web sandbox's failed probe leaves a one-line update to the `## Screenshots` comment, and your summary gives the user the reason.
+**Run `github-pr-images`' preflight before anything else in this phase** — before the dev server and the captures. **When it says this session can't post, capture anyway**: a frontend PR always gets its screenshots, even when the user has to attach them by hand. Run steps 2–4 as usual, but compose the body with the local `tmp/pr_screenshots/…` paths and don't post it. Instead send the user every PNG and the body file — as file attachments in the chat from the web sandbox, whose container they can't otherwise reach — and say why posting failed. The web sandbox's failed probe also leaves a one-line update to the `## Screenshots` comment.
 
-**Skipping means posting nothing at all**, not posting something else. Substitute evidence — a rendered-HTML diff, a note about what couldn't be captured — leaves a comment the next run can't find or replace, because it isn't the `## Screenshots` comment; that's how #4126 ended up with three comments telling one story. If it's worth having, put it in your summary and let the user decide where it goes.
+**Not posting means posting nothing else.** Substitute evidence — a rendered-HTML diff, a note about what couldn't be captured — leaves a comment the next run can't find or replace, because it isn't the `## Screenshots` comment; that's how #4126 ended up with three comments telling one story. If it's worth having, put it in your summary and let the user decide where it goes.
 
 ## Preflight: a CSS diff needs a fresh tailwind build
 
@@ -37,13 +37,13 @@ From the changed files, infer the affected routes. Heuristics:
 
 ## Steps 2–4 run in one subagent
 
-**A subagent sent here skips this section.** Capturing, recapturing on the base and posting take dozens of turns, and each would re-read this session's whole conversation. Once step 1 has picked the URLs, hand steps 2–4 to one subagent the way `AGENTS.md`'s **Who runs this** describes — `model: "sonnet"` (it works out how to drive each page; the pages are chosen) — and wait for it. Its prompt says to follow `.claude/skills/pr/references/screenshots.md` from step 1's **Confirm the page renders what changed**, and gives it the `(url-path, page-slug)` pairs with any interaction steps and sign-in, which pages are new on this branch, `<base>`, `<number>`, the base label, and — when updating — which `### <url-path>` blocks to replace or drop. A page that doesn't render the change comes back unconfirmed rather than replaced: picking another is step 1's judgment, so choose one here (or ask the user) and continue the same agent with `SendMessage`. It replies with the comment URL, or the pages it couldn't capture and why. It closes the shared browser, so finish with any page this session still needs first.
+**A subagent sent here skips this section.** Capturing, recapturing on the base and posting take dozens of turns, and each would re-read this session's whole conversation. Once step 1 has picked the URLs, hand steps 2–4 to one subagent the way `AGENTS.md`'s **Who runs this** describes — `model: "sonnet"` (it works out how to drive each page; the pages are chosen) — and wait for it. Its prompt says to follow `.claude/skills/pr/references/screenshots.md` from step 1's **Confirm the page renders what changed**, and gives it the `(url-path, page-slug)` pairs with any interaction steps and sign-in, which pages are new on this branch, `<base>`, `<number>`, the base label, and — when updating — which `### <url-path>` blocks to replace or drop. A page that doesn't render the change comes back unconfirmed rather than replaced: picking another is step 1's judgment, so choose one here (or ask the user) and continue the same agent with `SendMessage`. It replies with the comment URL — or, when the preflight said this session can't post, the PNG paths and the body file — or the pages it couldn't capture and why. It closes the shared browser, so finish with any page this session still needs first.
 
 ## 2. Capture branch screenshots
 
 Invoke the `frontend-screenshots` skill with the `(url-path, page-slug)` pairs from step 1. It handles dev-server check, sign-in, the seeded-user identity gate, viewport sizing, and per-PNG sanity checks, and returns the local PNG paths.
 
-If it returns failures it couldn't diagnose, report them and leave the PR without screenshots — don't post partial results. Abandoning the phase after a capture is the one path where nothing else closes the browser, so close it yourself.
+If it returns failures it couldn't diagnose, report them and don't post partial results — send the user the PNGs that did capture instead. Abandoning the phase after a capture is the one path where nothing else closes the browser, so close it yourself.
 
 Collect the PNG paths, keyed by `(page-slug, viewport)`.
 

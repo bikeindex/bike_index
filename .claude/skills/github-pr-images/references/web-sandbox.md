@@ -20,36 +20,26 @@ comment — so find out first, before any capture.
 kind of tag, so a probe created with `add_issue_comment` passed and the real post
 failed after the whole capture round — leaving a comment that can never hold images.
 
-**Probe with an image this session hosted, not one already in the repo.** On #4935 a
-tag pointing at `bikebook.png` posted intact, at `main` or at any commit sha, and so did
-one pointing at a `tmp/pr_screenshots/` path that held nothing — while every tag naming
-a capture `commit_images.sh` had pushed was rewritten, through `update_issue_comment`
-and `gh api -X PATCH` alike.
+**Probe through `commit_images.sh`, whose URLs are the shape the captures get.** The
+rewrite keys on a raw URL's length — past ~155 characters (#5002) — which is why on #4935 a
+short tag pointing at `bikebook.png` or an empty `tmp/pr_screenshots/` path posted intact
+while every long capture URL was rewritten. The script hosts each file under a short
+content-hash name, so its probe URL is as long as a capture's.
 
 1. Make sure the `## Screenshots` comment exists — when it doesn't, create it with
-   `add_issue_comment` and a body of just `## Screenshots`. Host a throwaway copy
-   (`cp app/assets/images/logos/bikebook.png tmp/pr_screenshots/probe.png`, then
-   `commit_images.sh` on that file alone, then `rm` it so the real call's
-   `tmp/pr_screenshots/*.png` doesn't host it again), and **update** the comment with
+   `add_issue_comment` and a body of just `## Screenshots`. Host
+   `app/assets/images/logos/bikebook.png` with `commit_images.sh`, and **update** the comment with
    `update_issue_comment` to `## Screenshots` plus the `<img>` it printed, with
    `width="40"`.
 2. Read it back with `get_comments`. It posted if the body still holds a literal
    `<img ` and no backtick sits beside the URL. It was rewritten if it holds `&lt;img`
    or a backtick before `https://`.
-3. **Rewritten: stop.** Don't capture, host or retry — every retry stacks another
+3. **Rewritten: stop.** Don't host or retry — every retry stacks another
    rewrite. Update the comment to a body with no URLs: `## Screenshots` and a line
    saying the screenshots couldn't be posted from this session (that goes through).
-   Then tell the user the sandbox's comment tools
-   rewrite URLs, so the screenshots have to be attached by hand — once captured, send them the
-   PNGs and the composed body — and skip the rest of this file.
+   Report to your caller that the sandbox's comment tools rewrite URLs, and skip the
+   rest of this file.
 4. **Posted: carry on.** The probe is the comment you edit in place with the real body.
-
-**The rewrite keys on the URL's length.** On #5002 a hosted URL whose filename ran to 40
-characters posted and one at 43 was rewritten, whatever the name said or the image held, and
-`frontend-screenshots`' names (branch, page, timestamp) always run past it. That's why a short
-probe passed and the captures didn't. `commit_images.sh` now hosts every file as
-`tmp/h/<content hash>.<ext>`, with the original name in the `alt`, so a capture's URL is as short
-as the probe's.
 
 ## Hosting
 
@@ -65,8 +55,8 @@ hosted at 9223ff3fa4… (branch claude/…)
 <img alt="homepage-desktop.png" src="https://raw.githubusercontent.com/…/9223ff3fa4…/tmp/h/3f2a9c81d0e4.png" />
 ```
 
-Match each tag to its capture by `alt`, the file's own name; the `src` is a hashed copy.
-The blob stays reachable through the branch's history, so those URLs keep serving
+Match each tag to its capture by `alt`, the file's own name; the `src` is named by
+content hash. The blob stays reachable through the branch's history, so those URLs keep serving
 after the deletion while the PR's **Files changed** stays empty.
 
 **Post the tags verbatim — never rewrap them as `![](url)`.** Widths belong to the caller —
@@ -78,8 +68,8 @@ two commits and a push, and it refuses on a detached HEAD, so it can't run mid-c
 anyway.
 
 It also refuses outside the sandbox, on `main`, and on a **dirty index** (staged changes
-ride into the screenshot commit and survive the cleanup). It commits hashed copies, so the
-files you pass stay on disk for a later recapture.
+ride into the screenshot commit and survive the cleanup). It stages blobs directly, so the
+working tree is untouched.
 
 ## What it costs
 
