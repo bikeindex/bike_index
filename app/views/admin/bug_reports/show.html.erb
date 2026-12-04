@@ -162,18 +162,16 @@
 
 <% if @bug_report.images.attached? %>
   <%= render(UI::Header::Component.new(text: "Images", tag: :h2, html_class: "tw:mt-12")) %>
-  <div class="tw:flex tw:flex-wrap tw:gap-4">
-    <% @bug_report.images.each do |image| %>
-      <div>
-        <%= link_to BlobUrl.for(image.blob), target: "_blank", rel: "noopener" do %>
-          <%= image_tag BlobUrl.for(image.blob), alt: image.filename, class: "tw:max-h-72 tw:rounded tw:border tw:border-gray-200 tw:p-1 tw:dark:border-gray-700" %>
-        <% end %>
+  <%= render "admin/bug_reports/images", images: @bug_report.images %>
+<% end %>
 
-        <div class="less-strong tw:text-sm">
-          <%= image.filename %>
-          <%= number_to_human_size(image.byte_size) %>
-        </div>
-      </div>
+<% replies = @bug_report.replies.with_attached_images.includes(notification: :user).load %>
+
+<% if replies.any? %>
+  <%= render(UI::Header::Component.new(text: "Replies", tag: :h2, html_class: "tw:mt-12")) %>
+  <div class="tw:flex tw:flex-col tw:gap-4">
+    <% replies.each do |reply| %>
+      <div><%= render "admin/bug_reports/reply", reply: %></div>
     <% end %>
   </div>
 <% end %>
