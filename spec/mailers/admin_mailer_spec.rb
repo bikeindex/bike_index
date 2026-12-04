@@ -43,6 +43,13 @@ RSpec.describe AdminMailer, type: :mailer do
         expect(mail.tag).to eq("admin")
       end
     end
+    context "a bikebook_correction email" do
+      let(:feedback_type) { "bikebook_correction" }
+      it "sends it to seth" do
+        mail = AdminMailer.feedback_notification_email(feedback)
+        expect(mail.to).to eq(["seth@bikeindex.org"])
+      end
+    end
     context "serial_update" do
       let(:feedback_type) { "serial_update_request" }
       it "sends a serial update email" do
