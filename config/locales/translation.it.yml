@@ -4177,7 +4177,6 @@ it:
     register_step_2: Aggiungi i dettagli del tuo %{cycle_type}.
     search_marketplace_index: Mercato di Bike Index
     strava_search_index: Indice biciclette Ricerca Strava
-    registration_form_settings: Impostazioni del modulo di registrazione
     marketplace_how_it_works: Come funziona il marketplace di Bike Index
     register_landing: Registra la tua bici gratuitamente
     organization_signup_confirm: attiva la tua organizzazione
@@ -6328,6 +6327,7 @@ it:
         page_header:
           admin: Amministratore
           eyebrow_html: "%{org_name} %{group}"
+          tab_title: "%{org_name} %{group} · %{title}"
       registrations:
         show:
           bike_details:
