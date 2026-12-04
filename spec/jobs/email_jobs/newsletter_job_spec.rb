@@ -25,7 +25,7 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
       expect do
         described_class.new.perform(mail_snippet.id)
         described_class.new.perform(mail_snippet.id)
-        expect(described_class.jobs.map { it["args"] }.uniq).to eq(Array.new(described_class::PARTITIONS) { [mail_snippet.id, false, it] })
+        expect(described_class.jobs.map { it["args"] }.uniq).to eq([[mail_snippet.id, false, user.id, user.id]])
         described_class.drain
       end.to change(Notification, :count).by 1
 
@@ -37,11 +37,14 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
       expect(Notification.last).to have_attributes(target_notification_attrs)
     end
 
-    context "with users in every partition" do
+    context "with more users than partitions" do
       let!(:users) { FactoryBot.create_list(:user_confirmed, described_class::PARTITIONS + 1, notification_newsletters: true) }
 
-      it "emails each of them once" do
+      it "splits their ids into ranges, emailing each of them once" do
         described_class.new.perform(mail_snippet.id)
+        ranges = described_class.jobs.map { it["args"].last(2) }
+        expect(ranges.count).to eq described_class::PARTITIONS
+        expect([ranges.first.first, ranges.last.last]).to eq([user.id, users.last.id])
         described_class.drain
 
         expect(ActionMailer::Base.deliveries.map(&:to).flatten).to match_array([user, *users].map(&:email))
