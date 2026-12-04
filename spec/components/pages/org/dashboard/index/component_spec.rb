@@ -67,6 +67,8 @@ RSpec.describe Pages::Org::Dashboard::Index::Component, type: :component do
       expect(component.at_css("h1").text.squish).to eq "Bike Shop Dashboard"
       expect(text).to include("Register every bike you sell, automatically.", "Top brands",
         "Bikes registered by Mill Valley PD in this period.")
+      expect(component.css("a").to_h { [it.text.squish, it["href"]] })
+        .to include("Connect Lightspeed" => "/lightspeed", "Connect Ascend" => "/ascend")
       expect(component.css("ol li").map { it.text.squish }).to eq ["1 Trek 9", "2 Giant 3"]
       expect(component.css(".twwiderow-3")).to be_present
     end

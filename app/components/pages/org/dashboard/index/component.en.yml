@@ -25,11 +25,12 @@ en:
             co2_per_car_mile: CO2 per car mile
             co2_per_car_per_year: CO2 per car per year
             compare_to_prior_year: Compare to prior year
+            connect_ascend: Connect Ascend
+            connect_lightspeed: Connect Lightspeed
             connect_pos_body: >-
               Connect your point-of-sale system and Bike Index registers each bike
               you sell to its new owner. Your customers get a head start if their
               bike is ever stolen, and this card fills in with your numbers.
-            connect_your_pos: Connect your POS
             count: Count
             count_in_month_html: "%{number} in %{month}"
             counts_only_own_sales: Counts only %{org_name}’s own sales, whatever the

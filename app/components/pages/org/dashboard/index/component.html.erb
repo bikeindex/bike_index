@@ -199,7 +199,10 @@
             <%= translation(".connect_pos_body") %>
           </p>
 
-          <%= render(UI::ButtonLink::Component.new(href: ascend_setup_path, text: translation(".connect_your_pos"), color: :primary, size: :sm)) %>
+          <div class="tw:flex tw:flex-wrap tw:gap-2">
+            <%= render(UI::ButtonLink::Component.new(href: lightspeed_path, text: translation(".connect_lightspeed"), color: :primary, size: :sm)) %>
+            <%= render(UI::ButtonLink::Component.new(href: ascend_path, text: translation(".connect_ascend"), color: :primary, size: :sm)) %>
+          </div>
         <% end %>
       <% end %>
     <% end %>
