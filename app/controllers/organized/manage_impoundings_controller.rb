@@ -10,7 +10,6 @@ module Organized
 
     def edit
       @organization.ensure_auto_user
-      @page_title = "#{@organization.short_name} impound settings"
       render_settings
     end
 
@@ -27,7 +26,7 @@ module Organized
     private
 
     def render_settings
-      render Pages::Org::ImpoundSettings::Component.new(organization: @organization, impound_configuration: @impound_configuration)
+      render Pages::Org::ImpoundSettings::Component.new(organization: @organization, current_user:, impound_configuration: @impound_configuration)
     end
 
     def assign_organization

@@ -4,9 +4,9 @@ base_url = "/admin/bug_reports"
 RSpec.describe Admin::BugReportsController, type: :request do
   let(:bug_report) { FactoryBot.create(:bug_report, tags: ["parking"]) }
   let(:target_json) do
-    bug_report.as_json(only: %w[id user_id email from_name receiver subject body tags status github_pull_request
+    bug_report.as_json(only: %w[id user_id feedback_id email from_name receiver subject body tags status github_pull_request
       is_member is_invoiced_organization is_invoiced_organization_staff received_at created_at updated_at])
-      .merge("images" => [])
+      .merge("feedback_hash" => nil, "images" => [])
   end
   include_context :request_spec_logged_in_as_superuser
 
@@ -118,6 +118,27 @@ RSpec.describe Admin::BugReportsController, type: :request do
         expect(response.body).to match(/1<\/strong>\s*Matching/)
         expect(response.body).to match(%r{receiver: <code[^>]*>support@bikeindex.org</code>})
       end
+
+      context "feedback" do
+        let!(:bug_report_feedback) { FactoryBot.create(:feedback).bug_report }
+        let!(:bug_report_correction) { FactoryBot.create(:feedback, kind: :bikebook_correction).bug_report }
+
+        it "filters to the reports from feedback, or from one feedback type" do
+          expect(bug_report).to be_present
+          get "#{base_url}.json", params: {search_feedback_type: "any", search_status: "all"}
+          expect(json_result["bug_reports"].map { it["id"] }).to match_array([bug_report_feedback.id, bug_report_correction.id])
+
+          get "#{base_url}.json", params: {search_feedback_type: "bikebook_correction", search_status: "all"}
+          expect(json_result["bug_reports"].map { it["id"] }).to eq([bug_report_correction.id])
+
+          get base_url, params: {search_feedback_type: "any", search_status: "all"}
+          expect(response.body).to include("Only feedback")
+
+          get base_url, params: {search_feedback_type: "bikebook_correction", search_status: "all"}
+          expect(response.body).to include("Feedback: Bike Book correction")
+          expect(Capybara.string(response.body)).to have_link("Message", href: %r{search_feedback_type=message})
+        end
+      end
     end
 
     context "with search_email" do
@@ -173,7 +194,7 @@ RSpec.describe Admin::BugReportsController, type: :request do
       get "#{base_url}/#{bug_report.to_param}"
       expect(response.status).to eq(200)
       expect(response).to render_template(:show)
-      expect(response.body).not_to include("View the full feedback")
+      expect(response.body).not_to include("Show email sent to")
       expect(response.body).not_to include(admin_notifications_path(search_bug_report_id: bug_report.id))
     end
 
@@ -188,11 +209,34 @@ RSpec.describe Admin::BugReportsController, type: :request do
     end
 
     context "from the feedback panel" do
-      let(:bug_report) { FactoryBot.create(:bug_report, body: %(<a href="https://bikeindex.org/admin/feedbacks/12">read full message</a>)) }
+      let(:feedback) { FactoryBot.create(:feedback, title: "FEEDBACK-TITLE", body: "FEEDBACK-BODY", feedback_hash: {vehicles: "FEEDBACK-VEHICLES"}) }
+      let(:bug_report) { feedback.bug_report }
+      before { bug_report.update!(subject: "EMAIL-SUBJECT", body: "EMAIL-BODY", receiver: "contact@bikeindex.org") }
 
-      it "links to the feedback" do
+      it "renders the feedback, with the email collapsed" do
         get "#{base_url}/#{bug_report.to_param}"
-        expect(response.body).to include(%(href="/admin/feedbacks/12"))
+        expect(Nokogiri::HTML(response.body).text.squish).to include("Feedback Message 🔎 ID: #{feedback.id}")
+        expect(Capybara.string(response.body)).to have_link("ID: #{feedback.id}", href: "/admin/feedbacks/#{feedback.id}")
+          .and have_link(href: "/admin/bug_reports?search_feedback_type=message&search_status=all")
+        expect(Nokogiri::HTML(response.body).text.squish).to include("Show email sent to contact@")
+        expect(Nokogiri::HTML(response.body).text).not_to include("contact@bikeindex.org")
+        expect(response.body).to include("Message:", "FEEDBACK-TITLE", "FEEDBACK-BODY", "Feedback data", "FEEDBACK-VEHICLES")
+        collapsed = Nokogiri::HTML(response.body).css("[data-ui--collapse-target='content']").text
+        expect(collapsed).to include("EMAIL-SUBJECT", "EMAIL-BODY")
+        expect(collapsed).not_to include("FEEDBACK-BODY", "FEEDBACK-VEHICLES")
+
+        get "#{base_url}/#{bug_report.to_param}.json"
+        expect(json_result["bug_report"]["feedback_hash"]).to eq("vehicles" => "FEEDBACK-VEHICLES")
+      end
+
+      context "with the feedback deleted" do
+        before { feedback.destroy }
+
+        it "renders the email" do
+          get "#{base_url}/#{bug_report.to_param}"
+          expect(response.body).to include("EMAIL-BODY")
+          expect(response.body).not_to include("Show email sent to")
+        end
       end
     end
 

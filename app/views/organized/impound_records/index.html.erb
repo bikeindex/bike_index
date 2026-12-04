@@ -1,6 +1,4 @@
-<div class="organized-page-header mb-4">
-  <%= render(UI::Header::Component.new(text: t(".impound_records"), html_class: "uncap")) %>
-</div>
+<%= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".search_impounded_vehicles"))) %>
 
 <% form_interpreted_params = @interpreted_params.merge(search_email: params[:search_email]).compact %>
 

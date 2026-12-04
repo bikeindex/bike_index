@@ -34,7 +34,7 @@
   <% end %>
 
   <% if @deleted %>
-    <%= render(UI::Container::Component.new) do %>
+    <%= render(UI::Container::Component.new(width: :form)) do %>
       <%= render(UI::Alerts::Base::Component.new(kind: :notice, margin_classes: "tw:my-1")) do %>
         <p>
           Account deletion was added because it's a requirement for the iOS app

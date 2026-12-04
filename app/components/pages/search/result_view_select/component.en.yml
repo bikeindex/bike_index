@@ -6,3 +6,7 @@ en:
         result_view_select:
           cards_view: View as cards
           list_view: View as list
+          view_as: View as
+          view_cards: Cards
+          view_list: List
+          view_table: Table

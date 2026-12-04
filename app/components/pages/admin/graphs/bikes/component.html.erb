@@ -77,7 +77,7 @@
 <% render_other_bike_graphs = helpers.time_range_length(@index.time_range) < 367.days.to_i %>
 
 <% if render_other_bike_graphs %>
-  <%= render(UI::Container::Component.new) do %>
+  <%= render(UI::Container::Component.new(width: :form)) do %>
     <div class="tw:mt-6">
       <%= render(Pages::Admin::Graphs::BikesTable::Component.new(kind: "origin", sortable_params:)) %>
     </div>
@@ -106,7 +106,7 @@
     </div>
   </div>
 
-  <%= render(UI::Container::Component.new) do %>
+  <%= render(UI::Container::Component.new(width: :form)) do %>
     <div class="tw:mt-6">
       <%= render(Pages::Admin::Graphs::BikesTable::Component.new(kind: "organization", sortable_params:)) %>
     </div>

@@ -1,22 +1,26 @@
-<div class="tw:mb-3 tw:flex tw:items-baseline tw:justify-between tw:gap-4">
-  <%# Admin's header names the course %>
-  <% if @admin %>
-    <%= render(UI::Header::Component.new(tag: :h2, html_class: "uncap tw:mb-0! tw:font-normal! tw:text-gray-500!")) do %>
-      <%= helpers.number_display(pages.size) %> <%= "page".pluralize(pages.size) %>
-    <% end %>
-  <% else %>
-    <%= render(UI::Header::Component.new(html_class: "uncap tw:mb-0!")) do %>
-      <%= @education_course.status_display %> education course
-      <span class="tw:text-xl tw:font-normal tw:whitespace-nowrap tw:text-gray-500">· <%= helpers.number_display(pages.size) %> <%= "page".pluralize(pages.size) %></span>
-    <% end %>
-  <% end %>
+<% page_count = safe_join([number_display(pages.size), "page".pluralize(pages.size)], " ") %>
 
-  <% if @editable %>
+<% if @editable %>
+  <% add_page = capture do %>
     <%= render UI::ButtonLink::Component.new(href: new_page_path, color: :secondary, html_class: "tw:whitespace-nowrap") do %>
       <span aria-hidden="true">+</span> Add page
     <% end %>
   <% end %>
-</div>
+<% end %>
+
+<%# Admin's header names the course %>
+<% if @admin %>
+  <div class="tw:mb-3 tw:flex tw:items-baseline tw:justify-between tw:gap-4">
+    <%= render(UI::Header::Component.new(text: page_count, tag: :h2, html_class: "uncap tw:mb-0! tw:font-normal! tw:text-gray-500!")) %>
+    <%= add_page %>
+  </div>
+<% else %>
+  <%= render(Pages::Org::PageHeader::Component.new(organization: @education_course.organization, current_user: @current_user)) do |header| %>
+    <% header.with_actions { add_page } if add_page %>
+    <%= @education_course.status_display %> education course
+    <span class="tw:text-xl tw:font-normal tw:whitespace-nowrap tw:text-gray-500">· <%= page_count %></span>
+  <% end %>
+<% end %>
 
 <%= render Pages::Org::EducationCourse::PageList::Component.new(education_course: @education_course, admin: @admin) %>
 

@@ -2434,6 +2434,8 @@ es:
             usuarios. Comuníquese con support@bikeindex.org."
           user_was_invited: "%{invited_email} fue invitado a %{org_name}!"
           users_invited: "%{invite_count} usuarios invitados a %{org_name}"
+          invalid_emails: 'Correos electrónicos no válidos: %{emails}'
+          no_emails_invited: Introduce un correo electrónico para invitarte
         destroy:
           deleted_user: Usuario eliminado de su organización.
         reject_self_updates:
@@ -2653,6 +2655,10 @@ es:
         no_more_links: Ya hemos enviado varios enlaces a %{email}, así que no podemos
           enviar otro. Revisa tu carpeta de correo no deseado o ponte en contacto
           con support@bikeindex.org.
+    bikebook:
+      correction:
+        correction_failed: Tu corrección no se envió. Por favor, dinos qué ocurre.
+        thanks_for_the_correction: "¡Gracias por la corrección! Lo revisaremos."
   customer_mailer:
     additional_email_confirmation:
       html:
@@ -4157,7 +4163,6 @@ es:
     register_step_2: Agregue los detalles de su %{cycle_type}
     search_marketplace_index: Mercado de índices de bicicletas
     strava_search_index: Índice de bicicletas Búsqueda en Strava
-    registration_form_settings: Configuración del formulario de registro
     marketplace_how_it_works: Cómo funciona el mercado de Bike Index
     register_landing: Registra tu bicicleta gratis
     organization_signup_confirm: Active su organización
@@ -4473,8 +4478,7 @@ es:
           Aquí encontrarás documentos, consejos, artículos y recomendaciones para
           ayudar a los ciclistas de tu zona y conectar con embajadores de todo el
           mundo que hacen lo mismo en sus comunidades.
-        welcome_to_your_ambassador_homepage: Bienvenido a la página de inicio de tu
-          Embajador.
+        ambassador_homepage: Página principal del embajador
     bikes:
       incompletes:
         bike: Bicicleta
@@ -4484,7 +4488,6 @@ es:
         only_resend_with_permission: "¡Solo se reenviarán los registros parciales
           con el permiso del usuario! De lo contrario, los correos electrónicos se
           considerarán spam."
-        org_incomplete_registrations_html: "<em>%{org_name}</em> Registros incompletos"
         re_send: reenviar
         registration: registro
         search: Buscar
@@ -4494,15 +4497,7 @@ es:
         motorized: "¿Vehículo eléctrico?"
         vehicle_type: Tipo
         step: Paso
-      recoveries:
-        description: Descripción
-        mfg_model_color_html: fabricante, modelo, <span class="less-strong">color</span>
-        org_recoveries_html: "<em>%{org_name}</em> Recuperaciones"
-        owner: Dueño
-        recovered_at: Fecha de recuperación
-        recovery: recuperación
-        render_chart: Mostrar gráfico
-        show_only_organization_recoveries: Mostrar solo %{org_short_name} bicicletas
+        incomplete_registrations: Registros incompletos
       sticker_header:
         connected_to_bike_html: Está conectado a esto %{bike_link}.
         enter_url_of_the_bike_html: 'Puedes introducir la URL de la bicicleta a la
@@ -4522,8 +4517,6 @@ es:
         errors: Errores
         kind: Amable
         new_import: Nueva importación
-        org_ascend_imports_html: "<em>%{org_name}</em> Importaciones de Ascend"
-        org_bulk_imports_html: "<em>%{org_name}</em> Importaciones a granel"
         progress: Progreso
         registrations: Registros
         impounded: confiscar importación
@@ -4532,6 +4525,8 @@ es:
         search_filter_with_errors: Solo importaciones con errores
         search_filter_without_empty: Solo importaciones NO vacías
         search_filter_without_errors: Solo importaciones sin errores
+        ascend_imports: Importaciones Ascend
+        bulk_imports: Importaciones a granel
       new:
         correct_actual_image_url_html: '<span class="text-success">Correcto</span>
           : URL de la imagen real'
@@ -4549,9 +4544,6 @@ es:
           valores en columnas opcionales, deje la celda en blanco para las que no
           lo tengan (por ejemplo, en lugar de poner <em>desconocido</em> o <em>n/a</em>
           ).
-        if_you_are_including_photo_url_html: 'Si incluyes "photo_url", asegúrate de
-          que la URL sea la de la imagen en sí. Si es la de una página web que contiene
-          la foto, <em>la importación de la foto no funcionará</em> . Ejemplos:'
         importing_stickers_html: Si importas pegatinas junto con las bicicletas, estas
           solo se asignarán si se encuentra el código de la pegatina y se puede asignar.
         incorrect_image_on_webpage_html: '<span class="text-danger"">INCORRECTO</span>
@@ -4563,17 +4555,10 @@ es:
         optional_additions: 'Complementos opcionales:'
         our_example_csv_here: Nuestro ejemplo de archivo CSV aquí
         register_bikes_from_a_csv: Registrar bicicletas desde un archivo CSV.
-        required_headers_are_html: Los encabezados requeridos son <code>manufacturer</code>
-          , <code>model</code> , <code>color</code> , <code>email</code> y <code>serial</code>
-          .
         this_will_not_work: "¡Esto no funcionará!"
         upload_and_begin_import: Cargar y comenzar la importación
         we_support_a_few_additional: Admitimos algunas columnas adicionales opcionales.
           No es necesario incluirlas a menos que lo desee.
-        you_must_upload_a_dot_csv_html: Debes subir un archivo <code>.CSV</code>
-        your_headers_must_match_html: Sus encabezados deben coincidir <em>exactamente</em>
-          con los nuestros; por ejemplo, si incluye "número de serie" como encabezado,
-          la importación no funcionará.
         create_duplicates_html: 'Crear duplicados: añade registros cuando una fila
           coincide con el número de serie y el correo electrónico del propietario
           de un registro existente <span class="twless-strong">(desactivado por defecto).</span>'
@@ -4590,15 +4575,9 @@ es:
           con todas las columnas opcionales.
         import_kinds: Tipos de importación
         importing: Importando %{kind}
-        impounded_at_example: (p. ej., si se incluye la hora, "%{time}")
-        impounded_at_format_html: "<code>impounded_at</code> debe tener el formato
-          <strong>AAAA-MM-DD</strong> - %{link}"
         impounded_bikes: Bicicletas confiscadas
         impounded_headers_are_different_html: Estos encabezados <em>son diferentes
           de</em> importar "bicicletas con su propietario".
-        impounded_required_headers_are_html: Los encabezados requeridos para <em>las
-          importaciones retenidas</em> son <code>manufacturer</code> , <code>model</code>
-          , <code>color</code> , <code>serial</code> e <code>impounded_at</code> .
         look_at_impounded_examples_html: Mira %{example_link} y también nuestro %{all_options_link}
         note: 'Nota:'
         our_example_impounded_csv_here: Nuestro ejemplo de archivo CSV incautado aquí
@@ -4619,6 +4598,19 @@ es:
         where_was_it_stolen: "¿Dónde fue robado?"
         without_a_valid_report_number_html: Sin un número de informe válido, su bicicleta
           no se incluirá en las búsquedas de socios de <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline.</a>
+        headers_must_match_exactly_html: Sus encabezados deben coincidir <em>exactamente</em>
+          con nuestros encabezados; por ejemplo, si tiene %{header} como encabezado,
+          la importación no funcionará.
+        impounded_at_formatted_html: "%{impounded_at} debe tener el formato <strong>AAAA-MM-DD</strong>
+          - %{link}"
+        impounded_at_time_example_html: "(p. ej., si se incluye la hora, %{time})"
+        impounded_required_headers_html: Los encabezados requeridos para <em>las importaciones
+          retenidas</em> son %{headers}.
+        photo_url_must_be_the_image_html: 'Si incluyes %{photo_url}, asegúrate de
+          que la URL sea la de la imagen en sí. Si es la de una página web que contiene
+          la foto, <em>la importación de la foto no funcionará</em> . Ejemplos:'
+        required_headers_html: Los encabezados requeridos son %{headers}.
+        you_must_upload_a_csv_html: Debes subir un %{csv}
       show:
         ascend_import: Importación de Ascend
         bulk_import: Importación a granel
@@ -4641,7 +4633,6 @@ es:
         download: Descargar
         export: Exportar
         new_export: Nueva exportación
-        org_exports_html: "%{org_name} Exportaciones"
         progress: Progreso
         stickers_assigned: "¿Pegatinas asignadas?"
         stickers: pegatinas
@@ -4651,6 +4642,7 @@ es:
         stickers_removed_title: Las pegatinas asignadas por esta exportación no fueron
           asignadas.
         stickers_undone_title: Se asignaron las pegatinas y luego se deshizo la asignación.
+        exports: Exportaciones
       show:
         avery_export: Exportación de Avery
         bikes_exported: Bicicletas exportadas
@@ -4704,7 +4696,6 @@ es:
         initial_sticker: Etiqueta inicial n.°
         leave_blank_to_skip: Déjelo en blanco para omitir la asignación de pegatinas
           a las bicicletas.
-        new_export_html: "<em>%{org_name}</em> nueva exportación"
         only_impounded_bikes_html: "<em>Solo</em> bicicletas confiscadas"
         only_include_specific_bikes_html: Incluir <em>únicamente</em> bicicletas específicas
         registered_after: Registrado después
@@ -4715,6 +4706,7 @@ es:
         set_before_time: Establecer antes de tiempo
         stickers_assigned_incrementally: A partir de los datos introducidos, se asignarán
           pegatinas a las bicicletas de forma gradual.
+        new_export: Nueva exportación
     stickers:
       edit:
         bike: Bicicleta
@@ -4738,8 +4730,8 @@ es:
         search_bike_url_or_id: Buscar URL o ID de bicicleta
         search_sticker_id: ID de la etiqueta de búsqueda
         sticker: Etiqueta engomada
-        stickers: Pegatinas
         unclaimed: No reclamado
+        registration_stickers: pegatinas de registro
     users:
       edit:
         confirmation: "¿Estás seguro de que quieres eliminar %{user_name} de %{org_name}?
@@ -4753,6 +4745,7 @@ es:
         signed_up: Me registré
         update: Actualizar
         edit_organization_role_html: Editar la membresía para <em class="small">%{email}</em>
+        membership_details: Detalles de la membresía
       index:
         claimed: Afirmado
         created: Creado
@@ -4761,7 +4754,6 @@ es:
           se envían desde <em>%{email}</em> .
         find_by_name_or_email: Buscar por nombre o correo electrónico
         invite_more_users: Invita a más usuarios
-        manage_users: Administrar usuarios
         manually_invite_email: correos electrónicos de invitación manuales
         matching_user: Usuario coincidente
         permitted_domain_info_html: Usted tiene un dominio autorizado, cualquier persona
@@ -4780,8 +4772,8 @@ es:
         admin: administración
         member: miembro
         no_bike_edit: sin edición de bicicleta
+        manage_users_heading: Gestionar usuarios
       new:
-        1_email_per_line: 1 correo electrónico por línea
         automatic_passwordless: Su organización cuenta con inicio de sesión automático
           sin contraseña. Las personas que usted invite podrán iniciar sesión mediante
           el botón "Enlace de inicio de sesión por correo electrónico" en la página
@@ -4801,11 +4793,13 @@ es:
         you_have_a_permitted_domain: Tienes un dominio permitido
         you_have_invited_html: 'Has invitado a: <strong>%{users_count}</strong>'
         organization_role: Rol de la organización
+        one_email_per_line: Un correo electrónico por línea. También se pueden usar
+          comas.
     impound_records:
       index:
-        impound_records: Registros de decomiso
         find_an_impound_record: Encontrar un registro de depósito
         search_impound_records: Buscar registros de incautación
+        search_impounded_vehicles: Registro de vehículos incautados
     registrations:
       index:
         find_a_registration: Encuentra un registro
@@ -4874,7 +4868,6 @@ es:
         enabled: Activado
         enabled_question: "¿Activado?"
         generates_at: Genera en
-        hot_sheet_configuration_html: Configuración <em>de la lista de vehículos robados</em>
         hour_to_create: Una hora para crear Hot Sheet todos los días
         in_km: en kilómetros
         in_miles: en millas
@@ -4885,6 +4878,7 @@ es:
         search_radius: Radio de búsqueda
         timezone: Zona horaria
         twenty_four_hour_clock: reloj de 24 horas
+        stolen_bike_hot_sheet: Lista de bicicletas robadas
   organized_mailer:
     custom_message:
       subject: "%{org_name} - la ubicación de su %{mnfg_name}"
@@ -5241,7 +5235,6 @@ es:
     menu_items_org:
       add_an_impounded_vehicle: Agregar un vehículo incautado
       ascend_imports: Importaciones Ascend
-      bulk_import_and_export: Importación y exportación a granel
       bulk_imports: Importaciones a granel
       discuss: Conversar
       exports: Exportaciones
@@ -5282,6 +5275,10 @@ es:
       e_vehicles: Vehículos eléctricos
       ebike_rules: Normativa para bicicletas eléctricas
       education_acknowledgments: Agradecimientos en materia de educación
+      bulk_imports_and_exports: Importaciones y exportaciones a granel
+      information: Información
+      registrations: Registros
+      settings: Ajustes
     organization_signup:
       address_required: Por favor, introduzca la dirección completa de la organización.
       email_required: Se requiere un correo electrónico válido.
@@ -5888,8 +5885,6 @@ es:
             se pudo procesar</span> porque no se encontró ninguna organización con
             el nombre de ascenso <strong>%{ascend_name}.</strong>
           contact_to_resolve_html: Comunícate con %{email_link} para resolver esto.
-          edit_org_add_ascend_name_html: Edita la organización y añade el nombre de
-            ascenso <code>%{ascend_name}</code>
           file: Archivo
           file_errors: 'Errores de archivo:'
           find_org: Encuentre la organización a la que se debería haber asignado esta
@@ -5903,6 +5898,8 @@ es:
           reprocess_instruction: Regrese aquí y haga clic en el botón "Reprocesar
             importación" que aparece a continuación.
           unknown_ascend_name: Nombre de Ascend desconocido
+          edit_org_add_the_ascend_name_html: Edita la organización y añade el nombre
+            de ascenso %{ascend_name}
         parking_notification_details:
           address: DIRECCIÓN
           bike: Bicicleta
@@ -5936,15 +5933,11 @@ es:
             over_count_matching_html: Más de %{number} coincidencias
             per_page: Resultados por página
             showing_html: mostrando %{from}–%{to} de %{count}
-            view_as: Ver como
             export_unavailable_search_all: Solo puedes exportar los registros de tu
               organización. Desmarca la opción "Buscar todos los registros" para exportarlos.
             ordered_by_asc: Ordenado por %{column}, ascendente
             ordered_by_desc: Ordenado por %{column}, descendente
             ordered_by_tooltip: Cambia a la vista de tabla para modificar el orden.
-            view_cards: Tarjetas
-            view_list: Lista
-            view_table: Mesa
             loading_results: Cargando resultados...
             per_page_option: "%{number} por página"
           chart_card:
@@ -6081,11 +6074,11 @@ es:
         parking_notifications:
           index:
             matches_visible: visible
-            parking_notifications: notificaciones de estacionamiento
             find_a_parking_notification: Encontrar una notificación de estacionamiento
             search_parking_notifications: Buscar notificaciones de estacionamiento
             search_notification_message_or_notes: Mensaje/notas de notificación de
               búsqueda
+            search_parking_notifications_heading: Buscar notificaciones de estacionamiento
           table:
             address: DIRECCIÓN
             bike: Bicicleta
@@ -6106,6 +6099,7 @@ es:
             serial_number: Número de serie
             vehicle_info: Información del vehículo
             vehicle_type: Tipo de vehículo
+            add_an_impounded_vehicle: Agregar un vehículo incautado
         register_settings:
           browser_only: Esta configuración solo se aplica a tu navegador; no afectará
             a otros usuarios.
@@ -6142,7 +6136,6 @@ es:
               están asociados con <strong>%{org_name}</strong> .
             continue_where_you_were: Continúa donde estabas
             copy_registration_link: Copiar enlace de registro
-            get_qr_code_html: Obtén un %{qr_code_link} que abre el enlace al escanearlo.
             has_paid_functionality: Su organización dispone de funcionalidades de
               pago.
             invite_your_team: Invita a tu equipo
@@ -6150,12 +6143,16 @@ es:
             no_invoices_upcoming: No hay facturas pendientes.
             no_password_yet: Por ahora, inicia sesión con los enlaces que te enviamos
               por correo electrónico.
-            org_is_active: "%{name} está activo"
             organization_set_up_next_steps: La organización establece los siguientes
               pasos
-            qr_code: Código QR
             set_a_password: Establecer una contraseña
             your_public_registration_link: Enlace a su registro público
+            download_qr_code: Descargar código QR
+            qr_code_alt: Código QR para el enlace de registro
+            qr_code_description: Escaneando este código se abrirá el enlace de registro.
+              Imprímelo en folletos o colócalo en el aparcamiento de bicicletas.
+            org_bike_index_account_is_active: "%{name} La cuenta de Bike Index está
+              activa."
         education_course_acknowledgments:
           index:
             acknowledged: Admitido
@@ -6164,7 +6161,6 @@ es:
             for_everyone_start_html: El curso general de formación sobre vehículos
               eléctricos comenzó el %{time}. Anteriormente, los usuarios no habían
               realizado ningún curso de formación.
-            header: Agradecimientos por la formación en vehículos eléctricos
             matching_count_html: "%{count} Confirmaciones coincidentes"
             organization_start_html: El curso de formación sobre vehículos eléctricos
               %{organization_name} comenzó el %{time}. Antes de eso, los usuarios
@@ -6176,6 +6172,7 @@ es:
             registration: Registro
             source: Fuente
             unfinished: Inconcluso
+            education_acknowledgments: Agradecimientos en materia de educación
         impound_settings:
           bulk_import: Importación a granel
           days: días
@@ -6196,7 +6193,6 @@ es:
             <em>Si se deja en blanco, se utilizará la dirección de correo electrónico
             predeterminada de la organización.</em>
           impound_location: Ubicación del depósito de vehículos
-          impound_settings_html: "<em>%{org_name}</em> configuración de retención"
           next_id: ID del siguiente registro de incautación
           no_prefix: sin prefijo
           previous_prefixes: 'Prefijos anteriores:'
@@ -6213,6 +6209,7 @@ es:
           update_locations: Actualizar ubicaciones
           upload_csv_of_vehicles: Sube un archivo CSV con la lista de vehículos incautados.
           use_this_prefix: Utilice este prefijo
+          impounding: Incautación
         location_fields:
           location_name: Nombre del lugar
           phone_number: Número de teléfono
@@ -6221,8 +6218,8 @@ es:
           add_location: Agregar ubicación
           bike_index_partner_map: Mapa de socios de Bike Index
           display_org_on_map_html: Mostrar <em>%{org_name}</em> en %{map_link}
-          location_settings_html: "<em>%{org_name}</em> configuración de ubicación"
           save: Ahorrar
+          locations: Ubicaciones
         profile_settings:
           abbreviation: Abreviatura
           contact_to_update_html: Contacte con %{link} para actualizar la abreviatura.
@@ -6235,7 +6232,6 @@ es:
           name: Nombre
           org_email_address_html: Los registros de bicicletas se enviarán desde la
             dirección de correo electrónico <em>%{org_name}</em>
-          org_settings: "%{org_name} configuración del perfil"
           organization_logo: Logotipo de la organización
           organization_type: Tipo de organización
           registration_email: Correo electrónico de registro
@@ -6266,6 +6262,10 @@ es:
             no reclamadas se envían a su organización para su revisión y posterior
             reenvío al usuario final, ya que dichos usuarios no han optado por recibir
             notificaciones del Índice de Bicicletas.
+          organization: Organización
+          profile: Perfil
+          profile_description: Cómo aparece su organización en Bike Index.
+          registrations: Registros
         organization_role_fields:
           admin: Administración
           admin_access: Acceso completo a la organización
@@ -6276,6 +6276,43 @@ es:
           member_no_bikes_access: Mismo acceso que un miembro, pero no puede editar
             las bicicletas de la organización.
           role_type: Tipo de rol
+          role: Role
+        recoveries:
+          index:
+            any_distance: "(cualquier distancia)"
+            color: Color
+            distance: Distancia
+            distance_miles:
+              one: "%{count} milla"
+              other: "%{count} millas"
+            manufacturer: Fabricante
+            matching_html:
+              one: "%{number} coincidencia"
+              other: "%{number} coincide"
+            miles_away_html: "%{number} millas de distancia"
+            model: Modelo
+            no_organization_recoveries: No se encontraron resultados que coincidan
+              con estos filtros. Pruebe con un rango de fechas más amplio.
+            no_recoveries: No se encontraron resultados que coincidan con estos filtros.
+              Intente con un rango de fechas o una distancia mayor.
+            of_organization: de %{org_name}
+            only_organization: Solo %{org_name} registros
+            ordered_by_recovered: Ordenado por Recuperado, descendente
+            recovered: Recuperado
+            recoveries: Recuperaciones
+            stolen: Robado
+            subtitle: Vehículos robados que llegaron a su comunidad.
+            theft_location: Lugar del robo
+            under_a_mile_away: a menos de 1 milla de distancia
+            within: Dentro
+          result:
+            recovered: Recuperado
+            stolen: Robado
+            stolen_from: Robado de %{location}
+        page_header:
+          admin: Administración
+          eyebrow_html: "%{org_name} %{group}"
+          tab_title: "%{org_name} %{group} · %{title}"
       registrations:
         show:
           bike_details:
@@ -6628,6 +6665,10 @@ es:
         result_view_select:
           cards_view: Ver como tarjetas
           list_view: Ver como lista
+          view_as: Ver como
+          view_cards: Tarjetas
+          view_list: Lista
+          view_table: Mesa
         marketplace_intro:
           bike_index_members: Miembros de Bike Index
           checked_for_theft: Revisado por robo
@@ -7475,6 +7516,17 @@ es:
         schema:
           unreachable: El repositorio de Bike Book no responde. Inténtalo de nuevo
             en un minuto.
+        correction:
+          affected_vehicles: Vehículos afectados
+          hide: Esconder
+          see_something_wrong: "¿Ves algo incorrecto o que falte?"
+          send: Enviar
+          submit_a_correction: Enviar una corrección
+          tell_us_whats_wrong: Cuéntanos qué ocurre y lo solucionaremos.
+          vehicles_helper: 'Identificadores de vehículos, fabricantes, modelos, componentes:
+            cualquier información que desee reportar. Los identificadores de los vehículos
+            que está consultando están incluidos.'
+          whats_wrong: "¿Qué ocurre?"
       ebike_rules:
         class_tile:
           class: Clase

@@ -3,16 +3,21 @@
   stolen = @active_kind == "stolen"
   # Duplicates are on by default where skipping one would lose its stolen/impounded data
   allow_duplicate_default = (true unless @active_kind == "organization_import")
-  example_csv_url = "https://raw.githubusercontent.com/bikeindex/bike_index/main/public" %>
+  example_csv_url = "https://raw.githubusercontent.com/bikeindex/bike_index/main/public"
+  code = ->(text) { render(UI::Code::Inline::Component.new(text:)) } %>
 
-<%= render UI::Header::Component.new(text: t(".register_bikes_from_a_csv"), html_class: "uncap") %>
+<%= render Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".register_bikes_from_a_csv")) %>
 
 <%= render UI::Header::Component.new(text: t(".notes_on_successfully_importing"), tag: :h3, html_class: "tw:mt-6") %>
 
 <ul class="tw:mb-8 tw:ml-4 tw:list-disc tw:space-y-1">
-  <li><%= t(".you_must_upload_a_dot_csv_html") %></li>
+  <li><%= t(".you_must_upload_a_csv_html", csv: code[".CSV"]) %></li>
   <li><%= t(".for_best_results") %></li>
-  <li><%= t(".your_headers_must_match_html") %></li>
+
+  <li>
+    <%= t(".headers_must_match_exactly_html", header: code["serial #"]) %>
+  </li>
+
   <li><%= t(".doing_an_import") %></li>
 </ul>
 
@@ -20,8 +25,8 @@
 <% if form_kinds.count > 1 %>
   <%= render UI::Tabs::Component.new(nav_label: t(".import_kinds"), margin_classes: "tw:mb-6",
       tabs: form_kinds.map { |kind|
-        {label: kind_labels[kind], active: kind == @active_kind,
-         href: new_organization_bulk_import_path(organization_id: current_organization.to_param, kind:)}
+        ComponentStructs::Shapes.tab(kind_labels[kind],
+          new_organization_bulk_import_path(organization_id: current_organization.to_param, kind:), active: kind == @active_kind)
       }) %>
 <% else %>
   <%= render UI::Header::Component.new(text: t(".importing", kind: kind_labels[@active_kind]), tag: :h2, html_class: "uncap tw:mb-6") %>
@@ -38,13 +43,16 @@
       <% end %>
     </p>
 
-    <p><%= t(".impounded_required_headers_are_html") %></p>
+    <p>
+      <%= t(".impounded_required_headers_html", headers: to_sentence(%w[manufacturer model color serial impounded_at].map(&code))) %>
+    </p>
 
     <p>
-      <%= t(".impounded_at_format_html", link: link_to("ISO 8601", "https://www.w3.org/QA/Tips/iso-date", class: "twlink")) %>
+      <%= t(".impounded_at_formatted_html", impounded_at: code["impounded_at"],
+        link: link_to("ISO 8601", "https://www.w3.org/QA/Tips/iso-date", class: "twlink")) %>
 
       <span class="tw:text-gray-500 tw:dark:text-gray-400">
-        <%= t(".impounded_at_example", time: Time.current.iso8601) %>
+        <%= t(".impounded_at_time_example_html", time: code[Time.current.iso8601]) %>
       </span>
     </p>
 
@@ -56,7 +64,7 @@
   <% else %>
     <p>
       <strong><%= t(".must_have_required_headers_html") %></strong>
-      <%= t(".required_headers_are_html") %>
+      <%= t(".required_headers_html", headers: to_sentence(%w[manufacturer model color email serial].map(&code))) %>
     </p>
 
     <p>
@@ -167,7 +175,7 @@
   <% end %>
 
   <li>
-    <%= t(".if_you_are_including_photo_url_html") %>
+    <%= t(".photo_url_must_be_the_image_html", photo_url: code["photo_url"]) %>
 
     <ul class="tw:mt-3 tw:ml-4 tw:list-disc tw:space-y-3 tw:break-all">
       <li>

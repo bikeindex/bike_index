@@ -19,6 +19,7 @@ class AdminMailer < ApplicationMailer
         send_to = "bryan@bikeindex.org"
       end
     end
+    headers[BugReportsMailbox::FEEDBACK_HEADER] = feedback.id.to_s
     mail("Reply-To" => feedback.email,
       :to => send_to,
       :subject => feedback.title)

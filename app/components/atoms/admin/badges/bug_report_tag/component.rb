@@ -10,7 +10,6 @@ module Atoms
           TAG_COLORS = {
             "bug" => :error,
             BugReport::SPAM_TAG => :orange,
-            BugReport::FEEDBACK_TAG => :success,
             BugReport::AUTO_REPLY_TAG => :gray,
             BugReport::INTERNAL_NOTIFICATION_TAG => :cyan
           }.freeze

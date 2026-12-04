@@ -19,7 +19,7 @@ AGENTS.md has the rule. When something fails outside the files you changed, re-r
 
 ## What a spec prints doesn't reach you
 
-rtk's rspec wrapper reports a summary in place of the run's output, which costs you two different things. A `puts` added to a scratch spec to inspect a value vanishes and the run reads as an ordinary pass — redirect it (`bundle exec rspec spec/foo_spec.rb > tmp/probe.log 2>&1`) or write to a file from inside the example, as [`fixing-flaky-failures`](../fixing-flaky-failures/SKILL.md) does for browser-side values. **A failure keeps its `ExpectationNotMetError:` line but loses the expected/got values under it**, so re-running the one example tells you no more than the first run did; `rtk proxy bundle exec rspec <file>:<line>` is what shows them. `--format documentation` rescues neither.
+rtk's rspec wrapper reports a summary in place of the run's output, which costs you two different things. A `puts` added to a scratch spec to inspect a value vanishes and the run reads as an ordinary pass — redirect it (`bundle exec rspec spec/foo_spec.rb > tmp/probe.log 2>&1`) or write to a file from inside the example, as [`fixing-flaky-failures`](../fixing-flaky-failures/SKILL.md) does for browser-side values. **A failure keeps its `ExpectationNotMetError:` line but loses the expected/got values under it**, so re-running the one example tells you no more than the first run did; `rtk proxy bundle exec rspec <file>:<line>` is what shows them. `--format documentation` rescues neither. **Don't pipe a run through `tail` or `grep` either** — the summary is already short, and a `| tail -3` that keeps only the `Randomized with seed` footer turns a red run into a re-run.
 
 ## What to test (and what not to)
 

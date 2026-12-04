@@ -1,5 +1,5 @@
 - if SocialAccount.active.errored.any?
-  = render(UI::Container::Component.new) do
+  = render(UI::Container::Component.new(width: :form)) do
     = render(UI::Alerts::Base::Component.new(kind: :error, margin_classes: "tw:my-6")) do
       - errors_title = capture do
         %strong

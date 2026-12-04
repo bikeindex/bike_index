@@ -1,10 +1,9 @@
 - @bike_claimed = @impound_claim.bike_claimed
 - @bike_submitting = @impound_claim.bike_submitting
 
-.organized-page-header
-  = render(UI::Header::Component.new(html_class: "uncap")) do
-    #{@impound_claim.claim_kind_humanized.titleize} for
-    = link_to "impound record ##{@impound_record.display_id}", organization_impound_record_path(@impound_record.display_id, organization_id: current_organization.id)
+= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:)) do
+  #{@impound_claim.claim_kind_humanized.titleize} for
+  = link_to "impound record ##{@impound_record.display_id}", organization_impound_record_path(@impound_record.display_id, organization_id: current_organization.id)
 
 = render partial: "/review_impound_claims/display", locals: { update_url: organization_impound_claim_path(@impound_claim.id, organization_id: current_organization.id) }
 

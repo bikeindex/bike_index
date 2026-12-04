@@ -1,17 +1,15 @@
-<fieldset class="tw:mb-6 tw:border-t tw:border-gray-200 tw:pt-6 tw:dark:border-gray-700">
-  <%= render UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :name, label_text: translation(".location_name"),
-      required: true, horizontal: true) %>
+<%= render UI::Card::Component.new(additional_classes: "tw:mb-6 tw:sm:p-6") do %>
+  <fieldset class="tw:max-w-xl">
+    <%= render UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :name, label_text: translation(".location_name"),
+      required: true) %>
 
-  <%= render UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :phone, label_text: translation(".phone_number"),
-      optional_badge: false, horizontal: true) %>
+    <%= render UI::Forms::Group::Component.new(form_builder: @form_builder, attribute: :phone, label_text: translation(".phone_number"),
+      optional_badge: false) %>
 
-  <%= render UI::Forms::HorizontalRow::Component.new do %>
     <%= @form_builder.fields_for :address_record, address_record do |address_form| %>
       <%= render UI::Forms::AddressGroup::Component.new(form_builder: address_form, required: [:city]) %>
     <% end %>
-  <% end %>
 
-  <%= render UI::Forms::HorizontalRow::Component.new(wrapper_class: "") do %>
     <div class="tw:flex tw:items-baseline tw:gap-2">
       <div>
         <div
@@ -52,5 +50,5 @@
         </div>
       <% end %>
     </div>
-  <% end %>
-</fieldset>
+  </fieldset>
+<% end %>

@@ -4,7 +4,7 @@
 <% show_custom_bike_ids = @export.custom_bike_ids.present? || @export.only_custom_bike_ids %>
 <% expander_classes = "tw:mt-0.5 tw:justify-start tw:px-3 tw:py-2 tw:text-left tw:leading-tight tw:italic" %>
 
-<%= render UI::Header::Component.new(text: t(".new_export_html", org_name: current_organization.name), html_class: "uncap") %>
+<%= render Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".new_export")) %>
 
 <%= render UI::Alerts::ObjectError::Component.new(object: @export) %>
 

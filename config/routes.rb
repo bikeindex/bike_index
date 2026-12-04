@@ -77,6 +77,7 @@ Rails.application.routes.draw do
   get "bikebook_schemas", to: "bikebook#schema_viewer"
   # before the glob below, which would take it for a model
   get "bikebook/license", to: "bikebook#license", as: :bikebook_license
+  post "bikebook/correction", to: "bikebook#correction"
   get "bikebook/*vehicle_model", to: "bikebook#vehicle", format: false
   get "bikebook_schemas/*id", to: "bikebook#schema", format: false
   get ":spelling(/*rest)", to: redirect { |params, request| request.fullpath.sub(params[:spelling], "bikebook") },
@@ -527,9 +528,9 @@ Rails.application.routes.draw do
         post :switches
       end
     end
+    resources :recoveries, only: %i[index]
     resources :bikes, only: %i[new create show update] do
       collection do
-        get :recoveries
         get :incompletes
         get :new_iframe
       end
