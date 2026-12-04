@@ -40,6 +40,12 @@ RSpec.describe Backfills::BugReportRepliesJob, type: :job do
       Notification.create!(kind: :bug_report_reply, notifiable: answer_bug_report, user: admin,
         message_channel_target: "reporter@example.com")
     end
+    let(:answer_bcc_mail) do
+      Mail.new(from: "contact@bikeindex.org", to: "reporter@example.com", subject: "Re: Search is broken",
+        in_reply_to: "<#{answer_email.message_id}>", references: "<#{answer_email.message_id}>", body: "Fixed for real")
+        .tap { it[BugReportsMailbox::REPLY_HEADER] = answer_bug_report.id.to_s }
+    end
+    let!(:answer_bcc_email) { create_inbound_email_from_source(answer_bcc_mail.to_s) }
     let(:unrelated_email) do
       create_inbound_email_from_mail(from: "other@example.com", to: "contact@bikeindex.org", subject: "Hi", body: "Hello")
     end
@@ -63,7 +69,8 @@ RSpec.describe Backfills::BugReportRepliesJob, type: :job do
         message_id: answer_email.message_id, inbound_email_id: answer_email.id,
         created_at: be_within(1.second).of(answer_bug_report.received_at))
       expect(replies[2].images.map { it.filename.to_s }).to eq(["still-broken.png"])
-      expect(replies[3].notification).to eq answer_notification
+      expect(replies[3]).to have_attributes(notification: answer_notification, body: "Fixed for real",
+        message_id: answer_bcc_mail.message_id)
       expect(answer_notification.reload.notifiable).to eq bug_report
 
       expect { Sidekiq::Testing.inline! { described_class.perform_async } }.not_to change(BugReportReply, :count)

@@ -11,6 +11,7 @@ class BugReportsMailbox < ApplicationMailbox
     feedback_id = mail[FEEDBACK_HEADER]&.value.presence&.to_i if BugReport.our_address?(mail.from&.first)
     threaded_bug_report = BugReport.for_message_ids(BugReport.referenced_message_ids(mail)) unless feedback_id
     record = if threaded_bug_report
+      threaded_bug_report.update!(status: :unprioritized) if threaded_bug_report.resolved?
       threaded_bug_report.replies.create!(kind: :inbound, email:, from_name:, body: BugReport.body_from_mail(mail),
         message_id: mail.message_id, inbound_email:)
     else

@@ -207,6 +207,24 @@ RSpec.describe BugReportsMailbox do
       expect(bug_report.replies.sole.images.map { it.filename.to_s }).to eq(["bike.jpg"])
     end
 
+    context "on a resolved report" do
+      let!(:bug_report) { FactoryBot.create(:bug_report, message_id: "original@example.com", status: :resolved) }
+
+      it "reopens it" do
+        receive_inbound_email_from_source(mail.to_s)
+        expect(bug_report.reload.status).to eq "unprioritized"
+      end
+    end
+
+    context "on an ignored report" do
+      let!(:bug_report) { FactoryBot.create(:bug_report, message_id: "original@example.com", status: :ignored) }
+
+      it "leaves it ignored" do
+        receive_inbound_email_from_source(mail.to_s)
+        expect(bug_report.reload.status).to eq "ignored"
+      end
+    end
+
     context "referencing only our reply" do
       let!(:bug_report) { FactoryBot.create(:bug_report, message_id: nil) }
       let!(:bug_report_reply) { FactoryBot.create(:bug_report_reply_outbound, bug_report:, message_id: "our-reply@mtasv.net") }
