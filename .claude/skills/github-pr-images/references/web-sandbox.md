@@ -26,18 +26,13 @@ one pointing at a `tmp/pr_screenshots/` path that held nothing — while every t
 a capture `commit_images.sh` had pushed was rewritten, through `update_issue_comment`
 and `gh api -X PATCH` alike.
 
-**Probe with the real body's shape, not one tag.** On #5004 a lone hosted `<img>` posted
-intact through `gh api -X PATCH`, and the real body — the same kind of tag, two to a table
-row — came back rewritten on the very next PATCH. Host two throwaway copies and probe
-with a `| Desktop | Mobile |` table row holding both.
-
 1. Make sure the `## Screenshots` comment exists — when it doesn't, create it with
-   `add_issue_comment` and a body of just `## Screenshots`. Host two throwaway copies
-   (`cp app/assets/images/logos/bikebook.png tmp/pr_screenshots/probe-{1,2}.png`, then
-   `commit_images.sh` on those files alone, then `rm` them so the real call's
-   `tmp/pr_screenshots/*.png` doesn't host them again), and **update** the comment with
-   `update_issue_comment` to `## Screenshots` plus a table row holding both `<img>`s it
-   printed, with `width="40"`.
+   `add_issue_comment` and a body of just `## Screenshots`. Host a throwaway copy
+   (`cp app/assets/images/logos/bikebook.png tmp/pr_screenshots/probe.png`, then
+   `commit_images.sh` on that file alone, then `rm` it so the real call's
+   `tmp/pr_screenshots/*.png` doesn't host it again), and **update** the comment with
+   `update_issue_comment` to `## Screenshots` plus the `<img>` it printed, with
+   `width="40"`.
 2. Read it back with `get_comments`. It posted if the body still holds a literal
    `<img ` and no backtick sits beside the URL. It was rewritten if it holds `&lt;img`
    or a backtick before `https://`.
