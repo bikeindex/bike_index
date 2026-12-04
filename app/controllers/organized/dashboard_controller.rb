@@ -47,7 +47,7 @@ module Organized
       area = dashboard.area?(current_organization)
       distance = dashboard.permitted_distance(params[:search_distance], current_organization)
       only_organization = !area || Binxtils::InputNormalizer.boolean(params[:search_only_organization])
-      # On unless the form says otherwise, and there's no year before all time
+      # On by default, and there's no year before all time
       compare = params[:search_compare] != "0" && @period != "all"
       bikes = only_organization ? organization_bikes : area_bikes(distance)
       blocks = dashboard.blocks(current_organization)

@@ -4,13 +4,11 @@ module Pages
   module Org
     module Dashboard
       module Index
-        # One page in four versions, picked by the organization's kind. A version's optional
-        # blocks are listed in BLOCKS; registrations, courses, theft and recovery, and the
-        # month chart are on every one.
+        # One page in four versions, picked by the organization's kind. Registrations, courses,
+        # theft and recovery, and the month chart are on every version; BLOCKS adds the rest
         class Component < ApplicationComponent
           # Template Dependency: UI::Chart::Component
           FORM_ID = "dashboard_filters"
-          CARD_HEADING_CLASSES = "tw:font-header tw:text-[22px] tw:font-bold tw:normal-case"
           LABEL_CLASSES = "tw:text-[13px] tw:font-bold tw:tracking-[0.06em] tw:text-gray-600 tw:uppercase tw:dark:text-gray-400"
 
           BLOCKS = {
@@ -39,8 +37,7 @@ module Pages
 
             def blocks(organization) = BLOCKS.fetch(version(organization))
 
-            # A university always sees its own registrations. The area needs the organization's
-            # location, and is what regional_bike_counts pays for
+            # A university always sees its own registrations; the area is what regional_bike_counts pays for
             def area?(organization)
               version(organization) != :university && organization.regional? && organization.search_coordinates_set?
             end

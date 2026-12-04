@@ -121,9 +121,7 @@
             tw:gap-x-3 tw:gap-y-2
           "
         >
-          <h2 class="tw:m-0! <%= CARD_HEADING_CLASSES %>">
-            <%= translation(".registered_at_sale") %>
-          </h2>
+          <%= render(UI::Header::Component.new(text: translation(".registered_at_sale"), tag: :h2, html_class: "uncap tw:m-0!")) %>
 
           <% if pos_connected? %>
             <%= render(UI::Badge::Component.new(text: translation(".pos_connected"), color: :success)) %>
@@ -198,9 +196,7 @@
     <% end %>
 
     <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
-      <h2 class="tw:mt-0! tw:mb-4! <%= CARD_HEADING_CLASSES %>">
-        <%= translation(".e_vehicle_vs_pedal") %>
-      </h2>
+      <%= render(UI::Header::Component.new(text: translation(".e_vehicle_vs_pedal"), tag: :h2, html_class: "uncap tw:mt-0! tw:mb-4!")) %>
 
       <div class="tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-2.5">
         <span class="tw:font-header tw:text-[40px] tw:leading-tight tw:font-extrabold"><%= number_display(count(:motorized)) %></span>
@@ -244,9 +240,7 @@
     <% end %>
 
     <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
-      <h2 class="tw:mt-0! tw:mb-4! <%= CARD_HEADING_CLASSES %>">
-        <%= translation(".theft_and_recovery_impact") %>
-      </h2>
+      <%= render(UI::Header::Component.new(text: translation(".theft_and_recovery_impact"), tag: :h2, html_class: "uncap tw:mt-0! tw:mb-4!")) %>
 
       <div
         class="tw:flex tw:h-7 tw:overflow-hidden tw:rounded-md"
@@ -292,9 +286,7 @@
   </div>
 
   <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
-    <h2 class="tw:mt-0! tw:mb-4! <%= CARD_HEADING_CLASSES %>">
-      <%= translation(".registrations_by_month") %>
-    </h2>
+    <%= render(UI::Header::Component.new(text: translation(".registrations_by_month"), tag: :h2, html_class: "uncap tw:mt-0! tw:mb-4!")) %>
 
     <%= render(chart) %>
 
@@ -354,9 +346,7 @@
       >
         <div class="tw:flex tw:flex-wrap tw:items-baseline tw:justify-between tw:gap-3">
           <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2.5">
-            <h2 class="tw:m-0! <%= CARD_HEADING_CLASSES %>">
-              <%= translation(".staff_time_saved_estimator") %>
-            </h2>
+            <%= render(UI::Header::Component.new(text: translation(".staff_time_saved_estimator"), tag: :h2, html_class: "uncap tw:m-0!")) %>
 
             <%= render(impact_badge) %>
           </div>
@@ -435,9 +425,7 @@
       >
         <div class="tw:flex tw:flex-wrap tw:items-baseline tw:justify-between tw:gap-3">
           <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2.5">
-            <h2 class="tw:m-0! <%= CARD_HEADING_CLASSES %>">
-              <%= translation(".climate_impact_estimator") %>
-            </h2>
+            <%= render(UI::Header::Component.new(text: translation(".climate_impact_estimator"), tag: :h2, html_class: "uncap tw:m-0!")) %>
 
             <%= render(impact_badge) %>
           </div>
@@ -511,9 +499,7 @@
           tw:gap-x-4 tw:gap-y-2
         "
       >
-        <h2 class="tw:m-0! <%= CARD_HEADING_CLASSES %>">
-          <%= translation(".top_brands") %>
-        </h2>
+        <%= render(UI::Header::Component.new(text: translation(".top_brands"), tag: :h2, html_class: "uncap tw:m-0!")) %>
 
         <%= link_to bikebook_path, class: "twlink tw:text-sm tw:font-semibold" do %>
           <%= translation(".explore_models_in_bike_book") %>

@@ -3,7 +3,7 @@ import { Controller } from '@hotwired/stimulus'
 const number = (input) => Math.max(0, parseFloat(input.value) || 0)
 
 // Connects to data-controller='org--staff-time-estimator'
-// Each minutes target carries its action's count; the hours beside it, and the total, follow
+// Each minutes target carries its action's count, and pairs by index with an hours target
 export default class extends Controller {
   static targets = ['minutes', 'hours', 'total']
 

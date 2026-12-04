@@ -34,7 +34,6 @@ module OrgServices
        top_brands: (top_brands(organization, time_range) if blocks.include?(:top_brands))}
     end
 
-    # The twelve months ending with the period, each beside the same month a year earlier
     def months(bikes:, end_time:)
       window = end_time.beginning_of_month - 11.months..end_time
       previous = month_counts(bikes, prior_year(window)).values
