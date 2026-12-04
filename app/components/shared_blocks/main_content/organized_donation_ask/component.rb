@@ -4,6 +4,8 @@ module SharedBlocks
   module MainContent
     module OrganizedDonationAsk
       # Asks a bike shop for the recommended donation, dismissible per organization for 30 days
+      # TODO: Donating doesn't hide this - a shop that just gave sees the ask again until they
+      # dismiss it. Shipped as-is on purpose; the plan is to make it aware of donations in 2027.
       class Component < ApplicationComponent
         REFERRAL_SOURCE = "shop-dashboard"
 
