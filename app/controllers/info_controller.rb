@@ -67,7 +67,7 @@ class InfoController < ApplicationController
       stripe_prices: StripePrice.active_for(current_currency),
       recovery_displays: RecoveryDisplay.with_photo,
       initial_amount: params[:initial_amount],
-      referral_source: source_param,
+      referral_source: referral_source_param(:source),
       current_user:
     ))
   end
@@ -76,7 +76,7 @@ class InfoController < ApplicationController
     render_donate_page(Pages::Donate::YearEnd::Component.new(
       stripe_prices: StripePrice.active_for(current_currency),
       initial_amount: params[:initial_amount],
-      referral_source: source_param,
+      referral_source: referral_source_param(:source),
       current_user:
     ))
   end
@@ -122,11 +122,6 @@ class InfoController < ApplicationController
   end
 
   def redirect_to_payment
-    redirect_to new_payment_path(amount: params[:amount], source: source_param)
-  end
-
-  # Mailchimp links carry only UTMs
-  def source_param
-    [params[:source], params[:utm_campaign]].grep(String).find(&:present?)
+    redirect_to new_payment_path(amount: params[:amount], source: referral_source_param(:source))
   end
 end
