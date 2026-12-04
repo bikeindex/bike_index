@@ -7450,6 +7450,18 @@ nl:
             waarover u rapporteert. De ID's van de voertuigen waarnaar u op zoek bent,
             worden meegeleverd.
           whats_wrong: Wat is er mis?
+        model_overview:
+          current: huidig
+          description: Beschrijving
+          e_vehicle_class: E-voertuigklasse
+          frame_material: Frame materiaal
+          manufacturers_page: pagina van de fabrikant
+          overview: Overzicht
+          price: Prijs
+          primary_activity: Primaire activiteit
+          step_through: Stapsgewijze handleiding
+          vehicle_type: 'Voertuigtype:'
+          years: Jaren
       ebike_rules:
         class_tile:
           class: Klas

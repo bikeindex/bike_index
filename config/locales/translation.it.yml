@@ -7552,6 +7552,18 @@ it:
             qualsiasi informazione tu stia cercando, gli identificativi dei veicoli
             che stai visualizzando sono inclusi.'
           whats_wrong: Cosa c'è che non va?
+        model_overview:
+          current: attuale
+          description: Descrizione
+          e_vehicle_class: Classe di veicoli elettrici
+          frame_material: Materiale del telaio
+          manufacturers_page: pagina del produttore
+          overview: Panoramica
+          price: Prezzo
+          primary_activity: Attività primaria
+          step_through: Passaggio passo passo
+          vehicle_type: Tipo di veicolo
+          years: Anni
       ebike_rules:
         class_tile:
           class: Classe
