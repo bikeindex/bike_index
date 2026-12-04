@@ -89,7 +89,7 @@
           </h3>
 
           <p class="tw:mb-4 tw:leading-[1.55] <%= MUTED %>">
-            <%= translation(".add_the_query_intro_html", guide_link: link_to(translation(".run_a_custom_query"), RUN_A_QUERY_URL, class: "twlink", target: "_blank", rel: "noopener")) %>
+            <%= translation(".add_the_query_intro_html", guide_link: run_a_query_link) %>
           </p>
 
           <div class="twwiderow tw:items-start tw:gap-y-5">
@@ -272,47 +272,15 @@
     <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".if_something_isnt_working"), html_class: "tw:mb-6")) %>
 
     <div class="tw:grid tw:gap-8 tw:md:grid-cols-2">
-      <div>
-        <h3 class="tw:mb-1.5 tw:text-lg <%= HEADING_CLASSES %>">
-          <%= translation(".no_sql_query_icon") %>
-        </h3>
+      <% help_items.each do |title, body| %>
+        <div>
+          <h3 class="tw:mb-1.5 tw:text-lg <%= HEADING_CLASSES %>">
+            <%= title %>
+          </h3>
 
-        <p class="tw:m-0 tw:leading-relaxed <%= MUTED %>">
-          <%= translation(".no_sql_query_icon_body_html", guide_link: link_to(translation(".run_a_custom_query"), RUN_A_QUERY_URL, class: "twlink", target: "_blank", rel: "noopener")) %>
-        </p>
-      </div>
-
-      <div>
-        <h3 class="tw:mb-1.5 tw:text-lg <%= HEADING_CLASSES %>">
-          <%= translation(".bikes_missing") %>
-        </h3>
-
-        <p class="tw:m-0 tw:leading-relaxed <%= MUTED %>">
-          <%= translation(".bikes_missing_body_html") %>
-        </p>
-      </div>
-
-      <div>
-        <h3 class="tw:mb-1.5 tw:text-lg <%= HEADING_CLASSES %>">
-          <%= translation(".nothing_arrived") %>
-        </h3>
-
-        <p class="tw:m-0 tw:leading-relaxed <%= MUTED %>">
-          <%= translation(".nothing_arrived_body_html") %>
-        </p>
-      </div>
-
-      <div>
-        <h3 class="tw:mb-1.5 tw:text-lg <%= HEADING_CLASSES %>">
-          <%= translation(".questions") %>
-        </h3>
-
-        <p class="tw:m-0 tw:leading-relaxed <%= MUTED %>">
-          <%= translation(".questions_body_html",
-            email_link: mail_to(SHOPS_EMAIL, SHOPS_EMAIL, class: "twlink"),
-            overview_link: link_to(translation(".ascend_overview"), ascend_path, class: "twlink")) %>
-        </p>
-      </div>
+          <p class="tw:m-0 tw:leading-relaxed <%= MUTED %>"><%= body %></p>
+        </div>
+      <% end %>
     </div>
   </div>
 </section>

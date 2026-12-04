@@ -5,7 +5,7 @@ module Pages
     module AscendSetup
       class ComponentPreview < ApplicationComponentPreview
         def default
-          render(Pages::LandingPages::AscendSetup::Component.new)
+          render(SharedBlocks::Marketing::Wrapper::Component.new(page: Pages::LandingPages::AscendSetup::Component.new))
         end
       end
     end

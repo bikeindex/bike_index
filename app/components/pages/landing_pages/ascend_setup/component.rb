@@ -3,7 +3,6 @@
 module Pages
   module LandingPages
     module AscendSetup
-      # The shop-facing walkthrough for the Ascend sales feed, linked from Pages::LandingPages::Ascend.
       # Ascend's own menu, button and field names (Reports, Execute, Delivery, Report Parameters…) are
       # what shops look for on screen, so translations keep them as Ascend shows them
       class Component < ApplicationComponent
@@ -17,7 +16,7 @@ module Pages
         OPT_OUT_SKU = "NO BIKE INDEX"
         DO_NOT_REGISTER = "Bike Index Do Not Register"
 
-        # Ascend's report scheduler sends it nightly with StartDate and EndDate set to "Today"
+        # <<StartDate>> and <<EndDate>> are Ascend prompts, which the nightly delivery fills with Today
         SALES_FEED_QUERY = <<~SQL
           WITH Idx AS
           (
@@ -101,6 +100,16 @@ module Pages
         end
 
         def copyable(value, label) = render(Atoms::CopyableCode::Component.new(value:, label:))
+
+        def run_a_query_link = link_to(translation(".run_a_custom_query"), RUN_A_QUERY_URL, class: "twlink", target: "_blank", rel: "noopener")
+
+        def help_items
+          [[translation(".no_sql_query_icon"), translation(".no_sql_query_icon_body_html", guide_link: run_a_query_link)],
+            [translation(".bikes_missing"), translation(".bikes_missing_body_html")],
+            [translation(".nothing_arrived"), translation(".nothing_arrived_body_html")],
+            [translation(".questions"), translation(".questions_body_html", email_link: mail_to(SHOPS_EMAIL, SHOPS_EMAIL, class: "twlink"),
+              overview_link: link_to(translation(".ascend_overview"), ascend_path, class: "twlink"))]]
+        end
 
         def opt_out_fields
           [[translation(".description"), DO_NOT_REGISTER],
