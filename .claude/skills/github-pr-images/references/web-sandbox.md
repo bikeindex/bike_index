@@ -44,6 +44,11 @@ and `gh api -X PATCH` alike.
    skip the rest of this file.
 4. **Posted: carry on.** The probe is the comment you edit in place with the real body.
 
+**A passing probe isn't a guarantee.** On #5002 a hosted probe went through `gh api -X PATCH`
+intact, and the real body, a table of four hosted captures, was rewritten on the same comment
+minutes later. The hosted URLs still serve when that happens, so hand the user the composed body
+file to paste into the comment by hand.
+
 ## Hosting
 
 ```bash
