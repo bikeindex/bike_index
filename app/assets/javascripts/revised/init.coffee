@@ -33,8 +33,6 @@ class BikeIndex.Init extends BikeIndex
     window.BikeIndexAlerts = new window.Alerts
     # Put this last, so if it fails, we still have some functionality
     @loadPageScript(document.getElementsByTagName('body')[0].id)
-    # Initialize the js for the organized menu pages
-    new BikeIndex.Organized if $('.organized-body').length > 0
     # Set the local timezone and convert all the times to local
     @localizeTimes()
     @enableFullscreenOverflow()

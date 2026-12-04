@@ -1011,7 +1011,10 @@ RSpec.describe "Bike Book", :js, type: :system do
     # a checked class keeps its jurisdiction in the URL, as another's would uncheck it
     page.driver.with_playwright_page { it.set_extra_http_headers("CF-IPCountry" => "US", "CF-Region" => "New Jersey") }
     visit bikebook_path
-    expect(page).to have_no_css("[inert]", wait: 10)
+    # Capybara drops a node that detaches mid-query as a non-match, so no [inert] alone passes as the placeholder
+    # gives way to the loading shell, whose More filters the catalog's render then replaces. Only that render counts
+    expect(page).to have_css("#vehicle-models-count", exact_text: "(38 matching models)", wait: 10)
+    expect(page).to have_no_css("[inert]")
     # its state left out of the closed filters' summary, and as a clear returns to it, nothing to clear
     expect(page).to have_no_css("[aria-label='Applied filters'] li", visible: :all)
     expect(page).to have_no_link("Clear filters")

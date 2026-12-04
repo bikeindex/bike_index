@@ -32,7 +32,7 @@ RSpec.describe Pages::Org::GraduatedNotificationTable::Component, type: :compone
     expect(component).to have_content(graduated_notification.email)
     expect(component).to have_content("Status")
     link_id = graduated_notification.primary_notification_id.presence || graduated_notification.id
-    expect(component).to have_link(href: Rails.application.routes.url_helpers.organization_graduated_notification_path(link_id, organization_id: organization.id))
+    expect(component).to have_link(href: Rails.application.routes.url_helpers.organization_graduated_notification_path(link_id, organization_id: organization.to_param))
   end
 
   context "with skip_email and render_remaining_at" do

@@ -5,6 +5,7 @@ en:
       org:
         parking_notifications:
           new:
+            add_an_impounded_vehicle: Add an impounded vehicle
             create_parking_notification: Create parking notification
             internal_notes: "%{org_name} internal notes"
             model: Model

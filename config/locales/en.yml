@@ -1664,6 +1664,10 @@ en:
         cannot_update: >-
           You can't update that %{kind}. Please contact support@bikeindex.org if you
           think you should be able to.
+    bikebook:
+      correction:
+        correction_failed: Your correction wasn't sent. Please say what's wrong.
+        thanks_for_the_correction: Thanks for the correction! We'll look into it.
     bikes:
       assign_bike_stickers:
         sticker_assigned: Success! Sticker '%{bike_sticker}' has been assigned to
@@ -1987,6 +1991,8 @@ en:
           insufficient_invitations: >-
             You tried to invite %{invite_count} users, but %{org_name} only can invite
             *%{remaining_invite_count} more*. Invite fewer or contact support.
+          invalid_emails: 'Not valid emails: %{emails}'
+          no_emails_invited: Enter an email to invite
           no_remaining_user_invitations: "%{org_name} is out of user invitations.
             Contact support@bikeindex.org."
           user_was_invited: "%{invited_email} was invited to %{org_name}!"
@@ -3864,7 +3870,6 @@ en:
     register_show: Your %{cycle_type} registration
     register_step_1: Register your vehicle!
     register_step_2: Add your %{cycle_type}'s details
-    registration_form_settings: Registration form settings
     registrations_embed: Register a bike with %{organization}
     search_marketplace_index: Bike Index Marketplace
     search_registrations_index: Search results
@@ -4224,6 +4229,7 @@ en:
           in your area about successful strategies. If you have any questions, post
           them in our Slack channel or email %{help_link}.
         activity: Activity
+        ambassador_homepage: Ambassador homepage
         being_a_bike_index_ambassador: >-
           Being a Bike Index Ambassador means helping people, where you live, to register
           and protect their bikes in case of theft. Share Bike Index with bike shops,
@@ -4239,18 +4245,17 @@ en:
           in your community. Here you will find documents, tips, articles, and recommendations
           for helping cyclists where you live and connecting with Ambassadors around
           the world doing the same in their communities.
-        welcome_to_your_ambassador_homepage: Welcome to your Ambassador homepage
     bikes:
       incompletes:
         bike: Bike
         email: email
         incomplete: incomplete
+        incomplete_registrations: Incomplete registrations
         matching: matching
         motorized: e-vehicle?
         only_resend_with_permission: >-
           Only re-send partial registrations with the user's permission! Otherwise
           the emails qualify as spam.
-        org_incomplete_registrations_html: "<em>%{org_name}</em> Incomplete Registrations"
         re_send: re-send
         registration: registration
         search: Search
@@ -4275,13 +4280,13 @@ en:
     bulk_imports:
       index:
         added: Added
+        ascend_imports: Ascend Imports
+        bulk_imports: Bulk Imports
         creator: Creator
         errors: Errors
         impounded: impound import
         kind: Kind
         new_import: New import
-        org_ascend_imports_html: "<em>%{org_name}</em> Ascend Imports"
-        org_bulk_imports_html: "<em>%{org_name}</em> Bulk Imports"
         progress: Progress
         registrations: Registrations
         search_filter_all: All imports
@@ -4450,8 +4455,8 @@ en:
         delete: Delete
         download: Download
         export: Export
+        exports: Exports
         new_export: New Export
-        org_exports_html: "%{org_name} Exports"
         progress: Progress
         stickers: stickers
         stickers_assigned: Stickers assigned?
@@ -4475,7 +4480,7 @@ en:
         incomplete_registrations: Incomplete registrations
         initial_sticker: 'Initial Sticker #'
         leave_blank_to_skip: Leave blank to skip assigning stickers to bikes
-        new_export_html: "<em>%{org_name}</em> new export"
+        new_export: New export
         only_impounded_bikes_html: "<em>Only</em> impounded bikes"
         only_include_specific_bikes_html: "<em>Only</em> include specific bikes"
         registered_after: Registered after
@@ -4530,7 +4535,6 @@ en:
         enabled: Enabled
         enabled_question: Enabled?
         generates_at: Generates at
-        hot_sheet_configuration_html: "<em>Stolen Bike Hot Sheet</em> Configuration"
         hour_to_create: Hour to create Hot Sheet every day
         in_km: in km
         in_miles: in miles
@@ -4539,13 +4543,14 @@ en:
         recipients: Recipients
         save: Save
         search_radius: Search Radius
+        stolen_bike_hot_sheet: Stolen Bike Hot Sheet
         timezone: Timezone
         twenty_four_hour_clock: 24 hour clock
     impound_records:
       index:
         find_an_impound_record: Find an impound record
-        impound_records: Impound Records
         search_impound_records: Search impound records
+        search_impounded_vehicles: Search Impounded Vehicles
     registrations:
       index:
         find_a_registration: Find a registration
@@ -4571,11 +4576,11 @@ en:
         bike: Bike
         claimed: Claimed
         coded: Code
+        registration_stickers: Registration stickers
         search: Search
         search_bike_url_or_id: Search Bike URL or ID
         search_sticker_id: Search Sticker ID
         sticker: Sticker
-        stickers: Stickers
         unclaimed: Unclaimed
     users:
       edit:
@@ -4588,6 +4593,7 @@ en:
         invited: Invited
         last_login: Last login
         last_login_ip: Last login ip
+        membership_details: Membership Details
         remove_from_organization: remove from organization
         signed_up: Signed up
         update: Update
@@ -4599,7 +4605,7 @@ en:
         emails_are_currently_sent_from_html: Emails are currently sent from <em>%{email}</em>.
         find_by_name_or_email: Find by name or email
         invite_more_users: Invite more users
-        manage_users: Manage Users
+        manage_users_heading: Manage users
         manually_invite_email: manually invite emails
         matching_user: Matching user
         member: member
@@ -4618,7 +4624,6 @@ en:
         you_can_also: You can also
         you_have_invited_html: 'You have invited: <strong>%{users_count}</strong>'
       new:
-        1_email_per_line: 1 email per line
         automatic_passwordless: >-
           Your organization is set up with automatic passwordless log in. Emails you
           invite will be able to sign in by using the "Emailed sign in link" button
@@ -4627,6 +4632,7 @@ en:
         invite_multiple_emails: Invite multiple emails
         invite_user: Invite user
         multiple_emails: Multiple emails
+        one_email_per_line: One email per line. Commas also work
         organization_role: Organization Role
         remaining_invites_html: You can add <strong>%{invitations_count}</strong>
           more
@@ -4987,8 +4993,8 @@ en:
       add_an_impounded_vehicle: Add an Impounded Vehicle
       ascend_imports: Ascend Imports
       audits: Audits
-      bulk_import_and_export: Bulk Import & Export
       bulk_imports: Bulk Imports
+      bulk_imports_and_exports: Bulk Imports & Exports
       discuss: Discuss
       e_vehicles: E-Vehicles
       ebike_rules: E-Bike Rules
@@ -5002,6 +5008,7 @@ en:
       impounding: Impounding
       in_super_admin: "%{org_name} in super admin"
       incomplete_registrations: Incomplete registrations
+      information: Information
       lightspeed_integration_panel: Lightspeed Integration Panel
       manage_users: Manage users
       messaging: Messaging
@@ -5017,6 +5024,7 @@ en:
       recoveries: Recoveries
       registration_form_settings: Registration form settings
       registration_stickers: Registration stickers
+      registrations: Registrations
       registrations_index: Organization Registrations
       reports: Reports
       resources: Resources
@@ -5024,6 +5032,7 @@ en:
       search_impounded_vehicles: Search Impounded Vehicles
       search_parking_notifications: Search Parking Notifications
       search_registrations: Search Registrations
+      settings: Settings
       stolen_hot_sheet: Stolen Bike Hot Sheet
       stolen_message: Stolen Message
     organization_signup:

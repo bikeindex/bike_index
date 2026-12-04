@@ -18,9 +18,10 @@ module Pages
             Pages::Org::Search::Wrapper::Component::RESULT_VIEWS.include?(view) ? view : :list
           end
 
-          def initialize(organization:, recoveries:, pagy:, distance:, only_organization:, organized_bike_ids:,
+          def initialize(organization:, current_user:, recoveries:, pagy:, distance:, only_organization:, organized_bike_ids:,
             result_view:, period:, start_time:, end_time:, sortable_search_params:, params:)
             @organization = organization
+            @current_user = current_user
             @recoveries = recoveries
             @pagy = pagy
             @distance = distance

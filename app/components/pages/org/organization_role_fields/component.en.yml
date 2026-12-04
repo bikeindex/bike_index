@@ -12,4 +12,5 @@ en:
           member_no_bikes: Member without bike edit
           member_no_bikes_access: Same access as Member, but can not edit organization
             bikes
+          role: Role
           role_type: Role type

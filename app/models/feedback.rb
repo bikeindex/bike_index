@@ -35,13 +35,15 @@ class Feedback < ApplicationRecord
     lead_for_bike_shop: 9,
     lead_for_city: 10,
     lead_for_school: 11,
-    lead_for_law_enforcement: 12
+    lead_for_law_enforcement: 12,
+    bikebook_correction: 13
   }.freeze
 
   enum :kind, KIND_ENUM
 
   belongs_to :user
   belongs_to :mailchimp_datum
+  has_one :bug_report
 
   validates_presence_of :email, :title
   validates_presence_of :body, unless: :lead?
@@ -99,7 +101,7 @@ class Feedback < ApplicationRecord
     return nil unless str.present?
     return "#{str.gsub("lead_for_", "").strip.humanize} lead" if str.match?("lead")
 
-    str.gsub("_request", "").strip.humanize
+    str.gsub("_request", "").strip.humanize.sub("Bikebook", "Bike Book")
   end
 
   def contact_role=(val)
@@ -122,6 +124,9 @@ class Feedback < ApplicationRecord
     BikeJobs::BikeDeleterJob.new.perform(bike.id, false, user_id) if delete_request? && bike.present?
     return true if self.class.no_notification_kinds.include?(kind)
 
+    unless lead? || organization_created? || self.class.stolen_tip_kinds.include?(kind)
+      create_bug_report!(subject: title, body:, received_at: created_at)
+    end
     EmailJobs::FeedbackNotificationJob.perform_async(id)
   end
 

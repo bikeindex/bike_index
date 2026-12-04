@@ -13,7 +13,7 @@ module Organized
         .includes(:bike, :region_record, :country),
         limit: 25, page: permitted_page)
 
-      render Pages::Org::Recoveries::Index::Component.new(organization: current_organization,
+      render Pages::Org::Recoveries::Index::Component.new(organization: current_organization, current_user:,
         recoveries:, pagy: @pagy, distance: @distance,
         only_organization: @only_organization, organized_bike_ids: organized_bike_ids(recoveries),
         result_view: params[:search_result_view], period: @period, start_time: @start_time,

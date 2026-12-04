@@ -1,6 +1,6 @@
 -# TODO: translations
 
-= render(UI::Header::Component.new(text: "Stolen Bike Hot Sheet", html_class: "uncap"))
+= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: "Stolen Bike Hot Sheet"))
 
 - if current_organization.hot_sheet_on?
   .row
@@ -10,7 +10,7 @@
         - unless @current
           -# Link to current sheet if no next sheet
           - next_day = @hot_sheet.next_sheet.blank? ? nil : @hot_sheet.next_sheet.sheet_date
-          = link_to "<", organization_hot_sheet_path(organization_id: current_organization.to_param, day: next_day), class: "btn btn-secondary hot-sheet-day-link hot-sheet-day-next"
+          = render(UI::ButtonLink::Component.new(text: "<", href: organization_hot_sheet_path(organization_id: current_organization.to_param, day: next_day), size: :sm, html_class: "tw:absolute tw:-top-2 tw:left-0"))
         %span.sheet-day-text
           - if @current
             Current Hot Bikes
@@ -24,7 +24,7 @@
               - if @day.year != Time.current.year
                 = @day.year
         - unless @hot_sheet.previous_sheet.blank?
-          = link_to ">", organization_hot_sheet_path(organization_id: current_organization.to_param, day: @hot_sheet.previous_sheet.sheet_date), class: "btn btn-secondary hot-sheet-day-link hot-sheet-day-previous"
+          = render(UI::ButtonLink::Component.new(text: ">", href: organization_hot_sheet_path(organization_id: current_organization.to_param, day: @hot_sheet.previous_sheet.sheet_date), size: :sm, html_class: "tw:absolute tw:-top-2 tw:right-0"))
 
   - if current_user.member_of?(current_organization, no_superuser_override: true)
     .row.mb-4
@@ -37,20 +37,17 @@
               = check_box_tag "hot_sheet_notifications[#{current_organization.id}]", true, current_user.organization_roles.where(organization_id: current_organization.id).first&.notification_daily?
               Email daily #{current_organization.short_name} Hot Sheets to
               %em= current_user.email
-            = submit_tag "update preferences", class: "btn btn-sm btn-primary"
+            = render(UI::Button::Component.new(text: "update preferences", color: :primary, size: :sm, type: "submit", html_class: "tw:ml-4"))
 
 - else
   .row
     .col-md-8
-      .hot-sheet-notification-panel-warning
-        %h3.uncap
-          %em Stolen Bike Hot Sheets
-          are not turned on!
+      = render(UI::Alerts::Base::Component.new(kind: :warning, header: "Stolen Bike Hot Sheets are not turned on!", margin_classes: "tw:mt-8 tw:mb-4")) do
         - if current_user.admin_of?(current_organization)
           Enable them on the
-          %span{ style: "text-decoration: underline;" } #{link_to "Hot Sheet configuration page", edit_organization_hot_sheet_path(organization_id: current_organization.to_param)}
+          = link_to "Hot Sheet configuration page", edit_organization_hot_sheet_path(organization_id: current_organization.to_param), class: "twlink-underlined"
         - else
-          ask a #{current_organization.short_name} administrator to turn them on.
+          Ask a #{current_organization.short_name} administrator to turn them on.
 
       = render(UI::Header::Component.new(tag: :h2, html_class: "uncap")) do
         %span.text-danger

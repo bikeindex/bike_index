@@ -12,8 +12,8 @@ RSpec.describe UserServices::MenuItemsOrg do
       {type: :link, label:, path:, icon:, **attributes}
     end
 
-    define_method(:group_item) do |key, label, icon, children|
-      {type: :group, key:, label:, icon:, children:}
+    define_method(:group_item) do |key, label, icon, children, **attributes|
+      {type: :group, key:, label:, icon:, children:, **attributes}
     end
 
     context "with no organization" do
@@ -55,7 +55,7 @@ RSpec.describe UserServices::MenuItemsOrg do
           group_item(:registrations, "#{organization.short_name} Registrations", "bike", [
             link_item("Search Registrations", "/o/#{organization.to_param}/registrations"),
             link_item("Multi search", "/o/#{organization.to_param}/registrations/multi_search")
-          ]),
+          ], eyebrow: "Registrations"),
           link_item("Add a registration", "/o/#{organization.to_param}/registrations/new",
             icon: "plus-circle", match_params: {parking_notification: nil}),
           {type: :divider},
@@ -64,7 +64,7 @@ RSpec.describe UserServices::MenuItemsOrg do
             link_item("Education Acknowledgments", "/o/#{organization.to_param}/education_course_acknowledgments")
           ]),
           {type: :divider},
-          link_item("#{organization.short_name} Information", "/o/#{organization.to_param}/info")
+          link_item("#{organization.short_name} Information", "/o/#{organization.to_param}/info", eyebrow: "Information")
         ]
       end
 
@@ -185,7 +185,8 @@ RSpec.describe UserServices::MenuItemsOrg do
 
       it "points messaging at the custom emails index, rather than at a single email" do
         expect(items.find { |item| item[:label] == "Messaging" })
-          .to eq(link_item("Messaging", "/o/#{slug}/emails", icon: "chat", match_paths: "/o/#{slug}/emails/**"))
+          .to eq(link_item("Messaging", "/o/#{slug}/emails", icon: "chat", match_paths: "/o/#{slug}/emails/**",
+            eyebrow: "Messaging"))
         expect(organization.enabled?("organization_stolen_message")).to be true
         expect(items.map { |item| item[:label] }).to_not include("Stolen Message")
       end

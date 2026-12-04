@@ -13,7 +13,7 @@ module UserServices
       return [] if organization.nil? || current_user.nil?
 
       # Rails.cache.fetch gets none of the locale ApplicationComponentHelper#cache folds into fragments
-      Rails.cache.fetch(["menu_items_org_v11", organization, current_user,
+      Rails.cache.fetch(["menu_items_org_v16", organization, current_user,
         old_register_view, I18n.locale]) do
         build_items(organization, current_user, old_register_view)
       end
@@ -95,7 +95,8 @@ module UserServices
       ]
 
       ComponentStructs::Shapes.group(:registrations,
-        translation(:org_registrations, org_name: organization.short_name), "bike", children)
+        translation(:org_registrations, org_name: organization.short_name), "bike", children,
+        eyebrow: translation(:registrations))
     end
 
     def registrations_links(organization)
@@ -128,11 +129,8 @@ module UserServices
         ComponentStructs::Shapes.link(translation(:search_impounded_vehicles),
           routes.organization_impound_records_path(organization_id: organization.to_param),
           section: true),
-        (if organization.impound_claims?
-           ComponentStructs::Shapes.link(translation(:impounded_claims),
-             routes.organization_impound_claims_path(organization_id: organization.to_param),
-             section: true)
-         end),
+        ComponentStructs::Shapes.link(translation(:impounded_claims),
+          routes.organization_impound_claims_path(organization_id: organization.to_param), section: true),
         # Organized routes no impound_records#new, so the unregistered parking notification form
         # is the only way to add one
         ComponentStructs::Shapes.link(translation(:add_an_impounded_vehicle),
@@ -167,7 +165,7 @@ module UserServices
           routes.organization_exports_path(organization_id: organization.to_param), section: true)
       ]
 
-      ComponentStructs::Shapes.group(:bulk, translation(:bulk_import_and_export), "import-export", children)
+      ComponentStructs::Shapes.group(:bulk, translation(:bulk_imports_and_exports), "import-export", children)
     end
 
     # The route redirects to posintegration, which reads the id rather than the slug
@@ -186,7 +184,8 @@ module UserServices
 
       if organization.enabled?("customize_emails")
         ComponentStructs::Shapes.link(translation(:messaging),
-          routes.organization_emails_path(organization_id: organization.to_param), icon: "chat", section: true)
+          routes.organization_emails_path(organization_id: organization.to_param), icon: "chat", section: true,
+          eyebrow: translation(:messaging))
       elsif organization.enabled?("organization_stolen_message")
         ComponentStructs::Shapes.link(translation(:stolen_message),
           routes.edit_organization_email_path("organization_stolen_message", organization_id: organization.to_param),
@@ -209,7 +208,7 @@ module UserServices
     def graduated_link(organization)
       enabled_link(organization, "graduated_notifications", translation(:graduated_notifications),
         routes.organization_graduated_notifications_path(organization_id: organization.to_param),
-        icon: "graduation-cap", section: true)
+        icon: "graduation-cap", section: true, eyebrow: translation(:graduated_notifications))
     end
 
     # An admin of an organization that can't view it lands on its edit page, which says why
@@ -232,7 +231,7 @@ module UserServices
 
     def info_link(organization)
       ComponentStructs::Shapes.link(translation(:org_information, org_name: organization.short_name),
-        routes.organization_info_path(organization_id: organization.to_param))
+        routes.organization_info_path(organization_id: organization.to_param), eyebrow: translation(:information))
     end
 
     def settings_group(organization, admin)
@@ -258,7 +257,8 @@ module UserServices
       ]
 
       ComponentStructs::Shapes.group(:settings,
-        translation(:org_settings, org_name: organization.short_name), "gear", children)
+        translation(:org_settings, org_name: organization.short_name), "gear", children,
+        eyebrow: translation(:settings))
     end
 
     def org_root(organization)

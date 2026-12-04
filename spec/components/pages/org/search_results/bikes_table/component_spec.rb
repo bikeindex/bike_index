@@ -91,6 +91,17 @@ RSpec.describe Pages::Org::SearchResults::BikesTable::Component, type: :componen
       end
     end
 
+    # Regression: BikeDeleterJob's really_delete leaves the bike's impound records behind
+    context "with the bike really deleted" do
+      it "renders the record's own columns and leaves the bike's empty" do
+        BikeJobs::BikeDeleterJob.new.perform(bike.id, true, impound_record.user_id)
+        component = render_table(impound_records: [ImpoundRecord.find(impound_record.id)])
+
+        expect(component).to have_css("td.impound_id_cell code", text: impound_record.display_id)
+        expect(component).not_to have_css("tbody a[href*='/bikes/']")
+      end
+    end
+
     it "renders when the bike was impounded, rather than when the record was created" do
       impound_record.update(impounded_at: Time.current - 1.week)
       expect(component).to have_css("td.impounded_at_cell .localizeTime",
