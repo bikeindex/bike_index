@@ -1,0 +1,34 @@
+<% suspicious_duplicate = @suspicious_duplicate %>
+
+<%= render(UI::Header::Component.new(
+  text: "Confirm a suspicious duplicate",
+  subtitle: "A registration of a bike that was reported stolen or impounded, under another account. Confirming hides the registration from search, keeps it and its owner's account from being deleted, and emails its owner that the bike might belong to someone else."
+)) %>
+
+<% if suspicious_duplicate.bike.blank? || suspicious_duplicate.stolen_bike.blank? %>
+  <%= render UI::Alerts::Base::Component.new(kind: :error, margin_classes: "tw:mt-4", header: "Both registrations are needed") do %>
+    The URL needs a <code>bike_id</code> and a <code>stolen_bike_id</code>.
+  <% end %>
+<% else %>
+  <% if suspicious_duplicate.errors.any? %>
+    <%= render UI::Alerts::Base::Component.new(kind: :error, margin_classes: "tw:mt-4", header: "This can't be confirmed") do %>
+      <%= suspicious_duplicate.errors.full_messages.to_sentence %>
+    <% end %>
+  <% end %>
+
+  <p class="tw:mt-4 tw:text-sm">Stolen or impounded, then suspicious:</p>
+
+  <%= render Pages::Admin::Bikes::Table::Component.new(bikes: [suspicious_duplicate.stolen_bike, suspicious_duplicate.bike], show_serial: true) %>
+
+  <p class="tw:mt-3">
+    <%= link_to "Compare the registrations", admin_duplicate_bike_path("compare", bike_ids: [suspicious_duplicate.stolen_bike_id, suspicious_duplicate.bike_id].join(",")), class: "twlink" %>
+  </p>
+
+  <% if suspicious_duplicate.errors.none? %>
+    <%= form_with url: admin_suspicious_duplicates_path, method: :post, local: true, class: "tw:mt-4" do |form| %>
+      <%= form.hidden_field :bike_id, value: suspicious_duplicate.bike_id %>
+      <%= form.hidden_field :stolen_bike_id, value: suspicious_duplicate.stolen_bike_id %>
+      <%= render UI::Button::Component.new(text: "Confirm, hide it and email its owner", color: :primary, type: :submit) %>
+    <% end %>
+  <% end %>
+<% end %>

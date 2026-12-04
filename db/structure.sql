@@ -4335,6 +4335,41 @@ ALTER SEQUENCE public.superuser_abilities_id_seq OWNED BY public.superuser_abili
 
 
 --
+-- Name: suspicious_duplicates; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.suspicious_duplicates (
+    id bigint NOT NULL,
+    bike_id bigint,
+    stolen_bike_id bigint,
+    user_id bigint,
+    confirmer_id bigint,
+    evidence jsonb,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: suspicious_duplicates_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.suspicious_duplicates_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: suspicious_duplicates_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.suspicious_duplicates_id_seq OWNED BY public.suspicious_duplicates.id;
+
+
+--
 -- Name: theft_alert_plans; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -5499,6 +5534,13 @@ ALTER TABLE ONLY public.superuser_abilities ALTER COLUMN id SET DEFAULT nextval(
 
 
 --
+-- Name: suspicious_duplicates id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.suspicious_duplicates ALTER COLUMN id SET DEFAULT nextval('public.suspicious_duplicates_id_seq'::regclass);
+
+
+--
 -- Name: theft_alert_plans id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -6430,6 +6472,14 @@ ALTER TABLE ONLY public.stripe_subscriptions
 
 ALTER TABLE ONLY public.superuser_abilities
     ADD CONSTRAINT superuser_abilities_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: suspicious_duplicates suspicious_duplicates_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.suspicious_duplicates
+    ADD CONSTRAINT suspicious_duplicates_pkey PRIMARY KEY (id);
 
 
 --
@@ -8032,6 +8082,27 @@ CREATE INDEX index_superuser_abilities_on_user_id ON public.superuser_abilities 
 
 
 --
+-- Name: index_suspicious_duplicates_on_bike_id_and_stolen_bike_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_suspicious_duplicates_on_bike_id_and_stolen_bike_id ON public.suspicious_duplicates USING btree (bike_id, stolen_bike_id);
+
+
+--
+-- Name: index_suspicious_duplicates_on_stolen_bike_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_suspicious_duplicates_on_stolen_bike_id ON public.suspicious_duplicates USING btree (stolen_bike_id);
+
+
+--
+-- Name: index_suspicious_duplicates_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_suspicious_duplicates_on_user_id ON public.suspicious_duplicates USING btree (user_id);
+
+
+--
 -- Name: index_theft_alerts_on_bike_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -8314,6 +8385,7 @@ ALTER TABLE ONLY public.bug_reports
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261203100000'),
 ('20261201170000'),
 ('20261128170000'),
 ('20261127201240'),

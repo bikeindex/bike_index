@@ -1,0 +1,27 @@
+<%# locals: (collection:, render_sortable: false) %>
+
+<%= render(UI::Table::Base::Component.new(records: collection, render_sortable:, sort_state:)) do |table| %>
+  <% table.column(sortable: "created_at", label: "Confirmed") do |suspicious_duplicate| %>
+    <%= render UI::Time::Component.new(time: suspicious_duplicate.created_at) %>
+    <span class="tw:block tw:text-xs">by <%= render Atoms::Admin::TableCells::User::Component.new(user: suspicious_duplicate.confirmer, user_id: suspicious_duplicate.confirmer_id) %></span>
+  <% end %>
+
+  <% table.column(label: "Suspicious registration") do |suspicious_duplicate| %>
+    <%= render Atoms::Admin::TableCells::Bike::Component.new(bike: suspicious_duplicate.bike, bike_id: suspicious_duplicate.bike_id) %>
+  <% end %>
+
+  <% table.column(label: "Owner") do |suspicious_duplicate| %>
+    <%= render Atoms::Admin::TableCells::User::Component.new(user: suspicious_duplicate.user, user_id: suspicious_duplicate.user_id) %>
+  <% end %>
+
+  <% table.column(label: "Stolen or impounded registration") do |suspicious_duplicate| %>
+    <%= render Atoms::Admin::TableCells::Bike::Component.new(bike: suspicious_duplicate.stolen_bike, bike_id: suspicious_duplicate.stolen_bike_id) %>
+  <% end %>
+
+  <% table.column do |suspicious_duplicate| %>
+    <%= link_to "Compare", admin_duplicate_bike_path("compare", bike_ids: [suspicious_duplicate.stolen_bike_id, suspicious_duplicate.bike_id].join(",")), class: "twlink tw:text-sm" %>
+
+    <%= render(UI::ButtonLink::Component.new(text: "Remove", method: :delete, href: admin_suspicious_duplicate_path(suspicious_duplicate), color: :link, html_class: "tw:text-sm",
+          confirm: "Remove this? The registration is unhidden, and it and its owner's account can be deleted again.")) %>
+  <% end %>
+<% end %>
