@@ -25,6 +25,8 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
       expect do
         described_class.new.perform(mail_snippet.id)
         described_class.new.perform(mail_snippet.id)
+        expect(described_class.jobs.map { it["args"] }.uniq).to eq(5.times.map { [mail_snippet.id, false, it] })
+        described_class.drain
       end.to change(Notification, :count).by 1
 
       expect(ActionMailer::Base.deliveries.count).to eq 1
@@ -35,11 +37,12 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
       expect(Notification.last).to have_attributes(target_notification_attrs)
     end
 
-    context "with more users than a batch" do
-      let!(:users) { FactoryBot.create_list(:user_confirmed, described_class::DELIVERY_THREADS + 1, notification_newsletters: true) }
+    context "with users in every partition" do
+      let!(:users) { FactoryBot.create_list(:user_confirmed, described_class::PARTITIONS + 1, notification_newsletters: true) }
 
-      it "emails all of them" do
+      it "emails each of them once" do
         described_class.new.perform(mail_snippet.id)
+        described_class.drain
 
         expect(ActionMailer::Base.deliveries.map(&:to).flatten).to match_array([user, *users].map(&:email))
         expect(Notification.where(notifiable: mail_snippet, user: users).pluck(:delivery_status).uniq).to eq(["delivery_success"])
@@ -52,6 +55,7 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
       it "sends it with that notification" do
         expect do
           described_class.new.perform(mail_snippet.id)
+          described_class.drain
         end.to_not change(Notification, :count)
 
         expect(ActionMailer::Base.deliveries.map(&:to)).to eq([[user.email]])
@@ -70,9 +74,11 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
         expect(mailchimp_datum.reload.subscribed?).to be_truthy
 
         described_class.new.perform(mail_snippet.id, true)
+        described_class.drain
         expect(ActionMailer::Base.deliveries.map(&:to)).to eq([[user.email]])
 
         described_class.new.perform(mail_snippet.id)
+        described_class.drain
         expect(ActionMailer::Base.deliveries.map(&:to)).to eq([[user.email], [user_mailchimp.email]])
       end
     end
@@ -84,7 +90,7 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
         expect do
           described_class.new.perform(mail_snippet.id)
         end.to raise_error(ActiveRecord::RecordNotFound)
-        expect(ActionMailer::Base.deliveries).to be_empty
+        expect(described_class.jobs).to be_empty
       end
     end
   end

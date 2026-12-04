@@ -4,31 +4,32 @@ module EmailJobs
   class NewsletterJob < ApplicationJob
     include Sidekiq::IterableJob
 
-    # Sidekiq's 10 threads leave 10 of the 20 database connections free
-    DELIVERY_THREADS = 5
+    # A send mostly waits on Postmark, so this many jobs send in parallel
+    PARTITIONS = 5
 
     sidekiq_options queue: "low_priority"
 
-    def build_enumerator(mail_snippet_id, skip_mailchimp_subscribed = false, cursor:)
+    def build_enumerator(mail_snippet_id, skip_mailchimp_subscribed = false, partition = nil, cursor:)
       @mail_snippet = MailSnippet.newsletter.find(mail_snippet_id)
 
-      active_record_batches_enumerator(users_to_send(skip_mailchimp_subscribed), cursor:, batch_size: DELIVERY_THREADS)
+      if partition.nil?
+        self.class.perform_bulk(PARTITIONS.times.map { [mail_snippet_id, skip_mailchimp_subscribed, it] })
+        return
+      end
+
+      users = users_to_send(skip_mailchimp_subscribed).where("users.id % ? = ?", PARTITIONS, partition)
+      active_record_records_enumerator(users, cursor:)
     end
 
-    # A send mostly waits on Postmark, so a batch's go out at once
-    def each_iteration(users, *)
-      users.map { |user| Thread.new { Rails.application.executor.wrap { deliver(user) } } }.each(&:join)
-    end
-
-    private
-
-    def deliver(user)
+    def each_iteration(user, *)
       notification = user.notifications.newsletter.find_or_create_by(notifiable: @mail_snippet)
 
       Notifications::Deliver.track_email(notification) do
         CustomerMailer.newsletter(user:, mail_snippet: @mail_snippet).deliver_now
       end
     end
+
+    private
 
     def users_to_send(skip_mailchimp_subscribed)
       users = User.confirmed.valid_only.where(notification_newsletters: true)
