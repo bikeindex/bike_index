@@ -36,9 +36,9 @@ CACHEINFO=() HOSTED=() NAMES=()
 for image in "$@"; do
   [ -f "$image" ] || { echo "no such file: $image" >&2; exit 1; }
   blob=$(git hash-object -w -- "$image")
-  HOSTED+=("tmp/h/${blob:0:12}.${image##*.}")
-  CACHEINFO+=(--cacheinfo "100644,$blob,${HOSTED[-1]}")
   NAMES+=("${image##*/}")
+  HOSTED+=("tmp/h/${blob:0:12}.${NAMES[-1]##*.}")
+  CACHEINFO+=(--cacheinfo "100644,$blob,${HOSTED[-1]}")
 done
 cd "$(git rev-parse --show-toplevel)"
 
