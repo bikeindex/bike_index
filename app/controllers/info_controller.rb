@@ -127,6 +127,6 @@ class InfoController < ApplicationController
 
   # Mailchimp links carry only UTMs
   def source_param
-    [params[:source], params[:utm_campaign]].find { it.is_a?(String) && it.present? }
+    [params[:source], params[:utm_campaign]].grep(String).find(&:present?)
   end
 end
