@@ -7,6 +7,10 @@ module Pages
         def default
           render(SharedBlocks::Marketing::Wrapper::Component.new(page: Pages::LandingPages::AscendSetup::Component.new))
         end
+
+        def with_shop
+          render(SharedBlocks::Marketing::Wrapper::Component.new(page: Pages::LandingPages::AscendSetup::Component.new(has_shop: true)))
+        end
       end
     end
   end

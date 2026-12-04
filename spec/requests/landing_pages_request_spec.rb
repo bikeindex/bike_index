@@ -111,6 +111,20 @@ RSpec.describe LandingPagesController, type: :request do
       expect(response.status).to eq(200)
       expect(response.body).to match("<title>Set up Ascend POS with Bike Index</title>")
       expect(response.body).to include("Bike Index Sales Feed query")
+      expect(response.body).to include("create a shop account")
+    end
+
+    context "with a user in a shop" do
+      include_context :request_spec_logged_in_as_organization_admin
+      let(:current_organization) { FactoryBot.create(:organization, kind: "bike_shop") }
+
+      it "marks the account done" do
+        get "/ascend/setup"
+
+        expect(response.status).to eq(200)
+        expect(response.body).to include("Your shop is on Bike Index")
+        expect(response.body).to_not include("create a shop account")
+      end
     end
   end
 

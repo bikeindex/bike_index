@@ -93,7 +93,7 @@ en:
             save it.
           optional: Optional
           password: Password
-          password_email_subject: Password for POS bicycle registration
+          password_email_subject: Password for Ascend
           password_value: The password Bike Index emailed you, from step 1
           paste_the_query: Click in the top box and paste.
           port: Port
@@ -144,3 +144,6 @@ en:
           we_will_email_you_html: >-
             We'll email you if we notice any issue with your test file. If you're
             not sure it worked, or have any questions, email us at %{email_link}.
+          your_shop_is_on_bike_index_html: >-
+            <strong>Your shop is on Bike Index.</strong> You're signed in to your
+            shop's organization.

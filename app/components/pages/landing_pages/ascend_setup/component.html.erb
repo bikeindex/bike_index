@@ -63,9 +63,16 @@
           </p>
 
           <ul class="tw:m-0 tw:grid tw:list-disc tw:gap-2 tw:pl-5 tw:leading-[1.55]">
-            <li>
-              <%= translation(".create_shop_account_html", link: link_to(translation(".create_shop_account_link"), new_organization_path, class: "twlink")) %>
-            </li>
+            <% if @has_shop %>
+              <li class="tw:flex tw:list-none tw:items-start tw:gap-1.5 tw:-ml-5">
+                <%= helpers.inline_svg_tag("icons/check.svg", class: "tw:mt-1 tw:size-3.5 tw:shrink-0 tw:text-green-600", aria_hidden: true) %>
+                <span><%= translation(".your_shop_is_on_bike_index_html") %></span>
+              </li>
+            <% else %>
+              <li>
+                <%= translation(".create_shop_account_html", link: link_to(translation(".create_shop_account_link"), new_organization_path, class: "twlink")) %>
+              </li>
+            <% end %>
 
             <li>
               <%= translation(".request_password_html", email_link: link_to(SHOPS_EMAIL, password_email_href, class: "twlink")) %>

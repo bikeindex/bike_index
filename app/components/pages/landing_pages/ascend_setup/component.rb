@@ -3,6 +3,7 @@
 module Pages
   module LandingPages
     module AscendSetup
+      # has_shop: the visitor is signed in to a shop organization, which finishes creating the account
       # Ascend's own menu, button and field names (Reports, Execute, Delivery, Report Parameters…) are
       # what shops look for on screen, so translations keep them as Ascend shows them
       class Component < ApplicationComponent
@@ -72,6 +73,10 @@ module Pages
           AND C.EMail <> ''
           ORDER BY [Sale Date]
         SQL
+
+        def initialize(has_shop: false)
+          @has_shop = has_shop
+        end
 
         private
 

@@ -11,7 +11,7 @@ RSpec.describe Pages::LandingPages::Ascend::Component, type: :component do
     expect(component).to have_link("Start setup", href: "#setup")
     expect(component).to have_css("section#setup")
     expect(component).to have_link("Create shop account", href: "/organizations/new")
-    expect(component).to have_link("Email us", href: "mailto:bikeshops@bikeindex.org?subject=Ascend%20setup")
+    expect(component).to have_link("Email us", href: "mailto:bikeshops@bikeindex.org?subject=Password%20for%20Ascend")
     expect(component).to have_text("Request your connection password")
     expect(component).to have_link("Open setup guide", href: "/ascend/setup")
     expect(component).to have_link("Privacy policy", href: "/privacy")

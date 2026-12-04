@@ -40,7 +40,6 @@ en:
             under your shop's email instead, so if police recover it, they'll contact
             your shop, and you'll reach out to the customer. We're happy to work with
             you on privacy settings that fit your shop.
-          email_subject: Ascend setup
           email_us: Email us
           lightspeed_body_html: We have a %{lightspeed_link} too.
           lightspeed_pos_integration: Lightspeed POS integration
@@ -64,6 +63,7 @@ en:
             Customers get a single email letting them know the bike they bought from
             your shop is registered and waiting.
           open_setup_guide: Open setup guide
+          password_for_ascend: Password for Ascend
           peace_of_mind: Peace of mind
           peace_of_mind_body: >-
             Their bike's details are already stored, so they never have to go searching
