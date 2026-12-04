@@ -1,0 +1,70 @@
+require "rails_helper"
+
+RSpec.describe OrgServices::DashboardCounts do
+  let(:organization) { FactoryBot.create(:organization, kind: "bike_shop") }
+  let(:manufacturer) { FactoryBot.create(:manufacturer, name: "Trek") }
+  let(:time_range) { (Time.current - 1.year)..Time.current }
+  let(:blocks) { Pages::Org::Dashboard::Index::Component.blocks(organization) }
+  let(:organization_bikes) { Bike.unscoped.current.where(id: organization.bike_organizations.select(:bike_id)) }
+  let(:area_bikes) { Bike.unscoped.current }
+  let!(:bike) do
+    FactoryBot.create(:bike_ascend_pos, creation_organization: organization, manufacturer:,
+      propulsion_type: "pedal-assist", created_at: Time.current - 2.months)
+  end
+  let!(:bike_prior_year) { FactoryBot.create(:bike_organized, creation_organization: organization, created_at: Time.current - 14.months) }
+  let!(:bike_nearby) { FactoryBot.create(:bike, created_at: Time.current - 1.month) }
+  let!(:stolen_record) do
+    FactoryBot.create(:stolen_record_recovered, bike:, estimated_value: 1_000, recovered_at: Time.current - 1.month)
+  end
+  let!(:bulk_import) do
+    FactoryBot.create(:bulk_import_ascend, organization:, import_errors: {"line" => [[2, ["no email"]], [3, ["no email"]]]})
+  end
+
+  describe "stats" do
+    it "counts the period beside the year before it" do
+      stats = described_class.stats(organization:, bikes: organization_bikes, time_range:, compare: true, blocks:)
+
+      expect(stats.transform_values(&:to_h)).to eq(
+        registrations: {count: 1, previous_count: 1, without_history: false},
+        motorized: {count: 1, previous_count: 0, without_history: false},
+        stolen: {count: 1, previous_count: 0, without_history: false},
+        recovered: {count: 1, previous_count: 0, without_history: false},
+        recovery_value: {count: 1_000, previous_count: 0, without_history: false},
+        registered_at_sale: {count: 1, previous_count: 0, without_history: false}
+      )
+    end
+
+    context "in the area, without comparing" do
+      it "counts every registration and skips the prior year" do
+        stats = described_class.stats(organization:, bikes: area_bikes, time_range:, compare: false, blocks:)
+
+        expect(stats[:registrations].count).to eq 2
+        expect(stats[:registrations].compared?).to be_falsey
+      end
+    end
+  end
+
+  describe "details" do
+    it "counts POS sales and the organization's own brands, whatever the area" do
+      details = described_class.details(organization:, bikes: area_bikes, time_range:, blocks:, area: true)
+
+      expect(details[:recovery_values]).to eq(owner_count: 1, owner_value: 1_000, average_count: 0, average_value: 0)
+      expect(details[:pos][:sold]).to eq 3
+      expect(details[:pos][:last_sale_at]).to be_within(5).of bike.created_at
+      expect(details[:top_brands]).to eq([{name: "Trek", count: 1}])
+      expect(details[:ever_registered]).to eq 3
+      expect(details.slice(:parking_resolved, :impound_claimed, :exports).compact).to eq({})
+    end
+  end
+
+  describe "months" do
+    it "returns the twelve months ending with the period, beside the year before" do
+      months = described_class.months(bikes: organization_bikes, end_time: time_range.last)
+
+      expect(months.count).to eq 12
+      expect(months.last[:month]).to eq Time.current.to_date.beginning_of_month
+      expect(months.sum { it[:count] }).to eq 1
+      expect(months.sum { it[:previous_count] }).to eq 1
+    end
+  end
+end

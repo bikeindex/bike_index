@@ -1,0 +1,17 @@
+<span
+  class="
+    tw:inline-flex tw:flex-wrap tw:items-center tw:gap-2 tw:text-sm
+    tw:text-gray-600 tw:dark:text-gray-400
+  "
+>
+  <% if @stat.new? %>
+    <%= render(UI::Badge::Component.new(text: translation(".new"), color: :notice)) %>
+    <span><%= translation(".no_prior_year_data") %></span>
+  <% else %>
+    <%= render(UI::Badge::Component.new(text: @stat.percent_display, color: :notice)) do %>
+      <%= helpers.inline_svg_tag("icons/arrow-up.svg", class: class_names("tw:mr-1 tw:size-3", "tw:rotate-180": @stat.down?), aria_hidden: true) %>
+      <%= @stat.percent_display %>
+    <% end %>
+    <span><%= translation(".versus_prior_year_html", number: safe_join([@prefix, number_display(@stat.previous_count)])) %></span>
+  <% end %>
+</span>

@@ -1,0 +1,625 @@
+<%= render(Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user,
+      text: title, subtitle: scope_line)) %>
+
+<%#
+  The filters sit outside the form, joined to it by its id, since the period chips'
+  custom range is a form of its own
+%>
+
+<form
+  id="<%= FORM_ID %>"
+  action="<%= organization_dashboard_index_path(@organization.to_param) %>"
+  method="get"
+>
+  <% if @period == "custom" %>
+    <%= hidden_field_tag :start_time, @start_time.to_i, id: nil %>
+    <%= hidden_field_tag :end_time, @end_time.to_i, id: nil %>
+  <% end %>
+
+  <%# A disabled input doesn't submit, so unticking the checkbox would lose the distance %>
+  <% if @area && @only_organization %>
+    <%= hidden_field_tag :search_distance, @distance, id: nil %>
+  <% end %>
+
+  <%# Unticked, the checkbox submits nothing, which would read as the default %>
+  <%= hidden_field_tag :search_compare, "0", id: nil %>
+</form>
+
+<div class="tw:flex tw:flex-col tw:gap-6">
+  <div class="tw:flex tw:flex-col tw:gap-3" data-controller="auto-submit">
+    <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3">
+      <%= render(UI::PeriodSelect::Component.new(period: @period, start_time: @start_time, end_time: @end_time, form: FORM_ID)) %>
+
+      <%= render(UI::Forms::Checkbox::Component.new(name: "search_compare", checked: @compare, class_name: "tw:m-0",
+        label: translation(".compare_to_prior_year"),
+        html_options: {id: "dashboard-compare", form: FORM_ID, data: {action: "change->auto-submit#submit"}})) %>
+    </div>
+
+    <% if @area %>
+      <div
+        class="
+          tw:flex tw:flex-wrap tw:items-center tw:gap-x-7 tw:gap-y-2
+          tw:text-sm tw:font-semibold
+        "
+      >
+        <div class="<%= class_names("tw:flex tw:flex-wrap tw:items-center tw:gap-2", "tw:opacity-45": @only_organization) %>">
+          <%= label_tag :search_distance, translation(".within"), class: "twlabel tw:m-0" %>
+
+          <%= number_field_tag :search_distance, @distance, min: 1, form: FORM_ID, disabled: @only_organization,
+            class: "twinput tw:w-20! tw:text-right", data: {action: "change->auto-submit#submit"} %>
+
+          <% if organization_location.present? %>
+            <span>
+              <%= translation(".miles_of") %>
+
+              <span class="tw:font-normal"><%= organization_location %></span>
+            </span>
+          <% else %>
+            <span><%= translation(".miles") %></span>
+          <% end %>
+        </div>
+
+        <% if change_location? %>
+          <%= link_to translation(".change_location"), locations_organization_manage_path(organization_id: @organization.to_param),
+            class: "twlink" %>
+        <% end %>
+
+        <%= render(UI::Forms::Checkbox::Component.new(name: "search_only_organization", checked: @only_organization,
+          class_name: "tw:m-0", label: translation(".show_only_organization", org_name: @organization.short_name),
+          html_options: {id: "dashboard-only-organization", form: FORM_ID,
+                         data: {action: "change->auto-submit#submit"}})) %>
+      </div>
+    <% end %>
+  </div>
+
+  <%= render(UI::Card::Component.new(additional_classes: "tw:overflow-hidden tw:p-0!")) do %>
+    <div class="tw:flex tw:flex-wrap tw:gap-px tw:bg-gray-200 tw:dark:bg-gray-700">
+      <% tiles.each do |tile| %>
+        <div
+          class="
+            tw:flex tw:flex-[1_1_240px] tw:flex-col tw:bg-white tw:px-6
+            tw:py-5 tw:dark:bg-gray-800
+          "
+        >
+          <div class="tw:flex tw:items-center tw:gap-1.5">
+            <span
+              class="
+                tw:min-w-0 tw:text-[13px] tw:font-bold tw:tracking-[0.06em]
+                tw:text-gray-600 tw:uppercase tw:dark:text-gray-400
+              "
+            >
+              <%= tile[:label] %>
+            </span>
+
+            <% if tile[:impact] %>
+              <span class="tw:flex-none"><%= render(UI::Badge::Component.new(text: translation(".impact"), color: :purple, icon: "icons/trending-up")) %></span>
+            <% end %>
+          </div>
+
+          <div
+            class="
+              <%= class_names("tw:font-header tw:text-[32px] tw:leading-tight tw:font-extrabold",
+              "tw:text-gray-400 tw:dark:text-gray-500": tile[:muted]) %>
+            "
+          >
+            <%= tile[:value] %>
+          </div>
+
+          <div class="tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+            <%= tile[:description] %>
+          </div>
+
+          <div class="tw:mt-auto tw:pt-3">
+            <%= render(Pages::Org::Dashboard::PriorYear::Component.new(stat: tile[:stat], prefix: tile[:prefix])) %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="<%= class_names("twwiderow tw:items-start", "twwiderow-3": card_count == 3) %>">
+    <% if block?(:registered_at_sale) %>
+      <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
+        <div
+          class="
+            tw:mb-4 tw:flex tw:flex-wrap tw:items-center tw:justify-between
+            tw:gap-x-3 tw:gap-y-2
+          "
+        >
+          <h2
+            class="
+              tw:m-0! tw:font-header tw:text-[22px] tw:font-bold
+              tw:normal-case
+            "
+          >
+            <%= translation(".registered_at_sale") %>
+          </h2>
+
+          <% if pos_connected? %>
+            <%= render(UI::Badge::Component.new(text: translation(".pos_connected"), color: :success)) %>
+          <% end %>
+        </div>
+
+        <% if pos_connected? %>
+          <div class="tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-2.5">
+            <span
+              class="
+                tw:font-header tw:text-[40px] tw:leading-tight
+                tw:font-extrabold
+              "
+            >
+              <%= number_display(count(:registered_at_sale)) %>
+            </span>
+
+            <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".bikes_registered_when_sold") %></span>
+            <%= render(Pages::Org::Dashboard::PriorYear::Component.new(stat: @stats[:registered_at_sale])) %>
+          </div>
+
+          <div
+            class="
+              tw:mt-3 tw:flex tw:h-7 tw:gap-0.5 tw:overflow-hidden
+              tw:rounded-md
+            "
+            aria-hidden="true"
+          >
+            <div class="tw:bg-blue-600" style="width: <%= pos_percent %>%"></div>
+            <div class="tw:flex-1 tw:bg-blue-300"></div>
+          </div>
+
+          <div class="tw:mt-2 tw:flex tw:justify-between tw:gap-3 tw:text-sm">
+            <strong class="tw:text-blue-600 tw:dark:text-blue-400"><%= translation(".percent_of_bikes_sold", percent: pos_percent) %></strong>
+            <span><%= translation(".sold_without_registering_html", number: number_display(pos[:sold] - count(:registered_at_sale))) %></span>
+          </div>
+
+          <%= render(UI::Table::List::Component.new(wide_definition: true, classes: "tw:mt-5 tw:mb-0!")) do |list| %>
+            <% list.with_row(label: translation(".bikes_sold_through_pos"), value: number_display(pos[:sold])) %>
+            <% list.with_row(label: translation(".registered_at_sale"), value: number_display(count(:registered_at_sale))) %>
+            <% list.with_row(label: translation(".last_sale_received"), value: render(UI::Time::Component.new(time: pos[:last_sale_at]))) %>
+          <% end %>
+
+          <p
+            class="
+              tw:mt-3.5 tw:mb-0 tw:text-sm tw:text-gray-600
+              tw:dark:text-gray-400
+            "
+          >
+            <%= translation(".counts_only_own_sales", org_name: @organization.short_name) %>
+          </p>
+        <% else %>
+          <p
+            class="
+              tw:m-0 tw:font-header tw:text-[22px] tw:leading-snug
+              tw:font-bold
+            "
+          >
+            <%= translation(".register_every_bike_you_sell") %>
+          </p>
+
+          <p class="tw:mt-2 tw:mb-4 tw:text-gray-600 tw:dark:text-gray-400">
+            <%= translation(".connect_pos_body") %>
+          </p>
+
+          <%= render(UI::ButtonLink::Component.new(href: ascend_setup_path, text: translation(".connect_your_pos"), color: :primary, size: :sm)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
+      <h2
+        class="
+          tw:mt-0! tw:mb-4! tw:font-header tw:text-[22px] tw:font-bold
+          tw:normal-case
+        "
+      >
+        <%= translation(".e_vehicle_vs_pedal") %>
+      </h2>
+
+      <div class="tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-2.5">
+        <span class="tw:font-header tw:text-[40px] tw:leading-tight tw:font-extrabold"><%= number_display(count(:motorized)) %></span>
+        <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".e_vehicles_registered_lower") %></span>
+
+        <%= render(Pages::Org::Dashboard::PriorYear::Component.new(stat: @stats[:motorized])) %>
+      </div>
+
+      <div
+        class="tw:mt-3 tw:flex tw:h-7 tw:gap-0.5 tw:overflow-hidden tw:rounded-md"
+        aria-hidden="true"
+      >
+        <div class="tw:bg-purple-600" style="width: <%= motorized_percent %>%"></div>
+        <div class="tw:flex-1 tw:bg-blue-300"></div>
+      </div>
+
+      <div class="tw:mt-2 tw:flex tw:justify-between tw:gap-3 tw:text-sm">
+        <strong class="tw:text-purple-700 tw:dark:text-purple-300"><%= translation(".percent_e_vehicles", percent: motorized_percent) %></strong>
+
+        <span>
+          <%= translation(".percent_pedal_bikes_html", percent: 100 - motorized_percent,
+            number: number_display(count(:registrations) - count(:motorized))) %>
+        </span>
+      </div>
+
+      <div
+        class="
+          tw:mt-5 tw:border-t tw:border-gray-200 tw:pt-4
+          tw:dark:border-gray-700
+        "
+      >
+        <span
+          class="
+            tw:text-[13px] tw:font-bold tw:tracking-[0.06em]
+            tw:text-gray-600 tw:uppercase tw:dark:text-gray-400
+          "
+        >
+          <%= translation(".e_vehicle_education_courses") %>
+        </span>
+
+        <div class="tw:mt-1.5 tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-2.5">
+          <span class="tw:font-header tw:text-[28px] tw:leading-tight tw:font-extrabold"><%= number_display(@details[:course_completions]) %></span>
+          <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".users_completed_the_course") %></span>
+        </div>
+      </div>
+    <% end %>
+
+    <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
+      <h2
+        class="
+          tw:mt-0! tw:mb-4! tw:font-header tw:text-[22px] tw:font-bold
+          tw:normal-case
+        "
+      >
+        <%= translation(".theft_and_recovery_impact") %>
+      </h2>
+
+      <div
+        class="tw:flex tw:h-7 tw:overflow-hidden tw:rounded-md"
+        aria-hidden="true"
+      >
+        <div class="tw:bg-green-700" style="width: <%= recovered_percent %>%"></div>
+        <div class="tw:flex-1 tw:bg-red-50 tw:dark:bg-red-400/15"></div>
+      </div>
+
+      <div class="tw:mt-2 tw:flex tw:justify-between tw:gap-3 tw:text-sm">
+        <strong class="tw:text-green-700 tw:dark:text-green-400">
+          <%= translation(".number_recovered_html", number: number_display(count(:recovered))) %>
+        </strong>
+
+        <span>
+          <%= translation(".still_missing_html", number: tag.strong(translation(".number_still_missing_html",
+            number: number_display(count(:stolen) - count(:recovered))), class: "tw:text-red-700 tw:dark:text-red-400"),
+            stolen: number_display(count(:stolen))) %>
+        </span>
+      </div>
+
+      <%= render(UI::Table::List::Component.new(wide_definition: true, classes: "tw:mt-5 tw:mb-0!")) do |list| %>
+        <% list.with_row(label: translation(".owner_entered_value_html", number: number_display(recovery_values[:owner_count])),
+          value: money(recovery_values[:owner_value])) %>
+
+        <% list.with_row(label: translation(".average_recovered_value_html", number: number_display(recovery_values[:average_count])),
+          value: money(recovery_values[:average_value])) %>
+
+        <% value_recovered = capture do %>
+          <span class="tw:inline-flex tw:flex-wrap tw:items-center tw:gap-2">
+            <%= translation(".value_recovered") %>
+            <%= render(UI::Badge::Component.new(text: translation(".impact"), color: :purple, icon: "icons/trending-up")) %>
+          </span>
+        <% end %>
+
+        <% list.with_row(label: tag.strong(value_recovered), value: tag.strong(money(count(:recovery_value)))) %>
+      <% end %>
+
+      <p class="tw:mt-3.5 tw:mb-0 tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+        <%= translation(".recoveries_keep_growing") %>
+      </p>
+    <% end %>
+  </div>
+
+  <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
+    <h2
+      class="
+        tw:mt-0! tw:mb-4! tw:font-header tw:text-[22px] tw:font-bold
+        tw:normal-case
+      "
+    >
+      <%= translation(".registrations_by_month") %>
+    </h2>
+
+    <%= render(chart) %>
+
+    <div
+      class="
+        twwiderow tw:mt-6 tw:gap-y-5! tw:border-t tw:border-gray-200 tw:pt-5
+        tw:dark:border-gray-700
+      "
+    >
+      <div>
+        <div class="tw:font-header tw:text-2xl tw:font-extrabold">
+          <%= translation(".count_in_month_html", number: number_display(busiest_month[:count]), month: month_name(busiest_month)) %>
+        </div>
+
+        <div class="tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+          <%= translation(".busiest_month") %>
+        </div>
+      </div>
+
+      <div>
+        <div class="tw:font-header tw:text-2xl tw:font-extrabold">
+          <%= translation(".count_in_month_html", number: number_display(quietest_month[:count]), month: month_name(quietest_month)) %>
+        </div>
+
+        <div class="tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+          <%= translation(".quietest_month") %>
+        </div>
+      </div>
+
+      <div>
+        <div class="tw:font-header tw:text-2xl tw:font-extrabold">
+          <%= translation(".percent_claimed", percent: claimed_percent) %>
+        </div>
+
+        <div class="tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+          <%= translation(".registrations_claimed_html", number: number_display(@details[:claimed])) %>
+        </div>
+      </div>
+
+      <div>
+        <div class="tw:font-header tw:text-2xl tw:font-extrabold">
+          <%= translation(".number_all_time_html", number: number_display(@details[:ever_registered])) %>
+        </div>
+
+        <div class="tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+          <%= translation(".ever_registered") %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <% if block?(:staff_time) %>
+    <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
+      <form
+        data-controller="form-persist org--staff-time-estimator"
+        data-action="input->form-persist#save change->form-persist#save input->org--staff-time-estimator#update form-persist:restored@window->org--staff-time-estimator#update"
+      >
+        <div class="tw:flex tw:flex-wrap tw:items-baseline tw:justify-between tw:gap-3">
+          <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2.5">
+            <h2
+              class="
+                tw:m-0! tw:font-header tw:text-[22px] tw:font-bold
+                tw:normal-case
+              "
+            >
+              <%= translation(".staff_time_saved_estimator") %>
+            </h2>
+
+            <%= render(UI::Badge::Component.new(text: translation(".impact"), color: :purple, icon: "icons/trending-up")) %>
+          </div>
+
+          <div class="tw:font-header tw:text-[28px] tw:font-extrabold">
+            <%= translation(".hours_html", number: tag.span(data: {"org--staff-time-estimator-target": "total"})) %>
+          </div>
+        </div>
+
+        <p
+          class="
+            tw:mt-1.5 tw:mb-4 tw:text-sm tw:text-gray-600
+            tw:dark:text-gray-400
+          "
+        >
+          <%= translation(".staff_time_explanation") %>
+        </p>
+
+        <table class="tw:w-full tw:border-collapse">
+          <thead>
+            <tr
+              class="
+                tw:text-[13px] tw:font-bold tw:tracking-[0.06em]
+                tw:text-gray-600 tw:uppercase tw:dark:text-gray-400
+              "
+            >
+              <th class="tw:pb-2 tw:text-left">
+                <%= translation(".action") %>
+              </th>
+
+              <th class="tw:pb-2 tw:text-right">
+                <%= translation(".count") %>
+              </th>
+
+              <th class="tw:pb-2 tw:text-right">
+                <%= translation(".minutes_each") %>
+              </th>
+
+              <th class="tw:pb-2 tw:text-right">
+                <%= translation(".hours") %>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% staff_rows.each_with_index do |(action, action_count, minutes), index| %>
+              <tr class="tw:border-t tw:border-gray-200 tw:dark:border-gray-700">
+                <td class="tw:py-2.5"><%= action %></td>
+
+                <td class="tw:py-2.5 tw:text-right">
+                  <%= number_display(action_count) %>
+                </td>
+
+                <td class="tw:py-1.5 tw:text-right">
+                  <%= label_tag "staff_minutes_#{index}", translation(".minutes_for", action:), class: "twlabel tw:sr-only" %>
+
+                  <%= number_field_tag "staff_minutes_#{index}", minutes, min: 0, autocomplete: "off",
+                    class: "twinput tw:ml-auto tw:w-16! tw:text-right",
+                    data: {"org--staff-time-estimator-target": "minutes", count: action_count} %>
+                </td>
+
+                <td
+                  class="tw:py-2.5 tw:text-right tw:font-bold"
+                  data-org--staff-time-estimator-target="hours"
+                ></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </form>
+    <% end %>
+  <% end %>
+
+  <% if block?(:climate) %>
+    <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
+      <form
+        data-controller="form-persist org--climate-estimator"
+        data-org--climate-estimator-kg-per-mile-value="<%= CO2_KG_PER_CAR_MILE %>"
+        data-org--climate-estimator-tons-per-car-value="<%= CO2_TONS_PER_CAR_YEAR %>"
+        data-action="input->form-persist#save change->form-persist#save input->org--climate-estimator#update form-persist:restored@window->org--climate-estimator#update"
+      >
+        <div class="tw:flex tw:flex-wrap tw:items-baseline tw:justify-between tw:gap-3">
+          <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2.5">
+            <h2
+              class="
+                tw:m-0! tw:font-header tw:text-[22px] tw:font-bold
+                tw:normal-case
+              "
+            >
+              <%= translation(".climate_impact_estimator") %>
+            </h2>
+
+            <%= render(UI::Badge::Component.new(text: translation(".impact"), color: :purple, icon: "icons/trending-up")) %>
+          </div>
+
+          <div class="tw:font-header tw:text-[28px] tw:font-extrabold">
+            <%= translation(".climate_total_html", tons: tag.span(data: {"org--climate-estimator-target": "tons"}),
+              cars: tag.span(data: {"org--climate-estimator-target": "cars"})) %>
+          </div>
+        </div>
+
+        <p
+          class="
+            tw:mt-1.5 tw:mb-4 tw:text-sm tw:text-gray-600
+            tw:dark:text-gray-400
+          "
+        >
+          <%= translation(".climate_explanation") %>
+        </p>
+
+        <div
+          class="
+            tw:grid tw:grid-cols-[minmax(0,1fr)_auto] tw:items-center
+            tw:gap-x-4 tw:*:border-t tw:*:border-gray-200
+            tw:*:dark:border-gray-700
+          "
+        >
+          <%= label_tag :climate_bikes, translation(".bikes_in_regular_use"), class: "tw:m-0 tw:py-2.5 tw:font-normal" %>
+
+          <div class="tw:py-1.5 tw:text-right">
+            <%= number_field_tag :climate_bikes, count(:registrations), min: 0, autocomplete: "off",
+              class: "twinput tw:w-24! tw:text-right", data: {"org--climate-estimator-target": "bikes"} %>
+          </div>
+
+          <%= label_tag :climate_miles, translation(".miles_per_bike_per_year"), class: "tw:m-0 tw:py-2.5 tw:font-normal" %>
+
+          <div class="tw:py-1.5 tw:text-right">
+            <%= number_field_tag :climate_miles, CLIMATE_MILES_PER_BIKE, min: 0, autocomplete: "off",
+              class: "twinput tw:w-24! tw:text-right", data: {"org--climate-estimator-target": "miles"} %>
+          </div>
+
+          <%= label_tag :climate_share, translation(".share_replacing_car_trip"), class: "tw:m-0 tw:py-2.5 tw:font-normal" %>
+
+          <div class="tw:py-1.5 tw:text-right">
+            <%= number_field_tag :climate_share, CLIMATE_CAR_TRIP_SHARE, min: 0, max: 100, autocomplete: "off",
+              class: "twinput tw:w-24! tw:text-right", data: {"org--climate-estimator-target": "share"} %>
+          </div>
+
+          <span class="tw:py-2.5">
+            <%= translation(".co2_per_car_mile") %>
+            <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".epa_typical_car") %></span>
+          </span>
+
+          <strong class="tw:py-2.5 tw:text-right"><%= translation(".kilograms", number: format("%.2f", CO2_KG_PER_CAR_MILE)) %></strong>
+
+          <span class="tw:py-2.5">
+            <%= translation(".co2_per_car_per_year") %>
+            <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".epa") %></span>
+          </span>
+
+          <strong class="tw:py-2.5 tw:text-right"><%= translation(".tons", number: CO2_TONS_PER_CAR_YEAR) %></strong>
+        </div>
+      </form>
+    <% end %>
+  <% end %>
+
+  <% if block?(:top_brands) %>
+    <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
+      <div
+        class="
+          tw:flex tw:flex-wrap tw:items-baseline tw:justify-between
+          tw:gap-x-4 tw:gap-y-2
+        "
+      >
+        <h2 class="tw:m-0! tw:font-header tw:text-[22px] tw:font-bold tw:normal-case">
+          <%= translation(".top_brands") %>
+        </h2>
+
+        <%= link_to bikebook_path, class: "twlink tw:text-sm tw:font-semibold" do %>
+          <%= translation(".explore_models_in_bike_book") %>
+          <span aria-hidden="true">→</span>
+        <% end %>
+      </div>
+
+      <p class="tw:mt-1.5 tw:mb-4 tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+        <%= translation(".bikes_registered_by_organization", org_name: @organization.short_name) %>
+      </p>
+
+      <% if top_brands.any? %>
+        <ol class="tw:m-0 tw:list-none tw:columns-[2_320px] tw:gap-x-10 tw:p-0">
+          <% top_brands.each.with_index(1) do |brand, rank| %>
+            <li
+              class="
+                tw:grid tw:break-inside-avoid
+                tw:grid-cols-[22px_minmax(0,1fr)_64px] tw:items-center
+                tw:gap-2.5 tw:border-t tw:border-gray-200 tw:py-2.5
+                tw:dark:border-gray-700
+              "
+            >
+              <span
+                class="
+                  tw:text-[13px] tw:font-bold tw:text-gray-600
+                  tw:dark:text-gray-400
+                "
+              >
+                <%= rank %>
+              </span>
+
+              <div class="tw:min-w-0">
+                <div class="tw:font-semibold"><%= brand[:name] %></div>
+
+                <div
+                  class="
+                    tw:mt-1 tw:h-1.5 tw:rounded-sm tw:bg-gray-100
+                    tw:dark:bg-gray-700
+                  "
+                  aria-hidden="true"
+                >
+                  <div
+                    class="tw:h-full tw:rounded-sm tw:bg-blue-600"
+                    style="width: <%= top_brand_width(brand) %>"
+                  ></div>
+                </div>
+              </div>
+
+              <strong class="tw:text-right"><%= number_display(brand[:count]) %></strong>
+            </li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-400">
+          <%= translation(".no_registrations_in_period") %>
+        </p>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <% if exports? %>
+    <div class="tw:flex tw:justify-end">
+      <%= render(UI::ButtonLink::Component.new(href: new_organization_export_path(organization_id: @organization.to_param),
+        text: translation(".export_data"), color: :primary, size: :sm)) %>
+    </div>
+  <% end %>
+</div>

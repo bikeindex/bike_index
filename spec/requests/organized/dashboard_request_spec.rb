@@ -41,6 +41,8 @@ RSpec.describe Organized::BaseController, type: :request do
 
   describe "/dashboard" do
     include_context :request_spec_logged_in_as_organization_user
+    def response_text = Nokogiri::HTML(response.body).text.squish
+
     let!(:bike) { FactoryBot.create(:bike_organized, :with_ownership, creation_organization: current_organization, created_at: Time.current - 2.days) }
     # Test the different organizations that have overview_dashboard? truthy
     context "organization with regional_bike_counts" do
@@ -49,7 +51,29 @@ RSpec.describe Organized::BaseController, type: :request do
         current_organization.reload
         expect(current_organization.overview_dashboard?).to be_truthy
         get "/o/#{current_organization.to_param}/dashboard"
-        expect(response).to render_template(:child_and_regional)
+        expect(response.status).to eq 200
+        expect(response.body).to match("<h1[^>]*>\\s*Dashboard\\s*</h1>")
+      end
+    end
+    context "law enforcement with regional_bike_counts and a location" do
+      let(:current_organization) do
+        FactoryBot.create(:organization_with_organization_features, kind: "law_enforcement", enabled_feature_slugs: ["regional_bike_counts"],
+          location_latitude: 37.906, location_longitude: -122.545)
+      end
+      let!(:bike_nearby) { FactoryBot.create(:bike, latitude: 37.91, longitude: -122.54, created_at: Time.current - 1.month) }
+      let!(:bike_far) { FactoryBot.create(:bike, latitude: 40.7, longitude: -74.0, created_at: Time.current - 1.month) }
+
+      it "counts the area, or only the organization's bikes" do
+        current_organization.update_columns(location_latitude: 37.906, location_longitude: -122.545)
+        bike.update_columns(latitude: 40.7, longitude: -74.0)
+        get "/o/#{current_organization.to_param}/dashboard?search_distance=5"
+        expect(response.status).to eq 200
+        expect(response_text).to include("Police Dashboard", "Registered within 5 miles 1 bikes and e-vehicles", "New no prior-year data")
+
+        get "/o/#{current_organization.to_param}/dashboard?search_distance=5&search_only_organization=1&search_compare=0"
+        expect(response.status).to eq 200
+        expect(response_text).to include("Total registered 1 bikes and e-vehicles")
+        expect(response_text).to_not include("no prior-year data")
       end
     end
     context "organization regional parent" do
@@ -66,7 +90,8 @@ RSpec.describe Organized::BaseController, type: :request do
         # ... but it renders if the current_user is superuser
         FactoryBot.create(:superuser_ability, user: current_user)
         get "/o/#{current_organization.to_param}/dashboard"
-        expect(response).to render_template(:child_and_regional)
+        expect(response.status).to eq 200
+        expect(response.body).to match("Police Dashboard")
       end
     end
     context "organization with claimed_ownerships" do
@@ -80,24 +105,14 @@ RSpec.describe Organized::BaseController, type: :request do
         current_organization.reload
         expect(current_organization.overview_dashboard?).to be_truthy
         get "/o/#{current_organization.to_param}/dashboard"
-        expect(response).to render_template(:child_and_regional)
+        expect(response.status).to eq 200
         expect(assigns(:period)).to eq "year"
-        expect(assigns(:bikes_in_organizations).pluck(:id)).to eq([bike.id])
-        expect(assigns(:claimed_ownerships).pluck(:id)).to eq([])
+        expect(response_text).to include("0 registrations claimed by their owners")
 
         get "/o/#{current_organization.to_param}/dashboard?period=custom&start_time=#{Time.current - 2.years}&end_time=#{Time.current - 1.year}"
-        expect(response).to render_template(:child_and_regional)
+        expect(response.status).to eq 200
         expect(assigns(:period)).to eq "custom"
-        expect(assigns(:bikes_in_organizations).pluck(:id)).to eq([bike_claimed.id])
-        expect(assigns(:claimed_ownerships).pluck(:id)).to eq([bike_claimed.current_ownership.id])
-
-        # 14months - current
-        get "/o/#{current_organization.to_param}/dashboard?period=custom&start_time=#{Time.current - 14.months}"
-        expect(response).to render_template(:child_and_regional)
-        expect(assigns(:period)).to eq "custom"
-        expect(assigns(:bikes_in_organizations).pluck(:id)).to eq([bike.id])
-        expect(assigns(:claimed_ownerships).pluck(:id)).to eq([bike_claimed.current_ownership.id])
-        expect(assigns(:end_time)).to be_within(5).of Time.current
+        expect(response_text).to include("1 registrations claimed by their owners", "100% claimed")
       end
     end
     context "manufacturer_id" do

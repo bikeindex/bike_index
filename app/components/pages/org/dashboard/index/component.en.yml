@@ -1,0 +1,122 @@
+---
+en:
+  components:
+    pages:
+      org:
+        dashboard:
+          index:
+            action: Action
+            average_recovered_value_html: Average recovered value, %{number} bikes
+            bikes_and_e_vehicles: bikes and e-vehicles
+            bikes_in_regular_use: Bikes in regular use
+            bikes_registered_by_organization: Bikes registered by %{org_name} in this
+              period.
+            bikes_registered_when_sold: bikes registered when sold
+            bikes_reported_stolen: bikes reported stolen
+            bikes_sold_through_pos: Bikes sold through your POS
+            busiest_month: Busiest month
+            change_location: Change location
+            claimed_by_owners_html: "%{number} claimed by their owners"
+            climate_explanation: >-
+              Bike Index does not measure riding. Enter figures from your own travel
+              survey; the starting values are placeholders.
+            climate_impact_estimator: Climate impact estimator
+            climate_total_html: "~%{tons} t CO2 · ~%{cars} cars"
+            co2_per_car_mile: CO2 per car mile
+            co2_per_car_per_year: CO2 per car per year
+            compare_to_prior_year: Compare to prior year
+            connect_pos_body: >-
+              Connect your point-of-sale system and Bike Index registers each bike
+              you sell to its new owner. Your customers get a head start if their
+              bike is ever stolen, and this card fills in with your numbers.
+            connect_your_pos: Connect your POS
+            count: Count
+            count_in_month_html: "%{number} in %{month}"
+            counts_only_own_sales: Counts only %{org_name}’s own sales, whatever the
+              distance setting above.
+            e_vehicle_courses: E-vehicle courses
+            e_vehicle_education_courses: E-vehicle education courses
+            e_vehicle_vs_pedal: E-vehicle vs Pedal Bikes
+            e_vehicles_registered: E-vehicles registered
+            e_vehicles_registered_lower: e-vehicles registered
+            epa: "(EPA)"
+            epa_typical_car: "(EPA, typical passenger car)"
+            ever_registered: Ever registered, including deleted and graduated
+            explore_models_in_bike_book: Explore models in Bike Book
+            export_data: Export data
+            exports: Exports
+            hours: Hours
+            hours_html: "%{number} hours"
+            impact: Impact
+            impound_not_set_up: Impound is not set up
+            impounded: Impounded
+            kilograms: "%{number} kg"
+            last_sale_received: Last sale received
+            marked_stolen: Marked stolen
+            miles: miles
+            miles_of: miles of
+            miles_per_bike_per_year: Miles ridden per bike per year
+            minutes_each: Min each
+            minutes_for: Minutes for each of %{action}
+            no_registrations_in_period: Nothing registered in this period.
+            not_available: N/A
+            number_all_time_html: "%{number} all time"
+            number_recovered_html: "%{number} recovered"
+            number_still_missing_html: "%{number} still missing"
+            owner_entered_value_html: Owner-entered value, %{number} bikes
+            parking_notifications: Parking notifications
+            percent_claimed: "%{percent}% claimed"
+            percent_e_vehicles: "%{percent}% e-vehicles"
+            percent_of_bikes_sold: "%{percent}% of bikes sold"
+            percent_of_registrations: "%{percent}% of all registrations"
+            percent_of_stolen: "%{percent}% of bikes marked stolen"
+            percent_pedal_bikes_html: "%{percent}% pedal bikes (%{number})"
+            pos_connected: POS connected
+            prior_year: Prior year
+            quietest_month: Quietest month
+            recovered: Recovered
+            recoveries_keep_growing: >-
+              Recoveries often come months or years after the theft report, so this
+              figure keeps growing for past periods.
+            recovery_value: Recovery value
+            register_every_bike_you_sell: Register every bike you sell, automatically.
+            registered_at_sale: Registered at sale
+            registered_within_html: Registered within %{distance} miles
+            registrations: Registrations
+            registrations_by_month: Registrations by month
+            registrations_claimed_html: "%{number} registrations claimed by their
+              owners"
+            resolved_by_owner_html: "%{number} resolved by the owner (%{percent}%)"
+            returned_to_owners_html: returned to %{number} owners
+            scope_area_html: Bikes and e-vehicles registered within %{distance} miles
+              of %{location}.
+            scope_area_without_location_html: Bikes and e-vehicles registered within
+              %{distance} miles.
+            scope_organization: Bikes and e-vehicles registered with your organization
+              only.
+            share_replacing_car_trip: Share of those miles that replace a car trip
+              (%)
+            show_only_organization: Show only %{org_name} bikes
+            sold_without_registering_html: "%{number} sold without registering"
+            staff_time_explanation: >-
+              Minutes saved per action, multiplied by how often it happened. Change
+              the minutes to match your own process.
+            staff_time_saved_estimator: Staff time saved estimator
+            stickers_assigned: Stickers assigned
+            still_missing_html: "%{number} of %{stolen} marked stolen"
+            stolen_reports: Stolen reports
+            theft_and_recovery_impact: Theft and recovery impact
+            this_year: This year
+            title: Dashboard
+            title_bike_shop: Bike Shop Dashboard
+            title_city: City Dashboard
+            title_police: Police Dashboard
+            title_university: University Dashboard
+            to_registrations_in_period: to registrations in this period
+            tons: "%{number} t"
+            top_brands: Top brands
+            total_registered: Total registered
+            users_completed_course: users who completed the education course
+            users_completed_the_course: users who have completed the course
+            value_recovered: Value recovered
+            within: within
