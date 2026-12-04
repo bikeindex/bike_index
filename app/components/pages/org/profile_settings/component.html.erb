@@ -1,4 +1,4 @@
-<%= render UI::Header::Component.new(text: translation(".org_settings", org_name: @organization.short_name), html_class: "uncap") %>
+<%= render Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user, text: translation(".profile")) %>
 
 <%= render UI::Alerts::ObjectError::Component.new(object: @organization) %>
 

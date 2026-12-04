@@ -2191,6 +2191,8 @@ nl:
             meer. Neem contact op met support@bikeindex.org."
           user_was_invited: "%{invited_email} was uitgenodigd voor %{org_name}!"
           users_invited: "%{invite_count} gebruikers uitgenodigd voor %{org_name}"
+          invalid_emails: 'Ongeldige e-mailadressen: %{emails}'
+          no_emails_invited: Voer een e-mailadres in om een uitnodiging te versturen.
         destroy:
           deleted_user: Verwijderde gebruiker uit uw organisatie.
         reject_self_updates:
@@ -2356,6 +2358,11 @@ nl:
         no_more_links: We hebben al meerdere links naar %{email} verzonden, dus we
           kunnen er geen nieuwe meer sturen. Controleer uw spammap of neem contact
           op met support@bikeindex.org.
+    bikebook:
+      correction:
+        correction_failed: Uw correctie is niet verzonden. Kunt u aangeven wat er
+          mis is?
+        thanks_for_the_correction: Bedankt voor de correctie! We zullen het onderzoeken.
   customer_mailer:
     additional_email_confirmation:
       html:
@@ -3729,7 +3736,6 @@ nl:
     register_step_2: Voeg de gegevens van uw %{cycle_type} toe
     search_marketplace_index: Fietsindex Marktplaats
     strava_search_index: Fietsindex Strava-zoekfunctie
-    registration_form_settings: Instellingen voor het registratieformulier
     marketplace_how_it_works: Hoe de Bike Index Marketplace werkt
     register_landing: Registreer je fiets gratis
     organization_signup_confirm: Activeer uw organisatie
@@ -3827,14 +3833,13 @@ nl:
           Hier vindt u documenten, tips, artikelen en aanbevelingen voor het helpen
           van fietsers waar u woont en contact maken met ambassadeurs over de hele
           wereld die hetzelfde doen in hun gemeenschappen.
-        welcome_to_your_ambassador_homepage: Welkom bij uw Ambassador-startpagina
+        ambassador_homepage: Ambassadeurshomepage
     bikes:
       incompletes:
         bike: Fiets
         email: E-mail
         incomplete: Incompleet
         matching: Koppeling
-        org_incomplete_registrations_html: "<em>%{org_name}</em> Onvolledige registraties"
         registration: Registratie
         search: Zoeken
         search_emails: Zoeken in e-mails
@@ -3846,6 +3851,7 @@ nl:
         motorized: e-voertuig?
         vehicle_type: Type
         step: Stap
+        incomplete_registrations: Onvolledige registraties
       sticker_header:
         connected_to_bike_html: Het is hiermee verbonden %{bike_link}.
         enter_url_of_the_bike_html: 'U kunt de URL invoeren van de fiets waaraan u
@@ -4050,7 +4056,6 @@ nl:
         initial_sticker: 'Initialen sticker #'
         leave_blank_to_skip: Laat dit veld leeg om het plakken van stickers op fietsen
           over te slaan.
-        new_export_html: "<em>%{org_name}</em> nieuwe export"
         only_impounded_bikes_html: "<em>Alleen</em> in beslag genomen fietsen"
         only_include_specific_bikes_html: Neem <em>alleen</em> specifieke fietsen
           op.
@@ -4062,6 +4067,7 @@ nl:
         set_before_time: Stel het voor tijd in
         stickers_assigned_incrementally: Op basis van de gegeven input worden stickers
           stapsgewijs aan de fietsen toegewezen.
+        new_export: Nieuwe export
     stickers:
       edit:
         bike: Fiets
@@ -4085,8 +4091,8 @@ nl:
         search_bike_url_or_id: Zoek Bike URL of ID
         search_sticker_id: Zoeken Sticker ID
         sticker: Sticker
-        stickers: stickers
         unclaimed: niet opgeëist
+        registration_stickers: Registratie stickers
     users:
       edit:
         confirmation: Weet je zeker dat je %{user_name} wilt verwijderen uit %{org_name}?
@@ -4100,13 +4106,13 @@ nl:
         last_login: Laatste login
         last_login_ip: Laatste login ip
         edit_organization_role_html: Lidmaatschap bewerken voor <em class="small">%{email}</em>
+        membership_details: Lidmaatschapsgegevens
       index:
         claimed: beweerde
         created: Gemaakt
         emails_are_currently_sent_from_html: E-mails worden momenteel verzonden vanuit
           <em>%{email}</em> .
         invite_more_users: Nodig meer gebruikers uit
-        manage_users: Gebruikers beheren
         remaining_invites_html: U kunt <strong>%{invitations_count}</strong> meer
           toevoegen
         sender: Verzender
@@ -4127,8 +4133,8 @@ nl:
         admin: beheerder
         member: lid
         no_bike_edit: geen fietsbewerking
+        manage_users_heading: Gebruikers beheren
       new:
-        1_email_per_line: 1 e-mail per regel
         automatic_passwordless: Uw organisatie is ingesteld met automatisch inloggen
           zonder wachtwoord. De e-mails die u toevoegt, ontvangen een bericht met
           een link om in te loggen.
@@ -4146,11 +4152,12 @@ nl:
           u automatisch lid van %{org_name}.
         you_have_a_permitted_domain: Je hebt een toegestaan domein
         organization_role: Organisatie Rol
+        one_email_per_line: Eén e-mailadres per regel. Komma's zijn ook toegestaan.
     impound_records:
       index:
-        impound_records: Inbeslagnamegegevens
         find_an_impound_record: Zoek een inbeslagnameverslag
         search_impound_records: Zoek in de inbeslagnamegegevens.
+        search_impounded_vehicles: Doorzoek in beslag genomen voertuigen
     registrations:
       index:
         find_a_registration: Zoek een registratie
@@ -4216,8 +4223,6 @@ nl:
         enabled: Ingeschakeld
         enabled_question: Ingeschakeld?
         generates_at: Genereert bij
-        hot_sheet_configuration_html: Configuratie <em>van het overzicht met gestolen
-          fietsen</em>
         hour_to_create: Een uur per dag besteden aan het maken van een Hot Sheet.
         in_km: in km
         in_miles: in mijlen
@@ -4228,6 +4233,7 @@ nl:
         search_radius: Zoekradius
         timezone: Tijdzone
         twenty_four_hour_clock: 24-uursklok
+        stolen_bike_hot_sheet: Stolen Bike Hot Sheet
   organized_mailer:
     custom_message:
       subject: "%{org_name} - de locatie van uw %{mnfg_name}"
@@ -4538,6 +4544,9 @@ nl:
       ebike_rules: Regels voor e-bikes
       education_acknowledgments: Erkenningen met betrekking tot onderwijs
       bulk_imports_and_exports: Import en export van grote hoeveelheden
+      information: Informatie
+      registrations: Registraties
+      settings: Instellingen
     organization_signup:
       address_required: Voer het volledige adres van de organisatie in.
       email_required: Een geldig e-mailadres is vereist.
@@ -5994,10 +6003,10 @@ nl:
         parking_notifications:
           index:
             matches_visible: Zichtbaar
-            parking_notifications: Verlaten records
             find_a_parking_notification: Zoek een parkeermelding
             search_parking_notifications: Zoek naar parkeermeldingen
             search_notification_message_or_notes: Zoekmelding/notities
+            search_parking_notifications_heading: Zoek naar parkeermeldingen
           table:
             address: Adres
             bike: Fiets
@@ -6018,6 +6027,7 @@ nl:
             serial_number: Framenummer
             vehicle_info: Voertuiginformatie
             vehicle_type: 'Voertuigtype:'
+            add_an_impounded_vehicle: Voeg een in beslag genomen voertuig toe
         register_settings:
           browser_only: Deze instellingen gelden alleen voor uw browser; ze hebben
             geen invloed op andere gebruikers.
@@ -6061,7 +6071,6 @@ nl:
             no_invoices_upcoming: Er komen geen facturen aan.
             no_password_yet: Je kunt je voorlopig aanmelden via links die je per e-mail
               ontvangt.
-            org_is_active: "%{name} is actief"
             organization_set_up_next_steps: Organisatie zet volgende stappen op
             set_a_password: Stel een wachtwoord in
             your_public_registration_link: Uw openbare registratielink
@@ -6069,6 +6078,7 @@ nl:
             qr_code_alt: QR-code voor de registratielink
             qr_code_description: Door deze code te scannen, opent u de registratielink.
               Print de code op flyers of hang hem op bij de fietsenstalling.
+            org_bike_index_account_is_active: "%{name} Bike Index-account is actief"
         education_course_acknowledgments:
           index:
             acknowledged: Erkend
@@ -6076,7 +6086,6 @@ nl:
             course: Cursus
             for_everyone_start_html: De algemene e-Vehicle-educatiecursus is gestart
               %{time}. Daarvoor volgden gebruikers geen educatiecursus.
-            header: 'E-voertuigeducatie: Dankbetuigingen'
             matching_count_html: "%{count} overeenkomende erkenningen"
             organization_start_html: De %{organization_name} e-Vehicle Education Course
               is gestart %{time}. Daarvoor volgden gebruikers geen enkele educatieve
@@ -6088,6 +6097,7 @@ nl:
             registration: Registratie
             source: Bron
             unfinished: Onvoltooid
+            education_acknowledgments: Erkenningen met betrekking tot onderwijs
         impound_settings:
           bulk_import: Bulk import
           days: dagen
@@ -6109,7 +6119,6 @@ nl:
             dit adres leeg is, wordt het standaard e-mailadres van de organisatie
             gebruikt.</em>
           impound_location: inbeslagname locatie
-          impound_settings_html: "<em>%{org_name}</em> instellingen voor inbeslagname"
           next_id: Volgend inbeslagname-ID
           no_prefix: geen voorvoegsel
           previous_prefixes: 'Vorige voorvoegsels:'
@@ -6127,6 +6136,7 @@ nl:
           update_locations: Locaties bijwerken
           upload_csv_of_vehicles: Upload een CSV-bestand met in beslag genomen voertuigen.
           use_this_prefix: Gebruik dit voorvoegsel
+          impounding: Inbeslagname
         location_fields:
           location_name: Locatie naam
           phone_number: Telefoonnummer
@@ -6135,8 +6145,8 @@ nl:
           add_location: Locatie toevoegen
           bike_index_partner_map: Bike Index-partnerkaart
           display_org_on_map_html: "<em>%{org_name} weergeven</em> op %{map_link}"
-          location_settings_html: "<em>%{org_name}</em> locatie-instellingen"
           save: Opslaan
+          locations: Locaties
         profile_settings:
           abbreviation: Afkorting
           contact_to_update_html: Neem contact op met %{link} om de afkorting bij
@@ -6150,7 +6160,6 @@ nl:
           name: Naam
           org_email_address_html: E-mailadres <em>%{org_name} fietsregistraties</em>
             worden verzonden vanaf
-          org_settings: "%{org_name} profielinstellingen"
           organization_logo: Organisatie logo
           organization_type: Organisatie type
           registration_email: Registratie email
@@ -6192,6 +6201,7 @@ nl:
           member_no_bikes_access: Dezelfde toegang als Member, maar kan organisatiefietsen
             niet bewerken
           role_type: Roltype
+          role: Rol
         recoveries:
           index:
             any_distance: "(elke afstand)"
@@ -6225,7 +6235,9 @@ nl:
             stolen: Gestolen
             stolen_from: Gestolen van %{location}
         page_header:
-          title_html: "%{org_name} %{page}"
+          admin: Beheerder
+          eyebrow_html: "%{org_name} %{group}"
+          tab_title: "%{org_name} %{group} · %{title}"
       registrations:
         show:
           bike_details:
@@ -7427,6 +7439,17 @@ nl:
         schema:
           unreachable: De Bike Book-database reageert niet. Probeer het over een minuut
             opnieuw.
+        correction:
+          affected_vehicles: Betrokken voertuigen
+          hide: Verbergen
+          see_something_wrong: Ziet u iets dat niet klopt of ontbreekt?
+          send: Versturen
+          submit_a_correction: Een correctie indienen
+          tell_us_whats_wrong: Vertel ons wat er mis is en we lossen het op.
+          vehicles_helper: Voertuig-ID's, fabrikanten, modellen, onderdelen - alles
+            waarover u rapporteert. De ID's van de voertuigen waarnaar u op zoek bent,
+            worden meegeleverd.
+          whats_wrong: Wat is er mis?
       ebike_rules:
         class_tile:
           class: Klas

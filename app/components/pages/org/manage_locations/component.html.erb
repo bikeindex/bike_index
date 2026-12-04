@@ -1,4 +1,4 @@
-<%= render UI::Header::Component.new(text: translation(".location_settings_html", org_name: @organization.name), html_class: "uncap") %>
+<%= render Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user, text: translation(".locations")) %>
 
 <%= render UI::Alerts::ObjectError::Component.new(object: @organization) %>
 

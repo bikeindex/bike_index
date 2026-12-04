@@ -2434,6 +2434,8 @@ es:
             usuarios. Comuníquese con support@bikeindex.org."
           user_was_invited: "%{invited_email} fue invitado a %{org_name}!"
           users_invited: "%{invite_count} usuarios invitados a %{org_name}"
+          invalid_emails: 'Correos electrónicos no válidos: %{emails}'
+          no_emails_invited: Introduce un correo electrónico para invitarte
         destroy:
           deleted_user: Usuario eliminado de su organización.
         reject_self_updates:
@@ -2653,6 +2655,10 @@ es:
         no_more_links: Ya hemos enviado varios enlaces a %{email}, así que no podemos
           enviar otro. Revisa tu carpeta de correo no deseado o ponte en contacto
           con support@bikeindex.org.
+    bikebook:
+      correction:
+        correction_failed: Tu corrección no se envió. Por favor, dinos qué ocurre.
+        thanks_for_the_correction: "¡Gracias por la corrección! Lo revisaremos."
   customer_mailer:
     additional_email_confirmation:
       html:
@@ -4157,7 +4163,6 @@ es:
     register_step_2: Agregue los detalles de su %{cycle_type}
     search_marketplace_index: Mercado de índices de bicicletas
     strava_search_index: Índice de bicicletas Búsqueda en Strava
-    registration_form_settings: Configuración del formulario de registro
     marketplace_how_it_works: Cómo funciona el mercado de Bike Index
     register_landing: Registra tu bicicleta gratis
     organization_signup_confirm: Active su organización
@@ -4473,8 +4478,7 @@ es:
           Aquí encontrarás documentos, consejos, artículos y recomendaciones para
           ayudar a los ciclistas de tu zona y conectar con embajadores de todo el
           mundo que hacen lo mismo en sus comunidades.
-        welcome_to_your_ambassador_homepage: Bienvenido a la página de inicio de tu
-          Embajador.
+        ambassador_homepage: Página principal del embajador
     bikes:
       incompletes:
         bike: Bicicleta
@@ -4484,7 +4488,6 @@ es:
         only_resend_with_permission: "¡Solo se reenviarán los registros parciales
           con el permiso del usuario! De lo contrario, los correos electrónicos se
           considerarán spam."
-        org_incomplete_registrations_html: "<em>%{org_name}</em> Registros incompletos"
         re_send: reenviar
         registration: registro
         search: Buscar
@@ -4494,6 +4497,7 @@ es:
         motorized: "¿Vehículo eléctrico?"
         vehicle_type: Tipo
         step: Paso
+        incomplete_registrations: Registros incompletos
       sticker_header:
         connected_to_bike_html: Está conectado a esto %{bike_link}.
         enter_url_of_the_bike_html: 'Puedes introducir la URL de la bicicleta a la
@@ -4692,7 +4696,6 @@ es:
         initial_sticker: Etiqueta inicial n.°
         leave_blank_to_skip: Déjelo en blanco para omitir la asignación de pegatinas
           a las bicicletas.
-        new_export_html: "<em>%{org_name}</em> nueva exportación"
         only_impounded_bikes_html: "<em>Solo</em> bicicletas confiscadas"
         only_include_specific_bikes_html: Incluir <em>únicamente</em> bicicletas específicas
         registered_after: Registrado después
@@ -4703,6 +4706,7 @@ es:
         set_before_time: Establecer antes de tiempo
         stickers_assigned_incrementally: A partir de los datos introducidos, se asignarán
           pegatinas a las bicicletas de forma gradual.
+        new_export: Nueva exportación
     stickers:
       edit:
         bike: Bicicleta
@@ -4726,8 +4730,8 @@ es:
         search_bike_url_or_id: Buscar URL o ID de bicicleta
         search_sticker_id: ID de la etiqueta de búsqueda
         sticker: Etiqueta engomada
-        stickers: Pegatinas
         unclaimed: No reclamado
+        registration_stickers: pegatinas de registro
     users:
       edit:
         confirmation: "¿Estás seguro de que quieres eliminar %{user_name} de %{org_name}?
@@ -4741,6 +4745,7 @@ es:
         signed_up: Me registré
         update: Actualizar
         edit_organization_role_html: Editar la membresía para <em class="small">%{email}</em>
+        membership_details: Detalles de la membresía
       index:
         claimed: Afirmado
         created: Creado
@@ -4749,7 +4754,6 @@ es:
           se envían desde <em>%{email}</em> .
         find_by_name_or_email: Buscar por nombre o correo electrónico
         invite_more_users: Invita a más usuarios
-        manage_users: Administrar usuarios
         manually_invite_email: correos electrónicos de invitación manuales
         matching_user: Usuario coincidente
         permitted_domain_info_html: Usted tiene un dominio autorizado, cualquier persona
@@ -4768,8 +4772,8 @@ es:
         admin: administración
         member: miembro
         no_bike_edit: sin edición de bicicleta
+        manage_users_heading: Gestionar usuarios
       new:
-        1_email_per_line: 1 correo electrónico por línea
         automatic_passwordless: Su organización cuenta con inicio de sesión automático
           sin contraseña. Las personas que usted invite podrán iniciar sesión mediante
           el botón "Enlace de inicio de sesión por correo electrónico" en la página
@@ -4789,11 +4793,13 @@ es:
         you_have_a_permitted_domain: Tienes un dominio permitido
         you_have_invited_html: 'Has invitado a: <strong>%{users_count}</strong>'
         organization_role: Rol de la organización
+        one_email_per_line: Un correo electrónico por línea. También se pueden usar
+          comas.
     impound_records:
       index:
-        impound_records: Registros de decomiso
         find_an_impound_record: Encontrar un registro de depósito
         search_impound_records: Buscar registros de incautación
+        search_impounded_vehicles: Registro de vehículos incautados
     registrations:
       index:
         find_a_registration: Encuentra un registro
@@ -4862,7 +4868,6 @@ es:
         enabled: Activado
         enabled_question: "¿Activado?"
         generates_at: Genera en
-        hot_sheet_configuration_html: Configuración <em>de la lista de vehículos robados</em>
         hour_to_create: Una hora para crear Hot Sheet todos los días
         in_km: en kilómetros
         in_miles: en millas
@@ -4873,6 +4878,7 @@ es:
         search_radius: Radio de búsqueda
         timezone: Zona horaria
         twenty_four_hour_clock: reloj de 24 horas
+        stolen_bike_hot_sheet: Lista de bicicletas robadas
   organized_mailer:
     custom_message:
       subject: "%{org_name} - la ubicación de su %{mnfg_name}"
@@ -5270,6 +5276,9 @@ es:
       ebike_rules: Normativa para bicicletas eléctricas
       education_acknowledgments: Agradecimientos en materia de educación
       bulk_imports_and_exports: Importaciones y exportaciones a granel
+      information: Información
+      registrations: Registros
+      settings: Ajustes
     organization_signup:
       address_required: Por favor, introduzca la dirección completa de la organización.
       email_required: Se requiere un correo electrónico válido.
@@ -6065,11 +6074,11 @@ es:
         parking_notifications:
           index:
             matches_visible: visible
-            parking_notifications: notificaciones de estacionamiento
             find_a_parking_notification: Encontrar una notificación de estacionamiento
             search_parking_notifications: Buscar notificaciones de estacionamiento
             search_notification_message_or_notes: Mensaje/notas de notificación de
               búsqueda
+            search_parking_notifications_heading: Buscar notificaciones de estacionamiento
           table:
             address: DIRECCIÓN
             bike: Bicicleta
@@ -6090,6 +6099,7 @@ es:
             serial_number: Número de serie
             vehicle_info: Información del vehículo
             vehicle_type: Tipo de vehículo
+            add_an_impounded_vehicle: Agregar un vehículo incautado
         register_settings:
           browser_only: Esta configuración solo se aplica a tu navegador; no afectará
             a otros usuarios.
@@ -6133,7 +6143,6 @@ es:
             no_invoices_upcoming: No hay facturas pendientes.
             no_password_yet: Por ahora, inicia sesión con los enlaces que te enviamos
               por correo electrónico.
-            org_is_active: "%{name} está activo"
             organization_set_up_next_steps: La organización establece los siguientes
               pasos
             set_a_password: Establecer una contraseña
@@ -6142,6 +6151,8 @@ es:
             qr_code_alt: Código QR para el enlace de registro
             qr_code_description: Escaneando este código se abrirá el enlace de registro.
               Imprímelo en folletos o colócalo en el aparcamiento de bicicletas.
+            org_bike_index_account_is_active: "%{name} La cuenta de Bike Index está
+              activa."
         education_course_acknowledgments:
           index:
             acknowledged: Admitido
@@ -6150,7 +6161,6 @@ es:
             for_everyone_start_html: El curso general de formación sobre vehículos
               eléctricos comenzó el %{time}. Anteriormente, los usuarios no habían
               realizado ningún curso de formación.
-            header: Agradecimientos por la formación en vehículos eléctricos
             matching_count_html: "%{count} Confirmaciones coincidentes"
             organization_start_html: El curso de formación sobre vehículos eléctricos
               %{organization_name} comenzó el %{time}. Antes de eso, los usuarios
@@ -6162,6 +6172,7 @@ es:
             registration: Registro
             source: Fuente
             unfinished: Inconcluso
+            education_acknowledgments: Agradecimientos en materia de educación
         impound_settings:
           bulk_import: Importación a granel
           days: días
@@ -6182,7 +6193,6 @@ es:
             <em>Si se deja en blanco, se utilizará la dirección de correo electrónico
             predeterminada de la organización.</em>
           impound_location: Ubicación del depósito de vehículos
-          impound_settings_html: "<em>%{org_name}</em> configuración de retención"
           next_id: ID del siguiente registro de incautación
           no_prefix: sin prefijo
           previous_prefixes: 'Prefijos anteriores:'
@@ -6199,6 +6209,7 @@ es:
           update_locations: Actualizar ubicaciones
           upload_csv_of_vehicles: Sube un archivo CSV con la lista de vehículos incautados.
           use_this_prefix: Utilice este prefijo
+          impounding: Incautación
         location_fields:
           location_name: Nombre del lugar
           phone_number: Número de teléfono
@@ -6207,8 +6218,8 @@ es:
           add_location: Agregar ubicación
           bike_index_partner_map: Mapa de socios de Bike Index
           display_org_on_map_html: Mostrar <em>%{org_name}</em> en %{map_link}
-          location_settings_html: "<em>%{org_name}</em> configuración de ubicación"
           save: Ahorrar
+          locations: Ubicaciones
         profile_settings:
           abbreviation: Abreviatura
           contact_to_update_html: Contacte con %{link} para actualizar la abreviatura.
@@ -6221,7 +6232,6 @@ es:
           name: Nombre
           org_email_address_html: Los registros de bicicletas se enviarán desde la
             dirección de correo electrónico <em>%{org_name}</em>
-          org_settings: "%{org_name} configuración del perfil"
           organization_logo: Logotipo de la organización
           organization_type: Tipo de organización
           registration_email: Correo electrónico de registro
@@ -6266,6 +6276,7 @@ es:
           member_no_bikes_access: Mismo acceso que un miembro, pero no puede editar
             las bicicletas de la organización.
           role_type: Tipo de rol
+          role: Role
         recoveries:
           index:
             any_distance: "(cualquier distancia)"
@@ -6299,7 +6310,9 @@ es:
             stolen: Robado
             stolen_from: Robado de %{location}
         page_header:
-          title_html: "%{org_name} %{page}"
+          admin: Administración
+          eyebrow_html: "%{org_name} %{group}"
+          tab_title: "%{org_name} %{group} · %{title}"
       registrations:
         show:
           bike_details:
@@ -7503,6 +7516,17 @@ es:
         schema:
           unreachable: El repositorio de Bike Book no responde. Inténtalo de nuevo
             en un minuto.
+        correction:
+          affected_vehicles: Vehículos afectados
+          hide: Esconder
+          see_something_wrong: "¿Ves algo incorrecto o que falte?"
+          send: Enviar
+          submit_a_correction: Enviar una corrección
+          tell_us_whats_wrong: Cuéntanos qué ocurre y lo solucionaremos.
+          vehicles_helper: 'Identificadores de vehículos, fabricantes, modelos, componentes:
+            cualquier información que desee reportar. Los identificadores de los vehículos
+            que está consultando están incluidos.'
+          whats_wrong: "¿Qué ocurre?"
       ebike_rules:
         class_tile:
           class: Clase

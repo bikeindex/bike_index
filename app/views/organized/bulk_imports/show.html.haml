@@ -1,12 +1,12 @@
-.mb-4
-  = render(UI::Header::Component.new(html_class: "uncap")) do
-    - if @bulk_import.ascend?
-      = t(".ascend_import")
-    - elsif @bulk_import.impounded?
-      = t(".bulk_import_impounded")
-    - else
-      = t(".bulk_import")
-    = render(UI::ButtonLink::Component.new(text: "superadmin", href: admin_bulk_import_path(@bulk_import.to_param), size: :sm, html_class: "tw:float-right"))
+= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:)) do |header|
+  - header.with_actions do
+    = render(UI::ButtonLink::Component.new(text: "superadmin", href: admin_bulk_import_path(@bulk_import.to_param), size: :sm))
+  - if @bulk_import.ascend?
+    = t(".ascend_import")
+  - elsif @bulk_import.impounded?
+    = t(".bulk_import_impounded")
+  - else
+    = t(".bulk_import")
 = render(UI::Table::List::Component.new) do |list|
   - list.with_row(label: t(".created"), value: render(UI::Time::Component.new(time: @bulk_import.created_at)))
   - list.with_row(label: t(".progress"), value: render(partial: "/organized/bulk_imports/progress_display", locals: {bulk_import: @bulk_import, show_extended: true}))

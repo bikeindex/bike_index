@@ -4,4 +4,6 @@ en:
     pages:
       org:
         page_header:
-          title_html: "%{org_name} %{page}"
+          admin: Admin
+          eyebrow_html: "%{org_name} %{group}"
+          tab_title: "%{org_name} %{group} · %{title}"

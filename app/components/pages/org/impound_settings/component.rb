@@ -6,8 +6,9 @@ module Pages
       # The ID prefix field previews the next record's ID as it's edited, and the previous
       # prefixes fill it in (org--impound-settings)
       class Component < ApplicationComponent
-        def initialize(organization:, impound_configuration:)
+        def initialize(organization:, current_user:, impound_configuration:)
           @organization = organization
+          @current_user = current_user
           @impound_configuration = impound_configuration
         end
 

@@ -6,9 +6,10 @@ module Pages
       module Edit
         # The drag-to-reorder page list and the course-wide settings form.
         class Component < ApplicationComponent
-          def initialize(education_course:, admin: false)
+          def initialize(education_course:, admin: false, current_user: nil)
             @education_course = education_course
             @admin = admin
+            @current_user = current_user
             @editable = education_course.draft?
           end
 

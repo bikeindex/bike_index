@@ -1,5 +1,5 @@
 <div class="tw:mx-auto tw:max-w-3xl tw:py-6">
-  <%= render(UI::Header::Component.new(text: "Education courses", html_class: "uncap")) %>
+  <%= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: "Education courses")) %>
 
   <%= render(UI::Header::Component.new(text: "Current", tag: :h2, html_class: "uncap tw:mb-2!")) %>
 

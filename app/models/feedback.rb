@@ -35,7 +35,8 @@ class Feedback < ApplicationRecord
     lead_for_bike_shop: 9,
     lead_for_city: 10,
     lead_for_school: 11,
-    lead_for_law_enforcement: 12
+    lead_for_law_enforcement: 12,
+    bikebook_correction: 13
   }.freeze
 
   enum :kind, KIND_ENUM
@@ -100,7 +101,7 @@ class Feedback < ApplicationRecord
     return nil unless str.present?
     return "#{str.gsub("lead_for_", "").strip.humanize} lead" if str.match?("lead")
 
-    str.gsub("_request", "").strip.humanize
+    str.gsub("_request", "").strip.humanize.sub("Bikebook", "Bike Book")
   end
 
   def contact_role=(val)
