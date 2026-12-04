@@ -438,6 +438,21 @@ RSpec.describe Organized::RegistrationsController, type: :request do
       end
     end
 
+    context "a bike shop without a point of sale integration" do
+      let(:current_organization) { FactoryBot.create(:organization, kind: "bike_shop", pos_kind: "no_pos") }
+
+      it "asks for a donation above the point of sale callout, on the dashboard only" do
+        get base_url
+        expect(response.status).to eq(200)
+        expect(response.body).to match(/Bike Index has always been free.*Register bikes automatically from your point of sale/m)
+
+        get "#{base_url}/settings"
+        expect(response.status).to eq(200)
+        expect(response.body).to include "Register bikes automatically from your point of sale"
+        expect(response.body).to_not include "Bike Index has always been free"
+      end
+    end
+
     context "sorted by education course acknowledgment" do
       let(:enabled_feature_slugs) { %w[education_courses show_partial_registrations] }
       let(:education_course) { FactoryBot.create(:education_course_active, :with_pages, organization: current_organization) }

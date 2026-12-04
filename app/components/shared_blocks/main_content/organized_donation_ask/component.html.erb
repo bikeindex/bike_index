@@ -1,0 +1,76 @@
+<section
+  aria-label="<%= translation(".suggested_donation") %>"
+  data-controller="org--donation-ask"
+  data-org--donation-ask-organization-id-value="<%= @current_organization.id %>"
+  class="
+    tw:relative tw:mb-6 tw:flex tw:flex-wrap tw:items-center tw:gap-x-10
+    tw:gap-y-6 tw:rounded-lg tw:border tw:border-purple-500 tw:bg-white
+    tw:py-7 tw:pr-12 tw:pl-5
+    tw:shadow-[0_1px_3px_rgba(44,62,80,.12),0_1px_2px_rgba(44,62,80,.08)]
+    tw:sm:pr-16 tw:sm:pl-8 tw:dark:bg-gray-800
+  "
+>
+  <button
+    type="button"
+    aria-label="<%= translation(".hide_for_30_days") %>"
+    title="<%= translation(".hide_for_30_days") %>"
+    data-action="org--donation-ask#dismiss"
+    class="
+      tw:absolute tw:top-2 tw:right-2 tw:flex tw:size-11 tw:cursor-pointer
+      tw:items-center tw:justify-center tw:rounded-full tw:border-0
+      tw:bg-transparent tw:text-[#666] tw:hover:bg-gray-100
+      tw:focus-visible:outline-2 tw:focus-visible:outline-blue-600
+      tw:dark:text-gray-400 tw:dark:hover:bg-gray-700
+    "
+  >
+    <%= helpers.inline_svg_tag("icons/x.svg", class: "tw:size-4", aria_hidden: true) %>
+  </button>
+
+  <div
+    class="
+      tw:flex tw:min-w-0 tw:flex-[999_1_420px] tw:items-start tw:gap-5
+      tw:sm:items-center
+    "
+  >
+    <div
+      class="
+        tw:flex tw:size-13 tw:shrink-0 tw:items-center tw:justify-center
+        tw:rounded-full tw:bg-yellow-50 tw:text-yellow-600
+        tw:dark:bg-yellow-300/25 tw:dark:text-yellow-300
+      "
+    >
+      <%= helpers.inline_svg_tag("icons/heart.svg", class: "tw:size-[26px]", aria_hidden: true) %>
+    </div>
+
+    <div class="tw:min-w-0">
+      <h2
+        class="
+          tw:m-0 tw:font-header tw:normal-case tw:text-[22px]
+          tw:leading-tight tw:font-extrabold tw:tracking-[-0.01em]
+          tw:text-slate-900 tw:dark:text-gray-100
+        "
+      >
+        <%= translation(".heading") %>
+      </h2>
+
+      <p
+        class="
+          tw:mt-1.5 tw:mb-0 tw:max-w-[680px] tw:text-base tw:leading-normal
+          tw:text-[#666] tw:dark:text-gray-300 tw:[&_strong]:font-bold
+          tw:[&_strong]:text-slate-900 tw:dark:[&_strong]:text-gray-100
+        "
+      >
+        <%= translation(".body_html") %>
+      </p>
+    </div>
+  </div>
+
+  <div class="tw:flex tw:flex-[1_1_220px] tw:flex-col tw:items-start tw:gap-3">
+    <%= render(UI::ButtonLink::Component.new(href: donate_url(source: "bikebook", initial_amount: 120),
+      text: translation(".donate_120"), color: :yellow, size: :callout,
+      html_class: "tw:px-[1.8rem]! tw:py-[0.7rem]!", target: "_blank", rel: "noopener")) %>
+
+    <%= link_to translation(".give_a_different_amount"), donate_url(source: "bikebook"),
+      class: "twlink tw:text-sm tw:underline", target: "_blank", rel: "noopener" %>
+  </div>
+</section>
