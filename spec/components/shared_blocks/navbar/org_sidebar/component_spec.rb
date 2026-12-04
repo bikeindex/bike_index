@@ -63,6 +63,10 @@ RSpec.describe SharedBlocks::Navbar::OrgSidebar::Component, type: :component do
         "/o/#{organization.to_param}/education_course_pages/**"
   end
 
+  it "draws the Bike Book row with its logo rather than a line icon" do
+    expect(component.at_css("a[href='/bikebook'] svg[viewBox='-4.981 -1.762 151 184'] path[fill='#2980ba']")).to be_present
+  end
+
   it "links the unregistered notification row to its own page" do
     expect(component).to have_css "nav a[href='/o/#{organization.to_param}/parking_notifications/new']",
       text: "New unregistered notification"

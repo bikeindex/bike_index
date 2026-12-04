@@ -61,9 +61,9 @@ RSpec.describe UserServices::MenuItemsOrg do
           {type: :divider},
           group_item(:e_vehicles, "E-Vehicles", "bolt", [
             link_item("E-Bike Rules", "/ebike-rules", match_paths: "/ebike-rules/**"),
-            link_item("Education Acknowledgments", "/o/#{organization.to_param}/education_course_acknowledgments"),
-            link_item("Bike Book Database", "/bikebook", match_paths: "/bikebook/**")
+            link_item("Education Acknowledgments", "/o/#{organization.to_param}/education_course_acknowledgments")
           ]),
+          link_item("Bike Book Database", "/bikebook", icon: "bikebook", match_paths: "/bikebook/**"),
           {type: :divider},
           link_item("#{organization.short_name} Information", "/o/#{organization.to_param}/info", eyebrow: "Information")
         ]
@@ -109,7 +109,7 @@ RSpec.describe UserServices::MenuItemsOrg do
 
       it "groups the menu the way the design lays it out" do
         expect(items.map { |item| item[:type] }).to eq(%i[group link divider group group group link
-          group link link link link divider group link])
+          group link link link link link divider group link])
 
         groups = items.select { |item| item[:type] == :group }
         expect(groups.map { |group| group[:key] }).to eq(%i[registrations impounded parking bulk e_vehicles settings])
@@ -117,10 +117,10 @@ RSpec.describe UserServices::MenuItemsOrg do
           .to eq(%w[bike impound map-pin import-export bolt gear])
       end
 
-      it "puts recoveries between the hot sheet and reports" do
+      it "puts recoveries and Bike Book between the hot sheet and reports" do
         labels = items.map { |item| item[:label] }
 
-        expect(labels[labels.index("Stolen Bike Hot Sheet"), 3]).to eq(["Stolen Bike Hot Sheet", "Recoveries", "Reports"])
+        expect(labels[labels.index("Stolen Bike Hot Sheet"), 4]).to eq(["Stolen Bike Hot Sheet", "Recoveries", "Bike Book Database", "Reports"])
         expect(items.find { |item| item[:label] == "Recoveries" })
           .to eq(link_item("Recoveries", "/o/#{slug}/recoveries", icon: "shield-check"))
       end
@@ -161,13 +161,12 @@ RSpec.describe UserServices::MenuItemsOrg do
           "/o/#{slug}/parking_notifications/new", match_params: {kind: nil}))
       end
 
-      it "puts audits, the e-bike rules, education acknowledgments and Bike Book under e-vehicles" do
+      it "puts audits, the e-bike rules and education acknowledgments under e-vehicles" do
         expect(e_vehicles[:label]).to eq "E-Vehicles"
         expect(e_vehicles[:children]).to eq([
           link_item("Audits", "/o/#{slug}/model_audits", match_paths: "/o/#{slug}/model_audits/**"),
           link_item("E-Bike Rules", "/ebike-rules", match_paths: "/ebike-rules/**"),
-          link_item("Education Acknowledgments", "/o/#{slug}/education_course_acknowledgments"),
-          link_item("Bike Book Database", "/bikebook", match_paths: "/bikebook/**")
+          link_item("Education Acknowledgments", "/o/#{slug}/education_course_acknowledgments")
         ])
       end
 

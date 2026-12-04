@@ -49,6 +49,7 @@ module UserServices
           hot_sheet_link(organization, admin),
           enabled_link(organization, "show_recoveries", translation(:recoveries),
             routes.organization_recoveries_path(organization_id: organization.to_param), icon: "shield-check"),
+          ComponentStructs::Shapes.link(translation(:bike_book_database), routes.bikebook_path, icon: "bikebook", section: true),
           reports_link(organization)],
         [settings_group(organization, admin), info_link(organization)]]
     end
@@ -199,8 +200,7 @@ module UserServices
           routes.organization_model_audits_path(organization_id: organization.to_param), section: true),
         ComponentStructs::Shapes.link(translation(:ebike_rules), routes.ebike_rules_path, section: true),
         ComponentStructs::Shapes.link(translation(:education_acknowledgments),
-          routes.organization_education_course_acknowledgments_path(organization_id: organization.to_param)),
-        ComponentStructs::Shapes.link(translation(:bike_book_database), routes.bikebook_path, section: true)
+          routes.organization_education_course_acknowledgments_path(organization_id: organization.to_param))
       ]
 
       ComponentStructs::Shapes.group(:e_vehicles, translation(:e_vehicles), "bolt", children)
