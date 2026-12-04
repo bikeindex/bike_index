@@ -123,17 +123,11 @@
             </figure>
           </div>
 
-          <div
-            class="
-              tw:mt-6 tw:overflow-hidden tw:rounded-lg tw:border
-              tw:border-gray-200 tw:dark:border-gray-700
-            "
-          >
+          <%= render(UI::Card::Component.new(divided: true, additional_classes: "tw:mt-6 tw:overflow-hidden")) do %>
             <div
               class="
                 tw:flex tw:flex-wrap tw:items-center tw:justify-between
-                tw:gap-3 tw:border-b tw:border-gray-200 tw:bg-gray-50
-                tw:px-4 tw:py-3 tw:dark:border-gray-700 tw:dark:bg-gray-900
+                tw:gap-3 tw:bg-gray-50 tw:px-4 tw:py-3 tw:dark:bg-gray-900
               "
             >
               <div>
@@ -157,12 +151,11 @@
 
             <pre
               class="
-                tw:m-0 tw:max-h-72 tw:overflow-auto tw:bg-white tw:p-4
-                tw:font-mono tw:text-sm tw:leading-normal
-                tw:dark:bg-gray-800
+                tw:m-0 tw:max-h-72 tw:overflow-auto tw:p-4 tw:font-mono
+                tw:text-sm tw:leading-normal
               "
             ><code><%= SALES_FEED_QUERY %></code></pre>
-          </div>
+          <% end %>
         </div>
       <% end %>
     </li>
