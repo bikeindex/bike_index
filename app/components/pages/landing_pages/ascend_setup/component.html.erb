@@ -1,0 +1,286 @@
+<section class="tw:border-b tw:border-gray-200 tw:wrap-anywhere tw:dark:border-gray-700">
+  <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-8 tw:py-8 <%= SECTION_CLASSES %>">
+    <div class="tw:min-w-0 tw:flex-[1_1_420px]">
+      <span class="tw:mb-2 tw:block <%= SharedBlocks::Marketing::SectionHeading::Component.eyebrow_classes(:purple) %>">
+        <%= translation(".ascend_setup_guide") %>
+      </span>
+
+      <h1
+        class="
+          tw:m-0 tw:mb-2.5 tw:font-header tw:text-4xl tw:leading-[1.1]
+          tw:font-black tw:tracking-tight tw:text-balance
+        "
+      >
+        <%= translation(".connect_ascend_to_bike_index") %>
+      </h1>
+
+      <p class="tw:m-0 tw:mb-5 tw:max-w-140 tw:text-[17px] tw:leading-[1.55] tw:text-pretty <%= MUTED %>">
+        <%= translation(".intro") %>
+      </p>
+
+      <%= render(UI::ButtonLink::Component.new(href: "#steps", text: translation(".start_setup"), color: :yellow, size: :callout)) %>
+    </div>
+
+    <picture class="tw:shrink-0">
+      <source
+        media="(prefers-reduced-motion: reduce)"
+        srcset="<%= image_path("kelsey/illustrations/bike-box.png") %>"
+      >
+
+      <%= image_tag("kelsey/illustrations/bike-box-rotating.gif", alt: "", width: 150, height: 150) %>
+    </picture>
+  </div>
+</section>
+
+<section
+  id="steps"
+  class="tw:scroll-mt-8 tw:pt-10 tw:pb-14 tw:wrap-anywhere <%= SECTION_CLASSES %>"
+>
+  <div
+    class="
+      tw:mb-6 tw:flex tw:flex-wrap tw:items-baseline tw:justify-between
+      tw:gap-4
+    "
+  >
+    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".set_up_in_three_steps"))) %>
+
+    <span class="tw:text-sm tw:font-semibold <%= MUTED %>"><%= translation(".about_15_minutes") %></span>
+  </div>
+
+  <ol class="tw:m-0 tw:grid tw:list-none tw:grid-cols-1 tw:gap-4 tw:p-0">
+    <li>
+      <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-4 tw:p-4! tw:sm:flex-row tw:sm:gap-5 tw:sm:p-6!")) do %>
+        <%= step_number(1) %>
+
+        <div class="tw:min-w-0 tw:flex-1">
+          <h3 class="tw:mb-1 tw:text-lg <%= HEADING_CLASSES %>">
+            <span class="tw:sr-only"><%= number_display(1) %>.</span>
+            <%= translation(".get_ready") %>
+          </h3>
+
+          <p class="tw:mb-4 tw:leading-[1.55] <%= MUTED %>">
+            <%= translation(".get_ready_intro") %>
+          </p>
+
+          <ul class="tw:m-0 tw:grid tw:list-disc tw:gap-2 tw:pl-5 tw:leading-[1.55]">
+            <% if @has_shop %>
+              <li class="tw:flex tw:list-none tw:items-start tw:gap-1.5 tw:-ml-5">
+                <%= helpers.inline_svg_tag("icons/check.svg", class: "tw:mt-1 tw:size-3.5 tw:shrink-0 tw:text-green-600", aria_hidden: true) %>
+                <span><%= translation(".your_shop_is_on_bike_index_html") %></span>
+              </li>
+            <% else %>
+              <li>
+                <%= translation(".create_shop_account_html", link: link_to(translation(".create_shop_account_link"), new_organization_path, class: "twlink")) %>
+              </li>
+            <% end %>
+
+            <li>
+              <%= translation(".request_password_html", email_link: link_to(SHOPS_EMAIL, Pages::LandingPages::Ascend::Component.password_email_href, class: "twlink")) %>
+            </li>
+
+            <li><%= translation(".update_ascend") %></li>
+            <li><%= translation(".bikes_category_html") %></li>
+          </ul>
+        </div>
+      <% end %>
+    </li>
+
+    <li>
+      <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-4 tw:p-4! tw:sm:flex-row tw:sm:gap-5 tw:sm:p-6!")) do %>
+        <%= step_number(2) %>
+
+        <div class="tw:min-w-0 tw:flex-1">
+          <h3 class="tw:mb-1 tw:text-lg <%= HEADING_CLASSES %>">
+            <span class="tw:sr-only"><%= number_display(2) %>.</span>
+            <%= translation(".add_the_query") %>
+          </h3>
+
+          <p class="tw:mb-4 tw:leading-[1.55] <%= MUTED %>">
+            <%= translation(".add_the_query_intro_html", guide_link: run_a_query_link) %>
+          </p>
+
+          <div class="twwiderow tw:items-start tw:gap-y-5">
+            <ol
+              class="
+                tw:m-0 tw:grid tw:list-decimal tw:gap-2 tw:pl-5
+                tw:leading-[1.55]
+              "
+            >
+              <li><%= translation(".copy_the_query_step") %></li>
+              <li><%= translation(".open_sql_query_html") %></li>
+              <li><%= translation(".paste_the_query") %></li>
+              <li><%= translation(".execute_the_query_html") %></li>
+              <li><%= translation(".save_the_query_html") %></li>
+            </ol>
+
+            <figure class="tw:m-0 tw:max-w-105">
+              <%= image_tag("landing_pages/ascend_setup/save_query.jpg", alt: translation(".save_query_alt"), width: 267, height: 114,
+                loading: "lazy", class: "tw:h-auto tw:w-full tw:rounded-sm tw:border tw:border-gray-200 tw:dark:border-gray-700") %>
+
+              <figcaption class="tw:mt-1.5 tw:text-sm <%= MUTED %>">
+                <%= translation(".save_query_caption") %>
+              </figcaption>
+            </figure>
+          </div>
+
+          <%= render(UI::Card::Component.new(divided: true, additional_classes: "tw:mt-6 tw:overflow-hidden")) do %>
+            <div
+              class="
+                tw:flex tw:flex-wrap tw:items-center tw:justify-between
+                tw:gap-3 tw:bg-gray-50 tw:px-4 tw:py-3 tw:dark:bg-gray-900
+              "
+            >
+              <div>
+                <div class="tw:font-bold">
+                  <%= translation(".bike_index_sales_feed_query") %>
+                </div>
+
+                <div class="tw:text-sm <%= MUTED %>">
+                  <%= translation(".query_summary") %>
+                </div>
+              </div>
+
+              <%= render(UI::Button::Component.new(color: :primary, size: :lg, html_class: "tw:group", data: UI::CopyButton::Component.data(SALES_FEED_QUERY))) do %>
+                <%= helpers.inline_svg_tag("icons/copy.svg", class: "tw:size-4 tw:group-data-copied:hidden", aria_hidden: true) %>
+                <%= helpers.inline_svg_tag("icons/check.svg", class: "tw:hidden tw:size-4 tw:group-data-copied:block", aria_hidden: true) %>
+
+                <span class="tw:group-data-copied:hidden"><%= translation(".copy_query") %></span>
+                <span class="tw:hidden tw:group-data-copied:inline"><%= translation(".copied") %></span>
+              <% end %>
+            </div>
+
+            <pre
+              class="
+                tw:m-0 tw:max-h-72 tw:overflow-auto tw:p-4 tw:font-mono
+                tw:text-sm tw:leading-normal
+              "
+            ><code><%= SALES_FEED_QUERY %></code></pre>
+          <% end %>
+        </div>
+      <% end %>
+    </li>
+
+    <li>
+      <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-4 tw:p-4! tw:sm:flex-row tw:sm:gap-5 tw:sm:p-6!")) do %>
+        <%= step_number(3) %>
+
+        <div class="tw:min-w-0 tw:flex-1">
+          <h3 class="tw:mb-1 tw:text-lg <%= HEADING_CLASSES %>">
+            <span class="tw:sr-only"><%= number_display(3) %>.</span>
+            <%= translation(".schedule_it_nightly") %>
+          </h3>
+
+          <p class="tw:mb-4 tw:leading-[1.55] <%= MUTED %>">
+            <%= translation(".schedule_intro_html") %>
+          </p>
+
+          <div class="twwiderow tw:items-start tw:gap-y-5">
+            <div>
+              <%= render(UI::Table::List::Component.new(classes: "tw:[&_th]:whitespace-nowrap")) do |list| %>
+                <% delivery_settings.each do |setting, value| %>
+                  <% list.with_row(label: setting, value:) %>
+                <% end %>
+              <% end %>
+
+              <p class="tw:mb-2 tw:leading-[1.55]">
+                <%= translation(".test_and_save_html") %>
+              </p>
+
+              <p class="tw:m-0 tw:leading-[1.55] <%= MUTED %>">
+                <%= translation(".we_will_email_you_html", email_link: mail_to(SHOPS_EMAIL, SHOPS_EMAIL, class: "twlink")) %>
+              </p>
+            </div>
+
+            <div class="tw:grid tw:gap-5">
+              <figure class="tw:m-0">
+                <%= image_tag("landing_pages/ascend_setup/schedule_delivery.jpg", alt: translation(".schedule_delivery_alt"), width: 473, height: 416,
+                  loading: "lazy", class: "tw:h-auto tw:w-full tw:rounded-sm tw:border tw:border-gray-200 tw:dark:border-gray-700") %>
+
+                <figcaption class="tw:mt-1.5 tw:text-sm <%= MUTED %>">
+                  <%= translation(".schedule_delivery_caption") %>
+                </figcaption>
+              </figure>
+
+              <figure class="tw:m-0 tw:max-w-90">
+                <%= image_tag("landing_pages/ascend_setup/delivery_button.jpg", alt: translation(".delivery_button_alt"), width: 317, height: 214,
+                  loading: "lazy", class: "tw:h-auto tw:w-full tw:rounded-sm tw:border tw:border-gray-200 tw:dark:border-gray-700") %>
+
+                <figcaption class="tw:mt-1.5 tw:text-sm <%= MUTED %>">
+                  <%= translation(".delivery_button_caption") %>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <p
+            class="
+              tw:mt-5 tw:mb-0 tw:rounded-sm tw:bg-gray-50 tw:px-3 tw:py-2.5
+              tw:text-sm tw:leading-[1.55] tw:dark:bg-gray-700
+            "
+          >
+            <strong><%= translation(".more_than_one_store") %></strong>
+            <%= translation(".more_than_one_store_body") %>
+          </p>
+        </div>
+      <% end %>
+    </li>
+  </ol>
+</section>
+
+<section id="opt-out" class="tw:pb-14 tw:wrap-anywhere <%= SECTION_CLASSES %>">
+  <%= render(UI::Card::Component.new(shadow: :black, additional_classes: "tw:p-5! tw:sm:p-8!")) do %>
+    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".optional"), eyebrow_color: :purple,
+      heading: translation(".let_customers_opt_out"), intro: translation(".opt_out_intro"), html_class: "tw:mb-4")) %>
+
+    <div data-controller="ui--collapse">
+      <%= render(UI::Collapse::Component.new(text: translation(".show_opt_out_steps"), chevron: true, color: :link)) %>
+
+      <div data-ui--collapse-target="content" class="tw:mt-4 tw:hidden">
+        <div class="twwiderow tw:items-start tw:gap-y-5">
+          <div>
+            <p class="tw:mb-3 tw:leading-[1.55]">
+              <%= translation(".opt_out_steps_intro") %>
+            </p>
+
+            <%= render(UI::Table::List::Component.new(classes: "tw:[&_th]:whitespace-nowrap")) do |list| %>
+              <% opt_out_fields.each do |field, value| %>
+                <% list.with_row(label: field, value:) %>
+              <% end %>
+            <% end %>
+
+            <p class="tw:m-0 tw:leading-[1.55] <%= MUTED %>">
+              <%= translation(".opt_out_sku_exact") %>
+            </p>
+          </div>
+
+          <figure class="tw:m-0">
+            <%= image_tag("landing_pages/ascend_setup/add_product.jpg", alt: translation(".add_product_alt"), width: 986, height: 694,
+              loading: "lazy", class: "tw:h-auto tw:w-full tw:rounded-sm tw:border tw:border-gray-200 tw:dark:border-gray-700") %>
+
+            <figcaption class="tw:mt-1.5 tw:text-sm <%= MUTED %>">
+              <%= translation(".add_product_caption") %>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</section>
+
+<section class="tw:border-t tw:wrap-anywhere <%= SharedBlocks::Marketing::Wrapper::Component::BAND_CLASSES %>">
+  <div class="tw:py-10 <%= SECTION_CLASSES %>">
+    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".if_something_isnt_working"), html_class: "tw:mb-6")) %>
+
+    <div class="tw:grid tw:gap-8 tw:md:grid-cols-2">
+      <% help_items.each do |title, body| %>
+        <div>
+          <h3 class="tw:mb-1.5 tw:text-lg <%= HEADING_CLASSES %>">
+            <%= title %>
+          </h3>
+
+          <p class="tw:m-0 tw:leading-relaxed <%= MUTED %>"><%= body %></p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>
