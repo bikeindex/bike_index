@@ -44,6 +44,7 @@ RSpec.describe "Me API V3", type: :request do
              {type: "link", label: "Education Acknowledgments",
               path: "/o/#{organization.slug}/education_course_acknowledgments", icon: nil}
            ]},
+          {type: "link", label: "Bike Book Database", path: "/bikebook", icon: "bikebook", match_paths: "/bikebook/**"},
           {type: "divider"},
           {type: "link", label: "#{organization.short_name} Information",
            path: "/o/#{organization.slug}/info", icon: nil, eyebrow: "Information"}
