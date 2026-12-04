@@ -27,6 +27,7 @@
 #
 #  index_bug_reports_on_feedback_id       (feedback_id)
 #  index_bug_reports_on_inbound_email_id  (inbound_email_id)
+#  index_bug_reports_on_message_id        (message_id)
 #  index_bug_reports_on_receiver          (receiver)
 #  index_bug_reports_on_status            (status)
 #  index_bug_reports_on_tags              (tags) USING gin
@@ -56,6 +57,7 @@ class BugReport < ApplicationRecord
 
   belongs_to :user
   has_many :reply_notifications, -> { bug_report_reply.order(:id) }, as: :notifiable, class_name: "Notification"
+  has_many :replies, -> { order(:created_at, :id) }, class_name: "BugReportReply", dependent: :destroy
   belongs_to :inbound_email, class_name: "ActionMailbox::InboundEmail"
   belongs_to :feedback
 
@@ -110,6 +112,21 @@ class BugReport < ApplicationRecord
     end
 
     def feedback_id_from_body(body) = body.to_s[FEEDBACK_LINK_REGEX, 1]&.to_i
+
+    # References carries the whole thread, so a reply to a reply still reaches the first report
+    def for_message_ids(message_ids)
+      return if message_ids.blank?
+
+      where(message_id: message_ids).order(:id).first ||
+        BugReportReply.where(message_id: message_ids).order(:id).first&.bug_report
+    end
+
+    def referenced_message_ids(mail) = [*mail.in_reply_to, *mail.references].uniq
+
+    def body_from_mail(mail)
+      part = mail.multipart? ? (mail.text_part || mail.html_part) : mail
+      part&.decoded
+    end
 
     # Which of our addresses the email was sent to (contact@, support@, bugs@, ...) - nil when none of
     # the recipients is ours. X-Original-To is the envelope recipient Postmark's ingress prepends,

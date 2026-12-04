@@ -4,16 +4,13 @@ module EmailJobs
   class BugReportReplyJob < ApplicationJob
     sidekiq_options queue: "notify", retry: 3
 
-    # The message is an argument rather than a column - only the inbox's BCC copy keeps it
-    def perform(notification_id, message)
-      notification = Notification.find_by(id: notification_id)
-      return if notification.blank?
+    def perform(bug_report_reply_id)
+      bug_report_reply = BugReportReply.find_by(id: bug_report_reply_id)
+      return if bug_report_reply&.notification.blank?
 
-      Notifications::Deliver.track_email(notification) do
-        CustomerMailer.bug_report_reply(notification, message).deliver_now
+      Notifications::Deliver.track_email(bug_report_reply.notification) do
+        CustomerMailer.bug_report_reply(bug_report_reply).deliver_now
       end
-      # Expires the report's cached table row, which shows whether it was replied to
-      notification.notifiable&.touch
     end
   end
 end
