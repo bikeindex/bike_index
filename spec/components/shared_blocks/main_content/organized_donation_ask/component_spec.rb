@@ -13,8 +13,8 @@ RSpec.describe SharedBlocks::MainContent::OrganizedDonationAsk::Component, type:
   it "renders the ask with both donate links" do
     expect(component).to have_css "h2", text: "Bike Index has always been free."
     expect(component).to have_css "strong", text: "$10 a month, or $120 a year"
-    expect(component).to have_link "Donate $120", href: "http://test.host/donate?initial_amount=120&source=bikebook"
-    expect(component).to have_link "Give a different amount", href: "http://test.host/donate?source=bikebook"
+    expect(component).to have_link "Donate $120", href: "http://test.host/donate?initial_amount=120&source=shop-dashboard"
+    expect(component).to have_link "Give a different amount", href: "http://test.host/donate?source=shop-dashboard"
     expect(component).to have_button "Hide for 30 days"
   end
 

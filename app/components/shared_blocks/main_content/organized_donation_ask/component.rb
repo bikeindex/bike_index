@@ -5,6 +5,8 @@ module SharedBlocks
     module OrganizedDonationAsk
       # Asks a bike shop for the recommended donation, dismissible per organization for 30 days
       class Component < ApplicationComponent
+        REFERRAL_SOURCE = "shop-dashboard"
+
         def initialize(current_organization:)
           @current_organization = current_organization
         end

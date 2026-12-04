@@ -66,11 +66,11 @@
   </div>
 
   <div class="tw:flex tw:flex-[1_1_220px] tw:flex-col tw:items-start tw:gap-3">
-    <%= render(UI::ButtonLink::Component.new(href: donate_url(source: "bikebook", initial_amount: 120),
+    <%= render(UI::ButtonLink::Component.new(href: donate_url(source: REFERRAL_SOURCE, initial_amount: 120),
       text: translation(".donate_120"), color: :yellow, size: :callout,
       html_class: "tw:px-[1.8rem]! tw:py-[0.7rem]!", target: "_blank", rel: "noopener")) %>
 
-    <%= link_to translation(".give_a_different_amount"), donate_url(source: "bikebook"),
+    <%= link_to translation(".give_a_different_amount"), donate_url(source: REFERRAL_SOURCE),
       class: "twlink tw:text-sm tw:underline", target: "_blank", rel: "noopener" %>
   </div>
 </section>
