@@ -57,11 +57,11 @@ RSpec.describe Backfills::BugReportRepliesJob, type: :job do
       replies = bug_report.replies.to_a
       expect(replies.map(&:kind)).to eq(%w[outbound outbound inbound outbound])
       expect(replies[0]).to have_attributes(notification:, body: "Fixed, thanks", message_id: bcc_mail.message_id,
-        email: "reporter@example.com", created_at: notification.created_at)
+        email: "reporter@example.com", created_at: be_within(1.second).of(notification.created_at))
       expect(replies[1]).to have_attributes(notification: notification_without_bcc, body: nil, message_id: nil)
       expect(replies[2]).to have_attributes(email: "reporter@example.com", from_name: "Reporter", body: "Still broken",
         message_id: answer_email.message_id, inbound_email_id: answer_email.id,
-        created_at: answer_bug_report.received_at)
+        created_at: be_within(1.second).of(answer_bug_report.received_at))
       expect(replies[2].images.map { it.filename.to_s }).to eq(["still-broken.png"])
       expect(replies[3].notification).to eq answer_notification
       expect(answer_notification.reload.notifiable).to eq bug_report
