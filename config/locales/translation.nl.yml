@@ -3736,7 +3736,6 @@ nl:
     register_step_2: Voeg de gegevens van uw %{cycle_type} toe
     search_marketplace_index: Fietsindex Marktplaats
     strava_search_index: Fietsindex Strava-zoekfunctie
-    registration_form_settings: Instellingen voor het registratieformulier
     marketplace_how_it_works: Hoe de Bike Index Marketplace werkt
     register_landing: Registreer je fiets gratis
     organization_signup_confirm: Activeer uw organisatie
@@ -6238,6 +6237,7 @@ nl:
         page_header:
           admin: Beheerder
           eyebrow_html: "%{org_name} %{group}"
+          tab_title: "%{org_name} %{group} · %{title}"
       registrations:
         show:
           bike_details:
