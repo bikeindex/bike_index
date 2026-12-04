@@ -46,10 +46,10 @@ en:
           delivery_method_value: Click FTP/SFTP
           description: Description
           ecommerce: eCommerce
-          email_recommended: Email (recommended)
+          email: Email
           email_value: >-
-            Click Email and add your address. You'll get a copy each night, so you
-            can see it ran.
+            Recommended. Click Email and add your address to get a copy each night,
+            so you can see it ran.
           execute_the_query_html: >-
             Click <strong>Execute</strong>. When it asks for StartDate and EndDate,
             enter today's date in both and click <strong>OK</strong>. Any dates work

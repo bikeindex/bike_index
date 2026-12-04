@@ -95,7 +95,7 @@ module Pages
             [translation(".port"), "20"],
             [translation(".login"), copyable(FTP_LOGIN, translation(".copy_login"))],
             [translation(".password"), translation(".password_value")],
-            [translation(".email_recommended"), translation(".email_value")],
+            [translation(".email"), translation(".email_value")],
             [translation(".report_parameters"), translation(".report_parameters_value")]]
         end
 
