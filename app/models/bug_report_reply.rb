@@ -28,7 +28,7 @@
 #  fk_rails_...  (inbound_email_id => action_mailbox_inbound_emails.id) ON DELETE => nullify
 #
 
-# email is the sender's either way - an outbound reply's notification records who sent it
+# email is the bug report sender's in both directions; an outbound reply's notification records which of us sent it
 class BugReportReply < ApplicationRecord
   KIND_ENUM = {outbound: 0, inbound: 1}.freeze
 
