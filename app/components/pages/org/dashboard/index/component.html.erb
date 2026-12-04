@@ -82,17 +82,12 @@
           "
         >
           <div class="tw:flex tw:items-center tw:gap-1.5">
-            <span
-              class="
-                tw:min-w-0 tw:text-[13px] tw:font-bold tw:tracking-[0.06em]
-                tw:text-gray-600 tw:uppercase tw:dark:text-gray-400
-              "
-            >
+            <span class="tw:min-w-0 <%= LABEL_CLASSES %>">
               <%= tile[:label] %>
             </span>
 
             <% if tile[:impact] %>
-              <span class="tw:flex-none"><%= render(UI::Badge::Component.new(text: translation(".impact"), color: :purple, icon: "icons/trending-up")) %></span>
+              <span class="tw:flex-none"><%= render(impact_badge) %></span>
             <% end %>
           </div>
 
@@ -117,7 +112,7 @@
     </div>
   <% end %>
 
-  <div class="<%= class_names("twwiderow tw:items-start", "twwiderow-3": card_count == 3) %>">
+  <div class="<%= class_names("twwiderow tw:items-start", "twwiderow-3": block?(:registered_at_sale)) %>">
     <% if block?(:registered_at_sale) %>
       <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
         <div
@@ -126,12 +121,7 @@
             tw:gap-x-3 tw:gap-y-2
           "
         >
-          <h2
-            class="
-              tw:m-0! tw:font-header tw:text-[22px] tw:font-bold
-              tw:normal-case
-            "
-          >
+          <h2 class="tw:m-0! <%= CARD_HEADING_CLASSES %>">
             <%= translation(".registered_at_sale") %>
           </h2>
 
@@ -208,12 +198,7 @@
     <% end %>
 
     <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
-      <h2
-        class="
-          tw:mt-0! tw:mb-4! tw:font-header tw:text-[22px] tw:font-bold
-          tw:normal-case
-        "
-      >
+      <h2 class="tw:mt-0! tw:mb-4! <%= CARD_HEADING_CLASSES %>">
         <%= translation(".e_vehicle_vs_pedal") %>
       </h2>
 
@@ -247,12 +232,7 @@
           tw:dark:border-gray-700
         "
       >
-        <span
-          class="
-            tw:text-[13px] tw:font-bold tw:tracking-[0.06em]
-            tw:text-gray-600 tw:uppercase tw:dark:text-gray-400
-          "
-        >
+        <span class="<%= LABEL_CLASSES %>">
           <%= translation(".e_vehicle_education_courses") %>
         </span>
 
@@ -264,12 +244,7 @@
     <% end %>
 
     <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
-      <h2
-        class="
-          tw:mt-0! tw:mb-4! tw:font-header tw:text-[22px] tw:font-bold
-          tw:normal-case
-        "
-      >
+      <h2 class="tw:mt-0! tw:mb-4! <%= CARD_HEADING_CLASSES %>">
         <%= translation(".theft_and_recovery_impact") %>
       </h2>
 
@@ -303,7 +278,7 @@
         <% value_recovered = capture do %>
           <span class="tw:inline-flex tw:flex-wrap tw:items-center tw:gap-2">
             <%= translation(".value_recovered") %>
-            <%= render(UI::Badge::Component.new(text: translation(".impact"), color: :purple, icon: "icons/trending-up")) %>
+            <%= render(impact_badge) %>
           </span>
         <% end %>
 
@@ -317,12 +292,7 @@
   </div>
 
   <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
-    <h2
-      class="
-        tw:mt-0! tw:mb-4! tw:font-header tw:text-[22px] tw:font-bold
-        tw:normal-case
-      "
-    >
+    <h2 class="tw:mt-0! tw:mb-4! <%= CARD_HEADING_CLASSES %>">
       <%= translation(".registrations_by_month") %>
     </h2>
 
@@ -384,16 +354,11 @@
       >
         <div class="tw:flex tw:flex-wrap tw:items-baseline tw:justify-between tw:gap-3">
           <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2.5">
-            <h2
-              class="
-                tw:m-0! tw:font-header tw:text-[22px] tw:font-bold
-                tw:normal-case
-              "
-            >
+            <h2 class="tw:m-0! <%= CARD_HEADING_CLASSES %>">
               <%= translation(".staff_time_saved_estimator") %>
             </h2>
 
-            <%= render(UI::Badge::Component.new(text: translation(".impact"), color: :purple, icon: "icons/trending-up")) %>
+            <%= render(impact_badge) %>
           </div>
 
           <div class="tw:font-header tw:text-[28px] tw:font-extrabold">
@@ -412,12 +377,7 @@
 
         <table class="tw:w-full tw:border-collapse">
           <thead>
-            <tr
-              class="
-                tw:text-[13px] tw:font-bold tw:tracking-[0.06em]
-                tw:text-gray-600 tw:uppercase tw:dark:text-gray-400
-              "
-            >
+            <tr class="<%= LABEL_CLASSES %>">
               <th class="tw:pb-2 tw:text-left">
                 <%= translation(".action") %>
               </th>
@@ -475,16 +435,11 @@
       >
         <div class="tw:flex tw:flex-wrap tw:items-baseline tw:justify-between tw:gap-3">
           <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2.5">
-            <h2
-              class="
-                tw:m-0! tw:font-header tw:text-[22px] tw:font-bold
-                tw:normal-case
-              "
-            >
+            <h2 class="tw:m-0! <%= CARD_HEADING_CLASSES %>">
               <%= translation(".climate_impact_estimator") %>
             </h2>
 
-            <%= render(UI::Badge::Component.new(text: translation(".impact"), color: :purple, icon: "icons/trending-up")) %>
+            <%= render(impact_badge) %>
           </div>
 
           <div class="tw:font-header tw:text-[28px] tw:font-extrabold">
@@ -556,7 +511,7 @@
           tw:gap-x-4 tw:gap-y-2
         "
       >
-        <h2 class="tw:m-0! tw:font-header tw:text-[22px] tw:font-bold tw:normal-case">
+        <h2 class="tw:m-0! <%= CARD_HEADING_CLASSES %>">
           <%= translation(".top_brands") %>
         </h2>
 

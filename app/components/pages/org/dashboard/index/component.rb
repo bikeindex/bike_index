@@ -10,6 +10,8 @@ module Pages
         class Component < ApplicationComponent
           # Template Dependency: UI::Chart::Component
           FORM_ID = "dashboard_filters"
+          CARD_HEADING_CLASSES = "tw:font-header tw:text-[22px] tw:font-bold tw:normal-case"
+          LABEL_CLASSES = "tw:text-[13px] tw:font-bold tw:tracking-[0.06em] tw:text-gray-600 tw:uppercase tw:dark:text-gray-400"
 
           BLOCKS = {
             university: %i[motorized stickers parking_notifications impounded staff_time climate],
@@ -111,6 +113,8 @@ module Pages
               without_history: true)
           end
 
+          def impact_badge = UI::Badge::Component.new(text: translation(".impact"), color: :purple, icon: "icons/trending-up")
+
           def impound_set_up? = @organization.enabled?("impound_bikes")
 
           def tiles
@@ -170,8 +174,6 @@ module Pages
           def recovered_percent = percent(count(:recovered), count(:stolen))
 
           def recovery_values = @details[:recovery_values]
-
-          def card_count = [block?(:registered_at_sale), true, true].count(&:itself)
 
           def pos_connected? = @organization.pos? && !@organization.broken_pos?
 
