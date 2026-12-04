@@ -13,12 +13,11 @@ module EmailJobs
       @mail_snippet = MailSnippet.newsletter.find(mail_snippet_id)
 
       if partition.nil?
-        self.class.perform_bulk(PARTITIONS.times.map { [mail_snippet_id, skip_mailchimp_subscribed, it] })
+        self.class.perform_bulk(Array.new(PARTITIONS) { [mail_snippet_id, skip_mailchimp_subscribed, it] })
         return
       end
 
-      users = users_to_send(skip_mailchimp_subscribed).where("users.id % ? = ?", PARTITIONS, partition)
-      active_record_records_enumerator(users, cursor:)
+      active_record_records_enumerator(users_to_send(skip_mailchimp_subscribed, partition), cursor:)
     end
 
     def each_iteration(user, *)
@@ -31,8 +30,9 @@ module EmailJobs
 
     private
 
-    def users_to_send(skip_mailchimp_subscribed)
+    def users_to_send(skip_mailchimp_subscribed, partition)
       users = User.confirmed.valid_only.where(notification_newsletters: true)
+        .where("users.id % ? = ?", PARTITIONS, partition)
         .where.not(id: Notification.settled.newsletter.where(notifiable: @mail_snippet).select(:user_id))
       return users unless skip_mailchimp_subscribed
 

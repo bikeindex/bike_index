@@ -25,7 +25,7 @@ RSpec.describe EmailJobs::NewsletterJob, type: :job do
       expect do
         described_class.new.perform(mail_snippet.id)
         described_class.new.perform(mail_snippet.id)
-        expect(described_class.jobs.map { it["args"] }.uniq).to eq(5.times.map { [mail_snippet.id, false, it] })
+        expect(described_class.jobs.map { it["args"] }.uniq).to eq(Array.new(described_class::PARTITIONS) { [mail_snippet.id, false, it] })
         described_class.drain
       end.to change(Notification, :count).by 1
 
