@@ -75,7 +75,7 @@
             <% end %>
 
             <li>
-              <%= translation(".request_password_html", email_link: link_to(SHOPS_EMAIL, password_email_href, class: "twlink")) %>
+              <%= translation(".request_password_html", email_link: link_to(SHOPS_EMAIL, Pages::LandingPages::Ascend::Component.password_email_href, class: "twlink")) %>
             </li>
 
             <li><%= translation(".update_ascend") %></li>
@@ -146,7 +146,7 @@
                 </div>
               </div>
 
-              <%= render(UI::Button::Component.new(color: :primary, size: :lg, html_class: "tw:group", data: copy_query_data)) do %>
+              <%= render(UI::Button::Component.new(color: :primary, size: :lg, html_class: "tw:group", data: UI::CopyButton::Component.data(SALES_FEED_QUERY))) do %>
                 <%= helpers.inline_svg_tag("icons/copy.svg", class: "tw:size-4 tw:group-data-copied:hidden", aria_hidden: true) %>
                 <%= helpers.inline_svg_tag("icons/check.svg", class: "tw:hidden tw:size-4 tw:group-data-copied:block", aria_hidden: true) %>
 

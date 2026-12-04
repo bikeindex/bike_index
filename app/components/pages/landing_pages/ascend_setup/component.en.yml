@@ -93,7 +93,6 @@ en:
             save it.
           optional: Optional
           password: Password
-          password_email_subject: Password for Ascend
           password_value: The password Bike Index emailed you, from step 1
           paste_the_query: Click in the top box and paste.
           port: Port

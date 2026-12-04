@@ -10,6 +10,9 @@ module Pages
         HEADING_CLASSES = Pages::LandingPages::ForBikeShops::Component::HEADING_CLASSES
         SHOPS_EMAIL = "bikeshops@bikeindex.org"
 
+        def self.password_email_href =
+          "mailto:#{SHOPS_EMAIL}?subject=#{ERB::Util.url_encode(I18n.t("components.pages.landing_pages.ascend.password_for_ascend"))}"
+
         def initialize(has_shop: false)
           @has_shop = has_shop
         end
@@ -40,7 +43,7 @@ module Pages
         def steps
           [step_create_account,
             {title: translation(".request_your_connection_password"), body: translation(".request_your_connection_password_body", shops_email: SHOPS_EMAIL),
-             button: {text: translation(".email_us"), href: "mailto:#{SHOPS_EMAIL}?subject=#{ERB::Util.url_encode(translation(".password_for_ascend"))}"}},
+             button: {text: translation(".email_us"), href: self.class.password_email_href}},
             {title: translation(".turn_on_bike_index_in_ascend"), body: translation(".turn_on_bike_index_in_ascend_with_our_guide_body"),
              button: {text: translation(".open_setup_guide"), href: ascend_setup_path}}]
         end
