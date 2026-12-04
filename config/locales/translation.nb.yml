@@ -7209,6 +7209,18 @@ nb:
           vehicles_helper: Kjøretøy-ID-er, produsenter, modeller, komponenter – hva
             enn du rapporterer om. ID-ene for kjøretøyene du ser på er inkludert.
           whats_wrong: Hva er galt?
+        model_overview:
+          current: nåværende
+          description: Beskrivelse
+          e_vehicle_class: Elbilklasse
+          frame_material: Rammemateriale
+          manufacturers_page: produsentens side
+          overview: Oversikt
+          price: Pris
+          primary_activity: Primæraktivitet
+          step_through: Gjennomgang
+          vehicle_type: Bil type
+          years: År
       ebike_rules:
         class_tile:
           class: Klasse

@@ -90,6 +90,13 @@ RSpec.describe InfoController, type: :request do
         expect(response.body).to include("Become a member — $15/month")
       end
 
+      it "falls back to the utm_campaign for the source" do
+        get "/donate?utm_source=email&utm_campaign=eoy26_d2c3&utm_content=btn1"
+        expect(response.body).to match(/name="payment\[referral_source\]"[^>]*value="eoy26_d2c3"/)
+        get "/donate?source=newsletter&utm_campaign=eoy26_d2c3"
+        expect(response.body).to match(/name="payment\[referral_source\]"[^>]*value="newsletter"/)
+      end
+
       context "signed in with a membership" do
         include_context :request_spec_logged_in_as_user
         before { FactoryBot.create(:membership, user: current_user) }
@@ -122,6 +129,8 @@ RSpec.describe InfoController, type: :request do
         it "redirects to the payment page" do
           get "/donate?amount=120&source=newsletter"
           expect(response).to redirect_to new_payment_path(amount: 120, source: "newsletter")
+          get "/donate?amount=120&utm_campaign=eoy26_d2c3"
+          expect(response).to redirect_to new_payment_path(amount: 120, source: "eoy26_d2c3")
         end
       end
     end
@@ -142,6 +151,11 @@ RSpec.describe InfoController, type: :request do
         get "/donate/year-end-2026?source=eoy-2026-recovered"
         expect(response.body).to include("Your bike made it home")
         expect(response.body).to match(/name="payment\[referral_source\]"[^>]*value="eoy-2026-recovered"/)
+      end
+
+      it "falls back to the utm_campaign for the source" do
+        get "/donate/year-end-2026?utm_source=email&utm_campaign=eoy26_d2c3&utm_content=btn1"
+        expect(response.body).to match(/name="payment\[referral_source\]"[^>]*value="eoy26_d2c3"/)
       end
 
       it "falls back to the campaign's source for an array param" do
@@ -215,8 +229,8 @@ RSpec.describe InfoController, type: :request do
     end
     it "keeps the params donate reads" do
       %w[/support_bike_index /support_the_index /support_the_bike_index].each do |path|
-        get "#{path}?source=newsletter&initial_amount=500&currency=cad&other=x"
-        expect(response).to redirect_to donate_url(source: "newsletter", initial_amount: "500", currency: "cad")
+        get "#{path}?source=newsletter&utm_campaign=eoy26_d2c3&initial_amount=500&currency=cad&other=x"
+        expect(response).to redirect_to donate_url(source: "newsletter", utm_campaign: "eoy26_d2c3", initial_amount: "500", currency: "cad")
       end
     end
     it "redirects support_the_index" do

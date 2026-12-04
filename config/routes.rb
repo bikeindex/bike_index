@@ -60,6 +60,7 @@ Rails.application.routes.draw do
   get "ebike-rules/:country(/:region)", to: "ebike_rules#show", as: :ebike_rules_place, constraints: {country: /[a-z]{2}/i, region: /[a-z0-9]{1,3}/i}
   get "e-bike-rules(/*rest)", to: redirect { |_, request| request.fullpath.sub("/e-bike-rules", "/ebike-rules") }
   get "marketplace/how-it-works", to: "marketplace#how_it_works", as: :marketplace_how_it_works
+  get "ascend/setup", to: "landing_pages#ascend_setup", as: :ascend_setup
   get "theft-rings", to: "stolen_bike_listings#index" # Temporary, may switch to being an info post
 
   %w[stolen_bikes roadmap spokecard how_it_works image_resources dev_and_design].each { get it, to: redirect(path: "/resources") }

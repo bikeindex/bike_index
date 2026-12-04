@@ -7527,6 +7527,18 @@ es:
             cualquier información que desee reportar. Los identificadores de los vehículos
             que está consultando están incluidos.'
           whats_wrong: "¿Qué ocurre?"
+        model_overview:
+          current: actual
+          description: Descripción
+          e_vehicle_class: Clase de vehículos eléctricos
+          frame_material: Material del marco
+          manufacturers_page: página del fabricante
+          overview: Descripción general
+          price: Precio
+          primary_activity: Actividad primaria
+          step_through: Paso a paso
+          vehicle_type: Tipo de vehículo
+          years: Años
       ebike_rules:
         class_tile:
           class: Clase
