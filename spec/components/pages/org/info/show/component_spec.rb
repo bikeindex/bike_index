@@ -12,7 +12,9 @@ RSpec.describe Pages::Org::Info::Show::Component, type: :component do
     expect(component).to have_css "code.tw\\:text-base", text: registration_url
     expect(component).to have_css "button[data-ui--copy-button-text-value='#{registration_url}'][title='Copy registration link']"
     expect(component).to have_css "svg[role=img][aria-label='QR code for registration link'] path"
-    expect(component).to have_link "Download QR code", href: "/register/#{organization.slug}.png"
+    # saved rather than opened in a tab, as the PNG is served inline
+    expect(component).to have_css "a[href='/register/#{organization.slug}.png'][download='#{organization.slug}-registration-qr-code.png']:not([target])",
+      text: "Download QR code"
   end
 
   it "suggests adding registrations and inviting the team while there are few of either" do
