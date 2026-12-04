@@ -53,6 +53,7 @@ class PosRegistrationMatch < ApplicationRecord
 
   scope :merge_candidate, -> { where(review_reasons: []) }
   scope :review_candidate, -> { where.not(review_reasons: []) }
+  scope :admin_table_includes, -> { includes(:pos_bike, :merger, bike: {current_ownership: :user}) }
   scope :with_review_reason, ->(reason) { where("review_reasons @> ARRAY[?]::text[]", reason) }
 
   # Stolen history counts any manufacturer's bike with either serial, including deleted and example ones
@@ -78,6 +79,8 @@ class PosRegistrationMatch < ApplicationRecord
   def self.other_registration_matches(bike_id:, pos_bike_id:)
     where(pos_bike_id:).where.not(bike_id:).and(where(bike_id: Bike.current_with_user_hidden.select(:id)).or(merged))
   end
+
+  def self.involving_bike_ids(bike_ids) = where(bike_id: bike_ids).or(where(pos_bike_id: bike_ids))
 
   # The registration a deleted one was merged into, so its links still go somewhere
   def self.merged_into(bike) = bike.deleted? ? merged.find_by(bike_id: bike.id)&.pos_bike : nil
