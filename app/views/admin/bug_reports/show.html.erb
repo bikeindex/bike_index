@@ -165,7 +165,7 @@
   <%= render "admin/bug_reports/images", images: @bug_report.images %>
 <% end %>
 
-<% replies = @bug_report.replies.with_attached_images.includes(notification: :user) %>
+<% replies = @bug_report.replies.with_attached_images.includes(notification: :user).load %>
 
 <% if replies.any? %>
   <%= render(UI::Header::Component.new(text: "Replies", tag: :h2, html_class: "tw:mt-12")) %>

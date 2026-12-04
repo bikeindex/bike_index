@@ -10,15 +10,17 @@ module Backfills
     sidekiq_options queue: "low_priority", retry: false
 
     def build_enumerator(cursor:)
-      active_record_records_enumerator(ActionMailbox::InboundEmail.all, cursor:)
+      active_record_records_enumerator(ActionMailbox::InboundEmail.includes(raw_email_attachment: :blob), cursor:)
     end
 
     def each_iteration(inbound_email)
-      mail = inbound_email.mail
+      mail = mail_for(inbound_email)
+      return if mail.nil?
+
       if mail.header[BugReportsMailbox::REPLY_HEADER].present?
         store_outbound_reply(mail)
       else
-        bug_report = BugReport.find_by(inbound_email_id: inbound_email.id)
+        bug_report = BugReport.find_by(inbound_email_id: inbound_email.id, feedback_id: nil)
         fold_into_thread(bug_report, mail) if bug_report.present?
       end
     end
@@ -29,6 +31,13 @@ module Backfills
     end
 
     private
+
+    # A blob can go missing without its inbound email row - skip rather than stall the backfill
+    def mail_for(inbound_email)
+      inbound_email.mail
+    rescue ActiveStorage::FileNotFoundError
+      nil
+    end
 
     def unreplied_notifications
       Notification.bug_report_reply.where(notifiable_type: "BugReport")
@@ -48,7 +57,7 @@ module Backfills
     end
 
     def fold_into_thread(bug_report, mail)
-      thread = BugReport.where(id: ...bug_report.id).for_message_ids(BugReport.referenced_message_ids(mail))
+      thread = BugReport.for_message_ids(BugReport.referenced_message_ids(mail))
       return if thread.blank? || thread.id >= bug_report.id
 
       reply = thread.replies.create!(kind: :inbound, email: bug_report.email, from_name: bug_report.from_name,

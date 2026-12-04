@@ -42,9 +42,7 @@ class BugReportReply < ApplicationRecord
 
   before_validation :set_calculated_attributes
 
-  def body_stripped
-    @body_stripped ||= Binxtils::InputNormalizer.plain_text(body)
-  end
+  def body_stripped = Binxtils::InputNormalizer.plain_text(body)
 
   private
 

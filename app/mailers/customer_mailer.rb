@@ -258,7 +258,7 @@ class CustomerMailer < ApplicationMailer
     original_message_id = bug_report.message_id&.then { "<#{it}>" }
     headers[BugReportsMailbox::REPLY_HEADER] = bug_report_reply.id.to_s
 
-    mail(to: bug_report_reply.notification.message_channel_target, from: "\"Bike Index\" <#{receiver}>", reply_to: receiver, bcc: receiver,
+    mail(to: bug_report_reply.email, from: "\"Bike Index\" <#{receiver}>", reply_to: receiver, bcc: receiver,
       subject: "Re: #{bug_report.subject}", in_reply_to: original_message_id, references: original_message_id,
       content_type: "text/plain", body: bug_report_reply.body, tag: __callee__)
   end
