@@ -104,6 +104,16 @@ RSpec.describe LandingPagesController, type: :request do
     end
   end
 
+  describe "#ascend_setup" do
+    it "renders the setup guide with the title" do
+      get "/ascend/setup"
+
+      expect(response.status).to eq(200)
+      expect(response.body).to match("<title>Set up Ascend POS with Bike Index</title>")
+      expect(response.body).to include("Bike Index Sales Feed query")
+    end
+  end
+
   describe "#ascend" do
     it "renders the setup steps with the title" do
       get "/ascend"

@@ -8,7 +8,6 @@ module Pages
         SECTION_CLASSES = SharedBlocks::Marketing::Wrapper::Component::CONTAINER_CLASSES
         MUTED = Pages::LandingPages::ForBikeShops::Component::MUTED
         HEADING_CLASSES = Pages::LandingPages::ForBikeShops::Component::HEADING_CLASSES
-        ASCEND_GUIDE_URL = "https://help.ascendrms.com/reporting/send-purchase-and-registration-information-to-bike-index"
         SHOPS_EMAIL = "bikeshops@bikeindex.org"
 
         def initialize(has_shop: false)
@@ -40,10 +39,10 @@ module Pages
 
         def steps
           [step_create_account,
-            {title: translation(".turn_on_bike_index_in_ascend"), body: translation(".turn_on_bike_index_in_ascend_body"),
-             button: {text: translation(".open_ascend_guide"), href: ASCEND_GUIDE_URL, target: "_blank", rel: "noopener"}},
-            {title: translation(".send_us_the_password"), body: translation(".send_us_the_password_body", shops_email: SHOPS_EMAIL),
-             button: {text: translation(".email_us"), href: "mailto:#{SHOPS_EMAIL}?subject=#{ERB::Util.url_encode(translation(".email_subject"))}"}}]
+            {title: translation(".request_your_connection_password"), body: translation(".request_your_connection_password_body", shops_email: SHOPS_EMAIL),
+             button: {text: translation(".email_us"), href: "mailto:#{SHOPS_EMAIL}?subject=#{ERB::Util.url_encode(translation(".email_subject"))}"}},
+            {title: translation(".turn_on_bike_index_in_ascend"), body: translation(".turn_on_bike_index_in_ascend_with_our_guide_body"),
+             button: {text: translation(".open_setup_guide"), href: ascend_setup_path}}]
         end
 
         def step_create_account

@@ -63,7 +63,7 @@ en:
           one_email_to_claim_their_bike_body: >-
             Customers get a single email letting them know the bike they bought from
             your shop is registered and waiting.
-          open_ascend_guide: Open Ascend guide
+          open_setup_guide: Open setup guide
           peace_of_mind: Peace of mind
           peace_of_mind_body: >-
             Their bike's details are already stored, so they never have to go searching
@@ -78,16 +78,16 @@ en:
           questions_body_html: Email %{email_link} or read the %{faq_link}.
           rather_they_didnt_get_an_email: Rather they didn't get an email?
           register_every_bike_you_sell: Register every bike you sell, automatically.
-          send_us_the_password: Send us the password
-          send_us_the_password_body: >-
-            Email it to %{shops_email} and we'll finish connecting your accounts.
-            After that, you're done.
+          request_your_connection_password: Request your connection password
+          request_your_connection_password_body: >-
+            Email %{shops_email} and we'll send you the password Ascend uses to send
+            us your sales.
           set_up_in_three_steps: Set up in three steps
           start_setup: Start setup
           turn_on_bike_index_in_ascend: Turn on Bike Index in Ascend
-          turn_on_bike_index_in_ascend_body: >-
-            Follow the setup instructions in Ascend's knowledge base article. This
-            is where you'll create the password for the connection.
+          turn_on_bike_index_in_ascend_with_our_guide_body: >-
+            Follow our setup guide to add the query and schedule the nightly delivery.
+            After that, you're done.
           using_lightspeed_instead: Using Lightspeed instead?
           we_hope_their_bike_is_never_stolen: We hope their bike is never stolen.
             If it is, they're covered.

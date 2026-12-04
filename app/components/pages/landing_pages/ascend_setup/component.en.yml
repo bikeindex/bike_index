@@ -1,0 +1,146 @@
+---
+en:
+  components:
+    pages:
+      landing_pages:
+        ascend_setup:
+          about_15_minutes: About 15 minutes
+          add_product_alt: >-
+            Ascend's Add Product window with Description, SKU, Estimated Cost, MSRP,
+            Non Inventory and eCommerce outlined
+          add_product_caption: Ascend's Add Product window, with the fields to fill
+            outlined in red.
+          add_the_query: Add the Bike Index query
+          add_the_query_intro_html: >-
+            Do this on your Ascend server. Copy the query with the button below, no
+            download needed. For more on running a query, see Ascend's guide, %{guide_link}.
+          ascend_overview: Ascend integration overview
+          ascend_setup_guide: Ascend setup guide
+          bike_index_sales_feed_query: Bike Index Sales Feed query
+          bikes_category_html: >-
+            <strong>Put your bikes in a category named Bikes</strong> (or a subcategory
+            under it), give each bike product a vendor, and scan the serial number
+            and attach a customer with an email on every bike sale.
+          bikes_missing: Bikes are missing on Bike Index
+          bikes_missing_body_html: >-
+            Check that the bike's category sits under <strong>Bikes</strong>, the
+            bike product has a <strong>vendor</strong>, the sale has a customer with
+            an email, and the sale doesn't include the NO BIKE INDEX item.
+          category: Category
+          category_value: Any category that isn't for bikes, such as Services
+          checked: Checked
+          connect_ascend_to_bike_index: Connect Ascend to Bike Index
+          copied: Copied
+          copy_host_address: Copy host address
+          copy_login: Copy login
+          copy_query: Copy query
+          copy_the_query_step: Click Copy query, below.
+          cost_and_msrp: Estimated Cost and MSRP
+          create_shop_account_html: >-
+            <strong>Create your shop's Bike Index account</strong> if you haven't
+            yet: %{link}.
+          create_shop_account_link: create a shop account
+          delivery_button_alt: Ascend's query toolbar with the Delivery button outlined
+          delivery_button_caption: The Delivery button on the query toolbar.
+          delivery_method: Delivery Method
+          delivery_method_value: Click FTP/SFTP
+          description: Description
+          ecommerce: eCommerce
+          email_recommended: Email (recommended)
+          email_value: >-
+            Click Email and add your address. You'll get a copy each night, so you
+            can see it ran.
+          execute_the_query_html: >-
+            Click <strong>Execute</strong>. When it asks for StartDate and EndDate,
+            enter today's date in both and click <strong>OK</strong>. Any dates work
+            for this first run.
+          get_ready: Get ready
+          get_ready_intro: >-
+            Check these first. A missing one is the usual reason nothing shows up
+            on Bike Index.
+          host_address: Host Address
+          if_something_isnt_working: If something isn't working
+          intro: >-
+            Set this up once and every bike you sell is registered on Bike Index automatically.
+            Free, about 15 minutes, done on your Ascend server.
+          let_customers_opt_out: Let customers opt out
+          login: Login
+          more_than_one_store: More than one store?
+          more_than_one_store_body: >-
+            Each location needs its own saved query and its own schedule. Repeat steps
+            2 and 3 while logged in to each location.
+          no_sql_query_icon: No SQL Query icon, or Execute fails
+          no_sql_query_icon_body_html: >-
+            Your Ascend user needs the permission <strong>Allow Commands in SQL Window</strong>.
+            Ask your manager, or log in as one. Ascend's guide %{guide_link} covers
+            this screen in more detail.
+          non_inventory: Non Inventory
+          nothing_arrived: Nothing arrived overnight
+          nothing_arrived_body_html: >-
+            Recheck the host, port, login and password, and that Report Parameters
+            is <strong>Today</strong>. Leave the server on overnight.
+          open_sql_query_html: >-
+            In Ascend, click the <strong>Reports</strong> tile, then the <strong>SQL
+            Query</strong> icon at the top.
+          opt_out_intro: >-
+            If you'd like to give customers the option not to be included in this
+            free service, set up a "Do not register" item. When a customer says no,
+            ring it up with their bike and that sale is left out of the feed.
+          opt_out_sku_exact: >-
+            Type the SKU exactly, in capitals, since the query looks for that text.
+            Then print a barcode label for each register.
+          opt_out_steps_intro: Add a new product in Ascend with these values, and
+            save it.
+          optional: Optional
+          password: Password
+          password_email_subject: Password for POS bicycle registration
+          password_value: The password Bike Index emailed you, from step 1
+          paste_the_query: Click in the top box and paste.
+          port: Port
+          protocol: Protocol
+          protocol_value: FTP – File Transfer Protocol
+          query_summary: >-
+            Bikes sold in the date range, skipping NO BIKE INDEX sales and customers
+            without an email
+          questions: Questions?
+          questions_body_html: Email %{email_link}, or go back to the %{overview_link}.
+          recurrence: Recurrence
+          recurrence_value: Daily, every 1 day
+          report_parameters: Report Parameters
+          report_parameters_value: Today
+          request_password_html: >-
+            <strong>Ask us for your connection password.</strong> Email %{email_link}
+            and we'll send it to you. You'll enter it in step 3.
+          run_a_custom_query: How to Run a Custom Query
+          save_query_alt: >-
+            Ascend's dialog asking for a name for the query, with a store name followed
+            by Bike Index Sale Feed typed in
+          save_query_caption: The name box after you click Save. Use your own store
+            name and location.
+          save_the_query_html: >-
+            Click <strong>Save</strong> on the toolbar, name it "Your Store, City
+            - Bike Index Sales Feed" and click <strong>OK</strong>. It's saved under
+            Reports, in My Queries.
+          schedule_delivery_alt: >-
+            Ascend's Schedule Report Delivery window filled in: 11:30 PM, Daily every
+            1 day, FTP/SFTP to ftp://ascendftp.bikeindex.org:20 on port 20 with login
+            ascendftp, and Report Parameters set to Today
+          schedule_delivery_caption: The Schedule Report Delivery window, filled in.
+          schedule_intro_html: >-
+            With the saved query still open, click <strong>Delivery</strong> on the
+            toolbar and fill in the window.
+          schedule_it_nightly: Schedule it to run every night
+          set_up_in_three_steps: Set up in three steps
+          show_opt_out_steps: Show the opt-out setup steps
+          sku: SKU
+          start_setup: Start setup
+          test_and_save_html: >-
+            Click <strong>Test Delivery</strong> to send a test file, then click <strong>Save</strong>.
+            You're done.
+          time: Time
+          time_value: 11:30 PM, or any time after you close
+          unchecked: Unchecked
+          update_ascend: Update Ascend to the latest version.
+          we_will_email_you_html: >-
+            We'll email you if we notice any issue with your test file. If you're
+            not sure it worked, or have any questions, email us at %{email_link}.
