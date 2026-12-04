@@ -44,10 +44,11 @@ and `gh api -X PATCH` alike.
    skip the rest of this file.
 4. **Posted: carry on.** The probe is the comment you edit in place with the real body.
 
-**A passing probe isn't a guarantee.** On #5002 a hosted probe went through `gh api -X PATCH`
-intact, and the real body, a table of four hosted captures, was rewritten on the same comment
-minutes later. The hosted URLs still serve when that happens, so hand the user the composed body
-file to paste into the comment by hand.
+**The rewrite keys on the filename, not the image.** `frontend-screenshots` names captures after
+the branch (`claude-confident-maxwell-h6l0w0-…png`), and on #5002 every URL ending in one was
+rewritten, while the same capture hosted as `shot.png` went through, and so did the logo until it
+was renamed `claude-…`. A probe called `probe.png` passes either way, so copy the captures to short
+names without the branch (`registrations-main-desktop.png`) before hosting them.
 
 ## Hosting
 
