@@ -61,7 +61,8 @@ RSpec.describe UserServices::MenuItemsOrg do
           {type: :divider},
           group_item(:e_vehicles, "E-Vehicles", "bolt", [
             link_item("E-Bike Rules", "/ebike-rules", match_paths: "/ebike-rules/**"),
-            link_item("Education Acknowledgments", "/o/#{organization.to_param}/education_course_acknowledgments")
+            link_item("Education Acknowledgments", "/o/#{organization.to_param}/education_course_acknowledgments"),
+            link_item("Bike Book Database", "/bikebook", match_paths: "/bikebook/**")
           ]),
           {type: :divider},
           link_item("#{organization.short_name} Information", "/o/#{organization.to_param}/info", eyebrow: "Information")
@@ -160,12 +161,13 @@ RSpec.describe UserServices::MenuItemsOrg do
           "/o/#{slug}/parking_notifications/new", match_params: {kind: nil}))
       end
 
-      it "puts audits, the e-bike rules and education acknowledgments under e-vehicles" do
+      it "puts audits, the e-bike rules, education acknowledgments and Bike Book under e-vehicles" do
         expect(e_vehicles[:label]).to eq "E-Vehicles"
         expect(e_vehicles[:children]).to eq([
           link_item("Audits", "/o/#{slug}/model_audits", match_paths: "/o/#{slug}/model_audits/**"),
           link_item("E-Bike Rules", "/ebike-rules", match_paths: "/ebike-rules/**"),
-          link_item("Education Acknowledgments", "/o/#{slug}/education_course_acknowledgments")
+          link_item("Education Acknowledgments", "/o/#{slug}/education_course_acknowledgments"),
+          link_item("Bike Book Database", "/bikebook", match_paths: "/bikebook/**")
         ])
       end
 
