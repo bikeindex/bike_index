@@ -17,6 +17,18 @@ RSpec.describe BikeServices::ShowCurrentAlerts do
       it "returns the ownership's claim message" do
         expect(alerts[:claim_message]).to eq ownership.claim_message
         expect(alerts[:claim_message]).to be_present
+        expect(alerts[:claim_link]).to be_truthy
+      end
+
+      context "owner with an account" do
+        before { FactoryBot.create(:user_confirmed, email: "new-owner@example.com") }
+        let(:bike) { FactoryBot.create(:bike, :with_ownership, owner_email: "new-owner@example.com") }
+
+        it "is the claim link, without a claim message" do
+          expect(ownership.user).to be_present
+          expect(alerts[:claim_message]).to be_nil
+          expect(alerts[:claim_link]).to be_truthy
+        end
       end
     end
 
@@ -25,6 +37,7 @@ RSpec.describe BikeServices::ShowCurrentAlerts do
 
       it "returns no claim message" do
         expect(alerts[:claim_message]).to be_nil
+        expect(alerts[:claim_link]).to be_falsey
       end
     end
 

@@ -77,6 +77,7 @@ Rails.application.routes.draw do
   get "bikebook_schemas", to: "bikebook#schema_viewer"
   # before the glob below, which would take it for a model
   get "bikebook/license", to: "bikebook#license", as: :bikebook_license
+  post "bikebook/correction", to: "bikebook#correction"
   get "bikebook/*vehicle_model", to: "bikebook#vehicle", format: false
   get "bikebook_schemas/*id", to: "bikebook#schema", format: false
   get ":spelling(/*rest)", to: redirect { |params, request| request.fullpath.sub(params[:spelling], "bikebook") },
@@ -140,7 +141,9 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :ownerships, only: %i[show]
+  resources :ownerships, only: %i[show] do
+    resource :user_email, only: %i[new create], controller: "ownerships/user_emails"
+  end
   resources :sales, only: %i[new create]
 
   resources :stolen_notifications, only: %i[create new]
@@ -356,7 +359,7 @@ Rails.application.routes.draw do
       notifications organization_landing_pages organization_messages organization_statuses paper_trail_versions
       parking_notifications public_images
       strava_activities strava_gears strava_requests
-      stripe_prices stripe_subscriptions user_alerts user_bans user_registration_organizations
+      stripe_prices stripe_subscriptions user_alerts user_bans user_events user_registration_organizations
     ].each { resources it, only: %i[index] }
 
     %i[
@@ -525,13 +528,16 @@ Rails.application.routes.draw do
         post :switches
       end
     end
+    resources :recoveries, only: %i[index]
     resources :bikes, only: %i[new create show update] do
       collection do
-        get :recoveries
         get :incompletes
         get :new_iframe
       end
-      member { post :resend_incomplete_email }
+      member do
+        post :resend_incomplete_email
+        get :out_of_organization_phone
+      end
     end
     resources :model_audits, only: %i[index create show]
     resources :education_course_acknowledgments, only: %i[index]

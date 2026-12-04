@@ -84,7 +84,8 @@ RSpec.describe Pages::Registrations::Show::WrapperOrgAdmin::Component, type: :co
 
       phone_toggle = owner_access.find("[data-ui--collapse-param-value='phone_shown']")
       expect(phone_toggle).to have_css("[role='button'][aria-expanded='false']", text: "Show phone")
-      expect(phone_toggle).to have_css("[data-ui--collapse-target='content'].tw\\:hidden a[href='tel:718-391-4410']", text: "718-391-4410", visible: :all)
+      expect(phone_toggle).to have_css("[data-ui--collapse-target='content'].tw\\:hidden turbo-frame[loading='lazy'][src='/o/#{organization.to_param}/bikes/#{bike.id}/out_of_organization_phone']", visible: :all)
+      expect(phone_toggle).to_not have_text("718-391-4410")
       expect(owner_access).to have_text("Not registered with #{organization.short_name}")
       expect(owner_access).to have_text("Other owner contact details aren't available, since this e-scooter isn't registered with your organization")
       expect(owner_access).to_not have_text(bike.owner_email)
@@ -97,6 +98,7 @@ RSpec.describe Pages::Registrations::Show::WrapperOrgAdmin::Component, type: :co
         render_inline(described_class.new(bike: bike.reload, current_user:, organization:, org_role: :staff))
 
         expect(page).to_not have_link("718-391-4410", visible: :all)
+        expect(page).to_not have_css("turbo-frame", visible: :all)
         expect(owner_access).to have_text("Owner contact isn't available for bikes outside your organization")
       end
     end

@@ -8,10 +8,10 @@ en:
             acknowledged: Acknowledged
             all: All
             course: Course
+            education_acknowledgments: Education Acknowledgments
             for_everyone_start_html: >-
               The general e-Vehicle Education Course started %{time}. Prior to that,
               users did not do any education course.
-            header: E-Vehicle Education Acknowledgments
             matching_count_html: "%{count} matching acknowledgments"
             organization_start_html: >-
               The %{organization_name} e-Vehicle Education Course started %{time}.

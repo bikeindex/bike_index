@@ -19,7 +19,7 @@
     = render(UI::Header::Component.new(text: "Flavors", tag: :h2))
     = render(partial: "table", locals: {collection: @primary_activity_flavors, render_sortable: false})
 
-= render(UI::Container::Component.new(alignment: :left)) do
+= render(UI::Container::Component.new(width: :form, alignment: :left)) do
   = form_for [:admin, @primary_activity] do |f|
     = render(UI::Forms::Group::Component.new(form_builder: f, attribute: :priority, kind: :number_field))
     %div{class: "tw:mt-4"}

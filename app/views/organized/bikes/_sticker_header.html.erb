@@ -38,7 +38,7 @@
   </div>
 
   <div class="col-sm-4 col-lg-2">
-    <%= submit_tag t(".update"), class: "btn btn-success" %>
+    <%= render(UI::Button::Component.new(text: t(".update"), color: :primary, type: "submit")) %>
   </div>
 <% end %>
 

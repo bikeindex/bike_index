@@ -1,0 +1,65 @@
+<%= render Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".invite_user")) %>
+
+<%= form_for @organization_role, as: :organization_role, url: organization_users_path(organization_id: current_organization.to_param),
+    html: {class: "tw:flex tw:flex-col tw:gap-6", data: {controller: "org--field-expander"}} do |f| %>
+  <%= render UI::Alerts::ObjectError::Component.new(object: @organization_role, name: t(".organization_role")) %>
+
+  <div class="tw:grid tw:items-start tw:gap-6 tw:xl:grid-cols-2">
+    <% if current_organization.restrict_invitations? || current_organization.enabled?("passwordless_users") %>
+      <%= render UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-3 tw:sm:p-6 tw:*:mb-0!") do %>
+        <% if current_organization.restrict_invitations? %>
+          <p>
+            <%= t(".you_have_invited_html", users_count: pluralize(number_with_delimiter(current_organization.sent_invitation_count), t(".user"))) %>
+          </p>
+
+          <p>
+            <%= t(".remaining_invites_html", invitations_count: number_with_delimiter(current_organization.remaining_invitation_count)) %>
+          </p>
+        <% end %>
+
+        <% if current_organization.enabled?("passwordless_users") %>
+          <p><%= t(".automatic_passwordless") %></p>
+
+          <% if current_organization.user_email_domain.present? %>
+            <%= render UI::Alerts::Base::Component.new(header: t(".you_have_a_permitted_domain"), text: t(".signing_in_with_permitted_domain_html",
+                email_suffix: "@#{current_organization.user_email_domain}", org_name: current_organization.short_name)) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render Pages::Org::OrganizationRoleFields::Component.new(form_builder: f) do %>
+      <div
+        class="<%= "tw:hidden" if params[:multiple_emails_invited].present? %>"
+        data-org--field-expander-target="collapsed"
+      >
+        <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :invited_email, label_text: t(".email_youre_inviting"),
+            optional_badge: false) do %>
+          <%= render UI::Forms::Email::Component.new(form_builder: f, attribute: :invited_email) %>
+
+          <div class="tw:mt-1">
+            <%= render UI::Button::Component.new(text: t(".invite_multiple_emails"), color: :link,
+                data: {action: "org--field-expander#expand"}) %>
+          </div>
+        <% end %>
+      </div>
+
+      <div
+        class="<%= "tw:hidden" unless params[:multiple_emails_invited].present? %>"
+        data-org--field-expander-target="expanded"
+      >
+        <%= render UI::Forms::Group::Component.new(attribute: :multiple_emails_invited, label_text: t(".multiple_emails"),
+            optional_badge: false) do |group| %>
+          <% group.with_helper_text { t(".one_email_per_line") } %>
+
+          <%= text_area_tag :multiple_emails_invited, params[:multiple_emails_invited], rows: 4, class: "twinput",
+              placeholder: "email1@gmail.com\nemail2@gmail.com\nemail3@gmail.com", "aria-describedby": group.helper_text_id %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="tw:flex tw:justify-end">
+    <%= render UI::Button::Component.new(text: t(".send_invitation"), color: :primary, size: :lg, type: "submit") %>
+  </div>
+<% end %>

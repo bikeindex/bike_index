@@ -97,11 +97,20 @@ module UI
         def prefix
           {template: "ui/forms/group/component_preview/prefix"}
         end
+
+        def disabled
+          {template: "ui/forms/group/component_preview/disabled"}
+        end
         # @!endgroup
 
         # Every field the browser checks, each starting with a value its check refuses - submit to see why
         def validated
           {template: "ui/forms/group/component_preview/validated"}
+        end
+
+        # The label beside the field from sm up, for a selection of field types
+        def horizontal
+          {template: "ui/forms/group/component_preview/horizontal"}
         end
 
         private

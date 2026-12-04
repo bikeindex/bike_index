@@ -24,7 +24,7 @@ RSpec.describe "Organized manage", :js, type: :system do
     # the UI::Forms::Files::Upload Stimulus controller reflects the chosen file in the field
     expect(page).to have_css("[data-ui--forms--files--picker-target='filename']", text: "bike.jpg")
 
-    within("form.organized-form") { click_button "Update" }
+    within("#edit_organization_#{organization.id}") { click_button "Update" }
 
     expect(page).to have_content("updated successfully")
 

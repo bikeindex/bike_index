@@ -1,9 +1,18 @@
 <div class="tw:py-6" data-controller="page-preview">
-  <div class="tw:mb-6 tw:flex tw:items-center tw:justify-between">
-    <%= render(UI::Header::Component.new(text: editing? ? "Edit page" : "Add page", **heading_options)) %>
+  <% back_link = link_to("Back to course overview", course_path, class: "twlink") %>
 
-    <%= link_to "Back to course overview", course_path, class: "twlink" %>
-  </div>
+  <% if @admin %>
+    <%# Admin already has its own h1 on the page, so its copy of this drops a level %>
+    <div class="tw:mb-6 tw:flex tw:items-center tw:justify-between">
+      <%= render(UI::Header::Component.new(text: heading, tag: :h2, html_class: "uncap tw:mb-0! tw:font-normal! tw:text-gray-500!")) %>
+      <%= back_link %>
+    </div>
+  <% else %>
+    <%= render(Pages::Org::PageHeader::Component.new(organization: @education_course.organization, current_user: @current_user,
+          text: heading)) do |header| %>
+      <% header.with_actions { back_link } %>
+    <% end %>
+  <% end %>
 
   <%= form_with model: @page, url: form_url, html: {multipart: true} do |f| %>
     <%= render Pages::Org::EducationCourse::PageEdit::Component.new(form_builder: f) %>

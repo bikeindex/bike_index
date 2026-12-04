@@ -912,9 +912,9 @@ CREATE TABLE public.blogs (
     old_title_slug character varying(255),
     description_abbr text,
     is_listicle boolean DEFAULT false NOT NULL,
-    index_image character varying(255),
+    index_image text,
     index_image_id integer,
-    index_image_lg character varying(255),
+    index_image_lg text,
     language integer DEFAULT 0 NOT NULL,
     canonical_url character varying,
     is_info boolean DEFAULT false,
@@ -964,7 +964,8 @@ CREATE TABLE public.bug_reports (
     inbound_email_id bigint,
     status integer DEFAULT 0 NOT NULL,
     receiver text,
-    message_id text
+    message_id text,
+    feedback_id bigint
 );
 
 
@@ -6960,6 +6961,13 @@ CREATE INDEX index_blog_content_tags_on_content_tag_id ON public.blog_content_ta
 
 
 --
+-- Name: index_bug_reports_on_feedback_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_bug_reports_on_feedback_id ON public.bug_reports USING btree (feedback_id);
+
+
+--
 -- Name: index_bug_reports_on_inbound_email_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -8306,6 +8314,8 @@ ALTER TABLE ONLY public.bug_reports
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261201170000'),
+('20261128170000'),
 ('20261127201240'),
 ('20261127170000'),
 ('20261125171521'),

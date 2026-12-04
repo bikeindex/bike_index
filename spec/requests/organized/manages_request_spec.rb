@@ -79,7 +79,9 @@ RSpec.describe Organized::ManagesController, type: :request do
         expect(current_organization.users).to be_empty
         get base_url
         expect(response.status).to eq(200)
-        expect(response).to render_template :show
+        expect(Capybara.string(response.body)).to have_css("h1", text: "Profile")
+        # Rendered from the controller, so the header's content_for has to reach the layout all the same
+        expect(Capybara.string(response.body)).to have_title("#{current_organization.short_name} Settings · Profile")
         expect(current_organization.reload.auto_user_id).to be_blank
       end
     end
@@ -91,7 +93,7 @@ RSpec.describe Organized::ManagesController, type: :request do
       it "renders, sets active organization" do
         get base_url
         expect(response.status).to eq(200)
-        expect(response).to render_template :show
+        expect(response.media_type).to eq "text/html"
         expect(assigns(:current_organization)).to eq current_organization
         expect(assigns(:passive_organization)).to eq current_organization
         expect(session[:passive_organization_id]).to eq current_organization.id
@@ -101,6 +103,32 @@ RSpec.describe Organized::ManagesController, type: :request do
         expect(response.body).to include 'name="organization[send_self_registration_email]"'
         expect(response.body).to include "owner email of #{current_organization.auto_user.email}"
         expect(response.body).not_to include "This includes unregistered notifications"
+        # Without a location, it asks for one
+        expect(Capybara.string(response.body))
+          .to have_css("input[name='organization[locations_attributes][0][address_record_attributes][city]']")
+        expect(Capybara.string(response.body)).to have_css("input[name='organization[name]']:not([disabled])")
+        expect(Capybara.string(response.body)).to have_css("select[name='organization[kind]']:not([disabled])")
+      end
+
+      context "created more than a month ago" do
+        before { current_organization.update_column :created_at, 5.weeks.ago }
+
+        it "disables the name and type" do
+          get base_url
+          expect(response.status).to eq(200)
+          expect(Capybara.string(response.body)).to have_css("input[name='organization[name]'][disabled]")
+          expect(Capybara.string(response.body)).to have_css("select[name='organization[kind]'][disabled]")
+          expect(response.body).to include "to change the name or organization type"
+        end
+      end
+
+      context "paid" do
+        before { FactoryBot.create(:invoice_with_payment, organization: current_organization) }
+
+        it "disables the name" do
+          get base_url
+          expect(Capybara.string(response.body)).to have_css("input[name='organization[name]'][disabled]")
+        end
       end
 
       context "with parking_notifications" do
@@ -129,9 +157,13 @@ RSpec.describe Organized::ManagesController, type: :request do
         Country.united_states # Read replica
         get "#{base_url}/locations"
         expect(response.status).to eq(200)
-        expect(response).to render_template :locations
+        expect(response.media_type).to eq "text/html"
         expect(assigns(:current_organization)).to eq current_organization
         expect(assigns(:page_id)).to eq "organized_manage_locations"
+        # Without a location, it renders a blank one
+        body = Capybara.string(response.body)
+        expect(body).to have_css("input[name='organization[locations_attributes][0][name]'][value='#{current_organization.name}']")
+        expect(body).to have_css("input[name='organization[locations_attributes][0][address_record_attributes][city]'][required]")
       end
     end
 
@@ -139,7 +171,6 @@ RSpec.describe Organized::ManagesController, type: :request do
       context "invalid" do
         it "shows the errors in one alert, not a flash besides" do
           put base_url, params: {organization_id: current_organization.to_param, id: current_organization.to_param, organization: {name: "Help"}}
-          expect(response).to render_template(:show)
           expect(response.body).to include "Invalid name"
           expect(flash[:error]).to be_blank
         end

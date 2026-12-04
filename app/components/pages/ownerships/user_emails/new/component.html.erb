@@ -1,0 +1,36 @@
+<div class="twgutter tw:py-8 tw:lg:py-12">
+  <%= render(UI::Container::Component.new(width: :form)) do %>
+    <% if pending? %>
+      <%= render(UI::Header::Component.new(text: translation(".confirm_email_to_claim", email:, bike_type:))) %>
+    <% else %>
+      <%= render(UI::Header::Component.new(text: translation(".add_email_to_your_account", email:))) %>
+    <% end %>
+
+    <p>
+      <%= translation(".signed_in_as_html", current_email: tag.strong(@current_user.email), email: tag.strong(email), bike_type:) %>
+    </p>
+
+    <ul class="tw:my-6 tw:max-w-sm tw:list-none tw:p-0">
+      <%= render(SharedBlocks::SearchResults::BikeCard::Component.new(bike: @bike)) %>
+    </ul>
+
+    <p>
+      <% if pending? %>
+        <%= translation(".confirmation_already_sent_html", email: tag.strong(email), bike_type:) %>
+      <% elsif other_account? %>
+        <%= translation(".what_happens_with_other_account_html", email: tag.strong(email), bike_type:) %>
+      <% else %>
+        <%= translation(".what_happens_html", email: tag.strong(email), bike_type:) %>
+      <% end %>
+    </p>
+
+    <%= form_with(url: ownership_user_email_path(@ownership, t: @ownership.token), class: "tw:mt-4") do %>
+      <% if pending? %>
+        <%= render(UI::Button::Component.new(text: translation(".resend_confirmation_email"), color: :primary, type: "submit")) %>
+      <% else %>
+        <%= render(UI::Button::Component.new(text: translation(".add_email_and_send_confirmation"), color: :primary,
+          type: "submit")) %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

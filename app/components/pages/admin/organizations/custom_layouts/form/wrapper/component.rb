@@ -40,7 +40,7 @@ module Pages
               def version_history_link
                 return if version_history_path.blank?
 
-                render(UI::Container::Component.new(width: :wide)) do
+                render(UI::Container::Component.new) do
                   tag.div(link_to("View history of this #{landing_page? ? "landing page" : "snippet"}",
                     version_history_path, class: "twlink"), class: "tw:mb-8")
                 end

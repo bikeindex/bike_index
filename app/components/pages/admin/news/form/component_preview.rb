@@ -20,15 +20,11 @@ module Pages
           # A real Blog: the form reads its author's email and userlink, and links to the
           # post itself
           def preview_for(kind)
-            blog = Blog.first
+            blog = Blog.where(is_listicle: false).first
             return missing_notice("blog posts") if blog.blank?
 
             blog.kind = kind
-            render(Pages::Admin::News::Form::Component.new(blog:, form_builder: blog_form(blog)))
-          end
-
-          def blog_form(blog)
-            BikeIndexFormBuilder.new("blog", blog, template, {})
+            {template: "pages/admin/news/form/component_preview/default", locals: {blog:}}
           end
         end
       end

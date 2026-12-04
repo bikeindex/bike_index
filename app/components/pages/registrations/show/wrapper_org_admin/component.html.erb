@@ -138,7 +138,7 @@
                     <%= render(UI::Collapse::Component.new(text: translation(".show_phone"), color: :link, html_class: "tw:aria-expanded:hidden")) %>
 
                     <div data-ui--collapse-target="content" class="tw:hidden">
-                      <%= render Atoms::Phone::Component.new(phone: owner_phone) %>
+                      <%= helpers.turbo_frame_tag(PHONE_FRAME_ID, src: out_of_organization_phone_organization_bike_path(@bike, organization_id: @organization.to_param), loading: :lazy) %>
                     </div>
                   </div>
                 <% end %>

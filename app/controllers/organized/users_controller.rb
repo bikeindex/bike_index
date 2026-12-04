@@ -41,29 +41,30 @@ module Organized
         redirect_to(current_root_path) && return
       end
       @organization_role = OrganizationRole.new(permitted_create_params)
-      if params[:multiple_emails_invited].present?
-        if current_organization.restrict_invitations? && (multiple_emails_invited.count > current_organization.remaining_invitation_count)
-          flash[:error] = translation(:insufficient_invitations,
-            invite_count: multiple_emails_invited.count,
-            org_name: current_organization.name,
-            remaining_invite_count: current_organization.remaining_invitation_count)
-          render :new
-        else
-          flash[:success] = translation(:users_invited,
-            invite_count: multiple_emails_invited.count,
-            org_name: current_organization.name)
-          multiple_emails_invited
-            .each { |email| OrganizationRole.create(permitted_create_params.merge(invited_email: email)) }
-
-          redirect_to(current_root_path) && return
-        end
-      elsif @organization_role.save
-        flash[:success] = translation(:user_was_invited,
-          invited_email: @organization_role.invited_email,
-          org_name: current_organization.name)
-        redirect_to current_root_path
-      else
+      organization_roles = invited_emails.map { OrganizationRole.new(permitted_create_params.merge(invited_email: it)) }
+      invalid_emails = invited_emails.grep_v(User::EMAIL_REGEX)
+      if invited_emails.none?
+        @organization_role.errors.add(:base, translation(:no_emails_invited))
         render :new
+      elsif invalid_emails.any?
+        @organization_role.errors.add(:base, translation(:invalid_emails, emails: invalid_emails.to_sentence))
+        render :new
+      elsif current_organization.restrict_invitations? && (invited_emails.count > current_organization.remaining_invitation_count)
+        flash.now[:error] = translation(:insufficient_invitations,
+          invite_count: invited_emails.count,
+          org_name: current_organization.name,
+          remaining_invite_count: current_organization.remaining_invitation_count)
+        render :new
+      elsif (@organization_role = organization_roles.find(&:invalid?))
+        render :new
+      else
+        organization_roles.each(&:save!)
+        flash[:success] = if invited_emails.one?
+          translation(:user_was_invited, invited_email: invited_emails.first, org_name: current_organization.name)
+        else
+          translation(:users_invited, invite_count: invited_emails.count, org_name: current_organization.name)
+        end
+        redirect_to current_root_path
       end
     end
 
@@ -95,8 +96,10 @@ module Organized
       end
     end
 
-    def multiple_emails_invited
-      params[:multiple_emails_invited].split(/\s+/).flatten.reject(&:blank?).uniq
+    # The multiple emails textarea replaces the single field once it's been filled in
+    def invited_emails
+      @invited_emails ||= (params[:multiple_emails_invited].presence&.split(/[\s,;]+/) || [params.dig(:organization_role, :invited_email)])
+        .filter_map { EmailNormalizer.normalize(it) }.uniq
     end
 
     def permitted_update_params

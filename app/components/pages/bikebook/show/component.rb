@@ -9,8 +9,9 @@ module Pages
       class Component < ApplicationComponent
         # market is the visitor's CF-IPCountry; state is theirs in the US. framed: in an iframe, whose autofocus
         # would take its host page's focus. overview: a model picked alone's Pages::Bikebook::ModelOverview
-        def initialize(manifest_url:, market:, state:, query:, paint_colors:, framed: false, overview: nil)
+        def initialize(manifest_url:, market:, state:, query:, paint_colors:, current_user: nil, framed: false, overview: nil)
           @manifest_url = manifest_url
+          @current_user = current_user
           @overview = overview
           @framed = framed
           @paint_colors = paint_colors

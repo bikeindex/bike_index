@@ -2,25 +2,36 @@
   <% if has_photos? %>
     <div
       data-controller="registrations--show--photos"
+      data-action="keydown.left@window->registrations--show--photos#previous keydown.right@window->registrations--show--photos#next"
       class="tw:flex tw:flex-col tw:gap-3"
     >
-      <a
-        href="<%= bike_image_original_url %>"
-        data-registrations--show--photos-target="link"
-        class="
-          tw:relative tw:-mx-2 tw:block tw:overflow-hidden tw:rounded-none
-          tw:bg-gray-100 tw:lg:mx-0 tw:lg:rounded-2xl tw:dark:bg-gray-900
-        "
-      >
-        <%= image_tag(
+      <div class="tw:group tw:relative">
+        <a
+          href="<%= bike_image_original_url %>"
+          data-registrations--show--photos-target="link"
+          class="
+            tw:relative tw:-mx-2 tw:block tw:overflow-hidden tw:rounded-none
+            tw:bg-gray-100 tw:lg:mx-0 tw:lg:rounded-2xl tw:dark:bg-gray-900
+          "
+        >
+          <%= image_tag(
           bike_image_url,
           alt: bike_photo_alt,
           data: {"registrations--show--photos-target": "main", action: "error->registrations--show--photos#disableLink"},
           class: "tw:aspect-4/3 tw:w-full tw:object-contain",
         ) %>
 
-        <%= hero_overlay(stock_badge(gallery: true)) %>
-      </a>
+          <%= hero_overlay(stock_badge(gallery: true)) %>
+        </a>
+
+        <% if photos.many? %>
+          <% [[:previous, :left, translation(".previous_photo"), "tw:left-2 tw:hidden!"], [:next, :right, translation(".next_photo"), "tw:right-2"]].each do |action, direction, aria_label, side| %>
+            <%= render(UI::Button::Component.new(html_class: "tw:absolute tw:top-1/2 tw:-translate-y-1/2 tw:rounded-full! tw:p-3! tw:opacity-0 tw:transition! tw:group-hover:opacity-100 tw:focus-visible:opacity-100 #{side}", aria: {label: aria_label}, data: {action: "registrations--show--photos##{action}", "registrations--show--photos-target": "#{action}Button"})) do %>
+              <%= render(UI::IconChevron::Component.new(direction:, html_class: "tw:size-6!")) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
 
       <% if photos.many? %>
         <ul class="tw:flex tw:flex-wrap tw:gap-2">

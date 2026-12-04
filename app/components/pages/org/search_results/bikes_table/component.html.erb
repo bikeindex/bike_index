@@ -6,9 +6,10 @@
 <%= render(UI::Table::InCard::Component.new(data: table_wrapper_data_attributes, records: @impound_records || @bikes, cache_key:, cache_records:, render_sortable: @render_sortable, sort_state: @sort_state)) do |table| %>
   <%#
     An impound search's rows are its impound records, so a registration column takes the
-    record's bike - and doesn't sort, since the search orders by the record
+    record's bike - and doesn't sort, since the search orders by the record. A really deleted
+    bike leaves its records behind, with nothing to render
   %>
-  <% column = ->(sortable: nil, **options, &cell) { table.column(sortable: (sortable unless impound), **options) { |row| instance_exec(impound ? row.bike : row, &cell) } } %>
+  <% column = ->(sortable: nil, **options, &cell) { table.column(sortable: (sortable unless impound), **options) { |row| (impound ? row.bike : row)&.then { instance_exec(it, &cell) } } } %>
 
   <%# Called per cell rather than captured: each tooltip mints its own id %>
   <% hidden_html = method(:hidden_not_registered_tag) %>

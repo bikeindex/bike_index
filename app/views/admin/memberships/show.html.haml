@@ -37,7 +37,7 @@
 
 - if @membership.admin_managed? && @membership.active?
   %div{class: "tw:mt-12"}
-    = render(UI::Container::Component.new(alignment: :left)) do
+    = render(UI::Container::Component.new(width: :form, alignment: :left)) do
       = render partial: "form"
 
 = render(UI::Header::Component.new(tag: :h2, html_class: "tw:mt-6")) do

@@ -12,7 +12,7 @@ RSpec.describe UI::Forms::Group::ComponentPreview, type: :request do
   # Parts of a field, or not a field someone fills in. Input's kinds are checked instead of it
   let(:not_field_types) do
     %w[group input required_marker honeypot no_js_field nested_fields nested_fields/preview_fields
-      combobox_manufacturer_options files/picker turnstile]
+      combobox_manufacturer_options files/picker persist_unsaved turnstile horizontal_row]
   end
   let(:field_types) { components - not_field_types }
   let(:validated_kinds) do

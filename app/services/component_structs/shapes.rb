@@ -10,9 +10,10 @@ module ComponentStructs
   # A menu item, rendered by SharedBlocks::Navbar::OrgSidebar, ::AccountMenu and
   # ::UserSettingsMenu, and served by api/v3/me:
   #   {type: :divider}
-  #   {type: :group, key:, label:, icon:, children: [...]}
-  #   {type: :link, label:, path:, icon:, match_paths:, match_params:} — plus whatever the
-  #     menu rendering it reads back: id:, data:, danger:
+  #   {type: :group, key:, label:, icon:, children: [...], eyebrow:}
+  #   {type: :link, label:, path:, icon:, match_paths:, match_params:, eyebrow:} — plus whatever
+  #     the menu rendering it reads back: id:, data:, danger:
+  #   eyebrow: is what Pages::Org::PageHeader names the item by, without the label's org name
   #   {type: :disabled, label:}
   #
   # A tab is rendered by UI::Tabs, which Pages::Admin::Headers::Tabs passes it through to; an
@@ -30,11 +31,11 @@ module ComponentStructs
 
     # A group whose children are all gated off doesn't render at all. `key` is what the
     # Stimulus controller opens and closes.
-    def group(key, label, icon, children)
+    def group(key, label, icon, children, **attributes)
       present = children.compact
       return nil if present.none? { |child| child[:type] == :link }
 
-      {type: :group, key:, label:, icon:, children: present}
+      {type: :group, key:, label:, icon:, children: present, **attributes}
     end
 
     def disabled(label)

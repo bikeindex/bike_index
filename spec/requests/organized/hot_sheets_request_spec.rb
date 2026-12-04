@@ -34,6 +34,9 @@ RSpec.describe Organized::HotSheetsController, type: :request do
         expect(assigns(:hot_sheet).current?).to be_truthy
         expect(assigns(:current)).to be_truthy
         expect(assigns(:day)).to be_blank
+        expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
+        expect(UserEvent.last).to have_attributes(kind: "hot_sheet_view", user_id: current_user.id,
+          organization_id: current_organization.id, bike_id: nil)
       end
       context "current hot_sheet" do
         let!(:hot_sheet) { FactoryBot.create(:hot_sheet, organization: current_organization) }
@@ -105,14 +108,17 @@ RSpec.describe Organized::HotSheetsController, type: :request do
       it "renders" do
         get "#{base_url}/edit"
         expect(response.status).to eq(200)
-        expect(response).to render_template("edit")
+        expect(response.media_type).to eq "text/html"
+        expect(response.body).to match("Hour to create Hot Sheet every day")
+        expect(response.body).to_not match("Organization does not have a base location")
       end
       context "with configuration" do
         let!(:hot_sheet_configuration) { FactoryBot.create(:hot_sheet_configuration, organization: current_organization, is_on: true) }
         it "renders" do
           get "#{base_url}/edit"
           expect(response.status).to eq(200)
-          expect(response).to render_template("edit")
+          expect(response.media_type).to eq "text/html"
+          expect(response.body).to match("Recipients")
         end
       end
       context "organization doesn't have location" do
@@ -120,13 +126,23 @@ RSpec.describe Organized::HotSheetsController, type: :request do
         it "renders with the missing location alert" do
           get "#{base_url}/edit"
           expect(response.status).to eq(200)
-          expect(response).to render_template("edit")
+          expect(response.media_type).to eq "text/html"
           expect(response.body).to match("Organization does not have a base location")
         end
       end
     end
 
     describe "update" do
+      context "organization doesn't have location" do
+        let(:current_organization) { FactoryBot.create(:organization_with_organization_features, enabled_feature_slugs: ["hot_sheet"]) }
+        it "renders the error" do
+          put base_url, params: {hot_sheet_configuration: {is_on: true}}
+          expect(response.status).to eq(200)
+          expect(response.media_type).to eq "text/html"
+          expect(response.body).to match(HotSheetConfiguration::MISSING_LOCATION_ERROR)
+          expect(current_organization.reload.hot_sheet_on?).to be_falsey
+        end
+      end
       context "enabled after the send_hour" do
         let(:current_hour) { Time.current.in_time_zone("America/Guatemala").seconds_since_midnight / 3600 }
         let(:enabled_params) do

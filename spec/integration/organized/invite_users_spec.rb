@@ -19,13 +19,13 @@ RSpec.describe "Organized user invitations", :js, type: :system do
     expect(page).to have_field("multiple_emails_invited")
     expect(page).to have_no_field("Email you're inviting")
 
-    fill_in "multiple_emails_invited", with: "first@example.com\nsecond@example.com"
-    choose "organization_role_role_member"
+    fill_in "multiple_emails_invited", with: "first@example.com\nsecond@example.com, third@example.com"
+    choose "organization_role_role_member", allow_label_click: true
     expect {
       click_button "Send invitation"
       expect(page).to have_no_button("Send invitation")
     }
-      .to change(OrganizationRole, :count).by 2
-    expect(organization.organization_roles.pluck(:invited_email)).to include("first@example.com", "second@example.com")
+      .to change(OrganizationRole, :count).by 3
+    expect(organization.organization_roles.pluck(:invited_email)).to include("first@example.com", "second@example.com", "third@example.com")
   end
 end

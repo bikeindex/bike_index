@@ -33,7 +33,7 @@
 = render(UI::Header::Component.new(text: facebook_update_title, tag: :h3))
 
 - if @theft_alert.pending?
-  = render(UI::Container::Component.new) do
+  = render(UI::Container::Component.new(width: :form)) do
     = render(UI::Card::Component.new(additional_classes: "tw:my-6")) do
       - if @theft_alert.activateable_except_approval?
         - activateable_title = capture do
