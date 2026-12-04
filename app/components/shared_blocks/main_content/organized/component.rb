@@ -26,8 +26,6 @@ module SharedBlocks
 
         def page = [@controller_name, @action_name]
 
-        def dashboard? = page == %w[registrations index]
-
         def width = PAGE_WIDTHS.fetch(page) { FLUID_CONTROLLERS.include?(@controller_name) ? :fluid : :page }
       end
     end

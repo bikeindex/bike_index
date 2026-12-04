@@ -9,17 +9,19 @@ module SharedBlocks
       class Component < ApplicationComponent
         REFERRAL_SOURCE = "shop-dashboard"
 
-        def initialize(current_organization:)
+        def initialize(current_organization:, controller_name:, action_name:)
           @current_organization = current_organization
+          @controller_name = controller_name
+          @action_name = action_name
         end
 
         def render?
-          @current_organization.bike_shop? && request.cookies[cookie_name].blank?
+          [@controller_name, @action_name] == %w[registrations index] && @current_organization.bike_shop? &&
+            request.cookies[cookie_name].blank?
         end
 
         private
 
-        # Written by app/javascript/controllers/org/donation_ask_controller.js
         def cookie_name = "donation_ask_dismissed_org_#{@current_organization.id}"
       end
     end

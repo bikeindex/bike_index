@@ -37,6 +37,14 @@ RSpec.describe SharedBlocks::MainContent::Organized::Component, type: :component
       expect(contained?).to be_falsey
     end
 
+    context "a bike shop without a point of sale integration" do
+      let(:organization) { FactoryBot.build(:organization, id: 12, slug: "a-shop", kind: "bike_shop", pos_kind: "no_pos") }
+
+      it "asks for a donation above the point of sale callout" do
+        expect(component.text).to match(/Bike Index has always been free.*Register bikes automatically from your point of sale/m)
+      end
+    end
+
     context "new" do
       let(:action_name) { "new" }
       it "has no container or gutter" do

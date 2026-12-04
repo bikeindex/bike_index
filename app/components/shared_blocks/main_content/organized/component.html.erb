@@ -14,9 +14,11 @@
       <%= render(UI::Alerts::Base::Component.new(kind: :notice, dismissable: true, text: translation(".subscription_expired_html", email_link: email_link), margin_classes: "tw:mb-20")) %>
     <% end %>
 
-    <% if dashboard? %>
-      <%= render SharedBlocks::MainContent::OrganizedDonationAsk::Component.new(current_organization: @current_organization) %>
-    <% end %>
+    <%= render SharedBlocks::MainContent::OrganizedDonationAsk::Component.new(
+      current_organization: @current_organization,
+      controller_name: @controller_name,
+      action_name: @action_name
+    ) %>
 
     <%= render SharedBlocks::MainContent::OrganizedShopIntegrationAlert::Component.new(
       current_organization: @current_organization,
