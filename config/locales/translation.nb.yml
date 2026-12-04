@@ -3991,6 +3991,7 @@ nb:
     organization_signup_update: Legg til organisasjonen din i Bike Index
     organization_signup_welcome: "%{organization} er aktiv"
     shop_index: Butikk - Sykkelindeks
+    landing_pages_ascend_setup: Sett opp Ascend POS med Bike Index
   money:
     currencies:
       en: USD
@@ -8533,7 +8534,6 @@ nb:
             finner den igjen, vil de kontakte butikken din, og du vil kontakte kunden.
             Vi samarbeider gjerne med deg om personverninnstillinger som passer din
             butikk.
-          email_subject: Ascend-oppsett
           email_us: Send oss en e-post
           lightspeed_body_html: Vi har også en %{lightspeed_link}.
           lightspeed_pos_integration: Lightspeed POS-integrasjon
@@ -8553,7 +8553,6 @@ nb:
           one_email_to_claim_their_bike: Én e-post for å hente sykkelen sin
           one_email_to_claim_their_bike_body: Kunder får én e-post som informerer
             dem om at sykkelen de kjøpte fra butikken din er registrert og venter.
-          open_ascend_guide: Åpne Ascend-guiden
           peace_of_mind: Sinnefred
           peace_of_mind_body: Sykkeldetaljene deres er allerede lagret, så de trenger
             aldri å lete etter serienummeret.
@@ -8567,14 +8566,9 @@ nb:
           questions_body_html: Send en e-post til %{email_link} eller les %{faq_link}.
           rather_they_didnt_get_an_email: De fikk heller ikke en e-post?
           register_every_bike_you_sell: Registrer alle sykler du selger, automatisk.
-          send_us_the_password: Send oss passordet
-          send_us_the_password_body: Send den på e-post til %{shops_email}, så fullfører
-            vi tilkoblingen av kontoene dine. Etter det er du ferdig.
           set_up_in_three_steps: Sett opp i tre trinn
           start_setup: Start oppsettet
           turn_on_bike_index_in_ascend: Slå på sykkelindeks i Ascend
-          turn_on_bike_index_in_ascend_body: Følg konfigurasjonsinstruksjonene i Ascends
-            kunnskapsbaseartikkel. Det er her du oppretter passordet for tilkoblingen.
           using_lightspeed_instead: Bruker du Lightspeed i stedet?
           we_hope_their_bike_is_never_stolen: Vi håper sykkelen deres aldri blir stjålet.
             Hvis den blir det, er de forsikret.
@@ -8584,6 +8578,144 @@ nb:
           your_shop_is_on_bike_index: Butikken din er på Bike Index
           your_shop_is_on_bike_index_body: Du er logget på organisasjonskontoen til
             butikken din, så dette trinnet er fullført.
+          open_setup_guide: Åpne oppsettveiledningen
+          password_for_ascend: Passord for Ascend
+          request_your_connection_password: Be om tilkoblingspassordet ditt
+          request_your_connection_password_body: Send e-post til %{shops_email}, så
+            sender vi deg passordet Ascend bruker for å sende oss salgene dine.
+          turn_on_bike_index_in_ascend_with_our_guide_body: Følg oppsettveiledningen
+            vår for å legge til spørringen og planlegge den nattlige leveringen. Etter
+            det er du ferdig.
+        ascend_setup:
+          about_15_minutes: Omtrent 15 minutter
+          add_product_alt: Ascends Legg til produkt-vindu med beskrivelse, SKU, estimert
+            kostnad, veiledende utsalgspris, ikke-lagerbeholdning og e-handel beskrevet
+          add_product_caption: Ascends Legg til produkt-vindu, med feltene som skal
+            fylles ut, omkranset av rødt.
+          add_the_query: Legg til sykkelindeksspørringen
+          add_the_query_intro_html: Gjør dette på Ascend-serveren din. Kopier spørringen
+            med knappen nedenfor, ingen nedlasting nødvendig. Hvis du vil ha mer informasjon
+            om hvordan du kjører en spørring, kan du se Ascends veiledning, %{guide_link}.
+          ascend_overview: Oversikt over Ascend-integrasjon
+          ascend_setup_guide: Ascend-oppsettveiledning
+          bike_index_sales_feed_query: Spørsmål om salgsfeed for sykkelindeks
+          bikes_category_html: "<strong>Plasser syklene dine i en kategori som heter
+            Sykler</strong> (eller en underkategori under den), gi hvert sykkelprodukt
+            en leverandør, skann serienummeret og legg ved en e-postadresse til en
+            kunde på hvert sykkelsalg."
+          bikes_missing: Sykler mangler på sykkelindeksen
+          bikes_missing_body_html: Sjekk at sykkelens kategori ligger under <strong>Sykler</strong>
+            , at sykkelproduktet har en <strong>leverandør</strong> , at salget har
+            en kunde med en e-postadresse, og at salget ikke inkluderer varen INGEN
+            SYKKELINDEKS.
+          category: Kategori
+          category_value: Enhver kategori som ikke er for sykler, for eksempel Tjenester
+          checked: Avkrysset
+          connect_ascend_to_bike_index: Koble Ascend til Bike Index
+          copied: Kopiert
+          copy_host_address: Kopier vertsadresse
+          copy_login: Kopier pålogging
+          copy_query: Kopier spørring
+          copy_the_query_step: Klikk på Kopier spørring nedenfor.
+          cost_and_msrp: Estimert kostnad og veiledende utsalgspris
+          create_shop_account_html: "<strong>Opprett en Bike Index-konto for butikken
+            din</strong> hvis du ikke har gjort det ennå: %{link}."
+          create_shop_account_link: opprett en butikkkonto
+          delivery_button_alt: Ascends spørreverktøylinje med leveringsknappen omrisset
+          delivery_button_caption: Leveringsknappen på spørreverktøylinjen.
+          delivery_method: Leveringsmetode
+          delivery_method_value: Klikk på FTP/SFTP
+          description: Beskrivelse
+          ecommerce: e-handel
+          email: E-post
+          email_value: Anbefales. Klikk på E-post og legg til adressen din for å få
+            et eksemplar hver kveld, slik at du kan se at det ble publisert.
+          execute_the_query_html: Klikk på <strong>Utfør</strong> . Når den spør etter
+            Startdato og Sluttdato, skriver du inn dagens dato i begge og klikker
+            på <strong>OK</strong> . Alle datoer fungerer for denne første kjøringen.
+          get_ready: Gjør deg klar
+          get_ready_intro: Sjekk disse først. En manglende er den vanlige grunnen
+            til at ingenting vises på Bike Index.
+          host_address: Vertsadresse
+          if_something_isnt_working: Hvis noe ikke fungerer
+          intro: Sett dette opp én gang, og hver sykkel du selger registreres automatisk
+            på Bike Index. Gratis, omtrent 15 minutter, gjort på Ascend-serveren din.
+          let_customers_opt_out: La kundene velge bort
+          login: Logg Inn
+          more_than_one_store: Mer enn én butikk?
+          more_than_one_store_body: Hvert sted trenger sin egen lagrede spørring og
+            sin egen tidsplan. Gjenta trinn 2 og 3 mens du er logget inn på hvert
+            sted.
+          no_sql_query_icon: Ingen SQL-spørringsikon, eller Utføring mislykkes
+          no_sql_query_icon_body_html: Ascend-brukeren din trenger tillatelsen <strong>«Tillat
+            kommandoer i SQL-vinduet»</strong> . Spør administratoren din, eller logg
+            inn som en. Ascends veiledning %{guide_link} dekker dette skjermbildet
+            mer detaljert.
+          non_inventory: Ikke-inventar
+          nothing_arrived: Ingenting kom over natten
+          nothing_arrived_body_html: Sjekk verten, porten, brukernavnet og passordet
+            på nytt, og at rapportparameterne er <strong>satt til I dag</strong> .
+            La serveren stå på over natten.
+          open_sql_query_html: I Ascend klikker du på <strong>Rapporter-</strong>
+            flisen og deretter på <strong>SQL-spørringsikonet</strong> øverst.
+          opt_out_intro: Hvis du vil gi kundene muligheten til å ikke delta i denne
+            gratistjenesten, kan du sette opp et «Ikke registrer deg»-element. Når
+            en kunde sier nei, kan du ringe den opp med sykkelen deres, og salget
+            blir utelatt fra feeden.
+          opt_out_sku_exact: Skriv inn SKU-en nøyaktig, med store bokstaver, siden
+            spørringen ser etter den teksten. Skriv deretter ut en strekkodeetikett
+            for hver kasse.
+          opt_out_steps_intro: Legg til et nytt produkt i Ascend med disse verdiene,
+            og lagre det.
+          optional: Valgfri
+          password: Passord
+          password_value: Passordet Bike Index sendte deg på e-post, fra trinn 1
+          paste_the_query: Klikk i den øverste boksen og lim inn.
+          port: Havn
+          protocol: Protokoll
+          protocol_value: FTP – Filoverføringsprotokoll
+          query_summary: Sykler solgt i datoperioden, hopper over INGEN SYKKELINDEKS-salg
+            og kunder uten e-postadresse
+          questions: Spørsmål?
+          questions_body_html: Send en e-post til %{email_link}, eller gå tilbake
+            til %{overview_link}.
+          recurrence: Gjentakelse
+          recurrence_value: Daglig, hver 1. dag
+          report_parameters: Rapportparametere
+          report_parameters_value: I dag
+          request_password_html: "<strong>Be oss om tilkoblingspassordet ditt.</strong>
+            Send en e-post til %{email_link}, så sender vi det til deg. Du skriver
+            det inn i trinn 3."
+          run_a_custom_query: Slik kjører du en tilpasset spørring
+          save_query_alt: Ascends dialogboks ber om et navn for spørringen, med et
+            butikknavn etterfulgt av Bike Index Sale Feed skrevet inn
+          save_query_caption: Navneboksen etter at du har klikket på Lagre. Bruk ditt
+            eget butikknavn og sted.
+          save_the_query_html: Klikk på <strong>Lagre</strong> på verktøylinjen, kall
+            den «Din butikk, by – sykkelindeks salgsfeed» og klikk på <strong>OK</strong>
+            . Den lagres under Rapporter i Mine spørringer.
+          schedule_delivery_alt: 'Ascends leveringsvindu for planlagte rapporter utfylt:
+            23:30, daglig hver dag, FTP/SFTP til ftp://ascendftp.bikeindex.org:20
+            på port 20 med pålogging ascendftp, og rapportparametere satt til I dag'
+          schedule_delivery_caption: Vinduet Planlegg rapportlevering, utfylt.
+          schedule_intro_html: Mens den lagrede spørringen fortsatt er åpen, klikker
+            du på <strong>Levering</strong> på verktøylinjen og fyller ut vinduet.
+          schedule_it_nightly: Planlegg den til å kjøre hver natt
+          set_up_in_three_steps: Sett opp i tre trinn
+          show_opt_out_steps: Vis trinnene for oppsett av bortvelgelse
+          sku: SKU
+          start_setup: Start oppsettet
+          test_and_save_html: Klikk på <strong>Testlevering</strong> for å sende en
+            testfil, og klikk deretter på <strong>Lagre</strong> . Du er ferdig.
+          time: Tid
+          time_value: 23:30, eller når som helst etter at du stenger
+          unchecked: Ikke avkrysset
+          update_ascend: Oppdater Ascend til den nyeste versjonen.
+          we_will_email_you_html: Vi sender deg en e-post hvis vi oppdager problemer
+            med testfilen din. Hvis du er usikker på om den fungerte, eller har spørsmål,
+            kan du sende oss en e-post på %{email_link}.
+          your_shop_is_on_bike_index_html: "<strong>Butikken din er på Bike Index.</strong>
+            Du er logget på butikkens organisasjon."
       marketplace:
         how_it_works:
           across_town_heading: På tvers av byen eller på tvers av landet

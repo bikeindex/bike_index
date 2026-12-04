@@ -4172,6 +4172,7 @@ es:
     organization_signup_update: Añade tu organización al Índice de Bicicletas
     organization_signup_welcome: "%{organization} está activo"
     shop_index: Tienda - Índice de bicicletas
+    landing_pages_ascend_setup: Configurar Ascend POS con Bike Index
   money:
     currencies:
       en: Dólar estadounidense
@@ -8971,7 +8972,6 @@ es:
             se pondrán en contacto contigo y tú contactarás con el cliente. Estaremos
             encantados de ayudarte a configurar los ajustes de privacidad que mejor
             se adapten a tu tienda.
-          email_subject: Configuración de Ascend
           email_us: Envíanos un correo electrónico
           lightspeed_body_html: También tenemos un %{lightspeed_link}.
           lightspeed_pos_integration: Integración de Lightspeed POS
@@ -8993,7 +8993,6 @@ es:
           one_email_to_claim_their_bike_body: Los clientes reciben un único correo
             electrónico informándoles de que la bicicleta que compraron en tu tienda
             está registrada y lista para ser usada.
-          open_ascend_guide: Guía de Open Ascend
           peace_of_mind: Tranquilidad de espíritu
           peace_of_mind_body: Los datos de su bicicleta ya están almacenados, por
             lo que nunca tienen que buscar el número de serie.
@@ -9012,15 +9011,9 @@ es:
             electrónico?"
           register_every_bike_you_sell: Registra automáticamente cada bicicleta que
             vendas.
-          send_us_the_password: Envíanos la contraseña
-          send_us_the_password_body: Envíalo por correo electrónico a %{shops_email}
-            y terminaremos de conectar tus cuentas. Después de eso, habrás terminado.
           set_up_in_three_steps: Configuración en tres pasos
           start_setup: Iniciar configuración
           turn_on_bike_index_in_ascend: Activar el índice de bicicletas en Ascend
-          turn_on_bike_index_in_ascend_body: Sigue las instrucciones de configuración
-            que encontrarás en el artículo de la base de conocimientos de Ascend.
-            Aquí es donde crearás la contraseña para la conexión.
           using_lightspeed_instead: "¿Usar Lightspeed en su lugar?"
           we_hope_their_bike_is_never_stolen: Esperamos que nunca les roben la bicicleta.
             Si lo hacen, están cubiertos.
@@ -9030,6 +9023,160 @@ es:
           your_shop_is_on_bike_index: Tu tienda está en Bike Index.
           your_shop_is_on_bike_index_body: Has iniciado sesión en la cuenta de organización
             de tu tienda, así que este paso ya está hecho.
+          open_setup_guide: Abrir la guía de configuración
+          password_for_ascend: Contraseña para Ascend
+          request_your_connection_password: Solicita tu contraseña de conexión
+          request_your_connection_password_body: Envía un correo electrónico a %{shops_email}
+            y te enviaremos la contraseña que Ascend utiliza para enviarnos tus ventas.
+          turn_on_bike_index_in_ascend_with_our_guide_body: Sigue nuestra guía de
+            configuración para añadir la consulta y programar la entrega nocturna.
+            ¡Listo!
+        ascend_setup:
+          about_15_minutes: Aproximadamente 15 minutos
+          add_product_alt: Ventana para agregar productos de Ascend con descripción,
+            SKU, costo estimado, precio de venta sugerido por el fabricante (MSRP),
+            información sobre productos sin inventario y comercio electrónico.
+          add_product_caption: Ventana "Agregar producto" de Ascend, con los campos
+            a completar resaltados en rojo.
+          add_the_query: Agregar la consulta del índice de bicicletas
+          add_the_query_intro_html: Ejecuta esto en tu servidor Ascend. Copia la consulta
+            con el botón de abajo; no es necesario descargarla. Para obtener más información
+            sobre cómo ejecutar una consulta, consulta la guía de Ascend, %{guide_link}.
+          ascend_overview: Descripción general de la integración de Ascend
+          ascend_setup_guide: Guía de configuración de Ascend
+          bike_index_sales_feed_query: Consulta del feed de ventas de Bike Index
+          bikes_category_html: "<strong>Coloca tus bicicletas en una categoría llamada
+            Bicicletas</strong> (o en una subcategoría dentro de ella), asigna un
+            proveedor a cada producto y escanea el número de serie y adjunta un cliente
+            con su correo electrónico en cada venta de bicicleta."
+          bikes_missing: Las bicicletas no aparecen en el Índice de Bicicletas.
+          bikes_missing_body_html: Verifique que la categoría de la bicicleta esté
+            dentro de <strong>Bicicletas</strong> , que el producto de la bicicleta
+            tenga un <strong>vendedor</strong> , que la venta tenga un cliente con
+            un correo electrónico y que la venta no incluya el artículo SIN ÍNDICE
+            DE BICICLETAS.
+          category: Categoría
+          category_value: Cualquier categoría que no sea para bicicletas, como por
+            ejemplo Servicios.
+          checked: Comprobado
+          connect_ascend_to_bike_index: Conectar Ascend con Bike Index
+          copied: Copiado
+          copy_host_address: Copiar dirección del host
+          copy_login: Copiar inicio de sesión
+          copy_query: Copiar consulta
+          copy_the_query_step: Haz clic en Copiar consulta, abajo.
+          cost_and_msrp: Costo estimado y precio de venta sugerido por el fabricante
+            (MSRP)
+          create_shop_account_html: "<strong>Crea la cuenta de tu tienda en Bike Index</strong>
+            si aún no lo has hecho: %{link}."
+          create_shop_account_link: crear una cuenta de tienda
+          delivery_button_alt: Barra de herramientas de consulta de Ascend con el
+            botón de Entrega resaltado.
+          delivery_button_caption: El botón de Entrega en la barra de herramientas
+            de consulta.
+          delivery_method: Método de entrega
+          delivery_method_value: Haga clic en FTP/SFTP
+          description: Descripción
+          ecommerce: Comercio electrónico
+          email: Email
+          email_value: Recomendado. Haz clic en Correo electrónico y añade tu dirección
+            para recibir una copia cada noche y ver cómo se ejecuta.
+          execute_the_query_html: Haz clic en <strong>Ejecutar</strong> . Cuando te
+            pida Fecha de inicio y Fecha de finalización, introduce la fecha de hoy
+            en ambos campos y haz clic en <strong>Aceptar</strong> . Cualquier fecha
+            sirve para esta primera ejecución.
+          get_ready: Prepararse
+          get_ready_intro: Comprueba esto primero. La falta de alguno suele ser la
+            razón por la que no aparece nada en Bike Index.
+          host_address: Dirección del host
+          if_something_isnt_working: Si algo no funciona
+          intro: Configúralo una sola vez y todas las bicicletas que vendas se registrarán
+            automáticamente en Bike Index. Es gratis, te llevará unos 15 minutos y
+            se realiza en tu servidor Ascend.
+          let_customers_opt_out: Permitir que los clientes opten por no participar.
+          login: Acceso
+          more_than_one_store: "¿Más de una tienda?"
+          more_than_one_store_body: Cada ubicación necesita su propia consulta guardada
+            y su propio cronograma. Repita los pasos 2 y 3 mientras esté conectado
+            a cada ubicación.
+          no_sql_query_icon: No aparece el icono de consulta SQL o la ejecución falla.
+          no_sql_query_icon_body_html: Tu usuario de Ascend necesita el permiso "
+            <strong>Permitir comandos en la ventana SQL"</strong> . Pregúntale a tu
+            gerente o inicia sesión como tal. La guía de Ascend %{guide_link} explica
+            esta pantalla con más detalle.
+          non_inventory: No inventariable
+          nothing_arrived: No llegó nada durante la noche
+          nothing_arrived_body_html: Vuelva a comprobar el host, el puerto, el nombre
+            de usuario y la contraseña, y asegúrese de que los parámetros del informe
+            estén <strong>configurados para hoy</strong> . Deje el servidor encendido
+            durante la noche.
+          open_sql_query_html: En Ascend, haga clic en el mosaico <strong>Informes</strong>
+            y, a continuación, en el icono <strong>Consulta SQL</strong> que se encuentra
+            en la parte superior.
+          opt_out_intro: Si desea que los clientes tengan la opción de no participar
+            en este servicio gratuito, configure un artículo con la opción "No registrar".
+            Cuando un cliente diga que no, registre la compra junto con su bicicleta
+            y esa venta no aparecerá en el historial.
+          opt_out_sku_exact: Escriba el código SKU exactamente, en mayúsculas, ya
+            que la consulta busca ese texto. Luego, imprima una etiqueta de código
+            de barras para cada caja registradora.
+          opt_out_steps_intro: Agregue un nuevo producto en Ascend con estos valores
+            y guárdelo.
+          optional: Opcional
+          password: Contraseña
+          password_value: La contraseña que Bike Index te envió por correo electrónico,
+            desde el paso 1
+          paste_the_query: Haz clic en el cuadro superior y pega.
+          port: Puerto
+          protocol: Protocolo
+          protocol_value: FTP – Protocolo de transferencia de archivos
+          query_summary: Bicicletas vendidas en el rango de fechas, omitiendo las
+            ventas de NO BIKE INDEX y los clientes sin correo electrónico.
+          questions: "¿Preguntas?"
+          questions_body_html: Envíe un correo electrónico a %{email_link} o regrese
+            a %{overview_link}.
+          recurrence: Reaparición
+          recurrence_value: Diariamente, cada 1 día
+          report_parameters: Parámetros del informe
+          report_parameters_value: Hoy
+          request_password_html: "<strong>Solicítanos tu contraseña de conexión.</strong>
+            Envía un correo electrónico a %{email_link} y te la enviaremos. Deberás
+            introducirla en el paso 3."
+          run_a_custom_query: Cómo ejecutar una consulta personalizada
+          save_query_alt: El diálogo de Ascend solicita un nombre para la consulta,
+            con el nombre de la tienda seguido de Bike Index Sale Feed escrito.
+          save_query_caption: Aparecerá un cuadro con el nombre de tu tienda después
+            de hacer clic en Guardar. Usa el nombre y la ubicación de tu tienda.
+          save_the_query_html: Haz clic en <strong>Guardar</strong> en la barra de
+            herramientas, nómbralo "Tu tienda, ciudad - Feed de ventas de Bike Index"
+            y haz clic en <strong>Aceptar</strong> . Se guardará en Informes, en Mis
+            consultas.
+          schedule_delivery_alt: 'Ventana de entrega del informe programado de Ascend
+            completada: 23:30, diariamente (1 día), FTP/SFTP a ftp://ascendftp.bikeindex.org:20
+            en el puerto 20 con el usuario ascendftp y parámetros del informe configurados
+            en Hoy.'
+          schedule_delivery_caption: La ventana de entrega del informe programado,
+            completada.
+          schedule_intro_html: Con la consulta guardada aún abierta, haga clic en
+            <strong>Entrega</strong> en la barra de herramientas y complete la ventana.
+          schedule_it_nightly: Prográmalo para que se ejecute todas las noches.
+          set_up_in_three_steps: Configuración en tres pasos
+          show_opt_out_steps: Mostrar los pasos de configuración para la exclusión
+            voluntaria
+          sku: SKU
+          start_setup: Iniciar configuración
+          test_and_save_html: Haz clic en <strong>«Probar entrega»</strong> para enviar
+            un archivo de prueba y, a continuación, haz clic en <strong>«Guardar»</strong>
+            . ¡Listo!
+          time: Tiempo
+          time_value: 23:30 h, o en cualquier momento después de que cierre.
+          unchecked: Desenfrenado
+          update_ascend: Actualiza Ascend a la última versión.
+          we_will_email_you_html: Te enviaremos un correo electrónico si detectamos
+            algún problema con tu archivo de prueba. Si no estás seguro de que haya
+            funcionado o tienes alguna pregunta, escríbenos a %{email_link}.
+          your_shop_is_on_bike_index_html: "<strong>Tu tienda está en Bike Index.</strong>
+            Has iniciado sesión en la organización de tu tienda."
       marketplace:
         how_it_works:
           across_town_heading: Al otro lado de la ciudad o al otro lado del país.
