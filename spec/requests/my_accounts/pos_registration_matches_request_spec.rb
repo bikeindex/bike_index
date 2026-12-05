@@ -86,6 +86,21 @@ RSpec.describe MyAccounts::PosRegistrationMatchesController, type: :request do
       end
     end
 
+    context "another registration of the serial after they were asked" do
+      it "doesn't say it's combining" do
+        get url
+        expect(response.status).to eq 200
+        bike = pos_registration_match.bike
+        FactoryBot.create(:bike, :with_ownership_claimed, manufacturer: bike.manufacturer, serial_number: bike.serial_number)
+          .create_normalized_serial_segments
+
+        patch url, params: {answer: "merge"}
+        expect(response).to redirect_to(my_account_path)
+        expect(flash[:notice]).to include("can't be combined here")
+        expect(BikeJobs::MergePosRegistrationJob.jobs).to be_empty
+      end
+    end
+
     context "POS registration to another inbox of theirs, after they said yes" do
       let(:current_user) { FactoryBot.create(:user_confirmed, email: "john.smith@gmail.com") }
       let(:pos_registration_match) do
