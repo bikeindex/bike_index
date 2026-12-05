@@ -119,11 +119,15 @@ RSpec.describe CallbackJobs::AfterUserCreateJob, type: :job do
       end
     end
 
-    it "skips an ownership whose email changed after it was found" do
-      found = Ownership.where(id: ownership2.id).to_a
-      ownership2.update_column(:owner_email, "merged-owner@example.com")
+    it "skips ownerships whose email changed or that were deleted after they were found" do
+      found = Ownership.where(id: [ownership, ownership2, ownership3].map(&:id))
+      allow(Ownership).to receive(:where).and_call_original
       allow(Ownership).to receive(:where).with(owner_email: email).and_return(found)
+      found.load
+      ownership2.update_column(:owner_email, "merged-owner@example.com")
+      ownership3.delete
       instance.associate_ownerships(user, email)
+      expect(ownership.reload.user_id).to eq user.id
       expect(ownership2.reload.user_id).to be_nil
     end
   end

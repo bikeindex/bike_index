@@ -64,8 +64,8 @@ module CallbackJobs
 
     # Locked and rechecked, since a merge (BikeJobs::MergePosRegistrationJob) can give an ownership another email
     def associate_ownerships(user, email)
-      Ownership.where(owner_email: email).each do |ownership|
-        ownership.with_lock { ownership.update(user_id: user.id) if ownership.owner_email == email }
+      Ownership.where(owner_email: email).pluck(:id).each do |id|
+        Ownership.transaction { Ownership.lock.find_by(id:, owner_email: email)&.update(user_id: user.id) }
       end
     end
 
