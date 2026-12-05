@@ -1,0 +1,19 @@
+<%# locals: (reply:) %>
+<%= render(UI::Card::Component.new) do %>
+  <p class="tw:mb-4">
+    <% if reply.outbound? %>
+      <strong>Bike Index</strong>
+      <small class="less-strong"><%= reply.notification.sender_display_name %></small>
+      <%= notification_delivery_display(reply.notification.delivery_status) %>
+    <% else %>
+      <strong><%= reply.from_name.presence || reply.email %></strong>
+      <%= render(UI::Code::Inline::Component.new(text: reply.email)) if reply.from_name.present? %>
+    <% end %>
+
+    <span class="less-strong tw:ml-2 tw:text-sm"><%= render(UI::Time::Component.new(time: reply.created_at)) %></span>
+  </p>
+
+  <%= render(UI::UserTextBlockDisplay::Component.new(text: reply.body_stripped, max_height_class: "")) %>
+<% end %>
+
+<%= render "admin/bug_reports/images", images: reply.images %>

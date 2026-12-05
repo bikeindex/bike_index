@@ -39,7 +39,10 @@ module Admin
     def show
       respond_to do |format|
         format.html
-        format.json { render json: {bug_report: bug_report_json(@bug_report)} }
+        format.json do
+          replies = @bug_report.replies.map { it.as_json(only: %w[id kind email from_name body created_at]) }
+          render json: {bug_report: bug_report_json(@bug_report).merge("replies" => replies)}
+        end
       end
     end
 
@@ -73,7 +76,7 @@ module Admin
       redirect_back(fallback_location: admin_bug_reports_path)
     end
 
-    # The notification is created here, so a retried job reuses it rather than sending again
+    # The reply is created here, so a retried job reuses its notification rather than sending again
     def email
       message = params[:email_message].to_s.strip
       bug_reports = BugReport.where(id: selected_ids(:bug_reports_selected)).to_a
@@ -85,10 +88,12 @@ module Admin
         end
       end
 
-      notifications = bug_reports.map do |bug_report|
-        Notification.create!(kind: :bug_report_reply, notifiable: bug_report, user: current_user, message_channel_target: bug_report.email)
+      bug_report_replies = bug_reports.map do |bug_report|
+        notification = Notification.create!(kind: :bug_report_reply, notifiable: bug_report, user: current_user,
+          message_channel_target: bug_report.email)
+        bug_report.replies.create!(kind: :outbound, email: bug_report.email, body: message, notification:)
       end
-      EmailJobs::BugReportReplyJob.perform_bulk(notifications.map { [it.id, message] })
+      EmailJobs::BugReportReplyJob.perform_bulk(bug_report_replies.map { [it.id] })
       respond_to do |format|
         format.html do
           redirect_back(fallback_location: admin_bug_reports_path,

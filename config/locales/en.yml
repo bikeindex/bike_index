@@ -3840,6 +3840,7 @@ en:
     landing_pages_ambassadors_current: Bike Index Ambassadors
     landing_pages_ambassadors_how_to: Become a Bike Index Ambassador
     landing_pages_ascend: Ascend POS on Bike Index
+    landing_pages_ascend_setup: Set up Ascend POS with Bike Index
     landing_pages_bike_shop_packages: Bike Index for Bike Shops - Features and Pricing
     landing_pages_for_bike_shops: Bike Index for Bike Shops
     landing_pages_for_cities: Bike Index for Cities
@@ -4991,6 +4992,7 @@ en:
       add_an_impounded_vehicle: Add an Impounded Vehicle
       ascend_imports: Ascend Imports
       audits: Audits
+      bike_book_database: Bike Book Database
       bulk_imports: Bulk Imports
       bulk_imports_and_exports: Bulk Imports & Exports
       discuss: Discuss

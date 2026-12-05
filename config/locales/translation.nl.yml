@@ -3745,6 +3745,7 @@ nl:
     organization_signup_update: Voeg uw organisatie toe aan Bike Index
     organization_signup_welcome: "%{organization} is actief"
     shop_index: Winkel - Fietsindex
+    landing_pages_ascend_setup: Stel Ascend POS in met Bike Index
   organized:
     ambassador_dashboards:
       getting_started:
@@ -4547,6 +4548,7 @@ nl:
       information: Informatie
       registrations: Registraties
       settings: Instellingen
+      bike_book_database: Fietsboekdatabase
     organization_signup:
       address_required: Voer het volledige adres van de organisatie in.
       email_required: Een geldig e-mailadres is vereist.
@@ -7450,6 +7452,18 @@ nl:
             waarover u rapporteert. De ID's van de voertuigen waarnaar u op zoek bent,
             worden meegeleverd.
           whats_wrong: Wat is er mis?
+        model_overview:
+          current: huidig
+          description: Beschrijving
+          e_vehicle_class: E-voertuigklasse
+          frame_material: Frame materiaal
+          manufacturers_page: pagina van de fabrikant
+          overview: Overzicht
+          price: Prijs
+          primary_activity: Primaire activiteit
+          step_through: Stapsgewijze handleiding
+          vehicle_type: 'Voertuigtype:'
+          years: Jaren
       ebike_rules:
         class_tile:
           class: Klas
@@ -8852,7 +8866,6 @@ nl:
             de politie contact opneemt met uw winkel als de fiets wordt teruggevonden.
             U kunt dan vervolgens contact opnemen met de klant. We denken graag met
             u mee over de privacyinstellingen die het beste bij uw winkel passen.
-          email_subject: Ascend-configuratie
           email_us: Stuur ons een e-mail
           lightspeed_body_html: Wij hebben ook een %{lightspeed_link}.
           lightspeed_pos_integration: Lightspeed POS-integratie
@@ -8874,7 +8887,6 @@ nl:
           one_email_to_claim_their_bike_body: Klanten ontvangen één e-mailbericht
             waarin staat dat de fiets die ze in uw winkel hebben gekocht, is geregistreerd
             en klaarstaat.
-          open_ascend_guide: Open Ascend-gids
           peace_of_mind: gemoedsrust
           peace_of_mind_body: De gegevens van hun fiets zijn al opgeslagen, dus ze
             hoeven nooit meer naar een serienummer te zoeken.
@@ -8888,15 +8900,9 @@ nl:
           questions_body_html: Stuur een e-mail naar %{email_link} of lees %{faq_link}.
           rather_they_didnt_get_an_email: Hebben ze liever geen e-mail ontvangen?
           register_every_bike_you_sell: Registreer elke fiets die je verkoopt, automatisch.
-          send_us_the_password: Stuur ons het wachtwoord
-          send_us_the_password_body: Stuur het per e-mail naar %{shops_email} en wij
-            zorgen ervoor dat uw accounts gekoppeld worden. Daarna bent u klaar.
           set_up_in_three_steps: Installatie in drie stappen
           start_setup: Start de installatie
           turn_on_bike_index_in_ascend: Schakel de fietsindex in Ascend in.
-          turn_on_bike_index_in_ascend_body: Volg de installatie-instructies in het
-            kennisbankartikel van Ascend. Daar kunt u het wachtwoord voor de verbinding
-            aanmaken.
           using_lightspeed_instead: Gebruik je in plaats daarvan Lightspeed?
           we_hope_their_bike_is_never_stolen: We hopen dat hun fiets nooit gestolen
             wordt. Mocht dat wel gebeuren, dan zijn ze gedekt.
@@ -8907,6 +8913,153 @@ nl:
           your_shop_is_on_bike_index: Uw winkel staat op Bike Index.
           your_shop_is_on_bike_index_body: Je bent ingelogd op het account van je
             winkelorganisatie, dus deze stap is voltooid.
+          open_setup_guide: Installatiehandleiding openen
+          password_for_ascend: Wachtwoord voor Ascend
+          request_your_connection_password: Vraag uw verbindingswachtwoord aan
+          request_your_connection_password_body: Stuur een e-mail naar %{shops_email}
+            en we sturen je het wachtwoord dat Ascend gebruikt om ons je verkoopgegevens
+            door te sturen.
+          turn_on_bike_index_in_ascend_with_our_guide_body: Volg onze installatiehandleiding
+            om de query toe te voegen en de nachtelijke levering in te plannen. Daarna
+            bent u klaar.
+        ascend_setup:
+          about_15_minutes: Ongeveer 15 minuten
+          add_product_alt: Het venster 'Product toevoegen' van Ascend toont de velden
+            Beschrijving, SKU, Geschatte kosten, Adviesprijs, Niet-voorraadartikelen
+            en E-commerce.
+          add_product_caption: Het venster 'Product toevoegen' van Ascend, met de
+            in te vullen velden rood omrand.
+          add_the_query: Voeg de Bike Index-query toe.
+          add_the_query_intro_html: 'Doe dit op je Ascend-server. Kopieer de query
+            met de onderstaande knop; downloaden is niet nodig. Zie de Ascend-handleiding
+            voor meer informatie over het uitvoeren van een query: %{guide_link}.'
+          ascend_overview: Overzicht van de Ascend-integratie
+          ascend_setup_guide: Installatiehandleiding Ascend
+          bike_index_sales_feed_query: Bike Index verkoopfeed zoekopdracht
+          bikes_category_html: "<strong>Plaats je fietsen in een categorie met de
+            naam 'Fietsen'</strong> (of een subcategorie daaronder), wijs aan elk
+            fietsproduct een leverancier toe en scan het serienummer en koppel een
+            klant met een e-mailadres aan elke fietsverkoop."
+          bikes_missing: Fietsen ontbreken in de fietsindex.
+          bikes_missing_body_html: Controleer of de fietscategorie onder ' <strong>Fietsen'</strong>
+            valt, of het fietsproduct een <strong>verkoper</strong> heeft, of de verkoop
+            een klant met een e-mailadres heeft en of de verkoop geen artikel bevat
+            dat niet in de fietsindex staat.
+          category: Categorie
+          category_value: Elke categorie die niet voor fietsen is, zoals Diensten.
+          checked: Gecontroleerd
+          connect_ascend_to_bike_index: Verbind Ascend met de fietsindex
+          copied: Gekopieerd
+          copy_host_address: Hostadres kopiëren
+          copy_login: Kopieer inloggegevens
+          copy_query: Kopieer zoekopdracht
+          copy_the_query_step: Klik hieronder op 'Query kopiëren'.
+          cost_and_msrp: Geschatte kosten en adviesprijs
+          create_shop_account_html: "<strong>Maak een Bike Index-account aan voor
+            je winkel</strong> als je dat nog niet hebt gedaan: %{link}."
+          create_shop_account_link: een winkelaccount aanmaken
+          delivery_button_alt: De query-werkbalk van Ascend met de knop 'Levering'
+            gemarkeerd.
+          delivery_button_caption: De knop 'Levering' op de query-werkbalk.
+          delivery_method: Leveringsmethode
+          delivery_method_value: Klik op FTP/SFTP
+          description: Beschrijving
+          ecommerce: e-commerce
+          email: E-mailadres
+          email_value: Aanbevolen. Klik op E-mail en voeg uw e-mailadres toe om elke
+            avond een kopie te ontvangen, zodat u kunt zien hoe het is verlopen.
+          execute_the_query_html: Klik op <strong>Uitvoeren</strong> . Wanneer er
+            om StartDate en EndDate wordt gevraagd, voer dan de datum van vandaag
+            in en klik op <strong>OK</strong> . Voor deze eerste keer uitvoeren werkt
+            elke datum.
+          get_ready: Maak je klaar
+          get_ready_intro: Controleer deze eerst. Een ontbrekende waarde is meestal
+            de reden waarom er niets op Bike Index verschijnt.
+          host_address: Hostadres
+          if_something_isnt_working: Als iets niet werkt
+          intro: Stel dit eenmalig in en elke fiets die je verkoopt, wordt automatisch
+            geregistreerd op Bike Index. Gratis, duurt ongeveer 15 minuten en wordt
+            uitgevoerd op je Ascend-server.
+          let_customers_opt_out: Laat klanten zich afmelden
+          login: Login
+          more_than_one_store: Meer dan één winkel?
+          more_than_one_store_body: Elke locatie heeft een eigen opgeslagen zoekopdracht
+            en een eigen planning nodig. Herhaal stap 2 en 3 terwijl u bent ingelogd
+            op elke locatie.
+          no_sql_query_icon: Geen SQL-query-pictogram of de uitvoering mislukt.
+          no_sql_query_icon_body_html: Uw Ascend-gebruiker heeft de machtiging <strong>'Opdrachten
+            toestaan in SQL-venster'</strong> nodig. Vraag uw manager of log in als
+            een manager. De Ascend-handleiding %{guide_link} beschrijft dit scherm
+            in meer detail.
+          non_inventory: Niet-voorraad
+          nothing_arrived: Er is 's nachts niets aangekomen.
+          nothing_arrived_body_html: Controleer nogmaals de host, poort, login en
+            wachtwoord, en of de rapportparameters op <strong>'Vandaag'</strong> staan.
+            Laat de server de hele nacht aan staan.
+          open_sql_query_html: Klik in Ascend op de tegel <strong>'Rapporten'</strong>
+            en vervolgens op het pictogram <strong>'SQL-query'</strong> bovenaan.
+          opt_out_intro: Als u klanten de mogelijkheid wilt bieden om niet van deze
+            gratis service gebruik te maken, kunt u een item met de optie "Niet registreren"
+            instellen. Wanneer een klant nee zegt, wordt de betreffende verkoop samen
+            met de fiets geregistreerd en niet in de feed opgenomen.
+          opt_out_sku_exact: Voer de SKU exact in, in hoofdletters, aangezien de zoekopdracht
+            naar die tekst zoekt. Print vervolgens een barcode-etiket voor elke kassa.
+          opt_out_steps_intro: Voeg een nieuw product toe in Ascend met deze waarden
+            en sla het op.
+          optional: Optioneel
+          password: Wachtwoord
+          password_value: Het wachtwoord dat Bike Index je heeft gemaild, van stap
+            1.
+          paste_the_query: Klik in het bovenste vak en plak de tekst.
+          port: Haven
+          protocol: Protocol
+          protocol_value: FTP – File Transfer Protocol
+          query_summary: Fietsen verkocht in de aangegeven periode, met uitzondering
+            van verkopen die niet in de fietsindex staan vermeld en klanten zonder
+            e-mailadres.
+          questions: Vragen?
+          questions_body_html: Stuur een e-mail naar %{email_link} of ga terug naar
+            %{overview_link}.
+          recurrence: Herhaling
+          recurrence_value: Dagelijks, elke dag
+          report_parameters: Rapportparameters
+          report_parameters_value: Vandaag
+          request_password_html: "<strong>Vraag ons naar uw verbindingswachtwoord.</strong>
+            Stuur een e-mail naar %{email_link} en we sturen het u toe. U voert het
+            in bij stap 3."
+          run_a_custom_query: Hoe voer ik een aangepaste query uit?
+          save_query_alt: Het dialoogvenster van Ascend vraagt om een naam voor de
+            zoekopdracht, waarbij een winkelnaam gevolgd door Bike Index Sale Feed
+            wordt ingevoerd.
+          save_query_caption: Het naamvak verschijnt nadat je op 'Opslaan' hebt geklikt.
+            Gebruik hier je eigen winkelnaam en locatie.
+          save_the_query_html: Klik op <strong>'Opslaan'</strong> in de werkbalk,
+            geef het de naam 'Uw winkel, stad - Verkoopfeed fietsindex' en klik op
+            <strong>'OK'</strong> . Het wordt opgeslagen onder 'Rapporten', in 'Mijn
+            query's'.
+          schedule_delivery_alt: 'Het tijdsvenster voor de levering van het Ascend-rapport
+            is ingevuld: 23:30 uur, dagelijks elke dag, FTP/SFTP naar ftp://ascendftp.bikeindex.org:20
+            op poort 20 met login ascendftp, en rapportparameters ingesteld op Vandaag.'
+          schedule_delivery_caption: Het tijdvak voor het inleveren van het planningsrapport
+            is ingevuld.
+          schedule_intro_html: Klik, terwijl de opgeslagen query nog open is, op <strong>'Levering'</strong>
+            in de werkbalk en vul het venster in.
+          schedule_it_nightly: Plan het zo in dat het elke nacht wordt uitgevoerd.
+          set_up_in_three_steps: Installatie in drie stappen
+          show_opt_out_steps: Toon de stappen voor het instellen van de opt-out
+          sku: SKU
+          start_setup: Start de installatie
+          test_and_save_html: Klik op <strong>Test Delivery</strong> om een testbestand
+            te verzenden en klik vervolgens op <strong>Opslaan</strong> . Dat is alles.
+          time: tijd
+          time_value: 23:30 uur, of op elk moment nadat u gesloten bent.
+          unchecked: Niet gecontroleerd
+          update_ascend: Update Ascend naar de nieuwste versie.
+          we_will_email_you_html: We sturen je een e-mail als we een probleem met
+            je testbestand opmerken. Als je niet zeker weet of het gelukt is, of als
+            je vragen hebt, kun je ons mailen op %{email_link}.
+          your_shop_is_on_bike_index_html: "<strong>Jouw winkel staat geregistreerd
+            op Bike Index.</strong> Je bent ingelogd bij de organisatie van je winkel."
       marketplace:
         how_it_works:
           across_town_heading: Aan de andere kant van de stad of aan de andere kant

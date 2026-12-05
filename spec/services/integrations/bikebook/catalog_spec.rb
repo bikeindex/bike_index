@@ -53,42 +53,14 @@ RSpec.describe Integrations::Bikebook::Catalog do
     end
   end
 
-  describe "vehicle" do
-    let(:block_url) { "#{described_class::URL}models/segway/2025.json" }
+  describe "display_names" do
+    it "is nil while any part of the vocabulary doesn't answer, rather than keeping the rest without it" do
+      WebMock.stub_request(:get, "#{described_class::URL}vocabulary.json")
+        .to_return({body: BikebookCatalogHelpers::FIXTURES.join("vocabulary.json").read}, {status: 503})
 
-    it "is the model's title, description and image, cached without its block, and reads neither again" do
-      expect(described_class.vehicle("m/segway/2025/gt3-pro")).to match(title: "Segway GT3 Pro",
-        description: a_string_starting_with("Experience elite performance"), image_url: "https://bikebook.bikeindex.org/segway/2025/gt3-pro.png")
-      expect(Rails.cache.exist?(["bikebook_catalog/file", "models/segway/2025.json"])).to be false
-      expect(Rails.cache.exist?(["bikebook_catalog/model_markets", described_class.head["digest"], "m/segway/2025/gt3-pro"])).to be true
-      Rails.cache.delete(["bikebook_catalog/manifest", described_class::MANIFEST])
-      WebMock.stub_request(:get, /#{Regexp.escape(described_class::URL)}/o).to_return(status: 503)
-      described_class::Reads.reset
-
-      expect(described_class.vehicle("m/segway/2025/gt3-pro")).to include(title: "Segway GT3 Pro")
-    end
-
-    it "takes up a catalog update within 5 minutes" do
-      expect(described_class.vehicle("m/segway/2025/gt3-pro")[:description]).to start_with("Experience elite performance")
-      stub_bikebook_catalog_update
-
-      travel(5.minutes + 1.second) do
-        described_class::Reads.reset
-        expect(described_class.vehicle("m/segway/2025/gt3-pro")[:description]).to eq "Updated"
-      end
-    end
-
-    it "is nil for a model the catalog hasn't" do
-      expect(described_class.vehicle("m/segway/2025/gt9")).to be_nil
-      expect(described_class.vehicle("m/nobody/2025/gt9")).to be_nil
-    end
-
-    context "with its block unreachable" do
-      before { WebMock.stub_request(:get, block_url).to_return(status: 503) }
-
-      it "raises Unreachable" do
-        expect { described_class.vehicle("m/segway/2025/gt3-pro") }.to raise_error(described_class::Unreachable)
-      end
+      expect(described_class.display_names).to be_nil
+      # the minute a failure is kept for, not the week the names would be
+      expect(Rails.cache.read(["bikebook_catalog/display_names", "vocabulary.json"])).to be false
     end
   end
 
@@ -155,6 +127,41 @@ RSpec.describe Integrations::Bikebook::Catalog do
       expect(described_class.model("segway gt3")).to be_nil
       expect(described_class.model(nil)).to be_nil
       expect(Rails.cache.exist?(["bikebook_catalog/head", described_class::MANIFEST])).to be false
+    end
+
+    it "is cached without its block, and reads neither again" do
+      expect(described_class.model("m/segway/2025/gt3-pro")).to include("model" => "GT3 Pro",
+        "description" => a_string_starting_with("Experience elite performance"), "stock_photo" => "https://bikebook.bikeindex.org/segway/2025/gt3-pro.png")
+      expect(Rails.cache.exist?(["bikebook_catalog/file", "models/segway/2025.json"])).to be false
+      expect(Rails.cache.exist?(["bikebook_catalog/model_markets", described_class.head["digest"], "m/segway/2025/gt3-pro"])).to be true
+      Rails.cache.delete(["bikebook_catalog/manifest", described_class::MANIFEST])
+      WebMock.stub_request(:get, /#{Regexp.escape(described_class::URL)}/o).to_return(status: 503)
+      described_class::Reads.reset
+
+      expect(described_class.model("m/segway/2025/gt3-pro")).to include("model" => "GT3 Pro")
+    end
+
+    it "takes up a catalog update within 5 minutes" do
+      expect(described_class.model("m/segway/2025/gt3-pro")["description"]).to start_with("Experience elite performance")
+      stub_bikebook_catalog_update
+
+      travel(5.minutes + 1.second) do
+        described_class::Reads.reset
+        expect(described_class.model("m/segway/2025/gt3-pro")["description"]).to eq "Updated"
+      end
+    end
+
+    it "is nil for a model the catalog hasn't" do
+      expect(described_class.model("m/segway/2025/gt9")).to be_nil
+      expect(described_class.model("m/nobody/2025/gt9")).to be_nil
+    end
+
+    context "with its block unreachable" do
+      before { WebMock.stub_request(:get, "#{described_class::URL}models/segway/2025.json").to_return(status: 503) }
+
+      it "raises Unreachable" do
+        expect { described_class.model("m/segway/2025/gt3-pro") }.to raise_error(described_class::Unreachable)
+      end
     end
   end
 end
