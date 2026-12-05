@@ -66,6 +66,11 @@ RSpec.describe PosRegistrationMatch, type: :model do
       expect(match.reload.mergeable?).to be_falsey
       match.pos_bike.current_ownership.update_column(:user_id, nil)
       expect(match.reload.mergeable?).to be_truthy
+      # Before a job sets the ownership's user
+      shop_customer = FactoryBot.create(:user_confirmed, email: "shop-customer@example.com")
+      expect(match.reload.mergeable?).to be_falsey
+      shop_customer.destroy!
+      expect(match.reload.mergeable?).to be_truthy
       user.destroy!
       expect(match.reload.mergeable?).to be_falsey
     end

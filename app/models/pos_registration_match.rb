@@ -164,10 +164,11 @@ class PosRegistrationMatch < ApplicationRecord
       bike.user.own_emails.any? { EmailNormalizer.mailbox(it) == mailbox }
   end
 
-  # Not a phone registration, and not sent to an email with an account, which may be another person's
+  # Not a phone registration, and not sent to an email with an account, which may be another person's. An account
+  # confirmed with the email has it before a job sets the ownership's user
   def unclaimed_pos_registration?
     pos_ownership = pos_bike.current_ownership
     pos_ownership&.initial? && !pos_ownership.claimed? && pos_ownership.user_id.nil? && !pos_ownership.phone_registration? &&
-      bike.current_ownership&.initial?
+      bike.current_ownership&.initial? && [nil, bike.user_id].include?(User.fuzzy_email_find(pos_ownership.owner_email)&.id)
   end
 end
