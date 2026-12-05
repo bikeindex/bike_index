@@ -98,6 +98,11 @@ class CustomerMailerPreview < ActionMailer::Preview
     CustomerMailer.pos_registration_match_email(match, match.bike.user)
   end
 
+  def pos_registration_merged_email
+    match = PosRegistrationMatch.merged.where(merger_id: nil).order(:id).last
+    CustomerMailer.pos_registration_merged_email(match, match.merged_from_email)
+  end
+
   def bike_possibly_found_email
     contact = CustomerContact.bike_possibly_found.last
     CustomerMailer.bike_possibly_found_email(contact)

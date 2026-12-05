@@ -1,0 +1,19 @@
+---
+en:
+  components:
+    emails:
+      pos_registration_merged:
+        combined: We combined two registrations for a %{bike_type}
+        if_this_is_a_mistake: >-
+          If that's a mistake, or the %{bike_type} is still yours, reply to this email
+          and we'll sort it out.
+        pos_registered_it_html: >-
+          The shop it was bought from registered a <strong>%{bike_title}</strong>
+          to this email address.
+        registered_again: >-
+          It was registered again on Bike Index later, with the same serial, from
+          another account, so we combined the two into one registration on that account.
+          That usually means whoever rides the %{bike_type} set up their own account.
+        shop_registered_it_html: >-
+          <strong>%{shop_name}</strong> registered a <strong>%{bike_title}</strong>
+          to this email address when it was bought.

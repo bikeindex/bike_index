@@ -1,0 +1,13 @@
+<h1><%= translation("combined", bike_type:) %></h1>
+
+<p>
+  <% if shop_name.present? %>
+    <%= translation("shop_registered_it_html", shop_name:, bike_type:, bike_title:) %>
+  <% else %>
+    <%= translation("pos_registered_it_html", bike_type:, bike_title:) %>
+  <% end %>
+</p>
+
+<p><%= translation("registered_again", bike_type:) %></p>
+
+<p><%= translation("if_this_is_a_mistake", bike_type:) %></p>

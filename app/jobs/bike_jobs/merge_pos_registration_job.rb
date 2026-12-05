@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# The owner confirmed their own registration is the bike their shop's POS registered. The POS registration
-# stays, since it carries the shop and the sale, and takes what the owner added; their registration is deleted.
+# Merges the owner's registration into the shop's POS registration, which stays since it carries the shop and the
+# sale. It takes what the owner added and their account; theirs is deleted.
 # Like UserJobs::MergeAdditionalEmailJob, everything pointing at the deleted registration is moved or listed here
 module BikeJobs
   class MergePosRegistrationJob < ApplicationJob
@@ -60,54 +60,78 @@ module BikeJobs
           [match.bike, match.pos_bike].filter_map { it&.current_ownership_id }.sort
         # Rechecked, since a theft, an edit, a transfer or another registration can come after the owner's answer
         reasons = if match.mergeable? && !transferring
-          PosRegistrationMatch.review_reasons_for(match.bike, match.pos_bike) +
-            (PosRegistrationMatch.other_registration_matches(bike_id: match.bike_id, pos_bike_id: match.pos_bike_id)
-              .exists? ? ["multiple_registrations"] : [])
+          PosRegistrationMatch.review_reasons_for(match.bike, match.pos_bike).presence ||
+            (PosRegistrationMatch.other_registrations?(match.bike, match.pos_bike) ? ["multiple_registrations"] : [])
         else
           ["changed_since_confirmed"]
         end
         match.add_review_reasons!(reasons)
         next false unless match.merge_candidate?
 
-        merge(match.bike, match.pos_bike)
-        match.update!(status: :merged, merged_at: Time.current)
+        match.update!(status: :merged, merged_at: Time.current, merge_record: merge(match.bike, match.pos_bike, match.different_email?))
       end
       return unless merged
 
       [match.bike_id, match.pos_bike_id].each { CallbackJobs::AfterBikeSaveJob.perform_async(it) }
+      EmailJobs::PosRegistrationMergedJob.perform_async(match.id) if match.merged_from_email.present?
     end
 
     private
 
-    def merge(bike, pos_bike)
-      MOVED_MODELS.each { it.unscoped.where(bike_id: bike.id).update_all(bike_id: pos_bike.id) }
-      GraduatedNotification.unscoped.where(primary_bike_id: bike.id).update_all(primary_bike_id: pos_bike.id)
+    # Returns what an undo needs
+    def merge(bike, pos_bike, different_email)
+      @changes = []
+      @created = Hash.new { |created, table| created[table] = [] }
+      record = {"pos_bike" => pos_bike.attributes, "pos_ownership" => pos_bike.current_ownership.attributes,
+                "pos_send_email" => pos_bike.current_ownership.calculated_send_email.present?,
+                "vehicle_specifications" => {"bike" => bike.vehicle_specification&.attributes,
+                                             "pos_bike" => pos_bike.vehicle_specification&.attributes}}
+      MOVED_MODELS.each { move(it.unscoped.where(bike_id: bike.id), bike_id: pos_bike.id) }
+      move(GraduatedNotification.unscoped.where(primary_bike_id: bike.id), primary_bike_id: pos_bike.id)
       # What they submitted, which a pending education course acknowledgment links to
-      BParam.where(created_bike_id: bike.id).update_all(created_bike_id: pos_bike.id)
-      ImpoundClaim.where(bike_submitting_id: bike.id).update_all(bike_submitting_id: pos_bike.id)
+      move(BParam.where(created_bike_id: bike.id), created_bike_id: pos_bike.id)
+      move(ImpoundClaim.where(bike_submitting_id: bike.id), bike_submitting_id: pos_bike.id)
       # Recalculating alerts only visits live bikes. AfterBikeSaveJob refreshes the owner's alert slugs
-      UserAlert.active.where(bike_id: bike.id).update_all(resolved_at: Time.current, updated_at: Time.current)
-      PublicImage.unscoped.where(imageable: bike).update_all(imageable_id: pos_bike.id)
-      Sale.where(item: bike).update_all(item_id: pos_bike.id)
+      move(UserAlert.active.where(bike_id: bike.id), resolved_at: Time.current, updated_at: Time.current)
+      move(PublicImage.unscoped.where(imageable: bike), imageable_id: pos_bike.id)
+      move(Sale.where(item: bike), item_id: pos_bike.id)
       merge_vehicle_specification(bike, pos_bike)
       # Gear is its Strava athlete's
       unless StravaGear.where(item: pos_bike).exists?
-        StravaGear.where(item: bike, strava_integration: StravaIntegration.where(user_id: pos_bike.user_id))
-          .update_all(item_id: pos_bike.id)
+        move(StravaGear.where(item: bike, strava_integration: StravaIntegration.where(user_id: bike.user_id)), item_id: pos_bike.id)
       end
       # Moved rather than claimed, which would make the owner its claimer and add organizations. The update has
       # no user, so it doesn't count toward anyone's unorganized claims
-      bike.bike_stickers.each do |bike_sticker|
-        bike_sticker.update_columns(bike_id: pos_bike.id, previous_bike_id: bike.id, updated_at: Time.current)
-        BikeStickerUpdate.create!(bike_sticker:, bike: pos_bike)
+      sticker_ids = move(bike.bike_stickers, bike_id: pos_bike.id, previous_bike_id: bike.id, updated_at: Time.current)
+      BikeSticker.where(id: sticker_ids).each do |bike_sticker|
+        @created["bike_sticker_updates"] << BikeStickerUpdate.create!(bike_sticker:, bike: pos_bike).id
       end
       merge_bike_organizations(bike, pos_bike)
       # One note per organization
-      bike.bike_organization_notes.where.not(organization_id: pos_bike.bike_organization_notes.select(:organization_id))
-        .update_all(bike_id: pos_bike.id)
-      merge_attributes(bike, pos_bike)
+      move(bike.bike_organization_notes.where.not(organization_id: pos_bike.bike_organization_notes.select(:organization_id)),
+        bike_id: pos_bike.id)
+      merge_attributes(bike, pos_bike, different_email)
       pos_bike.save!
       bike.destroy!
+      record.merge("changes" => @changes, "created" => @created)
+    end
+
+    def move(relation, **updates)
+      columns = updates.keys - [:updated_at]
+      # Locked, so before can't go stale ahead of the update
+      rows = relation.lock.pluck(:id, *columns)
+      return [] if rows.none?
+
+      ids = rows.map(&:first)
+      relation.klass.unscoped.where(id: ids).update_all(updates)
+      rows.each { |id, *values| record_change(relation.klass.table_name, id, columns.zip(values).to_h, updates) }
+      ids
+    end
+
+    # An undo checks after is still there. Times aren't compared
+    def record_change(table, id, before, after)
+      @changes << {"table" => table, "id" => id, "before" => before.stringify_keys,
+                   "after" => after.reject { |_column, value| value.is_a?(Time) }.stringify_keys}
     end
 
     # Graduated (deleted) memberships come too, since a graduated notification's renewal link restores its membership
@@ -120,19 +144,20 @@ module BikeJobs
       bike_organizations.select { it.bike_id == bike.id }.each do |bike_organization|
         pos_bike_organization = pos_bike_organizations[bike_organization.organization_id]
         if pos_bike_organization.blank? || (pos_bike_organization.deleted? && !bike_organization.deleted?)
+          record_change("bike_organizations", bike_organization.id, {bike_id: bike.id}, {bike_id: pos_bike.id})
           bike_organization.update_columns(bike_id: pos_bike.id)
         else
           # The moved graduated notifications graduate the kept bike from the organization
-          GraduatedNotification.unscoped.where(bike_organization_id: bike_organization.id)
-            .update_all(bike_organization_id: pos_bike_organization.id)
+          move(GraduatedNotification.unscoped.where(bike_organization_id: bike_organization.id),
+            bike_organization_id: pos_bike_organization.id)
         end
       end
       # For organizations the owner's registration was in, the most restrictive edit permission any membership of
       # either bike had, current or graduated. Other organizations' memberships are the POS registration's own
       restricted_organization_ids = bike_organizations.select(&:can_not_edit_claimed).map(&:organization_id) &
         merged_organization_ids
-      BikeOrganization.unscoped.where(bike_id: pos_bike.id, organization_id: restricted_organization_ids, can_not_edit_claimed: false)
-        .update_all(can_not_edit_claimed: true, updated_at: Time.current)
+      move(BikeOrganization.unscoped.where(bike_id: pos_bike.id, organization_id: restricted_organization_ids, can_not_edit_claimed: false),
+        can_not_edit_claimed: true, updated_at: Time.current)
     end
 
     # The owner's values win where they have one, as their frame_model does
@@ -140,24 +165,42 @@ module BikeJobs
       specification = bike.vehicle_specification
       return if specification.blank?
 
-      (pos_bike.vehicle_specification || pos_bike.build_vehicle_specification)
-        .update!(specification.slice(:bikebook_model_id, :bikebook_market).compact)
+      pos_specification = pos_bike.vehicle_specification || pos_bike.build_vehicle_specification
+      pos_specification.update!(specification.slice(:bikebook_model_id, :bikebook_market).compact)
+      @created["vehicle_specifications"] << pos_specification.id if pos_specification.previously_new_record?
       specification.destroy!
     end
 
-    def merge_attributes(bike, pos_bike)
+    # Another email's name, phone and location stay that person's
+    def merge_attributes(bike, pos_bike, different_email)
+      if different_email
+        # Detached, or editing the bike would bring it back. The owner's location is set on save
+        move(AddressRecord.where(kind: :bike, bike_id: pos_bike.id), bike_id: nil, updated_at: Time.current)
+        pos_bike.assign_attributes(address_record_id: nil, address_set_manually: false, latitude: nil, longitude: nil)
+      end
       if bike.address_set_manually && bike.address_record.present?
+        record_change("address_records", bike.address_record_id, {bike_id: bike.address_record.bike_id}, {bike_id: pos_bike.id})
         bike.address_record.update!(bike_id: pos_bike.id)
         pos_bike.assign_attributes(address_record_id: bike.address_record_id, address_set_manually: true)
       end
 
-      # The registration address is the initial ownership's, so the owner's goes with their registration info
+      # The owner's registration address and info go to the ownership, with their email, or an account confirmed with
+      # the shop's email would claim it
       owner_ownership = bike.current_ownership
       pos_ownership = pos_bike.current_ownership
-      owner_ownership&.address_record&.update!(bike_id: pos_bike.id)
-      pos_ownership.update!(claimed: true, token: nil,
-        registration_info: pos_ownership.registration_info.to_h.merge(owner_ownership&.registration_info.to_h.compact_blank),
-        address_record_id: owner_ownership&.address_record_id || pos_ownership.address_record_id)
+      if owner_ownership&.address_record.present? && owner_ownership.address_record.bike_id != pos_bike.id
+        record_change("address_records", owner_ownership.address_record_id, {bike_id: owner_ownership.address_record.bike_id},
+          {bike_id: pos_bike.id})
+        owner_ownership.address_record.update!(bike_id: pos_bike.id)
+      end
+      # The shop's details, when they're the owner's
+      shop_ownership = pos_ownership unless different_email
+      pos_ownership.update!(claimed: true, token: nil, user_id: bike.user_id, owner_email: bike.user&.email || pos_ownership.owner_email,
+        owner_name: owner_ownership&.owner_name.presence || shop_ownership&.owner_name,
+        registration_info: shop_ownership&.registration_info.to_h.merge(owner_ownership&.registration_info.to_h.compact_blank),
+        address_record_id: owner_ownership&.address_record_id || shop_ownership&.address_record_id)
+      # Saving the ownership can create its address from the registration info
+      @created["address_records"] << pos_ownership.address_record_id if pos_ownership.address_record&.previously_new_record?
 
       pos_bike.assign_attributes(bike.slice(*OWNER_ATTRIBUTES))
       pos_bike.assign_attributes(bike.user_hidden ? {marked_user_hidden: true} : {marked_user_unhidden: true})
