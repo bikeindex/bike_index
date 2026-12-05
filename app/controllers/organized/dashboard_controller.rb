@@ -48,7 +48,7 @@ module Organized
       distance = dashboard.permitted_distance(params[:search_distance], current_organization)
       only_organization = !area || Binxtils::InputNormalizer.boolean(params[:search_only_organization])
       compare = params[:search_compare] != "0"
-      bikes = only_organization ? organization_bikes : area_bikes(distance)
+      bikes = only_organization ? OrgServices::DashboardCounts.organization_bikes(current_organization) : current_organization.nearby_bikes(distance)
       blocks = dashboard.blocks(current_organization)
 
       render dashboard.new(organization: current_organization, current_user:, period: @period, start_time: @start_time,
@@ -58,14 +58,6 @@ module Organized
         details: OrgServices::DashboardCounts.details(organization: current_organization, bikes:, time_range: @time_range,
           blocks:, area: !only_organization),
         months: OrgServices::DashboardCounts.months(bikes:, end_time: @time_range.last))
-    end
-
-    def organization_bikes
-      Bike.unscoped.current.where(id: current_organization.bike_organizations.select(:bike_id))
-    end
-
-    def area_bikes(distance)
-      Bike.unscoped.current.within_bounding_box(GeocodeHelper.bounding_box(current_organization.search_coordinates, distance))
     end
 
     def set_claimed_ownerships

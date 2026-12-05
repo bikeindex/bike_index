@@ -5,7 +5,7 @@ RSpec.describe OrgServices::DashboardCounts do
   let(:manufacturer) { FactoryBot.create(:manufacturer, name: "Trek") }
   let(:time_range) { (Time.current - 1.year)..Time.current }
   let(:blocks) { Pages::Org::Dashboard::Index::Component.blocks(organization) }
-  let(:organization_bikes) { Bike.unscoped.current.where(id: organization.bike_organizations.select(:bike_id)) }
+  let(:organization_bikes) { described_class.organization_bikes(organization) }
   let(:area_bikes) { Bike.unscoped.current }
   let!(:bike) do
     FactoryBot.create(:bike_ascend_pos, creation_organization: organization, manufacturer:,

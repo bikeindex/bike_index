@@ -46,6 +46,8 @@ module OrgServices
       end
     end
 
+    def organization_bikes(organization) = Bike.unscoped.current.where(id: organization.bike_organizations.select(:bike_id))
+
     def prior_year(time_range) = (time_range.first - 1.year)..(time_range.last - 1.year)
 
     #
@@ -57,7 +59,7 @@ module OrgServices
 
       {registrations: registered.count,
        motorized: registered.motorized.count,
-       stolen: StolenRecord.unscoped.where(bike_id: bikes.select(:id), created_at: time_range).distinct.count(:bike_id),
+       stolen: StolenRecord.current_and_not.where(bike_id: bikes.select(:id), created_at: time_range).distinct.count(:bike_id),
        recovered: recoveries(bikes, time_range).distinct.count(:bike_id),
        recovery_value: recovery_values(recoveries(bikes, time_range)).values_at(:owner_value, :average_value).sum,
        stickers: (organization.bike_stickers.where(claimed_at: time_range).count if blocks.include?(:stickers)),
@@ -81,7 +83,7 @@ module OrgServices
     end
 
     def pos_ownerships(organization)
-      Ownership.where(organization_id: organization.id, pos_kind: Organization.pos_kinds.select { Organization.pos?(it) })
+      organization.ownerships.where(pos_kind: Organization.pos_kinds.select { Organization.pos?(it) })
     end
 
     def registered_at_sale(organization, time_range)
@@ -99,8 +101,7 @@ module OrgServices
 
     # Never the area's registrations: a shop sees only what it registered itself
     def top_brands(organization, time_range)
-      counts = Bike.unscoped.current.where(id: organization.bike_organizations.select(:bike_id), created_at: time_range)
-        .group(:manufacturer_id).count.max_by(TOP_BRANDS_COUNT, &:last)
+      counts = organization_bikes(organization).where(created_at: time_range).group(:manufacturer_id).count.max_by(TOP_BRANDS_COUNT, &:last)
       names = Manufacturer.where(id: counts.map(&:first)).pluck(:id, :name).to_h
 
       counts.map { |manufacturer_id, count| {name: names[manufacturer_id], count:} }

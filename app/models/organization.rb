@@ -555,12 +555,12 @@ class Organization < ApplicationRecord
       .or(bikes.joins(:ownerships).where(ownerships: {current: true, user_id: nil}))
   end
 
-  # Bikes geolocated within `search_radius` miles.
-  def nearby_bikes
+  # Bikes geolocated within `distance` miles
+  def nearby_bikes(distance = search_radius_miles)
     return Bike.none unless regional? && search_coordinates_set?
 
     # Need to unscope it so that we can call group-by on it
-    Bike.unscoped.current.within_bounding_box(bounding_box)
+    Bike.unscoped.current.within_bounding_box(bounding_box(distance))
   end
 
   def deliver_graduated_notifications?

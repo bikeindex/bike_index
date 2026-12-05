@@ -9,8 +9,8 @@ module SearchRadiusMetricable
     before_validation :set_search_radius
   end
 
-  def bounding_box
-    GeocodeHelper.bounding_box(search_coordinates, search_radius_miles)
+  def bounding_box(distance = search_radius_miles)
+    GeocodeHelper.bounding_box(search_coordinates, distance)
   end
 
   def search_radius_metric_units?

@@ -101,8 +101,8 @@ module Pages
           def organization_location
             return @organization_location if defined?(@organization_location)
 
-            address_record = @organization.default_address_record
-            @organization_location = [address_record&.city, address_record&.region].compact_blank.join(", ")
+            @organization_location = @organization.default_address_record
+              &.formatted_address_string(visible_attribute: :city, render_country: false)
           end
 
           def count(key) = @stats[key].count
