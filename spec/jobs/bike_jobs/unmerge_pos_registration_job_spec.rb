@@ -1,0 +1,129 @@
+require "rails_helper"
+
+RSpec.describe BikeJobs::UnmergePosRegistrationJob, type: :job do
+  let(:match) { FactoryBot.create(:pos_registration_match, :different_email, status: :confirmed) }
+  let(:bike) { match.bike }
+  let(:pos_bike) { match.pos_bike }
+  let(:user) { bike.user }
+
+  context "with what the owner added" do
+    let!(:public_image) { FactoryBot.create(:public_image, imageable: bike) }
+    let!(:component) { FactoryBot.create(:component, bike:) }
+    let!(:bike_sticker) { FactoryBot.create(:bike_sticker_claimed, bike:, user:) }
+    let!(:bike_organization) { FactoryBot.create(:bike_organization, bike:) }
+    let!(:notification) { FactoryBot.create(:notification, user:, bike:, kind: :finished_registration) }
+    let!(:vehicle_specification) { VehicleSpecification.create!(bike_obj: bike, bikebook_market: "CA") }
+    let!(:pos_vehicle_specification) { VehicleSpecification.create!(bike_obj: pos_bike, bikebook_model_id: 12, bikebook_market: "US") }
+    before do
+      bike.update!(frame_model: "Roadster", year: 2024)
+      pos_bike.update!(year: 2023, marked_user_hidden: true)
+      BikeJobs::MergePosRegistrationJob.new.perform(match.id)
+    end
+
+    it "puts both registrations back as they were" do
+      pos_ownership = pos_bike.current_ownership
+      expect(match.reload.status).to eq "merged"
+      expect(pos_ownership.reload).to have_attributes(user_id: user.id, claimed: true)
+      expect(Bike.unscoped.find(bike.id).deleted_at).to be_present
+
+      expect(match.unmerge!).to eq match
+      expect(match.reload.status).to eq "declined"
+      expect(match.merge_record["unmerged_at"]).to be_within(5).of(Time.current.to_i)
+      expect(bike.reload).to have_attributes(deleted_at: nil, frame_model: "Roadster", year: 2024)
+      expect(pos_bike.reload).to have_attributes(frame_model: nil, year: 2023, user_hidden: true)
+      expect(pos_ownership.reload).to have_attributes(user_id: nil, claimed: false, owner_email: "shop-customer@example.com")
+      expect(PublicImage.unscoped.find(public_image.id).imageable_id).to eq bike.id
+      expect([component, bike_organization, notification].map { it.reload.bike_id }).to eq([bike.id] * 3)
+      expect(bike_sticker.reload).to have_attributes(bike_id: bike.id, previous_bike_id: nil)
+      expect(BikeStickerUpdate.where(bike_id: pos_bike.id)).to be_empty
+      expect(VehicleSpecification.find(vehicle_specification.id)).to have_attributes(bike_obj_id: bike.id, bikebook_market: "CA")
+      expect(pos_vehicle_specification.reload).to have_attributes(bikebook_model_id: 12, bikebook_market: "US")
+      expect(bike.normalized_serial_segments.pluck(:segment)).to include(bike.serial_normalized_no_space)
+      expect(CallbackJobs::AfterBikeSaveJob.jobs.map { it["args"] }).to include([bike.id, false, true], [pos_bike.id, false, true])
+      # Kept separate, so the finder doesn't merge it again
+      BikeJobs::PosRegistrationMatchFinderJob.new.perform(bike.id)
+      expect(match.reload.status).to eq "declined"
+      expect(BikeJobs::MergePosRegistrationJob.jobs).to be_empty
+    end
+
+    it "won't undo it twice" do
+      match.unmerge!
+      expect { match.unmerge! }.to raise_error(described_class::Error, /isn't merged/)
+    end
+
+    context "when a moved sticker was claimed onto another bike since" do
+      before { bike_sticker.reload.update_columns(bike_id: FactoryBot.create(:bike).id) }
+
+      it "doesn't undo it" do
+        expect { match.unmerge! }.to raise_error(described_class::Error, /bike_stickers #{bike_sticker.id}/)
+        expect(match.reload.status).to eq "merged"
+      end
+    end
+
+    context "when the shop's registration was stolen since" do
+      before { FactoryBot.create(:stolen_record, bike: pos_bike.reload) }
+
+      it "doesn't undo it" do
+        expect { match.unmerge! }.to raise_error(described_class::Error, /stolen/)
+        expect(Bike.unscoped.find(bike.id).deleted_at).to be_present
+      end
+    end
+
+    context "when the merge gave the owner's account the shop's organization access" do
+      let(:pos_organization_id) { pos_bike.bike_organizations.first.organization_id }
+      let!(:shop_access) { UserRegistrationOrganization.create!(user:, organization_id: pos_organization_id, all_bikes: true) }
+      let!(:own_access) { UserRegistrationOrganization.create!(user:, organization: bike_organization.organization) }
+      let(:other_bike) { FactoryBot.create(:bike, :with_ownership_claimed, user:) }
+      let!(:shop_membership) { BikeOrganization.create!(bike: other_bike, organization_id: pos_organization_id) }
+
+      it "removes it" do
+        match.unmerge!
+        expect(UserRegistrationOrganization.where(id: shop_access.id)).to be_empty
+        expect(BikeOrganization.where(id: shop_membership.id)).to be_empty
+        expect(own_access.reload.deleted_at).to be_nil
+        expect(pos_bike.reload.bike_organizations.pluck(:organization_id)).to include(pos_organization_id)
+      end
+    end
+
+    context "when the shop's registration was transferred after the merge" do
+      before do
+        BikeServices::OwnershipTransferer.find_or_create(pos_bike.reload, updator: user, new_owner_email: "next-owner@example.com")
+      end
+
+      it "doesn't undo it" do
+        expect { match.unmerge! }.to raise_error(described_class::Error, /transferred/)
+        expect(match.reload.status).to eq "merged"
+        expect(Bike.unscoped.find(bike.id).deleted_at).to be_present
+      end
+    end
+  end
+
+  context "when the owner's registration had no vehicle specification and the shop's had none" do
+    before { BikeJobs::MergePosRegistrationJob.new.perform(match.id) }
+
+    it "leaves none" do
+      match.unmerge!
+      expect(VehicleSpecification.where(bike_obj_id: [bike.id, pos_bike.id])).to be_empty
+    end
+  end
+
+  context "when its record has no after for each row, from before undo existed" do
+    before do
+      FactoryBot.create(:component, bike:)
+      BikeJobs::MergePosRegistrationJob.new.perform(match.id)
+      match.reload.update!(merge_record: match.merge_record.merge("changes" => match.merge_record["changes"].map { it.except("after") }))
+    end
+
+    it "doesn't undo it" do
+      expect { match.unmerge! }.to raise_error(described_class::Error, /too old/)
+    end
+  end
+
+  context "when it was merged before merges were recorded" do
+    before { match.update!(status: :merged, merged_at: Time.current) }
+
+    it "doesn't undo it" do
+      expect { match.unmerge! }.to raise_error(described_class::Error, /before merges were recorded/)
+    end
+  end
+end
