@@ -35,7 +35,7 @@ class PosRegistrationMatch < ApplicationRecord
     "impounded" => "A registration was impounded",
     "marketplace_listing" => "A registration has a marketplace listing",
     "bike_versions" => "A registration has versions",
-    "not_a_serial" => "Serial is a part number or placeholder",
+    "not_a_serial" => "Serial is a part number, placeholder or standards marking",
     "changed_since_confirmed" => "A registration was edited, removed or transferred before the merge"
   }.freeze
 
@@ -63,8 +63,10 @@ class PosRegistrationMatch < ApplicationRecord
     versions = BikeVersion.unscoped.where(bike_id: bike_ids)
     listings = MarketplaceListing.where(item_type: "Bike", item_id: bike_ids)
       .or(MarketplaceListing.where(item_type: "BikeVersion", item_id: versions.select(:id)))
+    # A standards marking is printed on many frames, so it's checked as entered
     not_a_serial = BikeDuplicatesServices::Cues.not_a_serial(serial,
-      manufacturer_names: BikeDuplicatesServices::Cues.fetch_manufacturer_name_serials)
+      manufacturer_names: BikeDuplicatesServices::Cues.fetch_manufacturer_name_serials) ||
+      BikeDuplicatesServices::Cues.standard_marking([bike.serial_number, pos_bike.serial_number])
     ordered_reasons([("stolen_history" if BikeDuplicatesServices::Finder.stolen_serials?(serials)),
       ("impounded" if ImpoundRecord.where(bike_id: bike_ids).exists?),
       ("marketplace_listing" if listings.exists?),
@@ -169,12 +171,13 @@ class PosRegistrationMatch < ApplicationRecord
       bike.user.own_emails.any? { EmailNormalizer.mailbox(it) == mailbox }
   end
 
-  # Emailed, so the shop's email is told about the merge (not a phone, or a shop or domain we don't email). And not sent
-  # to an email with an account, which may be another person's, including an account still confirming, whose
-  # ownerships and emails are set after it's saved
+  # Emailed and not bounced, so the shop's email is told about the merge (not a phone, or a shop or domain we don't
+  # email). And not sent to an email with an account, which may be another person's, including an account still
+  # confirming, whose ownerships and emails are set after it's saved
   def unclaimed_pos_registration?
     pos_ownership = pos_bike.current_ownership
     pos_ownership&.initial? && !pos_ownership.claimed? && pos_ownership.user_id.nil? && pos_ownership.calculated_send_email &&
+      !Notification.delivery_failure.exists?(notifiable: pos_ownership) &&
       bike.current_ownership&.initial? && [nil, bike.user_id].include?(User.fuzzy_confirmed_or_unconfirmed_email_find(pos_ownership.owner_email)&.id)
   end
 end

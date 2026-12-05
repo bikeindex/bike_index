@@ -328,6 +328,12 @@ RSpec.describe BikeJobs::PosRegistrationMatchFinderJob, type: :job do
     include_examples "records a review candidate", ["not_a_serial"]
   end
 
+  context "serial is a standards marking" do
+    let(:serial_number) { "ISO 4210" }
+
+    include_examples "records a review candidate", ["not_a_serial"]
+  end
+
   context "stolen serial that's also a part number" do
     let(:serial_number) { "SM-BBR60" }
     before { FactoryBot.create(:stolen_bike, serial_number:) }
