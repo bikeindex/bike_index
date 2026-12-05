@@ -100,11 +100,11 @@ class PosRegistrationMatch < ApplicationRecord
 
   def different_email? = !owners_pos_registration?
 
-  # After a merge without asking, the email the shop used
+  # After a merge without asking, the email the shop used, if its registration would have been emailed
   def merged_from_email
-    return nil unless merged? && merger_id.nil?
+    return nil unless merged? && merger_id.nil? && merge_record&.dig("pos_send_email")
 
-    merge_record&.dig("pos_ownership", "owner_email")
+    merge_record.dig("pos_ownership", "owner_email")
   end
 
   # The shop's registration as it was before the merge, so the email the shop used isn't told what the owner entered
@@ -171,13 +171,11 @@ class PosRegistrationMatch < ApplicationRecord
       bike.user.own_emails.any? { EmailNormalizer.mailbox(it) == mailbox }
   end
 
-  # Emailed and not bounced, so the shop's email is told about the merge (not a phone, or a shop or domain we don't
-  # email). And not sent to an email with an account, which may be another person's, including an account still
-  # confirming, whose ownerships and emails are set after it's saved
+  # Not a phone registration, and not sent to an email with an account, which may be another person's. Includes an
+  # account still confirming, whose ownerships and emails are set after it's saved
   def unclaimed_pos_registration?
     pos_ownership = pos_bike.current_ownership
-    pos_ownership&.initial? && !pos_ownership.claimed? && pos_ownership.user_id.nil? && pos_ownership.calculated_send_email &&
-      !Notification.delivery_failure.exists?(notifiable: pos_ownership) &&
+    pos_ownership&.initial? && !pos_ownership.claimed? && pos_ownership.user_id.nil? && !pos_ownership.phone_registration? &&
       bike.current_ownership&.initial? && [nil, bike.user_id].include?(User.fuzzy_confirmed_or_unconfirmed_email_find(pos_ownership.owner_email)&.id)
   end
 end
