@@ -33,15 +33,6 @@ RSpec.describe EmailJobs::PosRegistrationMergedJob, type: :job do
     end
   end
 
-  context "when the shop's registration wouldn't have been emailed" do
-    before { match.reload.update!(merge_record: match.merge_record.merge("pos_send_email" => false)) }
-
-    it "doesn't send" do
-      instance.perform(match.id)
-      expect(ActionMailer::Base.deliveries.count).to eq 0
-    end
-  end
-
   context "when the shop's registration was really deleted" do
     before { match.pos_bike.really_destroy! }
 

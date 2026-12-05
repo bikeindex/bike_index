@@ -83,7 +83,6 @@ module BikeJobs
       @changes = []
       @created = Hash.new { |created, table| created[table] = [] }
       record = {"pos_bike" => pos_bike.attributes, "pos_ownership" => pos_bike.current_ownership.attributes,
-                "pos_send_email" => pos_bike.current_ownership.calculated_send_email.present?,
                 "vehicle_specifications" => {"bike" => bike.vehicle_specification&.attributes,
                                              "pos_bike" => pos_bike.vehicle_specification&.attributes}}
       MOVED_MODELS.each { move(it.unscoped.where(bike_id: bike.id), bike_id: pos_bike.id) }

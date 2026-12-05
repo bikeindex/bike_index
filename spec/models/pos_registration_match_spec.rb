@@ -83,6 +83,14 @@ RSpec.describe PosRegistrationMatch, type: :model do
       expect(match.reload.mergeable?).to be_falsey
     end
 
+    it "isn't mergeable when the POS registration wasn't emailed, so the merge wouldn't be told to it" do
+      expect(match.mergeable?).to be_truthy
+      match.pos_bike.current_ownership.update!(skip_email: true)
+      expect(match.reload.mergeable?).to be_falsey
+      match.pos_bike.current_ownership.update!(skip_email: false, owner_email: "shop-customer@yahoo.com")
+      expect(match.reload.mergeable?).to be_falsey
+    end
+
     it "isn't mergeable once the owner's registration is transferred" do
       BikeServices::OwnershipTransferer.find_or_create(match.bike, updator: user, new_owner_email: "next-owner@example.com")
       expect(match.reload.mergeable?).to be_falsey
