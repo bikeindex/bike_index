@@ -68,12 +68,17 @@ RSpec.describe Organized::BaseController, type: :request do
         bike.update_columns(latitude: 40.7, longitude: -74.0)
         get "/o/#{current_organization.to_param}/dashboard?search_distance=5"
         expect(response.status).to eq 200
-        expect(response_text).to include("Police Dashboard", "Registered within 5 miles 1 bikes and e-vehicles", "New no prior-year data")
+        expect(response_text).to include("Police Dashboard", "Registered within 5 miles 1 bike or e-vehicle", "New no prior-year data")
 
         get "/o/#{current_organization.to_param}/dashboard?search_distance=5&search_only_organization=1&search_compare=0"
         expect(response.status).to eq 200
-        expect(response_text).to include("Total registered 1 bikes and e-vehicles")
+        expect(response_text).to include("Total registered 1 bike or e-vehicle")
         expect(response_text).to_not include("no prior-year data")
+
+        get "/o/#{current_organization.to_param}/dashboard?search_distance=99999&period=all"
+        expect(response.status).to eq 200
+        expect(response_text).to include("Registered within 1,000 miles")
+        expect(Nokogiri::HTML(response.body).at_css("input[type=hidden][name=search_compare]")["value"]).to eq "1"
       end
     end
     context "organization regional parent" do
@@ -112,7 +117,7 @@ RSpec.describe Organized::BaseController, type: :request do
         get "/o/#{current_organization.to_param}/dashboard?period=custom&start_time=#{Time.current - 2.years}&end_time=#{Time.current - 1.year}"
         expect(response.status).to eq 200
         expect(assigns(:period)).to eq "custom"
-        expect(response_text).to include("1 registrations claimed by their owners", "100% claimed")
+        expect(response_text).to include("1 registration claimed by its owner", "100% claimed")
       end
     end
     context "manufacturer_id" do

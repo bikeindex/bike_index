@@ -47,15 +47,14 @@ module Organized
       area = dashboard.area?(current_organization)
       distance = dashboard.permitted_distance(params[:search_distance], current_organization)
       only_organization = !area || Binxtils::InputNormalizer.boolean(params[:search_only_organization])
-      # On by default, and there's no year before all time
-      compare = params[:search_compare] != "0" && @period != "all"
+      compare = params[:search_compare] != "0"
       bikes = only_organization ? organization_bikes : area_bikes(distance)
       blocks = dashboard.blocks(current_organization)
 
       render dashboard.new(organization: current_organization, current_user:, period: @period, start_time: @start_time,
         end_time: @end_time, area:, distance:, only_organization:, compare:,
         stats: OrgServices::DashboardCounts.stats(organization: current_organization, bikes:, time_range: @time_range,
-          compare:, blocks:),
+          compare: dashboard.comparing?(compare, @period), blocks:),
         details: OrgServices::DashboardCounts.details(organization: current_organization, bikes:, time_range: @time_range,
           blocks:, area: !only_organization),
         months: OrgServices::DashboardCounts.months(bikes:, end_time: @time_range.last))

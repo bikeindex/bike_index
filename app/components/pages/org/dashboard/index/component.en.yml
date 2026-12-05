@@ -6,13 +6,21 @@ en:
         dashboard:
           index:
             action: Action
-            average_recovered_value_html: Average recovered value, %{number} bikes
-            bikes_and_e_vehicles: bikes and e-vehicles
+            average_recovered_value_count_html:
+              one: Average recovered value, %{number} bike
+              other: Average recovered value, %{number} bikes
+            bikes_and_e_vehicles_count:
+              one: bike or e-vehicle
+              other: bikes and e-vehicles
             bikes_in_regular_use: Bikes in regular use
             bikes_registered_by_organization: Bikes registered by %{org_name} in this
               period.
-            bikes_registered_when_sold: bikes registered when sold
-            bikes_reported_stolen: bikes reported stolen
+            bikes_registered_when_sold_count:
+              one: bike registered when sold
+              other: bikes registered when sold
+            bikes_reported_stolen_count:
+              one: bike reported stolen
+              other: bikes reported stolen
             bikes_sold_through_pos: Bikes sold through your POS
             busiest_month: Busiest month
             change_location: Change location
@@ -39,10 +47,13 @@ en:
             e_vehicle_education_courses: E-vehicle education courses
             e_vehicle_vs_pedal: E-vehicle vs Pedal Bikes
             e_vehicles_registered: E-vehicles registered
-            e_vehicles_registered_lower: e-vehicles registered
+            e_vehicles_registered_count:
+              one: e-vehicle registered
+              other: e-vehicles registered
             epa: "(EPA)"
             epa_typical_car: "(EPA, typical passenger car)"
             ever_registered: Ever registered, including deleted and graduated
+            ever_registered_in_area: Ever registered in this area, not including deleted
             explore_models_in_bike_book: Explore models in Bike Book
             export_data: Export data
             exports: Exports
@@ -59,12 +70,15 @@ en:
             miles_per_bike_per_year: Miles ridden per bike per year
             minutes_each: Min each
             minutes_for: Minutes for each of %{action}
+            nearby: "(nearby)"
             no_registrations_in_period: Nothing registered in this period.
             not_available: N/A
             number_all_time_html: "%{number} all time"
             number_recovered_html: "%{number} recovered"
             number_still_missing_html: "%{number} still missing"
-            owner_entered_value_html: Owner-entered value, %{number} bikes
+            owner_entered_value_count_html:
+              one: Owner-entered value, %{number} bike
+              other: Owner-entered value, %{number} bikes
             parking_notifications: Parking notifications
             percent_claimed: "%{percent}% claimed"
             percent_e_vehicles: "%{percent}% e-vehicles"
@@ -82,13 +96,19 @@ en:
             recovery_value: Recovery value
             register_every_bike_you_sell: Register every bike you sell, automatically.
             registered_at_sale: Registered at sale
+            registered_with_each_organization: Registered with each organization in
+              this period.
             registered_within_html: Registered within %{distance} miles
             registrations: Registrations
             registrations_by_month: Registrations by month
-            registrations_claimed_html: "%{number} registrations claimed by their
-              owners"
+            registrations_claimed_count_html:
+              one: "%{number} registration claimed by its owner"
+              other: "%{number} registrations claimed by their owners"
+            related_organizations: Related organizations
             resolved_by_owner_html: "%{number} resolved by the owner (%{percent}%)"
-            returned_to_owners_html: returned to %{number} owners
+            returned_to_owners_count_html:
+              one: returned to %{number} owner
+              other: returned to %{number} owners
             scope_area_html: Bikes and e-vehicles registered within %{distance} miles
               of %{location}.
             scope_area_without_location_html: Bikes and e-vehicles registered within
@@ -117,7 +137,11 @@ en:
             tons: "%{number} t"
             top_brands: Top brands
             total_registered: Total registered
-            users_completed_course: users who completed the education course
-            users_completed_the_course: users who have completed the course
+            users_completed_course_count:
+              one: user who completed the education course
+              other: users who completed the education course
+            users_completed_the_course_count:
+              one: user who has completed the course
+              other: users who have completed the course
             value_recovered: Value recovered
             within: within

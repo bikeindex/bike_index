@@ -25,13 +25,16 @@ module OrgServices
       {course_completions: EducationCourseAcknowledgment.acknowledged.for_organization(organization)
         .where(acknowledged_at: time_range).count,
        recovery_values: recovery_values(recoveries(bikes, time_range)),
-       claimed: Ownership.current.claimed.where(bike_id: registered.select(:id)).count,
+       # An organization that registers to its own staff first would otherwise read as all claimed
+       claimed: Ownership.current.claimed.where(bike_id: registered.select(:id))
+         .where.not(owner_email: organization.users.select(:email)).count,
        ever_registered: area ? bikes.count : organization.bikes_ever_registered.count,
        parking_resolved: (organization.parking_notifications.where(created_at: time_range).retrieved.count if blocks.include?(:parking_notifications)),
        impound_claimed: (organization.impound_records.where(created_at: time_range).retrieved_by_owner.count if blocks.include?(:impounded)),
        exports: (Export.where(organization_id: organization.id, created_at: time_range).count if blocks.include?(:staff_time)),
        pos: (pos_details(organization, time_range) if blocks.include?(:registered_at_sale)),
-       top_brands: (top_brands(organization, time_range) if blocks.include?(:top_brands))}
+       top_brands: (top_brands(organization, time_range) if blocks.include?(:top_brands)),
+       related_organizations: related_organizations(organization, time_range)}
     end
 
     def months(bikes:, end_time:)
@@ -54,8 +57,8 @@ module OrgServices
 
       {registrations: registered.count,
        motorized: registered.motorized.count,
-       stolen: StolenRecord.unscoped.where(bike_id: bikes.select(:id), created_at: time_range).count,
-       recovered: recoveries(bikes, time_range).count,
+       stolen: StolenRecord.unscoped.where(bike_id: bikes.select(:id), created_at: time_range).distinct.count(:bike_id),
+       recovered: recoveries(bikes, time_range).distinct.count(:bike_id),
        recovery_value: recovery_values(recoveries(bikes, time_range)).values_at(:owner_value, :average_value).sum,
        stickers: (organization.bike_stickers.where(claimed_at: time_range).count if blocks.include?(:stickers)),
        parking_notifications: (organization.parking_notifications.where(created_at: time_range).count if blocks.include?(:parking_notifications)),
@@ -63,8 +66,9 @@ module OrgServices
        registered_at_sale: (registered_at_sale(organization, time_range) if blocks.include?(:registered_at_sale))}.compact
     end
 
+    # Recoveries of the thefts reported in the period, whenever they came, so they never outnumber the thefts
     def recoveries(bikes, time_range)
-      StolenRecord.recovered.where(bike_id: bikes.select(:id), recovered_at: time_range)
+      StolenRecord.recovered.where(bike_id: bikes.select(:id), created_at: time_range)
     end
 
     # A recovery the owner didn't value counts at the site-wide average recovery value
@@ -87,7 +91,7 @@ module OrgServices
     # Ascend sends every bike sold, so a line it couldn't register is a sale without a registration
     def pos_details(organization, time_range)
       unregistered = BulkImport.ascend.where(organization_id: organization.id, created_at: time_range)
-        .sum { it.line_errors.to_a.size }
+        .sum(Arel.sql("COALESCE(json_array_length(import_errors -> 'line'), 0)"))
 
       {sold: registered_at_sale(organization, time_range) + unregistered,
        last_sale_at: pos_ownerships(organization).maximum(:created_at)}
@@ -102,11 +106,22 @@ module OrgServices
       counts.map { |manufacturer_id, count| {name: names[manufacturer_id], count:} }
     end
 
+    # Child organizations, then the nearby ones a regional organization counts in its area
+    def related_organizations(organization, time_range)
+      organizations = organization.child_organizations.reorder(:name).to_a +
+        organization.nearby_organizations.reorder(:name).to_a
+      counts = Bike.unscoped.current.where(created_at: time_range).joins(:bike_organizations)
+        .where(bike_organizations: {organization_id: organizations.map(&:id), deleted_at: nil})
+        .group("bike_organizations.organization_id").distinct.count(:id)
+
+      organizations.map { |related| {organization: related, child: related.parent_organization_id == organization.id, count: counts[related.id].to_i} }
+    end
+
     def month_counts(bikes, window)
       bikes.group_by_month(:created_at, range: window).count
     end
 
     conceal :counts, :recoveries, :recovery_values, :pos_ownerships, :registered_at_sale, :pos_details,
-      :top_brands, :month_counts
+      :top_brands, :related_organizations, :month_counts
   end
 end

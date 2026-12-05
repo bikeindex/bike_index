@@ -1,6 +1,7 @@
 import { Controller } from '@hotwired/stimulus'
 
-const number = (input) => Math.max(0, parseFloat(input.value) || 0)
+// An input left empty counts as its placeholder, the default it shows
+const number = (input) => Math.max(0, parseFloat(input.value || input.placeholder) || 0)
 
 // Connects to data-controller='org--staff-time-estimator'
 // Each minutes target carries its action's count, and pairs by index with an hours target

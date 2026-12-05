@@ -21,8 +21,11 @@
     <%= hidden_field_tag :search_distance, @distance, id: nil %>
   <% end %>
 
-  <%# Unticked, the checkbox submits nothing, which would read as the default %>
-  <%= hidden_field_tag :search_compare, "0", id: nil %>
+  <%#
+    Unticked, the checkbox submits nothing, which would read as the default. On all time
+    it's disabled, so this carries the preference to the next period
+  %>
+  <%= hidden_field_tag :search_compare, comparing_disabled? && @compare ? "1" : "0", id: nil %>
 </form>
 
 <div class="tw:flex tw:flex-col tw:gap-6">
@@ -32,7 +35,8 @@
 
       <%= render(UI::Forms::Checkbox::Component.new(name: "search_compare", checked: @compare, class_name: "tw:m-0",
         label: translation(".compare_to_prior_year"),
-        html_options: {id: "dashboard-compare", form: FORM_ID, data: {action: "change->auto-submit#submit"}})) %>
+        html_options: {id: "dashboard-compare", form: FORM_ID, disabled: comparing_disabled?,
+                       data: {action: "change->auto-submit#submit"}})) %>
     </div>
 
     <% if @area %>
@@ -139,7 +143,7 @@
               <%= number_display(count(:registered_at_sale)) %>
             </span>
 
-            <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".bikes_registered_when_sold") %></span>
+            <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".bikes_registered_when_sold_count", count: count(:registered_at_sale)) %></span>
             <%= render(Pages::Org::Dashboard::PriorYear::Component.new(stat: @stats[:registered_at_sale])) %>
           </div>
 
@@ -200,7 +204,7 @@
 
       <div class="tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-2.5">
         <span class="tw:font-header tw:text-[40px] tw:leading-tight tw:font-extrabold"><%= number_display(count(:motorized)) %></span>
-        <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".e_vehicles_registered_lower") %></span>
+        <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".e_vehicles_registered_count", count: count(:motorized)) %></span>
 
         <%= render(Pages::Org::Dashboard::PriorYear::Component.new(stat: @stats[:motorized])) %>
       </div>
@@ -234,7 +238,7 @@
 
         <div class="tw:mt-1.5 tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-2.5">
           <span class="tw:font-header tw:text-[28px] tw:leading-tight tw:font-extrabold"><%= number_display(@details[:course_completions]) %></span>
-          <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".users_completed_the_course") %></span>
+          <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".users_completed_the_course_count", count: @details[:course_completions]) %></span>
         </div>
       </div>
     <% end %>
@@ -263,10 +267,12 @@
       </div>
 
       <%= render(UI::Table::List::Component.new(wide_definition: true, classes: "tw:mt-5 tw:mb-0!")) do |list| %>
-        <% list.with_row(label: translation(".owner_entered_value_html", number: number_display(recovery_values[:owner_count])),
+        <% list.with_row(label: translation(".owner_entered_value_count_html", number: number_display(recovery_values[:owner_count]),
+          count: recovery_values[:owner_count]),
           value: money(recovery_values[:owner_value])) %>
 
-        <% list.with_row(label: translation(".average_recovered_value_html", number: number_display(recovery_values[:average_count])),
+        <% list.with_row(label: translation(".average_recovered_value_count_html", number: number_display(recovery_values[:average_count]),
+          count: recovery_values[:average_count]),
           value: money(recovery_values[:average_value])) %>
 
         <% value_recovered = capture do %>
@@ -322,7 +328,7 @@
         </div>
 
         <div class="tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
-          <%= translation(".registrations_claimed_html", number: number_display(@details[:claimed])) %>
+          <%= translation(".registrations_claimed_count_html", number: number_display(@details[:claimed]), count: @details[:claimed]) %>
         </div>
       </div>
 
@@ -332,15 +338,33 @@
         </div>
 
         <div class="tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
-          <%= translation(".ever_registered") %>
+          <%= counting_area? ? translation(".ever_registered_in_area") : translation(".ever_registered") %>
         </div>
       </div>
     </div>
   <% end %>
 
+  <% if related_organizations.any? %>
+    <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
+      <%= render(UI::Header::Component.new(text: translation(".related_organizations"), tag: :h2, html_class: "uncap tw:mt-0! tw:mb-1.5!")) %>
+
+      <p class="tw:mb-0 tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+        <%= translation(".registered_with_each_organization") %>
+      </p>
+
+      <%= render(UI::Table::List::Component.new(wide_definition: true, classes: "tw:mt-4 tw:mb-0!")) do |list| %>
+        <% related_organizations.each do |related| %>
+          <% list.with_row(label: related_organization_label(related), value: number_display(related[:count])) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
   <% if block?(:staff_time) %>
     <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
+      <%# Inputs render empty, showing the default as a placeholder, so form-persist restores over them %>
       <form
+        id="dashboard_staff_time"
         data-controller="form-persist org--staff-time-estimator"
         data-action="input->form-persist#save change->form-persist#save input->org--staff-time-estimator#update form-persist:restored@window->org--staff-time-estimator#update"
       >
@@ -398,7 +422,7 @@
                 <td class="tw:py-1.5 tw:text-right">
                   <%= label_tag "staff_minutes_#{index}", translation(".minutes_for", action:), class: "twlabel tw:sr-only" %>
 
-                  <%= number_field_tag "staff_minutes_#{index}", minutes, min: 0, autocomplete: "off",
+                  <%= number_field_tag "staff_minutes_#{index}", nil, placeholder: minutes, min: 0, autocomplete: "off",
                     class: "twinput tw:ml-auto tw:w-16! tw:text-right",
                     data: {"org--staff-time-estimator-target": "minutes", count: action_count} %>
                 </td>
@@ -418,6 +442,7 @@
   <% if block?(:climate) %>
     <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
       <form
+        id="dashboard_climate"
         data-controller="form-persist org--climate-estimator"
         data-org--climate-estimator-kg-per-mile-value="<%= CO2_KG_PER_CAR_MILE %>"
         data-org--climate-estimator-tons-per-car-value="<%= CO2_TONS_PER_CAR_YEAR %>"
@@ -455,21 +480,21 @@
           <%= label_tag :climate_bikes, translation(".bikes_in_regular_use"), class: "tw:m-0 tw:py-2.5 tw:font-normal" %>
 
           <div class="tw:py-1.5 tw:text-right">
-            <%= number_field_tag :climate_bikes, count(:registrations), min: 0, autocomplete: "off",
+            <%= number_field_tag :climate_bikes, nil, placeholder: count(:registrations), min: 0, autocomplete: "off",
               class: "twinput tw:w-24! tw:text-right", data: {"org--climate-estimator-target": "bikes"} %>
           </div>
 
           <%= label_tag :climate_miles, translation(".miles_per_bike_per_year"), class: "tw:m-0 tw:py-2.5 tw:font-normal" %>
 
           <div class="tw:py-1.5 tw:text-right">
-            <%= number_field_tag :climate_miles, CLIMATE_MILES_PER_BIKE, min: 0, autocomplete: "off",
+            <%= number_field_tag :climate_miles, nil, placeholder: CLIMATE_MILES_PER_BIKE, min: 0, autocomplete: "off",
               class: "twinput tw:w-24! tw:text-right", data: {"org--climate-estimator-target": "miles"} %>
           </div>
 
           <%= label_tag :climate_share, translation(".share_replacing_car_trip"), class: "tw:m-0 tw:py-2.5 tw:font-normal" %>
 
           <div class="tw:py-1.5 tw:text-right">
-            <%= number_field_tag :climate_share, CLIMATE_CAR_TRIP_SHARE, min: 0, max: 100, autocomplete: "off",
+            <%= number_field_tag :climate_share, nil, placeholder: CLIMATE_CAR_TRIP_SHARE, min: 0, max: 100, autocomplete: "off",
               class: "twinput tw:w-24! tw:text-right", data: {"org--climate-estimator-target": "share"} %>
           </div>
 

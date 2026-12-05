@@ -16,6 +16,11 @@ RSpec.describe OrgServices::DashboardCounts do
   let!(:stolen_record) do
     FactoryBot.create(:stolen_record_recovered, bike:, estimated_value: 1_000, recovered_at: Time.current - 1.month)
   end
+  # Recovered in the period, but reported stolen before it
+  let!(:stolen_record_older) do
+    FactoryBot.create(:stolen_record_recovered, bike: bike_prior_year, created_at: Time.current - 26.months,
+      recovered_at: Time.current - 1.month)
+  end
   let!(:bulk_import) do
     FactoryBot.create(:bulk_import_ascend, organization:, import_errors: {"line" => [[2, ["no email"]], [3, ["no email"]]]})
   end
@@ -54,6 +59,50 @@ RSpec.describe OrgServices::DashboardCounts do
       expect(details[:top_brands]).to eq([{name: "Trek", count: 1}])
       expect(details[:ever_registered]).to eq 3
       expect(details.slice(:parking_resolved, :impound_claimed, :exports).compact).to eq({})
+      expect(details[:related_organizations]).to eq([])
+    end
+
+    context "with claimed registrations" do
+      let(:member) { FactoryBot.create(:organization_user, organization:) }
+      let!(:bike_member) do
+        FactoryBot.create(:bike_organized, :with_ownership_claimed, creation_organization: organization, user: member,
+          claimed_at: Time.current - 1.month)
+      end
+      let!(:bike_claimed) do
+        FactoryBot.create(:bike_organized, :with_ownership_claimed, creation_organization: organization,
+          claimed_at: Time.current - 1.month)
+      end
+
+      it "doesn't count a registration claimed by the organization's own member" do
+        details = described_class.details(organization:, bikes: organization_bikes, time_range:, blocks:, area: false)
+
+        expect(details[:claimed]).to eq 1
+      end
+    end
+
+    context "with child and nearby organizations" do
+      let(:organization) do
+        FactoryBot.create(:organization_with_regional_bike_counts, kind: "bike_shop", location_latitude: 37.906,
+          location_longitude: -122.545)
+      end
+      let!(:organization_child) { FactoryBot.create(:organization, name: "Child shop", parent_organization: organization) }
+      let!(:organization_nearby) do
+        FactoryBot.create(:organization, name: "Nearby shop", location_latitude: 37.91, location_longitude: -122.54)
+      end
+      let!(:bike_child) { FactoryBot.create(:bike_organized, creation_organization: organization_child, created_at: Time.current - 1.month) }
+
+      it "counts each one's registrations in the period" do
+        organization.update(updated_at: Time.current)
+        organization.update_columns(location_latitude: 37.906, location_longitude: -122.545)
+        organization_nearby.update_columns(location_latitude: 37.91, location_longitude: -122.54)
+        details = described_class.details(organization: organization.reload, bikes: organization_bikes, time_range:,
+          blocks:, area: false)
+
+        expect(details[:related_organizations]).to eq([
+          {organization: organization_child, child: true, count: 1},
+          {organization: organization_nearby, child: false, count: 0}
+        ])
+      end
     end
   end
 

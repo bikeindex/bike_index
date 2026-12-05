@@ -43,8 +43,11 @@ module Pages
             end
 
             def permitted_distance(distance, organization)
-              distance.to_i.positive? ? distance.to_i : organization.search_radius_miles.round
+              GeocodeHelper.permitted_distance(distance, default_distance: organization.search_radius_miles.round)
             end
+
+            # compare is the preference, kept through the all-time period, which has no year before it
+            def comparing?(compare, period) = compare && period != "all"
           end
 
           def initialize(organization:, current_user:, period:, start_time:, end_time:, area:, distance:,
@@ -70,6 +73,10 @@ module Pages
           def block?(key) = @blocks.include?(key)
 
           def counting_area? = @area && !@only_organization
+
+          def comparing? = self.class.comparing?(@compare, @period)
+
+          def comparing_disabled? = @period == "all"
 
           def title
             case @version
@@ -106,7 +113,7 @@ module Pages
 
           # Courses have rolled out within the last year, so there's never a prior year to compare
           def course_stat
-            ComponentStructs::PriorYearStat.new(count: @details[:course_completions], previous_count: (0 if @compare),
+            ComponentStructs::PriorYearStat.new(count: @details[:course_completions], previous_count: (0 if comparing?),
               without_history: true)
           end
 
@@ -121,13 +128,15 @@ module Pages
                    description: translation(".percent_of_registrations", percent: motorized_percent), stat: @stats[:motorized])
                end),
               tile(label: translation(".e_vehicle_courses"), value: number_display(@details[:course_completions]),
-                description: translation(".users_completed_course"), stat: course_stat, impact: true),
+                description: translation(".users_completed_course_count", count: @details[:course_completions]),
+                stat: course_stat, impact: true),
               tile(label: translation(".marked_stolen"), value: number_display(count(:stolen)),
-                description: translation(".bikes_reported_stolen"), stat: @stats[:stolen]),
+                description: translation(".bikes_reported_stolen_count", count: count(:stolen)), stat: @stats[:stolen]),
               tile(label: translation(".recovered"), value: number_display(count(:recovered)),
                 description: translation(".percent_of_stolen", percent: recovered_percent), stat: @stats[:recovered]),
               tile(label: translation(".recovery_value"), value: money(count(:recovery_value)),
-                description: translation(".returned_to_owners_html", number: number_display(count(:recovered))),
+                description: translation(".returned_to_owners_count_html", number: number_display(count(:recovered)),
+                  count: count(:recovered)),
                 stat: @stats[:recovery_value], prefix: "$", impact: true),
               (if block?(:stickers)
                  tile(label: translation(".stickers_assigned"), value: number_display(count(:stickers)),
@@ -143,7 +152,8 @@ module Pages
 
           def registrations_tile
             label = counting_area? ? translation(".registered_within_html", distance: number_display(@distance)) : translation(".total_registered")
-            tile(label:, value: number_display(count(:registrations)), description: translation(".bikes_and_e_vehicles"),
+            tile(label:, value: number_display(count(:registrations)),
+              description: translation(".bikes_and_e_vehicles_count", count: count(:registrations)),
               stat: @stats[:registrations])
           end
 
@@ -181,8 +191,8 @@ module Pages
           def chart
             prior_year = {name: translation(".prior_year"), data: month_data(:previous_count)}
             this_year = {name: translation(".this_year"), data: month_data(:count)}
-            UI::Chart::Component.new(series: @compare ? [prior_year, this_year] : [this_year],
-              colors: @compare ? %w[#8ac5ef #016ec2] : %w[#016ec2], height: "280px")
+            UI::Chart::Component.new(series: comparing? ? [prior_year, this_year] : [this_year],
+              colors: comparing? ? %w[#8ac5ef #016ec2] : %w[#016ec2], height: "280px")
           end
 
           def month_data(key) = @months.to_h { [I18n.l(it[:month], format: "%b"), it[key]] }
@@ -201,6 +211,18 @@ module Pages
               ([translation(".parking_notifications"), count(:parking_notifications), STAFF_MINUTES[:parking_notifications]] if block?(:parking_notifications)),
               [translation(".stolen_reports"), count(:stolen), STAFF_MINUTES[:stolen]],
               [translation(".exports"), @details[:exports], STAFF_MINUTES[:exports]]].compact
+          end
+
+          def related_organizations = @details[:related_organizations]
+
+          def related_organization_label(related)
+            organization = related[:organization]
+            unless related[:child]
+              return safe_join([organization.name, tag.span(translation(".nearby"), class: "tw:text-gray-600 tw:dark:text-gray-400")], " ")
+            end
+            return organization.name unless @current_user.member_of?(organization)
+
+            link_to(organization.name, organization_dashboard_index_path(organization_id: organization.to_param), class: "twlink")
           end
 
           def top_brands = @details[:top_brands]
