@@ -28,6 +28,14 @@ RSpec.describe PosRegistrationMatch, type: :model do
       expect(BikeJobs::MergePosRegistrationJob.jobs).to be_empty
     end
 
+    it "records another registration of the serial since they were asked, rather than a yes" do
+      FactoryBot.create(:bike, :with_ownership_claimed, manufacturer: match.bike.manufacturer,
+        serial_number: match.bike.serial_number).create_normalized_serial_segments
+      expect(match.answer!(user:, merge: true)).to be_falsey
+      expect(match.reload).to have_attributes(status: "pending", review_reasons: ["multiple_registrations"])
+      expect(BikeJobs::MergePosRegistrationJob.jobs).to be_empty
+    end
+
     it "doesn't take an answer on a review candidate" do
       match.update!(review_reasons: ["multiple_registrations"])
       expect(match.answer!(user:, merge: true)).to be_falsey
@@ -66,8 +74,8 @@ RSpec.describe PosRegistrationMatch, type: :model do
       expect(match.reload.mergeable?).to be_falsey
       match.pos_bike.current_ownership.update_column(:user_id, nil)
       expect(match.reload.mergeable?).to be_truthy
-      # Before a job sets the ownership's user
-      shop_customer = FactoryBot.create(:user_confirmed, email: "shop-customer@example.com")
+      # Before a job sets the ownership's user, or its emails while it's confirming
+      shop_customer = FactoryBot.create(:user, email: "shop-customer@example.com")
       expect(match.reload.mergeable?).to be_falsey
       shop_customer.destroy!
       expect(match.reload.mergeable?).to be_truthy

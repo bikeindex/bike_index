@@ -131,6 +131,11 @@ class PosRegistrationMatch < ApplicationRecord
   def answer!(user:, merge:)
     recorded = with_lock do
       next false unless merge.in?([true, false]) && confirmable? && bike.user_id == user&.id
+      # Another registration since they were asked would stop the merge, so they aren't told it's combining
+      if merge && self.class.other_registrations?(bike, pos_bike)
+        add_review_reasons!(["multiple_registrations"])
+        next false
+      end
 
       merge ? update!(status: :confirmed, merger: user) : update!(status: :declined)
     end
@@ -164,11 +169,11 @@ class PosRegistrationMatch < ApplicationRecord
       bike.user.own_emails.any? { EmailNormalizer.mailbox(it) == mailbox }
   end
 
-  # Not a phone registration, and not sent to an email with an account, which may be another person's. An account
-  # confirmed with the email has it before a job sets the ownership's user
+  # Not a phone registration, and not sent to an email with an account, which may be another person's. Includes an
+  # account still confirming, whose ownerships and emails are set after it's saved
   def unclaimed_pos_registration?
     pos_ownership = pos_bike.current_ownership
     pos_ownership&.initial? && !pos_ownership.claimed? && pos_ownership.user_id.nil? && !pos_ownership.phone_registration? &&
-      bike.current_ownership&.initial? && [nil, bike.user_id].include?(User.fuzzy_email_find(pos_ownership.owner_email)&.id)
+      bike.current_ownership&.initial? && [nil, bike.user_id].include?(User.fuzzy_confirmed_or_unconfirmed_email_find(pos_ownership.owner_email)&.id)
   end
 end
