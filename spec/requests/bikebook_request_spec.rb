@@ -238,8 +238,10 @@ RSpec.describe BikebookController, type: :request do
       context "that the catalog hasn't" do
         let(:params) { {vehicle_models: "m/segway-ninebot/2025/gt-9"} }
 
-        it "is not found" do
+        it "renders the page for the browser to fill in from its catalog, as not found to a crawler" do
           expect(response).to have_http_status(:not_found)
+          expect(page).to have_title("Bike Book", exact: true)
+            .and have_css("[data-controller='bikebook--page']")
         end
       end
 

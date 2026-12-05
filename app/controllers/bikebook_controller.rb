@@ -82,7 +82,10 @@ class BikebookController < ApplicationController
   # A model picked alone is its own page, canonically without the search's other params
   def render_vehicle(id)
     @page_url = "#{bikebook_url}?vehicle_models=#{id}"
-    model = BikebookModel.record(id) || fail(ActiveRecord::RecordNotFound)
+    model = BikebookModel.record(id)
+    # the browser's copy of the catalog can be newer than ours, and have it
+    return render_page(status: :not_found) unless model
+
     @page_image = model["stock_photo"]
     overview = Pages::Bikebook::ModelOverview::Component.new(model:)
     @page_description = overview.description
