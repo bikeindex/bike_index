@@ -31,12 +31,12 @@ class PosRegistrationMatch < ApplicationRecord
   REVIEW_REASONS = {
     "stolen_history" => "Stolen history on the serial",
     "multiple_pos_bikes" => "More than one POS registration matches",
-    "multiple_registrations" => "More than one new registration matches the POS registration",
+    "multiple_registrations" => "Another registration has the serial",
     "impounded" => "A registration was impounded",
     "marketplace_listing" => "A registration has a marketplace listing",
     "bike_versions" => "A registration has versions",
     "not_a_serial" => "Serial is a part number or placeholder",
-    "changed_since_confirmed" => "A registration was edited, removed or transferred after the owner said yes"
+    "changed_since_confirmed" => "A registration was edited, removed or transferred before the merge"
   }.freeze
 
   enum :status, STATUS_ENUM
@@ -79,6 +79,18 @@ class PosRegistrationMatch < ApplicationRecord
     where(pos_bike_id:).where.not(bike_id:).and(where(bike_id: Bike.current_with_user_hidden.select(:id)).or(merged))
   end
 
+  def self.other_registrations?(bike, pos_bike)
+    other_registration_matches(bike_id: bike.id, pos_bike_id: pos_bike.id).exists? ||
+      other_serial_registrations?(bike, except_ids: [bike.id, pos_bike.id])
+  end
+
+  # Matched or not, such as a second POS registration the shop sent to another email. Through serial segments, since
+  # bikes has no index for a manufacturer's serial
+  def self.other_serial_registrations?(bike, except_ids:)
+    BikeDuplicatesServices::Finder.serial_bikes(bike).where.not(id: except_ids)
+      .where(id: NormalizedSerialSegment.where(segment: bike.serial_normalized_no_space).select(:bike_id)).exists?
+  end
+
   # The registration a deleted one was merged into, so its links still go somewhere
   def self.merged_into(bike) = bike.deleted? ? merged.find_by(bike_id: bike.id)&.pos_bike : nil
 
@@ -86,8 +98,12 @@ class PosRegistrationMatch < ApplicationRecord
 
   def different_email? = !owners_pos_registration?
 
-  # After a merge without asking, the email the shop used
-  def merged_from_email = (merged? && merger_id.nil?) ? merge_record&.dig("pos_ownership", "owner_email") : nil
+  # After a merge without asking, the email the shop used, if its registration would have been emailed
+  def merged_from_email
+    return nil unless merged? && merger_id.nil? && merge_record&.dig("pos_send_email")
+
+    merge_record.dig("pos_ownership", "owner_email")
+  end
 
   # The shop's registration as it was before the merge, so the email the shop used isn't told what the owner entered
   def pos_bike_before_merge
@@ -103,9 +119,9 @@ class PosRegistrationMatch < ApplicationRecord
   def confirmable? = pending? && mergeable?
 
   # Still the same bike (an edited serial or manufacturer could otherwise slip past the stolen veto), both live,
-  # and both theirs - or the shop's still with its first owner and unclaimed by any account
+  # and both theirs - or the shop's still with its first owner, unclaimed and not sent to another account
   def mergeable?
-    merge_candidate? && [bike, pos_bike].all? { it&.current_with_user_hidden? } && bike.user_id.present? &&
+    merge_candidate? && [bike, pos_bike].all? { it&.current_with_user_hidden? } && bike.user.present? &&
       (bike.user_id == pos_bike.user_id || unclaimed_pos_registration?) &&
       bike.serial_normalized_no_space == pos_bike.serial_normalized_no_space && bike.manufacturer_id == pos_bike.manufacturer_id
   end
@@ -148,7 +164,10 @@ class PosRegistrationMatch < ApplicationRecord
       bike.user.own_emails.any? { EmailNormalizer.mailbox(it) == mailbox }
   end
 
+  # Not a phone registration, and not sent to an email with an account, which may be another person's
   def unclaimed_pos_registration?
-    pos_bike.current_ownership&.initial? && !pos_bike.claimed? && bike.current_ownership&.initial?
+    pos_ownership = pos_bike.current_ownership
+    pos_ownership&.initial? && !pos_ownership.claimed? && pos_ownership.user_id.nil? && !pos_ownership.phone_registration? &&
+      bike.current_ownership&.initial?
   end
 end

@@ -86,6 +86,22 @@ RSpec.describe MyAccounts::PosRegistrationMatchesController, type: :request do
       end
     end
 
+    context "POS registration to another inbox of theirs, after they said yes" do
+      let(:current_user) { FactoryBot.create(:user_confirmed, email: "john.smith@gmail.com") }
+      let(:pos_registration_match) do
+        FactoryBot.create(:pos_registration_match, user: current_user, pos_owner_email: "johnsmith+shop@gmail.com")
+      end
+
+      it "says it's combining" do
+        patch url, params: {answer: "merge"}
+        expect(pos_registration_match.reload.pos_bike.user_id).to be_nil
+
+        get url
+        expect(response).to redirect_to(my_account_path)
+        expect(flash[:notice]).to eq "We're combining these into one registration. It takes a minute."
+      end
+    end
+
     context "POS registration transferred after they said yes" do
       it "doesn't say it's combining" do
         patch url, params: {answer: "merge"}

@@ -60,6 +60,16 @@ RSpec.describe PosRegistrationMatch, type: :model do
       expect(match.reload.mergeable?).to be_falsey
     end
 
+    it "isn't mergeable once an account has the POS registration's email, or once the owner's account is deleted" do
+      expect(match.mergeable?).to be_truthy
+      match.pos_bike.current_ownership.update_column(:user_id, FactoryBot.create(:user_confirmed).id)
+      expect(match.reload.mergeable?).to be_falsey
+      match.pos_bike.current_ownership.update_column(:user_id, nil)
+      expect(match.reload.mergeable?).to be_truthy
+      user.destroy!
+      expect(match.reload.mergeable?).to be_falsey
+    end
+
     it "isn't mergeable once the owner's registration is transferred" do
       BikeServices::OwnershipTransferer.find_or_create(match.bike, updator: user, new_owner_email: "next-owner@example.com")
       expect(match.reload.mergeable?).to be_falsey

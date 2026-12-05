@@ -205,8 +205,20 @@ RSpec.describe BikeJobs::PosRegistrationMatchFinderJob, type: :job do
       include_examples "records no match"
     end
 
+    context "that has an account, which may be another person's" do
+      before { pos_bike.current_ownership.update_column(:user_id, FactoryBot.create(:user_confirmed).id) }
+
+      include_examples "records no match"
+    end
+
     context "with no email, as a phone registration" do
       before { pos_bike.current_ownership.update_column(:owner_email, nil) }
+
+      include_examples "records no match"
+    end
+
+    context "that's a phone number" do
+      before { pos_bike.current_ownership.update_columns(owner_email: "7183839292", is_phone: true) }
 
       include_examples "records no match"
     end
@@ -217,10 +229,12 @@ RSpec.describe BikeJobs::PosRegistrationMatchFinderJob, type: :job do
       FactoryBot.create(pos_bike_factory, owner_email: "typo@example.com", manufacturer:, serial_number:, created_at: pos_created_at)
     end
 
-    it "matches only the owner's, and asks them" do
+    # The other registration would stop the merge after they said yes
+    it "matches only the owner's, for review rather than asking them" do
       perform_for(bike)
-      expect(PosRegistrationMatch.sole).to have_attributes(pos_bike_id: pos_bike.id, status: "pending", review_reasons: [])
-      expect(EmailJobs::PosRegistrationMatchJob.jobs.count).to eq 1
+      expect(PosRegistrationMatch.sole).to have_attributes(pos_bike_id: pos_bike.id, status: "pending",
+        review_reasons: ["multiple_registrations"])
+      expect(EmailJobs::PosRegistrationMatchJob.jobs).to be_empty
     end
   end
 
