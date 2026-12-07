@@ -1,7 +1,7 @@
 - cache("where/shown2-#{@organizations.count}-#{@organizations.maximum(:updated_at)}") do
   - united_states_id = Country.united_states_id
   - shown_locations = @organizations.flat_map { |organization| organization.locations.select(&:shown) }
-  - us_locations, international_locations = shown_locations.partition { |loc| loc.address_record&.country_id == united_states_id }
+  - us_locations, international_locations = shown_locations.partition { |location| location.address_record&.country_id == united_states_id }
 
   -# Group locations by state/country
   - us_by_state = us_locations.group_by { |loc| loc.address_record&.region_record }.compact

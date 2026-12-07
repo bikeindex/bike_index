@@ -221,6 +221,7 @@ RSpec.describe InfoController, type: :request do
       expect(assigns(:organizations).pluck(:id)).to match_array([organization1.id, organization3.id])
     end
 
+    # /where's N+1 ran past Rack::Timeout on a cache miss
     it "doesn't query per location" do
       query_count = lambda do
         count = 0
