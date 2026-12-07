@@ -109,13 +109,26 @@ RSpec.describe Bikes::EditsController, type: :request do
   context "merged into its shop's POS registration" do
     let(:pos_registration_match) { FactoryBot.create(:pos_registration_match, status: :merged, user: bike_creator) }
     let(:bike) { pos_registration_match.bike }
+    let(:pos_bike) { pos_registration_match.pos_bike }
     before { bike.destroy! }
 
-    it "redirects to the POS registration's page, but not a form submission" do
+    it "redirects to the POS registration's page, and saves a form from a page opened before the merge to it" do
       get edit_bike_path(bike.id, edit_template: "photos")
-      expect(response).to redirect_to(edit_bike_path(pos_registration_match.pos_bike_id, edit_template: "photos"))
-      patch bike_path(bike.id), params: {bike: {description: "Lost"}}
-      expect(response.status).to eq 404
+      expect(response).to redirect_to(edit_bike_path(pos_bike.id, edit_template: "photos"))
+      patch bike_path(bike.id), params: {bike: {description: "Lost"}, edit_template: "bike_details"}
+      expect(response).to redirect_to(edit_bike_url(pos_bike, edit_template: "bike_details"))
+      expect(pos_bike.reload.description).to eq "Lost"
+      expect(Bike.unscoped.find(bike.id).description).not_to eq "Lost"
+    end
+
+    context "someone else" do
+      let(:current_user) { FactoryBot.create(:user_confirmed) }
+
+      it "doesn't save" do
+        patch bike_path(bike.id), params: {bike: {description: "Lost"}}
+        expect(flash[:error]).to be_present
+        expect(pos_bike.reload.description).not_to eq "Lost"
+      end
     end
   end
 

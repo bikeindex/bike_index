@@ -22,11 +22,12 @@ module API
         reason = params[:request_reason]
         feedback_type = params[:request_type]
         if current_user.present? && reason.present? && bike_id.present? && feedback_type.present?
-          bike = Bike.find_id(bike_id)
+          # From a page opened before it was merged into its shop's POS registration
+          bike = PosRegistrationMatch.merged_into(Bike.unscoped.find_id(bike_id)) || Bike.find_id(bike_id)
           if bike.authorized?(current_user)
             feedback = Feedback.new(email: current_user.email, body: reason, title: feedback_type.titleize.to_s, feedback_type: feedback_type)
             feedback.name = (current_user.name.present? && current_user.name) || "no name"
-            feedback.feedback_hash = {bike_id: bike_id}
+            feedback.feedback_hash = {bike_id: bike.id.to_s}
             if params[:serial_update_serial].present?
               bike.current_stolen_record.update_attribute :tsved_at, nil if bike.current_stolen_record.present?
               feedback.feedback_hash[:new_serial] = params[:serial_update_serial]

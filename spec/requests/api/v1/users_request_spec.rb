@@ -24,6 +24,21 @@ RSpec.describe API::V1::UsersController, type: :request do
   end
 
   describe "send_request" do
+    context "merged into its shop's POS registration" do
+      let(:user) { FactoryBot.create(:user_confirmed) }
+      let(:pos_registration_match) { FactoryBot.create(:pos_registration_match, status: :merged, user:) }
+      let(:bike) { pos_registration_match.bike }
+      before { bike.destroy! }
+
+      it "records the request for the POS registration, from a page opened before the merge" do
+        log_in(user)
+        post "#{base_url}/send_request", params: {request_type: "manufacturer_update_manufacturer", request_bike_id: bike.id,
+                                                  request_reason: "Need to update manufacturer", manufacturer_update_manufacturer: "Trek"}
+        expect(response.code).to eq("200")
+        expect(Feedback.last.feedback_hash["bike_id"]).to eq pos_registration_match.pos_bike_id.to_s
+      end
+    end
+
     context "delete request" do
       let(:ownership) { FactoryBot.create(:ownership) }
       let(:user) { ownership.creator }

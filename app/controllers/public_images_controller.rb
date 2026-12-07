@@ -110,7 +110,9 @@ class PublicImagesController < ApplicationController
       @bike = if params[:imageable_type] == "BikeVersion"
         BikeVersion.unscoped.find(params[:bike_id])
       else
-        Bike.unscoped.find_id(params[:bike_id])
+        bike = Bike.unscoped.find_id(params[:bike_id])
+        # Uploaded from a page opened before it was merged into its shop's POS registration
+        PosRegistrationMatch.merged_into(bike) || bike
       end
       return true if @bike.authorized?(current_user)
     end

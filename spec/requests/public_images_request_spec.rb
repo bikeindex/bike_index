@@ -52,6 +52,18 @@ RSpec.describe PublicImagesController, type: :request do
             public_image.image.remove!
           end
         end
+        context "merged into its shop's POS registration" do
+          let(:pos_registration_match) { FactoryBot.create(:pos_registration_match, status: :merged, user: current_user) }
+          let(:bike) { pos_registration_match.bike }
+          let!(:current_user) { FactoryBot.create(:user_confirmed) }
+          before { bike.destroy! }
+
+          it "adds it to the POS registration, from a page opened before the merge" do
+            post base_url, params: {bike_id: bike.id, public_image: {name: "cool name"}, format: :js}
+            expect(pos_registration_match.pos_bike.public_images.pluck(:name)).to eq(["cool name"])
+            expect(PublicImage.unscoped.where(imageable: bike).count).to eq 0
+          end
+        end
         context "user hidden" do
           it "creates an image" do
             bike.update(marked_user_hidden: true)
