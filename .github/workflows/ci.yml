@@ -335,8 +335,16 @@ jobs:
     needs: [test, lint_and_scan]
     if: github.ref == 'refs/heads/main'
     steps:
+      # Cloud 66 deploys main's HEAD, not this run's commit, so once main moves
+      # on, this deploy would duplicate the one the newer commit's run sends
       - name: Deploy to Cloud66 production
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "$(gh api repos/${{ github.repository }}/commits/main --jq .sha)" != "$GITHUB_SHA" ]; then
+            echo "::notice::Skipped: main has moved past $GITHUB_SHA, and its newer run deploys"
+            exit 0
+          fi
           curl --insecure -X POST -d "" https://hooks.cloud66.com/stacks/redeploy/${{ secrets.CLOUD66_REDEPLOYMENT_KEY }}
 
   # Commenting out for now - it doesn't work for forked pull requests,
