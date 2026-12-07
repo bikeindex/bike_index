@@ -119,7 +119,6 @@ RSpec.describe Admin::DuplicateBikesController, type: :request do
 
     # Its own example: this stub raises for every later enqueue
     it "tries again on the next visit when the job can't be enqueued" do
-      RedisPool.conn { it.del(finder::SNAPSHOT_KEY) }
       allow(BikeJobs::PrepareDuplicateReviewJob).to receive(:perform_async).and_raise(RedisClient::CannotConnectError)
       expect { finder.fetch_group_snapshot("large_group") }.to raise_error(RedisClient::CannotConnectError)
       expect(RedisPool.conn { it.get(finder::PREPARING_KEY) }).to be_nil
@@ -127,7 +126,6 @@ RSpec.describe Admin::DuplicateBikesController, type: :request do
 
     it "says preparing failed, waits out the failed job's claim, and redirects the old serial-segment list" do
       RedisPool.conn do
-        it.del(finder::SNAPSHOT_KEY)
         it.set(finder::PREPARING_KEY, "failed job")
         it.set(finder::FAILED_KEY, 2.minutes.ago.to_i)
       end
@@ -314,7 +312,6 @@ RSpec.describe Admin::DuplicateBikesController, type: :request do
         expect(response.status).to eq 406
         expect(response.body).to_not include(doorkeeper_token.token)
 
-        RedisPool.conn { it.del(finder::SNAPSHOT_KEY) }
         get url, params: token_param
         expect(response.status).to eq 202
         expect(json_result[:status]).to eq "preparing"

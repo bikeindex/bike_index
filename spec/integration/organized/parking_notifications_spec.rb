@@ -317,7 +317,6 @@ RSpec.describe "Organized parking notifications", :js, type: :system do
     # The resolve reloads the page, and the map waits on MapLibre from the CDN again
     expect(page).to have_content("0 visible", wait: 15)
     click_button "Fit map to notifications"
-    # The count updates when the map lands on Chicago
     expect(page).to have_content("1 visible")
     expect(page).not_to have_current_path(/map_location/)
     # The ungeocoded row has no pin to bring into view
