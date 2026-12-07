@@ -130,11 +130,11 @@ RSpec.describe Bikes::EditsController, type: :request do
       expect(pos_bike.reload.bike_organizations.pluck(:organization_id, :can_not_edit_claimed)).to eq([[organization_id, false]])
     end
 
-    it "keeps the POS registration's address, from a Bike Details page with a blank one" do
+    it "keeps the POS registration's address, from a Bike Details page with its default one" do
       address_record = FactoryBot.create(:address_record, kind: :bike, bike_id: pos_bike.id)
       pos_bike.update!(address_record:, address_set_manually: true)
-      patch bike_path(bike.id), params: {bike: {description: "Lost", address_record_attributes: {country_id: Country.united_states.id,
-                                                                                                 city: "", postal_code: ""}}, edit_template: "bike_details"}
+      address_record_attributes = {country_id: Country.united_states.id, city: "Sacramento", postal_code: ""}
+      patch bike_path(bike.id), params: {bike: {description: "Lost", address_record_attributes:}, edit_template: "bike_details"}
       expect(pos_bike.reload.description).to eq "Lost"
       expect(pos_bike.address_record).to have_attributes(id: address_record.id, city: "Davis", postal_code: "95616")
     end

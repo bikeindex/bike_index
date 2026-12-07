@@ -68,6 +68,9 @@ RSpec.describe PublicImagesController, type: :request do
             pos_registration_match.pos_bike.destroy!
             post base_url, params: {bike_id: bike.id, public_image: {name: "cool name"}, format: :js}
             expect(response.status).to eq 404
+            pos_registration_match.pos_bike.really_destroy!
+            post base_url, params: {bike_id: bike.id, public_image: {name: "cool name"}, format: :js}
+            expect(response.status).to eq 404
             expect(PublicImage.unscoped.where(imageable: bike).count).to eq 0
           end
         end

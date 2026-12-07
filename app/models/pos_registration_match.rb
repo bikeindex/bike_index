@@ -86,10 +86,9 @@ class PosRegistrationMatch < ApplicationRecord
   # The bike, or the registration it was merged into. Not found once that's been deleted too, so nothing is saved to
   # the merged one
   def self.saved_to!(bike)
-    merged = merged_into(bike)
-    fail ActiveRecord::RecordNotFound if merged&.deleted?
+    return bike unless bike.deleted? && merged.exists?(bike_id: bike.id)
 
-    merged || bike
+    live_merged_into(bike) || fail(ActiveRecord::RecordNotFound)
   end
 
   def merge_candidate? = review_reasons.none?
