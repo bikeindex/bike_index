@@ -83,20 +83,20 @@
     {
       "warning_type": "File Access",
       "warning_code": 16,
-      "fingerprint": "4db2f0d5c124fd2ecf9020ea27b071859c47776e45a1bc2ffb74cbc2da4c4e90",
+      "fingerprint": "430ae033756d852dd0cc65f647be140a6043f8ee52485600efc36a6b55b111cf",
       "check_name": "FileAccess",
       "message": "Model attribute used in file name",
       "file": "app/controllers/bikes_controller.rb",
-      "line": 48,
+      "line": 56,
       "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
-      "code": "File.open(\"#{Rails.root}/tmp/#{(\"Registration_\" + Bike.unscoped.find_id((params[:bike_id] or params[:id])).updated_at.strftime(\"%m%d_%H%M\")[(0..)])}.pdf\", \"wb\")",
+      "code": "File.open(\"#{Rails.root}/tmp/#{(\"Registration_\" + (Bike.unscoped.find_id((params[:bike_id] or params[:id])) or PosRegistrationMatch.live_merged_into(Bike.unscoped.find_id((params[:bike_id] or params[:id])))).updated_at.strftime(\"%m%d_%H%M\")[(0..)])}.pdf\", \"wb\")",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "BikesController",
         "method": "pdf"
       },
-      "user_input": "Bike.unscoped.find_id((params[:bike_id] or params[:id]))",
+      "user_input": "PosRegistrationMatch.live_merged_into(Bike.unscoped.find_id((params[:bike_id] or params[:id])))",
       "confidence": "Weak",
       "cwe_id": [
         22
@@ -196,20 +196,20 @@
     {
       "warning_type": "Redirect",
       "warning_code": 18,
-      "fingerprint": "d1de06806c36414ad7d4dd99a60fd5145753bc0292b61683f7160182186c3d2c",
+      "fingerprint": "df839e3dc2e6c57014f6636bd4a6771a44cc71435dec741b70509f143558d0b3",
       "check_name": "Redirect",
       "message": "Possible unprotected redirect",
       "file": "app/controllers/bikes/theft_alerts_controller.rb",
       "line": 46,
       "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
-      "code": "redirect_to(Payment.new(create_parameters(TheftAlert.create!(:stolen_record => Bike.unscoped.find_id((params[:bike_id] or params[:id])).current_stolen_record, :theft_alert_plan => TheftAlertPlan.find(params[:theft_alert_plan_id]), :user => current_user))).stripe_checkout_session.url, :allow_other_host => true)",
+      "code": "redirect_to(Payment.new(create_parameters(TheftAlert.create!(:stolen_record => (Bike.unscoped.find_id((params[:bike_id] or params[:id])) or PosRegistrationMatch.live_merged_into(Bike.unscoped.find_id((params[:bike_id] or params[:id])))).current_stolen_record, :theft_alert_plan => TheftAlertPlan.find(params[:theft_alert_plan_id]), :user => current_user))).stripe_checkout_session.url, :allow_other_host => true)",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "Bikes::TheftAlertsController",
         "method": "create"
       },
-      "user_input": "Payment.new(create_parameters(TheftAlert.create!(:stolen_record => Bike.unscoped.find_id((params[:bike_id] or params[:id])).current_stolen_record, :theft_alert_plan => TheftAlertPlan.find(params[:theft_alert_plan_id]), :user => current_user))).stripe_checkout_session.url",
+      "user_input": "Payment.new(create_parameters(TheftAlert.create!(:stolen_record => (Bike.unscoped.find_id((params[:bike_id] or params[:id])) or PosRegistrationMatch.live_merged_into(Bike.unscoped.find_id((params[:bike_id] or params[:id])))).current_stolen_record, :theft_alert_plan => TheftAlertPlan.find(params[:theft_alert_plan_id]), :user => current_user))).stripe_checkout_session.url",
       "confidence": "Weak",
       "cwe_id": [
         601
@@ -1348,20 +1348,20 @@
     {
       "warning_type": "File Access",
       "warning_code": 16,
-      "fingerprint": "3d0ef73451bf50f96f6d663daba322f85529f31bd7845c55cdbced8109dd7212",
+      "fingerprint": "9350dfa37a4ece1c2491319e2cc94845f1404a6b31b064575541e0549951274a",
       "check_name": "FileAccess",
       "message": "Model attribute used in file name",
       "file": "app/controllers/bikes_controller.rb",
-      "line": 52,
+      "line": 60,
       "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
-      "code": "File.open(\"#{Rails.root}/tmp/#{(\"Registration_\" + Bike.unscoped.find_id((params[:bike_id] or params[:id])).updated_at.strftime(\"%m%d_%H%M\")[(0..)])}.pdf\")",
+      "code": "File.open(\"#{Rails.root}/tmp/#{(\"Registration_\" + (Bike.unscoped.find_id((params[:bike_id] or params[:id])) or PosRegistrationMatch.live_merged_into(Bike.unscoped.find_id((params[:bike_id] or params[:id])))).updated_at.strftime(\"%m%d_%H%M\")[(0..)])}.pdf\")",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "BikesController",
         "method": "pdf"
       },
-      "user_input": "Bike.unscoped.find_id((params[:bike_id] or params[:id]))",
+      "user_input": "PosRegistrationMatch.live_merged_into(Bike.unscoped.find_id((params[:bike_id] or params[:id])))",
       "confidence": "Weak",
       "cwe_id": [
         22
