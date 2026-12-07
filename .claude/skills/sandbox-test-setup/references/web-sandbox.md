@@ -13,6 +13,8 @@ bash .claude/skills/sandbox-test-setup/assets/web_sandbox_setup.sh              
 bash .claude/skills/sandbox-test-setup/assets/web_sandbox_setup.sh --dev-server # + bin/dev
 ```
 
+It sets up `$CLAUDE_PROJECT_DIR`, else `/home/user/bike_index`. A checkout cloned anywhere else (`add_repo` puts it at `/home/claude/bike_index`) fails with a `ruby build FAILED` that names neither: prefix the command with `CLAUDE_PROJECT_DIR=$PWD`.
+
 Then:
 
 ```bash

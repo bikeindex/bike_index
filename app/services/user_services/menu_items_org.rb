@@ -13,7 +13,7 @@ module UserServices
       return [] if organization.nil? || current_user.nil?
 
       # Rails.cache.fetch gets none of the locale ApplicationComponentHelper#cache folds into fragments
-      Rails.cache.fetch(["menu_items_org_v16", organization, current_user,
+      Rails.cache.fetch(["menu_items_org_v17", organization, current_user,
         old_register_view, I18n.locale]) do
         build_items(organization, current_user, old_register_view)
       end
@@ -49,6 +49,7 @@ module UserServices
           hot_sheet_link(organization, admin),
           enabled_link(organization, "show_recoveries", translation(:recoveries),
             routes.organization_recoveries_path(organization_id: organization.to_param), icon: "shield-check"),
+          ComponentStructs::Shapes.link(translation(:bike_book_database), routes.bikebook_path, icon: "bikebook", section: true),
           reports_link(organization)],
         [settings_group(organization, admin), info_link(organization)]]
     end
