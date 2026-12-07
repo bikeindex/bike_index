@@ -103,9 +103,10 @@ RSpec.describe BikeJobs::UnmergePosRegistrationJob, type: :job do
             creation_organization: Organization.find(pos_organization_id), created_at: Time.current)
         end
 
-        it "keeps that one's membership" do
+        it "keeps the shop's access" do
           match.unmerge!
-          expect(BikeOrganization.where(id: shop_membership.id)).to be_empty
+          expect(shop_access.reload.deleted_at).to be_nil
+          expect(shop_membership.reload.deleted_at).to be_nil
           expect(shop_bike.reload.bike_organizations.pluck(:organization_id)).to eq([pos_organization_id])
         end
       end

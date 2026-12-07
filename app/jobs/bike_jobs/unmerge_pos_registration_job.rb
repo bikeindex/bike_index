@@ -78,16 +78,17 @@ module BikeJobs
     # AfterBikeSaveJob gives the owner's account the shop's registration organizations, which can see every bike on
     # it, and add the account's other bikes to them
     def remove_organization_access(match, bike, pos_bike)
+      account_bike_ids = Ownership.current.where(user_id: bike.user_id).where.not(bike_id: pos_bike.id).select(:bike_id)
       access = UserRegistrationOrganization.where(user_id: bike.user_id, created_at: match.merged_at..)
         .where(organization_id: BikeOrganization.where(bike_id: pos_bike.id).select(:organization_id))
         .where.not(organization_id: BikeOrganization.where(bike_id: bike.id).select(:organization_id))
+        # Another registration from the shop gives its access too
+        .where.not(organization_id: Ownership.where(bike_id: account_bike_ids).where.not(organization_id: nil).select(:organization_id))
       # Only access to all the account's bikes added them
       organization_ids = access.where(all_bikes: true).pluck(:organization_id)
       # Not all_bikes first, or committing the destroy adds the account's bikes to the organization again
       access.each { it.update_columns(all_bikes: false) && it.destroy! }
-      BikeOrganization.where(organization_id: organization_ids, created_at: match.merged_at..)
-        .where(bike_id: Ownership.current.where(user_id: bike.user_id).select(:bike_id)).where.not(bike_id: pos_bike.id)
-        .where.not(bike_id: Ownership.where(organization_id: organization_ids).select(:bike_id)).destroy_all
+      BikeOrganization.where(organization_id: organization_ids, created_at: match.merged_at.., bike_id: account_bike_ids).destroy_all
     end
 
     # Writes the recorded values as they are, without a model's scopes or callbacks
