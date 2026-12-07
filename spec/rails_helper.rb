@@ -205,7 +205,7 @@ RSpec.configure do |config|
   end
 
   # append_after, so it runs behind Capybara.reset_sessions! - which waits out the requests still
-  # in flight - rather than truncating under them
+  # in flight - rather than rolling back under them
   config.append_after(:each) do |example|
     next if example.metadata[:context_state]
 
