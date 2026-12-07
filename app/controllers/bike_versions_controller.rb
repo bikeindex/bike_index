@@ -16,9 +16,8 @@ class BikeVersionsController < ApplicationController
   end
 
   def create
-    bike = Bike.unscoped.find_id(params[:bike_id])
     # From a page opened before it was merged into its shop's POS registration
-    bike = PosRegistrationMatch.live_merged_into(bike) || bike
+    bike = PosRegistrationMatch.saved_to!(Bike.unscoped.find_id(params[:bike_id]))
     if bike.authorized?(current_user)
       # Do it inline because it's blocking
       bike_version = BikeJobs::BikeVersionCreatorJob.new.perform(bike.id)

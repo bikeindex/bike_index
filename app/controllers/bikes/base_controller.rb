@@ -50,16 +50,26 @@ module Bikes
       @bike = Bike.unscoped.find_id(params[:bike_id] || params[:id])
       return @bike if @bike.visible_by?(current_user)
 
-      # From a page opened before it was merged into its shop's POS registration. Not its organizations, their
-      # permissions or its Strava gear, which the page lists in full and would replace the merged registration's
+      # From a page opened before it was merged into its shop's POS registration
       merged_into = PosRegistrationMatch.live_merged_into(@bike) unless request.get? || request.head?
       if merged_into&.visible_by?(current_user)
-        params[:bike]&.delete(:bike_organization_ids)
-        params.extract!(:organization_ids_can_edit_claimed_present, :organization_ids_can_edit_claimed, :strava_gear_id)
+        remove_params_replacing_merged
         return @bike = merged_into
       end
 
       redirect_merged_bike_or_not_found(@bike)
+    end
+
+    # The page lists the organizations, their permissions and Strava gear in full, and an address with no street,
+    # city or postal code, which would replace the merged registration's
+    def remove_params_replacing_merged
+      params.extract!(:organization_ids_can_edit_claimed_present, :organization_ids_can_edit_claimed, :strava_gear_id)
+      bike_params = params[:bike]
+      return if bike_params.blank?
+
+      bike_params.delete(:bike_organization_ids)
+      address = bike_params[:address_record_attributes]
+      bike_params.delete(:address_record_attributes) if address.present? && %w[street city postal_code].all? { address[it].blank? }
     end
 
     def find_or_new_b_param

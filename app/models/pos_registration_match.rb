@@ -83,6 +83,15 @@ class PosRegistrationMatch < ApplicationRecord
   # Where a form or upload from a page opened before the merge is saved, unless it's been deleted since
   def self.live_merged_into(bike) = merged_into(bike)&.then { it unless it.deleted? }
 
+  # The bike, or the registration it was merged into. Not found once that's been deleted too, so nothing is saved to
+  # the merged one
+  def self.saved_to!(bike)
+    merged = merged_into(bike)
+    fail ActiveRecord::RecordNotFound if merged&.deleted?
+
+    merged || bike
+  end
+
   def merge_candidate? = review_reasons.none?
 
   # The owner said yes and BikeJobs::MergePosRegistrationJob hasn't run yet

@@ -60,9 +60,8 @@ module MyAccounts
     end
 
     def find_marketplace_listing
-      bike = Bike.unscoped.find_id(params[:id].delete_prefix("b"))
       # From a page opened before it was merged into its shop's POS registration
-      @bike = PosRegistrationMatch.live_merged_into(bike) || bike
+      @bike = PosRegistrationMatch.saved_to!(Bike.unscoped.find_id(params[:id].delete_prefix("b")))
       ml_id = params.dig(:marketplace_listing, :id)
 
       @marketplace_listing = @bike.marketplace_listings.find_by(id: ml_id) if ml_id.present?

@@ -63,6 +63,13 @@ RSpec.describe PublicImagesController, type: :request do
             expect(pos_registration_match.pos_bike.public_images.pluck(:name)).to eq(["cool name"])
             expect(PublicImage.unscoped.where(imageable: bike).count).to eq 0
           end
+
+          it "doesn't add it once the POS registration is deleted too" do
+            pos_registration_match.pos_bike.destroy!
+            post base_url, params: {bike_id: bike.id, public_image: {name: "cool name"}, format: :js}
+            expect(response.status).to eq 404
+            expect(PublicImage.unscoped.where(imageable: bike).count).to eq 0
+          end
         end
         context "user hidden" do
           it "creates an image" do
