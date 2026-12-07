@@ -26,7 +26,8 @@ RSpec.describe EmailNormalizer do
     end
 
     it "is nil without an address" do
-      expect([nil, "", "johnsmith"].map { EmailNormalizer.mailbox(it) }).to eq([nil, nil, nil])
+      expect([nil, "", "johnsmith", "@example.com", "+bikes@example.com", "...@gmail.com"].map { EmailNormalizer.mailbox(it) })
+        .to all(be_nil)
     end
   end
 

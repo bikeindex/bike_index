@@ -60,8 +60,8 @@ module BikeJobs
           [match.bike, match.pos_bike].filter_map { it&.current_ownership_id }.sort
         # Rechecked, since a theft, an edit, a transfer or another registration can come after the owner's answer
         reasons = if match.mergeable? && !transferring
-          PosRegistrationMatch.review_reasons_for(match.bike, match.pos_bike) +
-            (other_registrations?(match) ? ["multiple_registrations"] : [])
+          PosRegistrationMatch.review_reasons_for(match.bike, match.pos_bike).presence ||
+            (PosRegistrationMatch.other_registrations?(match.bike, match.pos_bike) ? ["multiple_registrations"] : [])
         else
           ["changed_since_confirmed"]
         end
@@ -78,17 +78,12 @@ module BikeJobs
 
     private
 
-    # A live registration of the serial may not have its match recorded yet
-    def other_registrations?(match)
-      PosRegistrationMatch.other_registration_matches(bike_id: match.bike_id, pos_bike_id: match.pos_bike_id).exists? ||
-        BikeDuplicatesServices::Finder.serial_bikes(match.bike).where.not(id: [match.bike_id, match.pos_bike_id]).exists?
-    end
-
     # Returns what an undo needs
     def merge(bike, pos_bike, different_email)
       @changes = []
       @created = Hash.new { |created, table| created[table] = [] }
       record = {"pos_bike" => pos_bike.attributes, "pos_ownership" => pos_bike.current_ownership.attributes,
+                "pos_send_email" => pos_bike.current_ownership.calculated_send_email.present?,
                 "vehicle_specifications" => {"bike" => bike.vehicle_specification&.attributes,
                                              "pos_bike" => pos_bike.vehicle_specification&.attributes}}
       MOVED_MODELS.each { move(it.unscoped.where(bike_id: bike.id), bike_id: pos_bike.id) }
@@ -176,14 +171,17 @@ module BikeJobs
       specification.destroy!
     end
 
-    # Another email's name, phone and address stay that person's
+    # Another email's name, phone and location stay that person's
     def merge_attributes(bike, pos_bike, different_email)
+      if different_email
+        # Detached, or editing the bike would bring it back. The owner's location is set on save
+        move(AddressRecord.where(kind: :bike, bike_id: pos_bike.id), bike_id: nil, updated_at: Time.current)
+        pos_bike.assign_attributes(address_record_id: nil, address_set_manually: false, latitude: nil, longitude: nil)
+      end
       if bike.address_set_manually && bike.address_record.present?
         record_change("address_records", bike.address_record_id, {bike_id: bike.address_record.bike_id}, {bike_id: pos_bike.id})
         bike.address_record.update!(bike_id: pos_bike.id)
         pos_bike.assign_attributes(address_record_id: bike.address_record_id, address_set_manually: true)
-      elsif different_email
-        pos_bike.assign_attributes(address_record_id: nil, address_set_manually: false)
       end
 
       # The owner's registration address and info go to the ownership, with their email, or an account confirmed with
@@ -195,11 +193,12 @@ module BikeJobs
           {bike_id: pos_bike.id})
         owner_ownership.address_record.update!(bike_id: pos_bike.id)
       end
-      pos_registration_info = different_email ? {} : pos_ownership.registration_info.to_h
+      # The shop's details, when they're the owner's
+      shop_ownership = pos_ownership unless different_email
       pos_ownership.update!(claimed: true, token: nil, user_id: bike.user_id, owner_email: bike.user&.email || pos_ownership.owner_email,
-        owner_name: (different_email ? nil : pos_ownership.owner_name),
-        registration_info: pos_registration_info.merge(owner_ownership&.registration_info.to_h.compact_blank),
-        address_record_id: owner_ownership&.address_record_id || (different_email ? nil : pos_ownership.address_record_id))
+        owner_name: owner_ownership&.owner_name.presence || shop_ownership&.owner_name,
+        registration_info: shop_ownership&.registration_info.to_h.merge(owner_ownership&.registration_info.to_h.compact_blank),
+        address_record_id: owner_ownership&.address_record_id || shop_ownership&.address_record_id)
       # Saving the ownership can create its address from the registration info
       @created["address_records"] << pos_ownership.address_record_id if pos_ownership.address_record&.previously_new_record?
 
