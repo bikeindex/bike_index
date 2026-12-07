@@ -43,7 +43,7 @@ bug_reports = [
 def seed_feedback_bug_report(email:, subject:, body:)
   feedback = Feedback.create!(email:, title: subject, body:, user: User.find_by(email:))
   mail = AdminMailer.feedback_notification_email(feedback).message
-  ActionMailbox::InboundEmail.create_and_extract_message_id!(mail.to_s).route
+  SeedHelpers.without_clock { ActionMailbox::InboundEmail.create_and_extract_message_id!(mail.to_s).route }
   feedback.bug_report
 end
 
