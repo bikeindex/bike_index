@@ -48,7 +48,7 @@ module BikeJobs
       end
       # The merge refuses a stolen bike, so this was marked stolen since, even if it's been recovered
       if StolenRecord.current_and_not.where(bike_id: [bike.id, pos_bike.id]).exists?
-        raise Error, "The shop's registration (#{pos_bike.id}) was marked stolen after the merge"
+        raise Error, "Match #{match.id}'s bike was marked stolen after the merge"
       end
       # Without what each row was left as, a row changed since can't be told apart
       raise Error, "Match #{match.id}'s merge record is too old to undo" if record["changes"].any? { it["after"].nil? }
@@ -62,7 +62,7 @@ module BikeJobs
       record["changes"].reverse_each { table_model(it["table"]).where(id: it["id"]).update_all(it["before"]) }
       pos_ownership.update_columns(record["pos_ownership"].slice(*OWNERSHIP_COLUMNS))
       paint_ids = [bike.paint_id, pos_bike.paint_id, record.dig("pos_bike", "paint_id")]
-      # Not abandoned for good from the owner's parking notice. AfterBikeSaveJob recalculates it
+      # Its status too, or the owner's parking notice leaves it abandoned for good. AfterBikeSaveJob recalculates it
       pos_bike.update_columns(record["pos_bike"].slice(*BIKE_COLUMNS))
       # update_columns skips the counter cache. Not reset_counters, whose scope leaves out hidden bikes
       paint_ids.compact.uniq.each do |paint_id|
@@ -90,7 +90,7 @@ module BikeJobs
         .where.not(organization_id: BikeOrganization.where(bike_id: bike.id).select(:organization_id))
         # Another registration from the shop gives its access too
         .where.not(organization_id: Ownership.where(bike_id: account_bike_ids).where.not(organization_id: nil).select(:organization_id))
-      # Only access to all the account's bikes added them
+      # Only access to all the account's bikes added memberships
       organization_ids = access.where(all_bikes: true).pluck(:organization_id)
       # Not all_bikes first, or committing the destroy adds the account's bikes to the organization again
       access.each { it.update_columns(all_bikes: false) && it.destroy! }
