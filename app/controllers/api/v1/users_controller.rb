@@ -22,8 +22,10 @@ module API
         reason = params[:request_reason]
         feedback_type = params[:request_type]
         if current_user.present? && reason.present? && bike_id.present? && feedback_type.present?
-          # From a page opened before it was merged into its shop's POS registration
-          bike = PosRegistrationMatch.live_merged_into(Bike.unscoped.find_id(bike_id)) || Bike.find_id(bike_id)
+          # From a page opened before it was merged into its shop's POS registration. Not a delete, which was meant for
+          # the registration that's gone
+          merged_into = PosRegistrationMatch.live_merged_into(Bike.unscoped.find_id(bike_id)) unless feedback_type == "bike_delete_request"
+          bike = merged_into || Bike.find_id(bike_id)
           if bike.authorized?(current_user)
             feedback = Feedback.new(email: current_user.email, body: reason, title: feedback_type.titleize.to_s, feedback_type: feedback_type)
             feedback.name = (current_user.name.present? && current_user.name) || "no name"

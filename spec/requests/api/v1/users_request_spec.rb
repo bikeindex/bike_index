@@ -37,6 +37,14 @@ RSpec.describe API::V1::UsersController, type: :request do
         expect(response.code).to eq("200")
         expect(Feedback.last.feedback_hash["bike_id"]).to eq pos_registration_match.pos_bike_id.to_s
       end
+
+      it "doesn't delete the POS registration, which a delete from before the merge wasn't meant for" do
+        log_in(user)
+        post "#{base_url}/send_request", params: {request_type: "bike_delete_request", request_bike_id: bike.id,
+                                                  request_reason: "Duplicate"}
+        expect(response.code).to eq("404")
+        expect(pos_registration_match.pos_bike.reload.deleted?).to be_falsey
+      end
     end
 
     context "delete request" do
