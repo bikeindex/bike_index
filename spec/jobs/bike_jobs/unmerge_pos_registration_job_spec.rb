@@ -170,12 +170,13 @@ RSpec.describe BikeJobs::UnmergePosRegistrationJob, type: :job do
     let(:pos_paint) { FactoryBot.create(:paint) }
     before do
       bike.update!(paint:)
-      pos_bike.update!(paint: pos_paint)
+      pos_bike.update!(paint: pos_paint, marked_user_hidden: true)
       BikeJobs::MergePosRegistrationJob.new.perform(match.id)
     end
 
-    it "counts each paint's bikes" do
+    it "counts each paint's bikes, hidden too" do
       match.unmerge!
+      expect(pos_bike.reload.user_hidden).to be_truthy
       expect([paint.reload.bikes_count, pos_paint.reload.bikes_count]).to eq([1, 1])
     end
   end

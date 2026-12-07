@@ -64,8 +64,10 @@ module BikeJobs
       paint_ids = [bike.paint_id, pos_bike.paint_id, record.dig("pos_bike", "paint_id")]
       # Not abandoned for good from the owner's parking notice. AfterBikeSaveJob recalculates it
       pos_bike.update_columns(record["pos_bike"].slice(*BIKE_COLUMNS))
-      # update_columns skips the counter cache
-      paint_ids.compact.uniq.each { Paint.reset_counters(it, :bikes) }
+      # update_columns skips the counter cache. Not reset_counters, whose scope leaves out hidden bikes
+      paint_ids.compact.uniq.each do |paint_id|
+        Paint.where(id: paint_id).update_all(bikes_count: Bike.unscoped.where(paint_id:, deleted_at: nil).count)
+      end
       restore_vehicle_specifications(record["vehicle_specifications"])
       record["created"].each { |table, ids| table_model(table).where(id: ids).delete_all }
       remove_organization_access(match, bike, pos_bike)
