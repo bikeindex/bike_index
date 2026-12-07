@@ -98,7 +98,7 @@ RSpec.describe "Bike search", :js, type: :system do
     expect(page).to have_css(".bike-box-item", wait: 10)
 
     # Select "All registrations" stolenness, then search Blue via the combobox
-    choose("stolenness_all", allow_label_click: true, visible: :all)
+    choose("stolenness_all", allow_label_click: true)
     search_color_and_submit("Blue")
 
     expect(page).to have_css(".bike-box-item", count: 2, wait: 10)
@@ -111,7 +111,7 @@ RSpec.describe "Bike search", :js, type: :system do
     click_first_bike_and_go_back
 
     # Switch to proximity search for NYC
-    choose("stolenness_proximity", allow_label_click: true, visible: :all)
+    choose("stolenness_proximity", allow_label_click: true)
     fill_in "distance", with: "200"
     fill_in "location", with: "New York, NY"
     find("#search-button").click
@@ -157,7 +157,7 @@ RSpec.describe "Bike search", :js, type: :system do
     # snapshots, invoked on turbo:load (which does fire on these restorations).
     visit_search_via_nav
     expect(page).to have_css(".bike-box-item", wait: 10)
-    choose("stolenness_all", allow_label_click: true, visible: :all)
+    choose("stolenness_all", allow_label_click: true)
 
     # Each search re-fetches the kind counts (turbo:submit-end -> setKindCounts):
     # one red bike is stolen, so the stolen count is (1).

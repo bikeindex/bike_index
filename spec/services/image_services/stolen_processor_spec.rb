@@ -7,14 +7,10 @@ RSpec.describe ImageServices::StolenProcessor do
   def expect_images_to_match(generated, target, tolerance: 0.1)
     actual = ChunkyPNG::Image.from_file(generated)
     expected = ChunkyPNG::Image.from_file(target)
+    expect([actual.width, actual.height]).to eq [expected.width, expected.height]
 
     # Calculate image difference score
-    diff = 0
-    actual.height.times do |y|
-      actual.width.times do |x|
-        diff += 1 unless actual[x, y] == expected[x, y]
-      end
-    end
+    diff = actual.pixels.zip(expected.pixels).count { |actual_pixel, expected_pixel| actual_pixel != expected_pixel }
 
     # Allow a small tolerance (e.g., 0.1% of pixels can be different)
     max_diff = (actual.width * actual.height) * tolerance
@@ -33,7 +29,8 @@ RSpec.describe ImageServices::StolenProcessor do
     let!(:public_image) { FactoryBot.create(:public_image, imageable: bike, image: File.open(image), listing_order: 5) }
     let(:image) { Rails.root.join("spec/fixtures/bike_photo-landscape.jpeg") }
 
-    it "assigns the public_image" do
+    it "assigns the public_image, doesn't create again, and removes them once it's deleted" do
+      expect(stolen_record.reload.image_four_by_five.attached?).to be_falsey
       stolen_record.bike.update_column :updated_at, Time.current - 1.hour
       Sidekiq::Job.clear_all
       expect(stolen_record.reload.bike_main_image.id).to eq public_image.id
@@ -61,6 +58,17 @@ RSpec.describe ImageServices::StolenProcessor do
       expect(stolen_record.reload.bike.updated_at).to be_within(1).of(Time.current - 1.hour)
       # No new jobs are enqueued
       expect(BikeJobs::AfterStolenRecordSaveJob.jobs.count).to eq 0
+
+      public_image.destroy
+      stolen_record.bike.update_column :updated_at, Time.current - 1.hour
+      # Calling it after public_image is deleted, soft deletes the attachments
+      expect do
+        described_class.update_alert_images(stolen_record)
+      end.to change(ActiveStorage::Blob, :count).by 0
+      expect(ActiveStorage::Attachment.count).to eq 3
+
+      expect(stolen_record.reload.images_attached?).to be_falsey
+      expect(stolen_record.bike.updated_at).to be_within(1).of Time.current
     end
 
     context "activestorage backed public_image" do
@@ -78,38 +86,20 @@ RSpec.describe ImageServices::StolenProcessor do
       end
     end
 
-    context "public_image deleted" do
-      it "removes" do
-        expect(stolen_record.reload.image_four_by_five.attached?).to be_falsey
-        expect do
-          described_class.update_alert_images(stolen_record)
-        end.to change(ActiveStorage::Blob, :count).by 3
-
-        expect(stolen_record.reload.image_four_by_five.attached?).to be_truthy
-        expect(stolen_record.image_square.attached?).to be_truthy
-        expect(stolen_record.image_opengraph.attached?).to be_truthy
-
-        public_image.destroy
-        stolen_record.bike.update_column :updated_at, Time.current - 1.hour
-        # Calling it after public_image is deleted, soft deletes the attachments
-        expect do
-          described_class.update_alert_images(stolen_record)
-        end.to change(ActiveStorage::Blob, :count).by 0
-        expect(ActiveStorage::Attachment.count).to eq 3
-
-        expect(stolen_record.reload.images_attached?).to be_falsey
-        expect(stolen_record.bike.updated_at).to be_within(1).of Time.current
-      end
-    end
-
     context "with a new public_image" do
       let(:public_image2) { FactoryBot.create(:public_image, imageable: bike, image: File.open(image), listing_order: 1) }
 
-      it "switches to the new images" do
+      it "regenerates the image with force_regenerate, and switches to the new images" do
         Sidekiq::Job.clear_all
         expect(stolen_record.reload.bike_main_image.id).to eq public_image.id
         expect do
           described_class.update_alert_images(stolen_record)
+        end.to change(ActiveStorage::Blob, :count).by 3
+        expect(stolen_record.reload.images_attached?).to be_truthy
+        expect(stolen_record.images_attached_id).to eq public_image.id
+
+        expect do
+          described_class.update_alert_images(stolen_record, force_regenerate: true)
         end.to change(ActiveStorage::Blob, :count).by 3
         expect(stolen_record.reload.images_attached?).to be_truthy
         expect(stolen_record.images_attached_id).to eq public_image.id
@@ -154,24 +144,6 @@ RSpec.describe ImageServices::StolenProcessor do
           expect(stolen_record.reload.images_attached?).to be_truthy
           expect(stolen_record.images_attached_id).to eq public_image.id
         end
-      end
-    end
-
-    context "with force_regenerate" do
-      it "regenerates the image" do
-        Sidekiq::Job.clear_all
-        expect(stolen_record.reload.bike_main_image.id).to eq public_image.id
-        expect do
-          described_class.update_alert_images(stolen_record)
-        end.to change(ActiveStorage::Blob, :count).by 3
-        expect(stolen_record.reload.images_attached?).to be_truthy
-        expect(stolen_record.images_attached_id).to eq public_image.id
-
-        expect do
-          described_class.update_alert_images(stolen_record, force_regenerate: true)
-        end.to change(ActiveStorage::Blob, :count).by 3
-        expect(stolen_record.reload.images_attached?).to be_truthy
-        expect(stolen_record.images_attached_id).to eq public_image.id
       end
     end
 

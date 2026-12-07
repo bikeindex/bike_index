@@ -179,7 +179,8 @@ require "database_cleaner"
 # * `:js`
 #
 # For acceptance / system tests (Capybara/Cucumber/Rails 5 system tests) with a
-# JS driver. Enables the truncation strategy, which is slowest but most stable.
+# JS driver. Enables the deletion strategy: ~25ms an example against truncation's
+# ~135ms, since a browser example leaves only a few rows behind.
 #
 class DirtyDatabaseError < RuntimeError
   def initialize(meta)
@@ -204,7 +205,7 @@ RSpec.configure do |config|
 
     strategy =
       example.metadata[:strategy] ||
-      (example.metadata[:js] ? :truncation : :transaction)
+      (example.metadata[:js] ? :deletion : :transaction)
 
     DatabaseCleaner.strategy = strategy
     DatabaseCleaner.start

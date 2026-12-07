@@ -7,19 +7,6 @@ RSpec.describe Organized::RegistrationsController, type: :request do
   let(:current_organization) { FactoryBot.create(:organization_with_organization_features, enabled_feature_slugs: enabled_feature_slugs) }
 
   describe "index" do
-    # UI::PeriodSelect's chips fill the custom panel from their own ranges, so they have to
-    # be the ranges the controller computes for the same period
-    it "computes the ranges the period chips carry" do
-      %w[hour day week month year].each do |period|
-        # Bracketed, since a cold request can take seconds
-        range_before = UI::PeriodSelect::Component.period_range(period)
-        get base_url, params: {search_no_js: true, period:}
-        range_after = UI::PeriodSelect::Component.period_range(period)
-        expect(assigns(:start_time)).to be_between(range_before.first, range_after.first)
-        expect(assigns(:end_time)).to be_between(range_before.last, range_after.last)
-      end
-    end
-
     let(:query_params) do
       {
         search_no_js: true,
@@ -37,7 +24,18 @@ RSpec.describe Organized::RegistrationsController, type: :request do
     let!(:bike) { FactoryBot.create(:bike_organized, creation_organization: current_organization) }
     let(:impounded_bike) { FactoryBot.create(:bike_organized, :impounded, creation_organization: current_organization) }
 
-    it "sends all the params and renders search template to organization_bikes" do
+    it "computes the period chips' ranges, sends all the params, renders the result views and formats, and shows hidden bikes only when they're impounded" do
+      # UI::PeriodSelect's chips fill the custom panel from their own ranges, so they have to
+      # be the ranges the controller computes for the same period
+      %w[hour day week month year].each do |period|
+        # Bracketed, since a cold request can take seconds
+        range_before = UI::PeriodSelect::Component.period_range(period)
+        get base_url, params: {search_no_js: true, period:}
+        range_after = UI::PeriodSelect::Component.period_range(period)
+        expect(assigns(:start_time)).to be_between(range_before.first, range_after.first)
+        expect(assigns(:end_time)).to be_between(range_before.last, range_after.last)
+      end
+
       get base_url, params: query_params
       expect(response.status).to eq(200)
       expect(response.body).to_not include("fbevents.js")
@@ -55,8 +53,35 @@ RSpec.describe Organized::RegistrationsController, type: :request do
       get base_url, params: {search_no_js: true, search_address: "without_street"}
       expect(response.status).to eq(200)
       expect(assigns(:bikes).pluck(:id)).to eq([bike.id])
-    end
-    it "shows hidden bikes only when they're impounded" do
+
+      # search_result_view defaults to the table
+      get base_url, params: {search_no_js: true}
+      expect(assigns(:result_view)).to eq :table
+
+      get base_url, params: {search_no_js: true, search_result_view: "nonsense"}
+      expect(assigns(:result_view)).to eq :table
+
+      get base_url, params: {search_no_js: true, search_result_view: "cards"}
+      expect(response.status).to eq(200)
+      expect(assigns(:result_view)).to eq :cards
+      expect(response.body).to include(bike.mnfg_name)
+      expect(response.body).to_not include("Column settings")
+      expect(response.body).to include("Ordered by Registered, descending")
+      # The view rides in the address bar, so a new search has to carry it
+      expect(Capybara.string(response.body))
+        .to have_css("#Search_Form input[name=search_result_view][value=cards]", visible: :all)
+
+      get base_url, as: :turbo_stream
+      expect(response.media_type).to eq Mime[:turbo_stream].to_s
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("<turbo-stream action=\"update\" target=\"organized_bikes_results_frame\">")
+      expect(response).to render_template(:index)
+      expect(assigns(:bikes).pluck(:id)).to eq([bike.id])
+
+      # Unsupported format
+      get "#{base_url}.json", params: {period: "custom", start_time: "2025-04-01", end_time: "2026-04-30", per_page: "1"}
+      expect(response.status).to eq(406)
+
       impounded_bike.update(user_hidden: true)
       FactoryBot.create(:bike_organized, creation_organization: current_organization, user_hidden: true)
       FactoryBot.create(:bike, :impounded, user_hidden: true)
@@ -122,7 +147,16 @@ RSpec.describe Organized::RegistrationsController, type: :request do
         }
       end
       let!(:bike2) { FactoryBot.create(:bike_organized, creation_organization: current_organization, manufacturer: bike.manufacturer) }
-      it "creates export" do
+      let(:params_blank) do
+        {
+          period: nil, organization_id: current_organization.id, search_email: nil, serial: nil,
+          end_time: nil, start_time: nil, user_id: nil, search_bike_id: nil, render_chart: false,
+          search_marketplace_listing_id: nil, search_status: nil, search_kind: nil, search_ignored: nil,
+          stolenness: "all", search_stickers: nil, search_address: nil, search_secondary: nil,
+          location: "", distance: "100", sort: "id", sort_direction: "desc", create_export: true
+        }
+      end
+      it "redirects to export new with the matching bikes, or with an error when none match or there are no search params" do
         expect {
           get base_url, params: {manufacturer: bike.manufacturer.id, create_export: true}
         }.to change(Export, :count).by 0
@@ -147,39 +181,28 @@ RSpec.describe Organized::RegistrationsController, type: :request do
         expect(redirected_to.gsub(/custom_bike_ids=\d+_\d+&/, "")).to eq new_organization_export_url(target_params.except(:custom_bike_ids))
         custom_bike_ids = redirected_to.match(/custom_bike_ids=(\d+)_(\d+)&/)[1, 2]
         expect(custom_bike_ids).to match_array([bike.id, bike2.id].map(&:to_s))
-      end
-      context "without search params" do
-        let(:params_blank) do
-          {
-            period: nil, organization_id: current_organization.id, search_email: nil, serial: nil,
-            end_time: nil, start_time: nil, user_id: nil, search_bike_id: nil, render_chart: false,
-            search_marketplace_listing_id: nil, search_status: nil, search_kind: nil, search_ignored: nil,
-            stolenness: "all", search_stickers: nil, search_address: nil, search_secondary: nil,
-            location: "", distance: "100", sort: "id", sort_direction: "desc", create_export: true
-          }
-        end
-        it "redirects to export new" do
-          expect {
-            get base_url, params: params_blank.merge(search_stickers: "all")
-          }.to change(Export, :count).by 0
-          expect(flash[:error]).to match(/no bikes selected/i)
-          expect(response).to redirect_to new_organization_export_url(organization_id: current_organization.id)
 
-          expect {
-            get base_url, params: params_blank.merge(period: "year")
-          }.to change(Export, :count).by 0
-          expect(flash[:error]).to match(/no bikes selected/i)
+        # Without search params, it redirects to export new
+        expect {
+          get base_url, params: params_blank.merge(search_stickers: "all")
+        }.to change(Export, :count).by 0
+        expect(flash[:error]).to match(/no bikes selected/i)
+        expect(response).to redirect_to new_organization_export_url(organization_id: current_organization.id)
 
-          redirected_to = response.redirect_url
-          expect(redirected_to.gsub(/end_at=\d+&?/, "").gsub(/start_at=\d+&?/, "").gsub(/\?\z/, ""))
-            .to eq new_organization_export_url(organization_id: current_organization.id)
+        expect {
+          get base_url, params: params_blank.merge(period: "year")
+        }.to change(Export, :count).by 0
+        expect(flash[:error]).to match(/no bikes selected/i)
 
-          start_at = redirected_to.match(/start_at=(\d+)/)[1]
-          expect(start_at.to_i).to be_within(5).of((Time.current.beginning_of_day - 1.year).to_i)
+        redirected_to = response.redirect_url
+        expect(redirected_to.gsub(/end_at=\d+&?/, "").gsub(/start_at=\d+&?/, "").gsub(/\?\z/, ""))
+          .to eq new_organization_export_url(organization_id: current_organization.id)
 
-          end_at = redirected_to.match(/end_at=(\d+)/)[1]
-          expect(end_at.to_i).to be_within(5).of(Time.current.to_i)
-        end
+        start_at = redirected_to.match(/start_at=(\d+)/)[1]
+        expect(start_at.to_i).to be_within(5).of((Time.current.beginning_of_day - 1.year).to_i)
+
+        end_at = redirected_to.match(/end_at=(\d+)/)[1]
+        expect(end_at.to_i).to be_within(5).of(Time.current.to_i)
       end
       context "directly create export", :flaky do
         it "directly creates" do
@@ -198,16 +221,8 @@ RSpec.describe Organized::RegistrationsController, type: :request do
         end
       end
     end
-    it "renders the cards view" do
-      get base_url, params: {search_no_js: true, search_result_view: "cards"}
-      expect(response.status).to eq(200)
-      expect(response.body).to include(bike.mnfg_name)
-      expect(response.body).to_not include("Column settings")
-      expect(response.body).to include("Ordered by Registered, descending")
-    end
-
     context "with search_all" do
-      it "reaches past the organization's own registrations, and refuses an export" do
+      it "reaches past the organization's own registrations, counting and paging only as far as the card counts" do
         get base_url, params: {search_no_js: true}
         expect(assigns(:bikes).pluck(:id)).to eq([bike.id])
 
@@ -215,9 +230,7 @@ RSpec.describe Organized::RegistrationsController, type: :request do
         expect(response.status).to eq(200)
         expect(assigns(:search_all)).to be_truthy
         expect(assigns(:bikes).pluck(:id)).to match_array([bike.id, non_organization_bike.id])
-      end
 
-      it "counts and pages only as far as the card counts" do
         FactoryBot.create(:bike_organized, creation_organization: current_organization)
         stub_const("BikeServices::OrganizedSearch::SEARCH_ALL_COUNT_LIMIT", 1)
 
@@ -284,7 +297,23 @@ RSpec.describe Organized::RegistrationsController, type: :request do
     context "the chart frame asking" do
       let(:frame_headers) { {"Turbo-Frame" => "chart_card_frame"} }
 
-      it "answers the year scope unless asked for the search, linking both at the page's URL" do
+      it "counts whole months for the year scope, holding them for the hour, and answers the year scope unless asked for the search, linking both at the page's URL" do
+        get base_url, headers: frame_headers
+        expect(assigns(:chart_time_range).first).to eq(Time.current.beginning_of_month - 1.year)
+        expect(assigns(:registrations_stats).first.count).to eq 1
+
+        FactoryBot.create(:bike_organized, creation_organization: current_organization)
+        get base_url, headers: frame_headers
+        expect(assigns(:registrations_stats).first.count).to eq 1
+
+        # The searched scope answers the search as it is, so it isn't held
+        get base_url, params: {chart_scope: "search"}, headers: frame_headers
+        expect(assigns(:registrations_stats).first.count).to eq 2
+
+        # ...but only ever over the organization's own, whatever search_all asks
+        get base_url, params: {chart_scope: "search", search_all: true}, headers: frame_headers
+        expect(assigns(:registrations_stats).first.count).to eq 2
+
         get base_url, params: {serial: "no-match-at-all"}, headers: frame_headers
         expect(response.status).to eq(200)
         expect(assigns(:chart_scope)).to eq "year"
@@ -302,24 +331,6 @@ RSpec.describe Organized::RegistrationsController, type: :request do
         expect(assigns(:sort_state).search_params[:chart_scope]).to eq "year"
       end
 
-      it "counts whole months for the year scope, and holds them for the hour" do
-        get base_url, headers: frame_headers
-        expect(assigns(:chart_time_range).first).to eq(Time.current.beginning_of_month - 1.year)
-        expect(assigns(:registrations_stats).first.count).to eq 1
-
-        FactoryBot.create(:bike_organized, creation_organization: current_organization)
-        get base_url, headers: frame_headers
-        expect(assigns(:registrations_stats).first.count).to eq 1
-
-        # The searched scope answers the search as it is, so it isn't held
-        get base_url, params: {chart_scope: "search"}, headers: frame_headers
-        expect(assigns(:registrations_stats).first.count).to eq 2
-
-        # ...but only ever over the organization's own, whatever search_all asks
-        get base_url, params: {chart_scope: "search", search_all: true}, headers: frame_headers
-        expect(assigns(:registrations_stats).first.count).to eq 2
-      end
-
       it "compares the year scope with the year before only once the organization is a year old" do
         get base_url, headers: frame_headers
         expect(assigns(:registrations_stats).map(&:previous_count)).to eq [nil, nil, nil]
@@ -328,33 +339,6 @@ RSpec.describe Organized::RegistrationsController, type: :request do
         current_organization.update_column(:created_at, 13.months.ago)
         get base_url, headers: frame_headers
         expect(assigns(:registrations_stats).map(&:previous_count)).to eq [0, 0, 0]
-      end
-    end
-
-    context "search_result_view" do
-      it "defaults to the table, and carries what it's given into the next search" do
-        get base_url, params: {search_no_js: true}
-        expect(assigns(:result_view)).to eq :table
-
-        get base_url, params: {search_no_js: true, search_result_view: "nonsense"}
-        expect(assigns(:result_view)).to eq :table
-
-        get base_url, params: {search_no_js: true, search_result_view: "cards"}
-        expect(assigns(:result_view)).to eq :cards
-        # The view rides in the address bar, so a new search has to carry it
-        expect(Capybara.string(response.body))
-          .to have_css("#Search_Form input[name=search_result_view][value=cards]", visible: :all)
-      end
-    end
-
-    context "turbo_stream" do
-      it "renders with update action" do
-        get base_url, as: :turbo_stream
-        expect(response.media_type).to eq Mime[:turbo_stream].to_s
-        expect(response).to have_http_status(:success)
-        expect(response.body).to include("<turbo-stream action=\"update\" target=\"organized_bikes_results_frame\">")
-        expect(response).to render_template(:index)
-        expect(assigns(:bikes).pluck(:id)).to eq([bike.id])
       end
     end
 
@@ -543,12 +527,6 @@ RSpec.describe Organized::RegistrationsController, type: :request do
         expect(response.body).to include(CGI.escapeHTML(bike_sticker_path(id: unclaimed_sticker.code, organization_id: current_organization.id)))
       end
     end
-    context "unsupported format" do
-      it "returns 406 for json" do
-        get "#{base_url}.json", params: {period: "custom", start_time: "2025-04-01", end_time: "2026-04-30", per_page: "1"}
-        expect(response.status).to eq(406)
-      end
-    end
   end
 
   describe "new" do
@@ -595,7 +573,7 @@ RSpec.describe Organized::RegistrationsController, type: :request do
           .find { |a| a.text.strip == "Add a registration" }&.[]("href")
       end
 
-      it "keeps the menu on the old view until the register flow is asked for again" do
+      it "keeps the menu on the old view until the register flow is asked for again, leaving the flow's settings as they were" do
         get "#{base_url}/new"
         expect(menu_add_registration_path).to eq "#{base_url}/new"
 
@@ -614,9 +592,8 @@ RSpec.describe Organized::RegistrationsController, type: :request do
         get "#{base_url}/new"
         expect(session[:old_register_view]).to be_blank
         expect(menu_add_registration_path).to eq "#{base_url}/new"
-      end
 
-      it "leaves the flow's settings as they were" do
+        # Switching to the old view leaves the flow's settings as they were
         post "#{base_url}/switches", params: {single_page: true}
         # The old view disables the others, so they don't submit
         post "#{base_url}/switches", params: {old_view: true}
@@ -656,7 +633,7 @@ RSpec.describe Organized::RegistrationsController, type: :request do
         Nokogiri::HTML(response.body).css("form[action='/register'] [name^='#{scope}[']").map { |n| n["name"] }.uniq
       end
 
-      it "asks for both steps on one page, and stops once it's unchecked" do
+      it "asks for both steps on one page, stops once it's unchecked, and stores the separate attestation switch" do
         get "#{base_url}/new"
         expect(form_field_names("bike")).to eq([])
 
@@ -672,9 +649,7 @@ RSpec.describe Organized::RegistrationsController, type: :request do
         set_switches
         expect(session[:register_settings]).to include("single_page" => false)
         expect(form_field_names("bike")).to eq([])
-      end
 
-      it "stores the separate attestation switch" do
         set_switches(separate_attestation: true)
         expect(session[:register_settings]).to include("separate_attestation" => true)
 
@@ -705,20 +680,6 @@ RSpec.describe Organized::RegistrationsController, type: :request do
         Nokogiri::HTML(response.body).at_css("[data-register--status-fields-target=submitLabel]")
       end
 
-      it "labels the submit for the safety pages an e-vehicle would get, without a progress count yet" do
-        post "#{base_url}/switches", params: {single_page: true}
-        get "#{base_url}/new"
-        expect(submit_label["data-motorized-text"]).to eq "Next"
-        expect(submit_label["data-motorized-own-emails"]).to be_blank
-        expect(Nokogiri::HTML(response.body).css("span.tw\\:h-1.tw\\:rounded-full")).to be_empty
-
-        # Left to the owner unless the email typed above is the member's own
-        post "#{base_url}/switches", params: {single_page: true, separate_attestation: true}
-        get "#{base_url}/new"
-        expect(submit_label["data-motorized-text"]).to eq "Next"
-        expect(JSON.parse(submit_label["data-motorized-own-emails"])).to include current_user.email
-      end
-
       # The submission is what makes it an e-vehicle, so the course isn't knowable
       # until it's saved - and nothing after this post resolves it again
       it "stops at the safety pages, which the submission is what asks for, then goes back for the next" do
@@ -737,7 +698,21 @@ RSpec.describe Organized::RegistrationsController, type: :request do
         expect(flash[:success]).to eq "The Trek is registered - we've emailed customer@example.com so they can claim it."
       end
 
-      it "goes back to the single page for the next registration, rather than the finished page" do
+      it "labels the submit for the safety pages an e-vehicle would get, then goes back to the single page for the next registration, rather than the finished page" do
+        post "#{base_url}/switches", params: {single_page: true}
+        get "#{base_url}/new"
+        expect(submit_label["data-motorized-text"]).to eq "Next"
+        expect(submit_label["data-motorized-own-emails"]).to be_blank
+        # without a progress count yet
+        expect(Nokogiri::HTML(response.body).css("span.tw\\:h-1.tw\\:rounded-full")).to be_empty
+
+        # Left to the owner unless the email typed above is the member's own
+        post "#{base_url}/switches", params: {single_page: true, separate_attestation: true}
+        get "#{base_url}/new"
+        expect(submit_label["data-motorized-text"]).to eq "Next"
+        expect(JSON.parse(submit_label["data-motorized-own-emails"])).to include current_user.email
+
+        # register_on_single_page posts the whole setting, turning separate_attestation back off
         b_param = nil
         expect { b_param = register_on_single_page(cycle_type: "bike") }.to change(Bike, :count).by 1
         expect(response).to redirect_to "#{base_url}/new"
@@ -917,14 +892,10 @@ RSpec.describe Organized::RegistrationsController, type: :request do
   end
 
   describe "multi_search" do
-    it "renders" do
+    it "renders, wiring up multi-search, the column settings and its collapse on one element" do
       get "#{base_url}/multi_search"
       expect(response.status).to eq(200)
       expect(response).to render_template :multi_search
-    end
-
-    it "wires up multi-search, the column settings and its collapse on one element" do
-      get "#{base_url}/multi_search"
       page = Nokogiri::HTML(response.body)
       wrapper = page.at_css("[data-org--multi-search-url-value]")
       expect(wrapper["data-controller"].split).to match_array(%w[org--multi-search org--search ui--collapse ui--table-column-settings])
@@ -936,7 +907,9 @@ RSpec.describe Organized::RegistrationsController, type: :request do
     let!(:bike) { FactoryBot.create(:bike_organized, serial_number: "ABCD1234", creation_organization: current_organization) }
     let!(:other_bike) { FactoryBot.create(:bike, serial_number: "WXYZ9999") }
 
-    it "returns matching org bikes, and none from other orgs" do
+    let(:turbo_headers) { {"Accept" => "text/vnd.turbo-stream.html"} }
+
+    it "returns matching org bikes and none from other orgs, widens across orgs with search_all redacting non-org data, and 400s without a serial" do
       get "#{base_url}/multi_search_response", params: {serial: "ABCD1234"},
         headers: {"Accept" => "text/vnd.turbo-stream.html"}
       expect(response.status).to eq(200)
@@ -947,34 +920,25 @@ RSpec.describe Organized::RegistrationsController, type: :request do
         headers: {"Accept" => "text/vnd.turbo-stream.html"}
       expect(response.status).to eq(200)
       expect(assigns(:bikes)).to be_empty
-    end
 
-    context "with search_all" do
-      let(:turbo_headers) { {"Accept" => "text/vnd.turbo-stream.html"} }
+      # search_all widens results across orgs: other-org bike returned, with private fields redacted
+      get "#{base_url}/multi_search_response", params: {serial: "WXYZ9999", search_all: "1"}, headers: turbo_headers
+      expect(response.status).to eq(200)
+      expect(assigns(:search_all)).to eq true
+      expect(assigns(:bikes).pluck(:id)).to eq([other_bike.id])
+      expect(response.body).to include("Hidden because it is not registered with #{current_organization.short_name}")
+      expect(response.body).not_to include(other_bike.owner_email)
 
-      it "widens results across orgs, redacting non-org data and leaving org bikes intact" do
-        # Other-org bike: returned, with private fields redacted
-        get "#{base_url}/multi_search_response", params: {serial: "WXYZ9999", search_all: "1"}, headers: turbo_headers
-        expect(response.status).to eq(200)
-        expect(assigns(:search_all)).to eq true
-        expect(assigns(:bikes).pluck(:id)).to eq([other_bike.id])
-        expect(response.body).to include("Hidden because it is not registered with #{current_organization.short_name}")
-        expect(response.body).not_to include(other_bike.owner_email)
+      # Own-org bike: full data renders, no redaction marker
+      get "#{base_url}/multi_search_response", params: {serial: "ABCD1234", search_all: "1"}, headers: turbo_headers
+      expect(assigns(:bikes).pluck(:id)).to eq([bike.id])
+      expect(response.body).to include(bike.owner_email)
+      expect(response.body).not_to include("Hidden because it is not registered")
 
-        # Own-org bike: full data renders, no redaction marker
-        get "#{base_url}/multi_search_response", params: {serial: "ABCD1234", search_all: "1"}, headers: turbo_headers
-        expect(assigns(:bikes).pluck(:id)).to eq([bike.id])
-        expect(response.body).to include(bike.owner_email)
-        expect(response.body).not_to include("Hidden because it is not registered")
-      end
-    end
-
-    context "without serial param" do
-      it "returns bad request" do
-        get "#{base_url}/multi_search_response",
-          headers: {"Accept" => "text/vnd.turbo-stream.html"}
-        expect(response.status).to eq(400)
-      end
+      # Without serial param
+      get "#{base_url}/multi_search_response",
+        headers: {"Accept" => "text/vnd.turbo-stream.html"}
+      expect(response.status).to eq(400)
     end
   end
 
@@ -1021,30 +985,20 @@ RSpec.describe Organized::RegistrationsController, type: :request do
     include_context :request_spec_logged_in_as_ambassador
     let(:base_url) { "/o/#{current_organization.to_param}/registrations" }
 
-    describe "index" do
-      it "redirects to the organization root path" do
-        get base_url
-        expect(response).to redirect_to(organization_root_path)
-      end
-    end
+    let!(:bike) { FactoryBot.create(:bike_organized, serial_number: "ABCD1234", creation_organization: current_organization) }
 
-    describe "multi_search" do
-      it "renders" do
-        get "#{base_url}/multi_search"
-        expect(response.status).to eq(200)
-        expect(response).to render_template :multi_search
-      end
-    end
+    it "redirects index to the organization root path, renders multi_search, and returns matching org bikes from multi_search_response" do
+      get base_url
+      expect(response).to redirect_to(organization_root_path)
 
-    describe "multi_search_response" do
-      let!(:bike) { FactoryBot.create(:bike_organized, serial_number: "ABCD1234", creation_organization: current_organization) }
+      get "#{base_url}/multi_search"
+      expect(response.status).to eq(200)
+      expect(response).to render_template :multi_search
 
-      it "searches and returns matching org bikes" do
-        get "#{base_url}/multi_search_response", params: {serial: "ABCD1234"},
-          headers: {"Accept" => "text/vnd.turbo-stream.html"}
-        expect(response.status).to eq(200)
-        expect(assigns(:bikes).pluck(:id)).to eq([bike.id])
-      end
+      get "#{base_url}/multi_search_response", params: {serial: "ABCD1234"},
+        headers: {"Accept" => "text/vnd.turbo-stream.html"}
+      expect(response.status).to eq(200)
+      expect(assigns(:bikes).pluck(:id)).to eq([bike.id])
     end
   end
 
