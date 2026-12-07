@@ -50,9 +50,14 @@ module Bikes
       @bike = Bike.unscoped.find_id(params[:bike_id] || params[:id])
       return @bike if @bike.visible_by?(current_user)
 
-      # Saved from a page opened before it was merged into its shop's POS registration, so it's saved to that one
-      merged_into = PosRegistrationMatch.merged_into(@bike) unless request.get? || request.head?
-      return @bike = merged_into if merged_into&.visible_by?(current_user)
+      # From a page opened before it was merged into its shop's POS registration. Not its organizations, their
+      # permissions or its Strava gear, which the page lists in full and would replace the merged registration's
+      merged_into = PosRegistrationMatch.live_merged_into(@bike) unless request.get? || request.head?
+      if merged_into&.visible_by?(current_user)
+        params[:bike]&.delete(:bike_organization_ids)
+        params.extract!(:organization_ids_can_edit_claimed_present, :organization_ids_can_edit_claimed, :strava_gear_id)
+        return @bike = merged_into
+      end
 
       redirect_merged_bike_or_not_found(@bike)
     end

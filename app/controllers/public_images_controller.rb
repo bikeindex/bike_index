@@ -112,7 +112,7 @@ class PublicImagesController < ApplicationController
       else
         bike = Bike.unscoped.find_id(params[:bike_id])
         # Uploaded from a page opened before it was merged into its shop's POS registration
-        PosRegistrationMatch.merged_into(bike) || bike
+        PosRegistrationMatch.live_merged_into(bike) || bike
       end
       return true if @bike.authorized?(current_user)
     end

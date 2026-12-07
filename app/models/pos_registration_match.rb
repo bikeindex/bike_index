@@ -80,6 +80,9 @@ class PosRegistrationMatch < ApplicationRecord
   # The registration a deleted one was merged into, so its links still go somewhere
   def self.merged_into(bike) = bike.deleted? ? merged.find_by(bike_id: bike.id)&.pos_bike : nil
 
+  # Where a form or upload from a page opened before the merge is saved, unless it's been deleted since
+  def self.live_merged_into(bike) = merged_into(bike)&.then { it unless it.deleted? }
+
   def merge_candidate? = review_reasons.none?
 
   # The owner said yes and BikeJobs::MergePosRegistrationJob hasn't run yet

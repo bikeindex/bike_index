@@ -121,6 +121,21 @@ RSpec.describe Bikes::EditsController, type: :request do
       expect(Bike.unscoped.find(bike.id).description).not_to eq "Lost"
     end
 
+    it "keeps the POS registration's organizations and their permissions, which a Groups page from before lists in full" do
+      organization_id = pos_bike.creation_organization_id
+      expect(pos_bike.bike_organizations.pluck(:organization_id, :can_not_edit_claimed)).to eq([[organization_id, false]])
+      patch bike_path(bike.id), params: {bike: {bike_organization_ids: ""}, organization_ids_can_edit_claimed_present: true,
+                                         edit_template: "groups"}
+      expect(response).to redirect_to(edit_bike_url(pos_bike, edit_template: "groups"))
+      expect(pos_bike.reload.bike_organizations.pluck(:organization_id, :can_not_edit_claimed)).to eq([[organization_id, false]])
+    end
+
+    it "doesn't save once the POS registration is deleted too" do
+      pos_bike.destroy!
+      patch bike_path(bike.id), params: {bike: {description: "Lost"}}
+      expect(response.status).to eq 404
+    end
+
     context "someone else" do
       let(:current_user) { FactoryBot.create(:user_confirmed) }
 
