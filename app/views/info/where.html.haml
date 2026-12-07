@@ -1,8 +1,6 @@
 - cache("where/shown2-#{@organizations.count}-#{@organizations.maximum(:updated_at)}") do
-  -# Collect all visible locations from organizations
-  - all_locations = @organizations.flat_map { |org| org.locations.shown.includes(:address_record) }
-  - us_locations = all_locations.select { |loc| loc.address_record&.country_id == Country.united_states&.id }
-  - international_locations = all_locations.reject { |loc| loc.address_record&.country_id == Country.united_states&.id }
+  - united_states_id = Country.united_states_id
+  - us_locations, international_locations = @locations.partition { |loc| loc.address_record&.country_id == united_states_id }
 
   -# Group locations by state/country
   - us_by_state = us_locations.group_by { |loc| loc.address_record&.region_record }.compact
