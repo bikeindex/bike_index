@@ -224,11 +224,8 @@ RSpec.describe InfoController, type: :request do
     it "doesn't query per location" do
       query_count = lambda do
         count = 0
-        subscription = ActiveSupport::Notifications.subscribe("sql.active_record") { count += 1 }
-        get "/where"
+        ActiveSupport::Notifications.subscribed(->(*) { count += 1 }, "sql.active_record") { get "/where" }
         count
-      ensure
-        ActiveSupport::Notifications.unsubscribe(subscription)
       end
       initial_count = query_count.call
       FactoryBot.create(:organization, :in_chicago, show_on_map: true)
