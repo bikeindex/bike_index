@@ -6,7 +6,7 @@ module BikeJobs
     # What the merge's ownership update and its callbacks change
     OWNERSHIP_COLUMNS = %w[claimed claimed_at token user_id owner_email owner_name registration_info address_record_id
       user_hidden].freeze
-    BIKE_COLUMNS = (BikeJobs::MergePosRegistrationJob::OWNER_ATTRIBUTES + %w[owner_email address_record_id address_set_manually latitude longitude user_hidden]).freeze
+    BIKE_COLUMNS = (BikeJobs::MergePosRegistrationJob::OWNER_ATTRIBUTES + %w[owner_email address_record_id address_set_manually latitude longitude user_hidden status]).freeze
 
     class Error < StandardError; end
 
@@ -61,7 +61,11 @@ module BikeJobs
       # Last changed first, so a row changed twice ends with its first before
       record["changes"].reverse_each { table_model(it["table"]).where(id: it["id"]).update_all(it["before"]) }
       pos_ownership.update_columns(record["pos_ownership"].slice(*OWNERSHIP_COLUMNS))
+      paint_ids = [bike.paint_id, pos_bike.paint_id, record.dig("pos_bike", "paint_id")]
+      # Not abandoned for good from the owner's parking notice. AfterBikeSaveJob recalculates it
       pos_bike.update_columns(record["pos_bike"].slice(*BIKE_COLUMNS))
+      # update_columns skips the counter cache
+      paint_ids.compact.uniq.each { Paint.reset_counters(it, :bikes) }
       restore_vehicle_specifications(record["vehicle_specifications"])
       record["created"].each { |table, ids| table_model(table).where(id: ids).delete_all }
       remove_organization_access(match, bike, pos_bike)

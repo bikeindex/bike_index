@@ -150,6 +150,36 @@ RSpec.describe BikeJobs::UnmergePosRegistrationJob, type: :job do
     end
   end
 
+  context "when the owner's registration appeared abandoned" do
+    before do
+      FactoryBot.create(:parking_notification, bike:, kind: "appears_abandoned_notification")
+      BikeJobs::MergePosRegistrationJob.new.perform(match.id)
+    end
+
+    it "doesn't leave the shop's abandoned" do
+      expect(pos_bike.reload.status).to eq "status_abandoned"
+      match.unmerge!
+      CallbackJobs::AfterBikeSaveJob.drain
+      expect(pos_bike.reload.status).to eq "status_with_owner"
+      expect(bike.reload.status).to eq "status_abandoned"
+    end
+  end
+
+  context "when the registrations had different paints" do
+    let(:paint) { FactoryBot.create(:paint) }
+    let(:pos_paint) { FactoryBot.create(:paint) }
+    before do
+      bike.update!(paint:)
+      pos_bike.update!(paint: pos_paint)
+      BikeJobs::MergePosRegistrationJob.new.perform(match.id)
+    end
+
+    it "counts each paint's bikes" do
+      match.unmerge!
+      expect([paint.reload.bikes_count, pos_paint.reload.bikes_count]).to eq([1, 1])
+    end
+  end
+
   context "when the owner's registration had an alert" do
     let!(:user_alert) { FactoryBot.create(:user_alert, user:, bike:, kind: :unfinished_registration) }
     before do
