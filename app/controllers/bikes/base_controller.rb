@@ -61,11 +61,12 @@ module Bikes
     end
 
     # The page lists the organizations, their permissions and Strava gear in full, and an address that may only be
-    # its default, which would replace the merged registration's
+    # its default, which would replace the merged registration's. The owner is told, in case they'd changed them
     def remove_params_replacing(merged_bike)
-      params.extract!(:organization_ids_can_edit_claimed_present, :organization_ids_can_edit_claimed, :strava_gear_id)
-      params[:bike]&.delete(:bike_organization_ids)
-      params[:bike]&.delete(:address_record_attributes) if merged_bike.address_set_manually
+      removed = params.extract!(:organization_ids_can_edit_claimed_present, :organization_ids_can_edit_claimed, :strava_gear_id).keys +
+        [params[:bike]&.delete(:bike_organization_ids)]
+      removed << params[:bike]&.delete(:address_record_attributes) if merged_bike.address_set_manually
+      flash[:notice] = translation(:not_changed, scope: %i[controllers bikes remove_params_replacing]) if removed.any?(&:present?)
     end
 
     def find_or_new_b_param

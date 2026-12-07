@@ -117,6 +117,7 @@ RSpec.describe Bikes::EditsController, type: :request do
       expect(response).to redirect_to(edit_bike_path(pos_bike.id, edit_template: "photos"))
       patch bike_path(bike.id), params: {bike: {description: "Lost"}, edit_template: "bike_details"}
       expect(response).to redirect_to(edit_bike_url(pos_bike, edit_template: "bike_details"))
+      expect(flash[:notice]).to be_blank
       expect(pos_bike.reload.description).to eq "Lost"
       expect(Bike.unscoped.find(bike.id).description).not_to eq "Lost"
     end
@@ -127,6 +128,7 @@ RSpec.describe Bikes::EditsController, type: :request do
       patch bike_path(bike.id), params: {bike: {bike_organization_ids: ""}, organization_ids_can_edit_claimed_present: true,
                                          edit_template: "groups"}
       expect(response).to redirect_to(edit_bike_url(pos_bike, edit_template: "groups"))
+      expect(flash[:notice]).to match(/groups, Strava gear and address weren't changed/)
       expect(pos_bike.reload.bike_organizations.pluck(:organization_id, :can_not_edit_claimed)).to eq([[organization_id, false]])
     end
 
