@@ -38,12 +38,14 @@ module BikeJobs
       bike = Bike.unscoped.find(match.bike_id)
       pos_bike = Bike.unscoped.find(match.pos_bike_id)
       pos_ownership = Ownership.find(record.dig("pos_ownership", "id"))
-      # A transfer, theft or impounding since would be undone or hidden by restoring the values from before
-      if pos_bike.current_ownership_id != pos_ownership.id
+      # Restoring the values from before would undo a transfer. Any ownership after the merge's, so one still being
+      # created counts
+      if Ownership.where(bike_id: pos_bike.id).where("id > ?", pos_ownership.id).exists?
         raise Error, "The shop's registration (#{pos_bike.id}) was transferred after the merge"
       end
-      if StolenRecord.current.where(bike_id: pos_bike.id).exists? || ImpoundRecord.active.where(bike_id: pos_bike.id).exists?
-        raise Error, "The shop's registration (#{pos_bike.id}) is stolen or impounded now"
+      # The merge refuses a stolen bike, so this was marked stolen since, even if it's been recovered
+      if StolenRecord.current_and_not.where(bike_id: [bike.id, pos_bike.id]).exists?
+        raise Error, "The shop's registration (#{pos_bike.id}) was marked stolen after the merge"
       end
       # Without what each row was left as, a row changed since can't be told apart
       raise Error, "Match #{match.id}'s merge record is too old to undo" if record["changes"].any? { it["after"].nil? }

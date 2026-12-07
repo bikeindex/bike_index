@@ -60,12 +60,25 @@ RSpec.describe BikeJobs::UnmergePosRegistrationJob, type: :job do
       end
     end
 
-    context "when the shop's registration was stolen since" do
-      before { FactoryBot.create(:stolen_record, bike: pos_bike.reload) }
+    context "when the shop's registration was marked stolen and recovered since" do
+      before do
+        stolen_record = FactoryBot.create(:stolen_record, bike: pos_bike.reload)
+        stolen_record.add_recovery_information
+      end
 
       it "doesn't undo it" do
-        expect { match.unmerge! }.to raise_error(described_class::Error, /stolen/)
+        expect(StolenRecord.current.where(bike_id: pos_bike.id)).to be_empty
+        expect { match.unmerge! }.to raise_error(described_class::Error, /marked stolen/)
         expect(Bike.unscoped.find(bike.id).deleted_at).to be_present
+      end
+    end
+
+    context "when the shop's registration was impounded since" do
+      before { FactoryBot.create(:impound_record, bike: pos_bike.reload) }
+
+      it "undoes it" do
+        match.unmerge!
+        expect(bike.reload.deleted_at).to be_nil
       end
     end
 
