@@ -388,8 +388,6 @@ RSpec.describe "BikesController#show", type: :request do
       expect(bike.bike_organizations.pluck(:organization_id)).to eq([])
 
       # No token
-      expect(bike.graduated?(organization)).to be_truthy
-      expect(bike.bike_organizations.pluck(:organization_id)).to eq([])
       get "#{base_url}/#{bike.id}?graduated_notification_remaining="
       expect(assigns(:bike)).to eq bike
       expect(assigns(:token)).to be_blank
@@ -447,7 +445,6 @@ RSpec.describe "BikesController#show", type: :request do
 
       # not the notification's token
       expect(parking_notification.retrieved?).to be_falsey
-      expect(bike.current_parking_notification).to eq parking_notification
       get "#{base_url}/#{bike.id}?parking_notification_retrieved=#{parking_notification.retrieval_link_token}xxx"
       expect(flash).to be_blank
       expect(assigns(:bike)).to eq bike

@@ -9,7 +9,6 @@ RSpec.describe ImageServices::StolenProcessor do
     expected = ChunkyPNG::Image.from_file(target)
     expect([actual.width, actual.height]).to eq [expected.width, expected.height]
 
-    # Calculate image difference score
     diff = actual.pixels.zip(expected.pixels).count { |actual_pixel, expected_pixel| actual_pixel != expected_pixel }
 
     # Allow a small tolerance (e.g., 0.1% of pixels can be different)

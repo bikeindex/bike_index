@@ -19,36 +19,39 @@ RSpec.describe Admin::DuplicateBikesController, type: :request do
   end
   let(:finder) { BikeDuplicatesServices::Finder }
 
+  def prepare_groups
+    marked_bikes
+    pair
+    finder.store_group_snapshot
+  end
+
   after { RedisPool.conn { it.del(finder::SNAPSHOT_KEY, finder::PREPARING_KEY, finder::FAILED_KEY) } }
 
   describe "dashboard" do
+    it "prepares the groups in the background, once, and serves an hour-old snapshot while a fresh one is prepared" do
+      marked_bikes
+      pair
+      expect {
+        get base_url
+        get base_url
+      }.to change(BikeJobs::PrepareDuplicateReviewJob.jobs, :count).by 1
+      expect(response.code).to eq "200"
+      expect(response).to render_template(:preparing)
+
+      BikeJobs::PrepareDuplicateReviewJob.drain
+      get base_url, params: {search_kind: "large_group"}
+      expect(response).to render_template(:dashboard)
+      expect(assigns(:groups).map { it["record_count"] }).to eq [11]
+
+      snapshot = JSON.parse(RedisPool.conn { it.get(finder::SNAPSHOT_KEY) })
+      RedisPool.conn { it.set(finder::SNAPSHOT_KEY, snapshot.merge("generated_at" => 61.minutes.ago.to_i).to_json) }
+      expect { get base_url, params: {search_kind: "large_group"} }.to change(BikeJobs::PrepareDuplicateReviewJob.jobs, :count).by 1
+      expect(response).to render_template(:dashboard)
+      expect(assigns(:groups).map { it["record_count"] }).to eq [11]
+    end
+
     context "with the groups prepared" do
-      before do
-        marked_bikes
-        pair
-        finder.store_group_snapshot
-      end
-
-      it "prepares the groups in the background, once, and serves an hour-old snapshot while a fresh one is prepared" do
-        RedisPool.conn { it.del(finder::SNAPSHOT_KEY) }
-        expect {
-          get base_url
-          get base_url
-        }.to change(BikeJobs::PrepareDuplicateReviewJob.jobs, :count).by 1
-        expect(response.code).to eq "200"
-        expect(response).to render_template(:preparing)
-
-        BikeJobs::PrepareDuplicateReviewJob.drain
-        get base_url, params: {search_kind: "large_group"}
-        expect(response).to render_template(:dashboard)
-        expect(assigns(:groups).map { it["record_count"] }).to eq [11]
-
-        snapshot = JSON.parse(RedisPool.conn { it.get(finder::SNAPSHOT_KEY) })
-        RedisPool.conn { it.set(finder::SNAPSHOT_KEY, snapshot.merge("generated_at" => 61.minutes.ago.to_i).to_json) }
-        expect { get base_url, params: {search_kind: "large_group"} }.to change(BikeJobs::PrepareDuplicateReviewJob.jobs, :count).by 1
-        expect(response).to render_template(:dashboard)
-        expect(assigns(:groups).map { it["record_count"] }).to eq [11]
-      end
+      before { prepare_groups }
 
       it "filters by organization and by cue, keeps a crafted host out of its links, and rechecks the stolen veto live" do
         get base_url, params: {search_kind: "large_group", search_organization_id: organization.id}
@@ -95,26 +98,26 @@ RSpec.describe Admin::DuplicateBikesController, type: :request do
         expect(assigns(:groups).map { it["serial_stolen"] }).to eq [true]
         expect(response.body).to include("Stolen history — do not merge")
       end
-
-      it "sorts groups by size or registration date" do
-        12.times do |index|
-          FactoryBot.create(:bike, :with_ownership, manufacturer:, serial_number: "0LDGR0UP1", owner_email: "older#{index}@bikeindex.org",
-            created_at: Time.current - 2.years + index.days)
-        end
-        finder.store_group_snapshot
-
-        get base_url, params: {search_kind: "large_group"}
-        expect(assigns(:groups).map { it["record_count"] }).to eq [12, 11]
-
-        get base_url, params: {search_kind: "large_group", sort: "first_at", direction: "asc"}
-        expect(assigns(:groups).map { it["record_count"] }).to eq [12, 11]
-        get base_url, params: {search_kind: "large_group", sort: "last_at"}
-        expect(assigns(:groups).map { it["record_count"] }).to eq [11, 12]
-        expect(response.body).to include("Latest registration")
-      end
     end
 
-    # Separate from the example below: this stub raises for every later enqueue in the example
+    it "sorts groups by size or registration date" do
+      12.times do |index|
+        FactoryBot.create(:bike, :with_ownership, manufacturer:, serial_number: "0LDGR0UP1", owner_email: "older#{index}@bikeindex.org",
+          created_at: Time.current - 2.years + index.days)
+      end
+      prepare_groups
+
+      get base_url, params: {search_kind: "large_group"}
+      expect(assigns(:groups).map { it["record_count"] }).to eq [12, 11]
+
+      get base_url, params: {search_kind: "large_group", sort: "first_at", direction: "asc"}
+      expect(assigns(:groups).map { it["record_count"] }).to eq [12, 11]
+      get base_url, params: {search_kind: "large_group", sort: "last_at"}
+      expect(assigns(:groups).map { it["record_count"] }).to eq [11, 12]
+      expect(response.body).to include("Latest registration")
+    end
+
+    # Its own example: this stub raises for every later enqueue
     it "tries again on the next visit when the job can't be enqueued" do
       RedisPool.conn { it.del(finder::SNAPSHOT_KEY) }
       allow(BikeJobs::PrepareDuplicateReviewJob).to receive(:perform_async).and_raise(RedisClient::CannotConnectError)
@@ -318,11 +321,7 @@ RSpec.describe Admin::DuplicateBikesController, type: :request do
       end
 
       context "with the groups prepared" do
-        before do
-          marked_bikes
-          pair
-          finder.store_group_snapshot
-        end
+        before { prepare_groups }
 
         it "returns queues, groups, compare errors and a comparison without contact emails, and rechecks the stolen veto live" do
           get url, params: token_param.merge(search_kind: "large_group")

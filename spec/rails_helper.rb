@@ -176,11 +176,8 @@ require "database_cleaner"
 # describe "test 2", :context_state do ...
 # ```
 #
-# * `:js`
-#
-# For acceptance / system tests (Capybara/Cucumber/Rails 5 system tests) with a
-# JS driver. Enables the deletion strategy: ~25ms an example against truncation's
-# ~135ms, since a browser example leaves only a few rows behind.
+# `:js` examples need no strategy of their own: transactional fixtures pin the
+# test's connection, so the browser's requests write inside its transaction.
 #
 class DirtyDatabaseError < RuntimeError
   def initialize(meta)
@@ -203,11 +200,7 @@ RSpec.configure do |config|
   config.before(:each) do |example|
     next if example.metadata[:context_state]
 
-    strategy =
-      example.metadata[:strategy] ||
-      (example.metadata[:js] ? :deletion : :transaction)
-
-    DatabaseCleaner.strategy = strategy
+    DatabaseCleaner.strategy = example.metadata[:strategy] || :transaction
     DatabaseCleaner.start
   end
 

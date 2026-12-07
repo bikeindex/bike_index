@@ -1,6 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Organized::RegistrationsController, type: :request do
+  let(:turbo_headers) { {"Accept" => "text/vnd.turbo-stream.html"} }
   let(:base_url) { "/o/#{current_organization.to_param}/registrations" }
   include_context :request_spec_logged_in_as_organization_user
   let(:enabled_feature_slugs) { %w[show_recoveries show_partial_registrations bike_stickers impound_bikes] }
@@ -78,7 +79,6 @@ RSpec.describe Organized::RegistrationsController, type: :request do
       expect(response).to render_template(:index)
       expect(assigns(:bikes).pluck(:id)).to eq([bike.id])
 
-      # Unsupported format
       get "#{base_url}.json", params: {period: "custom", start_time: "2025-04-01", end_time: "2026-04-30", per_page: "1"}
       expect(response.status).to eq(406)
 
@@ -907,17 +907,15 @@ RSpec.describe Organized::RegistrationsController, type: :request do
     let!(:bike) { FactoryBot.create(:bike_organized, serial_number: "ABCD1234", creation_organization: current_organization) }
     let!(:other_bike) { FactoryBot.create(:bike, serial_number: "WXYZ9999") }
 
-    let(:turbo_headers) { {"Accept" => "text/vnd.turbo-stream.html"} }
-
     it "returns matching org bikes and none from other orgs, widens across orgs with search_all redacting non-org data, and 400s without a serial" do
       get "#{base_url}/multi_search_response", params: {serial: "ABCD1234"},
-        headers: {"Accept" => "text/vnd.turbo-stream.html"}
+        headers: turbo_headers
       expect(response.status).to eq(200)
       expect(response.media_type).to eq("text/vnd.turbo-stream.html")
       expect(assigns(:bikes).pluck(:id)).to eq([bike.id])
 
       get "#{base_url}/multi_search_response", params: {serial: "WXYZ9999"},
-        headers: {"Accept" => "text/vnd.turbo-stream.html"}
+        headers: turbo_headers
       expect(response.status).to eq(200)
       expect(assigns(:bikes)).to be_empty
 
@@ -935,15 +933,13 @@ RSpec.describe Organized::RegistrationsController, type: :request do
       expect(response.body).to include(bike.owner_email)
       expect(response.body).not_to include("Hidden because it is not registered")
 
-      # Without serial param
       get "#{base_url}/multi_search_response",
-        headers: {"Accept" => "text/vnd.turbo-stream.html"}
+        headers: turbo_headers
       expect(response.status).to eq(400)
     end
   end
 
   describe "multi_search_response (sticker search)" do
-    let(:turbo_headers) { {"Accept" => "text/vnd.turbo-stream.html"} }
     let(:bike) { FactoryBot.create(:bike_organized, creation_organization: current_organization) }
     let(:other_bike) { FactoryBot.create(:bike) }
     let!(:bike_sticker) { FactoryBot.create(:bike_sticker_claimed, code: "CA112", organization: current_organization, bike:) }
@@ -996,7 +992,7 @@ RSpec.describe Organized::RegistrationsController, type: :request do
       expect(response).to render_template :multi_search
 
       get "#{base_url}/multi_search_response", params: {serial: "ABCD1234"},
-        headers: {"Accept" => "text/vnd.turbo-stream.html"}
+        headers: turbo_headers
       expect(response.status).to eq(200)
       expect(assigns(:bikes).pluck(:id)).to eq([bike.id])
     end
