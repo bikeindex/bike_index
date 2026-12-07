@@ -341,7 +341,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$(gh api repos/${{ github.repository }}/commits/main --jq .sha)" != "$GITHUB_SHA" ]; then
+          if [ "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" != "$GITHUB_SHA" ]; then
             echo "::notice::Skipped: main has moved past $GITHUB_SHA, and its newer run deploys"
             exit 0
           fi
