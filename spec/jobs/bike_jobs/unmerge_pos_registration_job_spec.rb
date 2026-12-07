@@ -96,6 +96,29 @@ RSpec.describe BikeJobs::UnmergePosRegistrationJob, type: :job do
         expect(own_access.reload.deleted_at).to be_nil
         expect(pos_bike.reload.bike_organizations.pluck(:organization_id)).to include(pos_organization_id)
       end
+
+      context "when the shop registered another of the owner's bikes after the merge" do
+        let!(:shop_bike) do
+          FactoryBot.create(:bike_organized, :with_ownership_claimed, user:,
+            creation_organization: Organization.find(pos_organization_id), created_at: Time.current)
+        end
+
+        it "keeps that one's membership" do
+          match.unmerge!
+          expect(BikeOrganization.where(id: shop_membership.id)).to be_empty
+          expect(shop_bike.reload.bike_organizations.pluck(:organization_id)).to eq([pos_organization_id])
+        end
+      end
+
+      context "when the access wasn't to all the account's bikes" do
+        before { shop_access.update_columns(all_bikes: false) }
+
+        it "keeps the account's bikes' memberships" do
+          match.unmerge!
+          expect(UserRegistrationOrganization.where(id: shop_access.id)).to be_empty
+          expect(shop_membership.reload.deleted_at).to be_nil
+        end
+      end
     end
 
     context "when the shop's registration was transferred after the merge" do
@@ -108,6 +131,37 @@ RSpec.describe BikeJobs::UnmergePosRegistrationJob, type: :job do
         expect(match.reload.status).to eq "merged"
         expect(Bike.unscoped.find(bike.id).deleted_at).to be_present
       end
+    end
+  end
+
+  context "when the shop's registration had no location" do
+    before do
+      address_record = FactoryBot.create(:address_record, kind: :bike, bike_id: bike.id)
+      bike.update_columns(address_record_id: address_record.id, address_set_manually: true)
+      pos_bike.update_columns(latitude: nil, longitude: nil)
+      BikeJobs::MergePosRegistrationJob.new.perform(match.id)
+    end
+
+    it "doesn't keep the owner's" do
+      expect(pos_bike.reload.latitude).to be_present
+      match.unmerge!
+      expect(pos_bike.reload).to have_attributes(latitude: nil, longitude: nil)
+    end
+  end
+
+  context "when the owner's registration had an alert" do
+    let!(:user_alert) { FactoryBot.create(:user_alert, user:, bike:, kind: :unfinished_registration) }
+    before do
+      UserAlert.refresh_alert_slugs(user)
+      BikeJobs::MergePosRegistrationJob.new.perform(match.id)
+      UserAlert.refresh_alert_slugs(user.reload)
+    end
+
+    it "shows it on the account again" do
+      expect(user.reload.alert_slugs).to eq([])
+      match.unmerge!
+      expect(user_alert.reload.resolved_at).to be_nil
+      expect(user.reload.alert_slugs).to eq(["unfinished_registration"])
     end
   end
 

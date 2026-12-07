@@ -6,7 +6,7 @@ module BikeJobs
     # What the merge's ownership update and its callbacks change
     OWNERSHIP_COLUMNS = %w[claimed claimed_at token user_id owner_email owner_name registration_info address_record_id
       user_hidden].freeze
-    BIKE_COLUMNS = (BikeJobs::MergePosRegistrationJob::OWNER_ATTRIBUTES + %w[owner_email address_record_id address_set_manually user_hidden]).freeze
+    BIKE_COLUMNS = (BikeJobs::MergePosRegistrationJob::OWNER_ATTRIBUTES + %w[owner_email address_record_id address_set_manually latitude longitude user_hidden]).freeze
 
     class Error < StandardError; end
 
@@ -25,7 +25,10 @@ module BikeJobs
         match.update!(status: :declined, merge_record: match.merge_record.merge("unmerged_at" => Time.current.to_i))
       end
 
-      Bike.unscoped.find(match.bike_id).create_normalized_serial_segments
+      bike = Bike.unscoped.find(match.bike_id)
+      bike.create_normalized_serial_segments
+      # The restored rows include the account's alerts, which update_all doesn't refresh
+      UserAlert.refresh_alert_slugs(bike.user) if bike.user.present?
       # update_columns skipped the callbacks that calculate cached_data and all_description
       bike_ids.each { CallbackJobs::AfterBikeSaveJob.perform_async(it, false, true) }
       match
@@ -78,11 +81,13 @@ module BikeJobs
       access = UserRegistrationOrganization.where(user_id: bike.user_id, created_at: match.merged_at..)
         .where(organization_id: BikeOrganization.where(bike_id: pos_bike.id).select(:organization_id))
         .where.not(organization_id: BikeOrganization.where(bike_id: bike.id).select(:organization_id))
-      organization_ids = access.pluck(:organization_id)
+      # Only access to all the account's bikes added them
+      organization_ids = access.where(all_bikes: true).pluck(:organization_id)
       # Not all_bikes first, or committing the destroy adds the account's bikes to the organization again
       access.each { it.update_columns(all_bikes: false) && it.destroy! }
       BikeOrganization.where(organization_id: organization_ids, created_at: match.merged_at..)
-        .where(bike_id: Ownership.current.where(user_id: bike.user_id).select(:bike_id)).where.not(bike_id: pos_bike.id).destroy_all
+        .where(bike_id: Ownership.current.where(user_id: bike.user_id).select(:bike_id)).where.not(bike_id: pos_bike.id)
+        .where.not(bike_id: Ownership.where(organization_id: organization_ids).select(:bike_id)).destroy_all
     end
 
     # Writes the recorded values as they are, without a model's scopes or callbacks
