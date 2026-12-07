@@ -4,7 +4,8 @@ require "rails_helper"
 
 RSpec.describe Pages::Org::RegisterSettings::Component, type: :component do
   let(:organization) { FactoryBot.create(:organization) }
-  let(:options) { {organization:} }
+  let(:current_user) { FactoryBot.create(:organization_admin, organization:) }
+  let(:options) { {organization:, current_user:} }
   let(:component) { render_inline(described_class.new(**options)) }
   let(:switches) { component.at_css("form[action='/o/#{organization.to_param}/registrations/switches'][method=post]") }
 
@@ -19,7 +20,7 @@ RSpec.describe Pages::Org::RegisterSettings::Component, type: :component do
 
   context "with an active education course, and both set" do
     let!(:course) { FactoryBot.create(:education_course_active, :with_pages, organization:) }
-    let(:options) { {organization:, old_view: true, single_page: true, separate_attestation: true} }
+    let(:options) { {organization:, current_user:, old_view: true, single_page: true, separate_attestation: true} }
 
     it "offers the separate attestation switch as well, checking all three" do
       expect(switches.css("input[type=checkbox][checked]").map { it["name"] })
@@ -29,7 +30,7 @@ RSpec.describe Pages::Org::RegisterSettings::Component, type: :component do
 
   context "with parking notifications, and the old unregistered notification page set" do
     let(:organization) { FactoryBot.create(:organization_with_organization_features, enabled_feature_slugs: %w[parking_notifications]) }
-    let(:options) { {organization:, old_unregistered_notification_view: true} }
+    let(:options) { {organization:, current_user:, old_unregistered_notification_view: true} }
 
     it "offers it below the form options, outside the old registration page's reach" do
       expect(component).to have_text "Unregistered Notification page"

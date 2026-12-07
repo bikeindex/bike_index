@@ -1,0 +1,9 @@
+<%= render(UI::Card::Component.new(additional_classes: "tw:max-w-md tw:overflow-hidden tw:p-0!")) do %>
+  <%= render UI::Header::Component.new(text: "Membership details", tag: :h2, html_class: "uncap tw:m-0! tw:p-4 tw:sm:p-6") %>
+
+  <%= render(UI::Table::List::Component.new(in_card: true)) do |list| %>
+    <% list.with_row(label: "Invited", value: "Oct 9, 7:47am") %>
+    <% list.with_row(label: "Signed up", value: "Oct 9, 7:47am") %>
+    <% list.with_row(label: "Last login", value: "Dec 2, 11:57am") %>
+  <% end %>
+<% end %>

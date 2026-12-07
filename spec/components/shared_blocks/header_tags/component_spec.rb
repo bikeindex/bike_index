@@ -74,7 +74,7 @@ RSpec.describe SharedBlocks::HeaderTags::Component, type: :component do
     let(:controller_name) { "welcome" }
 
     it "hides it" do
-      expect(component.css("style").text).to include ".only-dev-visible {display: none !important;}"
+      expect(component.css("style[data-turbo-track='dynamic']").text).to include ".only-dev-visible {display: none !important;}"
     end
 
     context "with display_dev_info" do

@@ -1,18 +1,12 @@
-<div class="organized-page-header">
-  <%= render(UI::Header::Component.new(text: t(".org_incomplete_registrations_html", org_name: current_organization.name))) %>
-</div>
+<%= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".incomplete_registrations"))) %>
 
 <% if @render_chart %>
   <%= render(UI::Chart::Component.new(series: time_range_counts(collection: @b_params_total, column: "b_params.created_at"), time_range: @time_range, stacked: true)) %>
 <% end %>
 
 <div class="text-right mb-2">
-  <a
-    class="btn btn-sm less-strong btn-outline-secondary <%= "active" if @render_chart %>"
-    href="<%= incompletes_organization_bikes_path(sortable_search_params.merge(organization_id: current_organization.to_param, render_chart: !@render_chart)) %>"
-  >
-    Render chart
-  </a>
+  <%= render(UI::ButtonLink::Component.new(text: "Render chart", size: :sm, active: @render_chart,
+    href: incompletes_organization_bikes_path(sortable_search_params.merge(organization_id: current_organization.to_param, render_chart: !@render_chart)))) %>
 </div>
 
 <div class="tw:flex tw:justify-end">
@@ -44,7 +38,7 @@
 
       <div class="col-sm-4 col-md-2">
         <div class="actions">
-          <%= submit_tag t(".search"), class: "btn btn-primary" %>
+          <%= render(UI::Button::Component.new(text: t(".search"), color: :primary, type: "submit")) %>
         </div>
       </div>
     </div>

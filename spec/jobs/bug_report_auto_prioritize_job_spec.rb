@@ -142,21 +142,21 @@ RSpec.describe BugReportAutoPrioritizeJob, type: :job do
 
     context "with a feedback notification" do
       let(:body) { %(<p>Help me</p><a href="https://bikeindex.org/admin/feedbacks/12">read full message</a>) }
-      let(:bug_report) { FactoryBot.create(:bug_report, subject: "Found Bike", body:, tags: %w[feedback]) }
+      let(:bug_report) { FactoryBot.create(:bug_report, subject: "Found Bike", body:, feedback_id: 12) }
 
       it "keeps it out of spam and prioritizes it low" do
         instance.perform(bug_report.id)
-        expect(bug_report.reload.tags).to eq(["feedback"])
+        expect(bug_report.reload.tags).to eq([])
         expect(bug_report.status).to eq("investigate_priority_low")
       end
 
       ["Bike Recovery", "Bike recovered", "Stolen Bike Recovered!", "Recovered Bike"].each do |subject|
         context "subject #{subject}" do
-          let(:bug_report) { FactoryBot.create(:bug_report, subject:, body:, tags: %w[feedback]) }
+          let(:bug_report) { FactoryBot.create(:bug_report, subject:, body:, feedback_id: 12) }
 
           it "tags it bike_index_notification and ignores it" do
             instance.perform(bug_report.id)
-            expect(bug_report.reload.tags).to eq(%w[bike_index_notification feedback])
+            expect(bug_report.reload.tags).to eq(%w[bike_index_notification])
             expect(bug_report.status).to eq("ignored")
           end
         end
@@ -174,11 +174,11 @@ RSpec.describe BugReportAutoPrioritizeJob, type: :job do
     end
 
     context "when already prioritized" do
-      let(:bug_report) { FactoryBot.create(:bug_report, subject: "Bike Recovery", tags: %w[feedback], status: :resolved) }
+      let(:bug_report) { FactoryBot.create(:bug_report, subject: "Bike Recovery", feedback_id: 12, status: :resolved) }
 
       it "still tags it but does not override the status" do
         instance.perform(bug_report.id)
-        expect(bug_report.reload.tags).to eq(%w[bike_index_notification feedback])
+        expect(bug_report.reload.tags).to eq(%w[bike_index_notification])
         expect(bug_report.status).to eq("resolved")
       end
     end

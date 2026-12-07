@@ -10,12 +10,12 @@ module Pages
 
         def call
           label_id = @form_builder.field_id(:role, :label)
-          render(UI::Forms::HorizontalRow::Component.new) do |row|
-            row.with_label(id: label_id, beside_input: true) { translation(".role_type") }
-            tag.div(role: "radiogroup", "aria-labelledby": label_id) do
-              render(UI::Forms::RadioButtonGroup::Component.new(name: @form_builder.field_name(:role), kind: :toggle,
-                selected: @form_builder.object.role || "member", entries: roles))
-            end
+          render(Pages::Org::SettingsSection::Component.new(title: translation(".role"))) do
+            safe_join([content, tag.span(translation(".role_type"), id: label_id, class: "twlabel"),
+              tag.div(role: "radiogroup", "aria-labelledby": label_id) do
+                render(UI::Forms::RadioButtonGroup::Component.new(name: @form_builder.field_name(:role), kind: :toggle,
+                  selected: @form_builder.object.role || "member", entries: roles))
+              end])
           end
         end
 

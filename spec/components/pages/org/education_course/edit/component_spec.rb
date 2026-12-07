@@ -5,9 +5,10 @@ require "rails_helper"
 RSpec.describe Pages::Org::EducationCourse::Edit::Component, type: :component do
   let(:organization) { FactoryBot.create(:organization) }
   let(:education_course) { FactoryBot.create(:education_course, :with_pages, organization:) }
+  let(:current_user) { FactoryBot.create(:organization_admin, organization:) }
 
   it "renders the page list with Add page and per-page Edit links" do
-    render_inline(described_class.new(education_course:))
+    render_inline(described_class.new(education_course:, current_user:))
 
     expect(page).to have_link("Add page")
     expect(page).to have_css("[data-controller='sortable'] [data-sortable-target='item']", minimum: 1)
@@ -15,20 +16,20 @@ RSpec.describe Pages::Org::EducationCourse::Edit::Component, type: :component do
   end
 
   it "renders a drag grip on each row (SortableJS limits dragging to the handle)" do
-    render_inline(described_class.new(education_course:))
+    render_inline(described_class.new(education_course:, current_user:))
 
     expect(page).to have_css("[data-sortable-target='item'] [data-sortable-target='handle']", minimum: 1)
   end
 
   it "links to the full preview walk-through" do
-    render_inline(described_class.new(education_course:))
+    render_inline(described_class.new(education_course:, current_user:))
 
     expect(page).to have_link("Preview")
   end
 
   it "renders the settings shared by every page" do
     education_course.update!(faq_url: "https://example.com/faq")
-    render_inline(described_class.new(education_course:))
+    render_inline(described_class.new(education_course:, current_user:))
 
     expect(page).to have_field("education_course[faq_url]", with: "https://example.com/faq")
     # A blank acknowledgment falls back to the default, which the placeholder shows
@@ -36,14 +37,15 @@ RSpec.describe Pages::Org::EducationCourse::Edit::Component, type: :component do
       placeholder: EducationCourse::DEFAULT_ACKNOWLEDGMENT_TEXT)
   end
 
-  it "badges an organization-specific page with the organization's name" do
-    render_inline(described_class.new(education_course:))
-    expect(page).to_not have_content(organization.short_name)
+  it "names the organization in the header, and badges an organization-specific page with its name" do
+    render_inline(described_class.new(education_course:, current_user:))
+    expect(page).to have_css("header > p strong", text: organization.short_name)
+    expect(page.find("[data-controller='sortable']")).to_not have_content(organization.short_name)
 
     education_course.education_course_pages.first.update!(organization_specific: true)
-    render_inline(described_class.new(education_course:))
+    render_inline(described_class.new(education_course:, current_user:))
 
-    expect(page).to have_content(organization.short_name)
+    expect(page.find("[data-controller='sortable']")).to have_content(organization.short_name)
   end
 
   context "admin" do
@@ -76,7 +78,7 @@ RSpec.describe Pages::Org::EducationCourse::Edit::Component, type: :component do
   end
 
   it "puts each page's body in an expanded disclosure toggled by a chevron" do
-    render_inline(described_class.new(education_course:))
+    render_inline(described_class.new(education_course:, current_user:))
 
     expect(page).to have_css("button[data-action~='ui--collapse#toggle'] [data-ui--collapse-target='chevron']", minimum: 1)
     # Starts open - the content is visible, not hidden

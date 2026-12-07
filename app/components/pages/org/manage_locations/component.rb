@@ -5,8 +5,9 @@ module Pages
     module ManageLocations
       # Template Dependency: Pages::Org::LocationFields::Component
       class Component < ApplicationComponent
-        def initialize(organization:, current_country_id: nil)
+        def initialize(organization:, current_user:, current_country_id: nil)
           @organization = organization
+          @current_user = current_user
           @current_country_id = current_country_id
         end
 

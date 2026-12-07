@@ -27,14 +27,6 @@ module Integrations
         attribute :values, default: -> { {} }
       end
 
-      # The model's title, description and image_url, nil for one the catalog hasn't. Raises Unreachable when it isn't
-      # readable?
-      def vehicle(id)
-        raise Unreachable unless readable?
-
-        model(id)&.then { {title: "#{it["manufacturer"]} #{it["model"]}", description: it["description"], image_url: it["stock_photo"]} }
-      end
-
       # The record of a catalog id or citation key, nil for one the catalog hasn't. Raises Unreachable while it doesn't answer
       def model(id) = model_markets(id)&.dig(id)
 
@@ -88,6 +80,16 @@ module Integrations
 
       # What's at `keys` in the vocabulary, cached without the rest of the file. nil while the catalog doesn't answer
       def vocabulary_dig(*keys) = vocabulary&.then { file(it, *keys) }
+
+      # The vocabulary a model displays by, without the classifications' rules. nil while the catalog doesn't answer
+      def display_names
+        vocabulary&.then do |path|
+          cached(["bikebook_catalog/display_names", path], expires_in: 1.week) do
+            names, currencies, classifications = %w[names currencies e_vehicle_classifications].map { vocabulary_dig(it) || raise(Unreachable) }
+            {"names" => names, "currencies" => currencies, "classifications" => classifications.transform_values { it["name"] }}
+          end
+        end
+      end
 
       # Whether the catalog answers in the format /bikebook reads
       def readable? = head&.dig("format") == FORMAT

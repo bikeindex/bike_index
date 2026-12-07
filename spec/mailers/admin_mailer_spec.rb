@@ -9,6 +9,7 @@ RSpec.describe AdminMailer, type: :mailer do
       expect(mail.to).to eq(["contact@bikeindex.org"])
       expect(mail.reply_to).to eq([feedback.email])
       expect(mail.tag).to eq("admin")
+      expect(mail[BugReportsMailbox::FEEDBACK_HEADER].value).to eq feedback.id.to_s
       expect(mail.body.encoded).to_not match "supported by"
       expect(mail.deliver_now.text_part.body.to_s).to include(feedback.body)
     end
@@ -40,6 +41,13 @@ RSpec.describe AdminMailer, type: :mailer do
         mail = AdminMailer.feedback_notification_email(feedback)
         expect(mail.to).to eq(["bryan@bikeindex.org"])
         expect(mail.tag).to eq("admin")
+      end
+    end
+    context "a bikebook_correction email" do
+      let(:feedback_type) { "bikebook_correction" }
+      it "sends it to seth" do
+        mail = AdminMailer.feedback_notification_email(feedback)
+        expect(mail.to).to eq(["seth@bikeindex.org"])
       end
     end
     context "serial_update" do

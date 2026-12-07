@@ -31,6 +31,15 @@
     <% list.with_row(label: "Invoiced organization", value: (check_mark if @bug_report.is_invoiced_organization)) %>
     <% list.with_row(label: "Invoiced organization staff", value: (check_mark if @bug_report.is_invoiced_organization_staff)) %>
 
+    <% list.with_row(label: "Feedback", if: @bug_report.feedback_id.present?) do %>
+      <% if @bug_report.feedback.present? %>
+        <%= Feedback.kind_humanized(@bug_report.feedback.feedback_type) %>
+        <%= bug_report_search_link(search_feedback_type: @bug_report.feedback.feedback_type) %>
+      <% end %>
+
+      <%= link_to "ID: #{@bug_report.feedback_id}", admin_feedback_path(@bug_report.feedback_id), class: "twlink tw:ml-2 tw:text-sm" %>
+    <% end %>
+
     <% list.with_row(label: "Receiver") do %>
       <% if @bug_report.receiver.present? %>
         <%= BugReport.display_receiver(@bug_report.receiver) %>
@@ -80,34 +89,71 @@
   <% end %>
 </div>
 
-<% if @bug_report.feedback_id.present? %>
-  <p class="tw:mb-2">
-    <%= link_to "View the full feedback", admin_feedback_path(@bug_report.feedback_id), class: "twlink" %>
-  </p>
+<% email = capture do %>
+  <%= render(UI::Card::Component.new) do %>
+    <p class="tw:mb-4">
+      <strong>Subject:</strong> <%= @bug_report.display_subject %>
+    </p>
+
+    <%= render(UI::UserTextBlockDisplay::Component.new(text: @bug_report.body_stripped, max_height_class: "")) %>
+  <% end %>
+
+  <% if @bug_report.body_significant_tags? %>
+    <div data-controller="ui--collapse">
+      <div class="tw:flex tw:justify-end">
+        <%= render UI::Collapse::Component.new(text: "show with tags", color: :link) %>
+      </div>
+
+      <div data-ui--collapse-target="content" class="tw:hidden">
+        <%= render(UI::Card::Component.new) do %>
+          <pre class="tw:mb-4 tw:overflow-x-auto"><code class="tw:text-sm"><%= @bug_report.body %></code></pre>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
 <% end %>
 
-<div class="twwiderow tw:items-start">
+<div class="twwiderow tw:mt-4 tw:items-start">
   <div>
-    <%= render(UI::Card::Component.new) do %>
-      <p class="tw:mb-4">
-        <strong>Subject:</strong> <%= @bug_report.display_subject %>
-      </p>
+    <% if @bug_report.feedback.present? %>
+      <%= render(UI::Card::Component.new) do %>
+        <p class="tw:mb-4">
+          <strong><%= @bug_report.feedback.kind_humanized %>:</strong> <%= @bug_report.feedback.title %>
+        </p>
 
-      <%= render(UI::UserTextBlockDisplay::Component.new(text: @bug_report.body_stripped, max_height_class: "")) %>
-    <% end %>
+        <%= render(UI::UserTextBlockDisplay::Component.new(text: @bug_report.feedback.body, max_height_class: "")) %>
 
-    <% if @bug_report.body_significant_tags? %>
-      <div data-controller="ui--collapse">
-        <div class="tw:flex tw:justify-end">
-          <%= render UI::Collapse::Component.new(text: "show with tags", color: :link) %>
+        <p class="tw:mt-8 tw:mb-2"><strong>Feedback data</strong></p>
+
+        <% if @bug_report.feedback.feedback_hash.present? %>
+          <%# Out past UI::Card's p-4 to its border, which rounded-sm leaves 3px of radius inside %>
+          <div
+            class="
+              tw:-mx-4 tw:-mb-4 tw:[&_pre]:rounded-t-none
+              tw:[&_pre]:rounded-b-[3px] tw:[&_pre]:border-x-0
+              tw:[&_pre]:border-b-0 tw:[&_pre]:px-4 tw:[&_pre]:py-2
+            "
+          >
+            <%= render(UI::Code::Json::Component.new(data: @bug_report.feedback.feedback_hash, small: true)) %>
+          </div>
+        <% else %>
+          <span class="less-strong">none</span>
+        <% end %>
+      <% end %>
+
+      <% if @bug_report.receiver.present? %>
+        <div data-controller="ui--collapse">
+          <div class="tw:flex tw:justify-end">
+            <%= render UI::Collapse::Component.new(text: "Show email sent to #{@bug_report.receiver.delete_suffix(BugReport::OUR_EMAIL_DOMAIN)}", color: :link) %>
+          </div>
+
+          <div data-ui--collapse-target="content" class="tw:hidden">
+            <%= email %>
+          </div>
         </div>
-
-        <div data-ui--collapse-target="content" class="tw:hidden">
-          <%= render(UI::Card::Component.new) do %>
-            <pre class="tw:mb-4 tw:overflow-x-auto"><code class="tw:text-sm"><%= @bug_report.body %></code></pre>
-          <% end %>
-        </div>
-      </div>
+      <% end %>
+    <% else %>
+      <%= email %>
     <% end %>
   </div>
 
@@ -116,18 +162,16 @@
 
 <% if @bug_report.images.attached? %>
   <%= render(UI::Header::Component.new(text: "Images", tag: :h2, html_class: "tw:mt-12")) %>
-  <div class="tw:flex tw:flex-wrap tw:gap-4">
-    <% @bug_report.images.each do |image| %>
-      <div>
-        <%= link_to BlobUrl.for(image.blob), target: "_blank", rel: "noopener" do %>
-          <%= image_tag BlobUrl.for(image.blob), alt: image.filename, class: "tw:max-h-72 tw:rounded tw:border tw:border-gray-200 tw:p-1 tw:dark:border-gray-700" %>
-        <% end %>
+  <%= render "admin/bug_reports/images", images: @bug_report.images %>
+<% end %>
 
-        <div class="less-strong tw:text-sm">
-          <%= image.filename %>
-          <%= number_to_human_size(image.byte_size) %>
-        </div>
-      </div>
+<% replies = @bug_report.replies.with_attached_images.includes(notification: :user).load %>
+
+<% if replies.any? %>
+  <%= render(UI::Header::Component.new(text: "Replies", tag: :h2, html_class: "tw:mt-12")) %>
+  <div class="tw:flex tw:flex-col tw:gap-4">
+    <% replies.each do |reply| %>
+      <div><%= render "admin/bug_reports/reply", reply: %></div>
     <% end %>
   </div>
 <% end %>

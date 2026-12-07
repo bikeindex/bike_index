@@ -27,6 +27,11 @@ class UserEvent < AnalyticsRecord
     out_of_organization_phone_reveal: 3
   }.freeze
 
+  KIND_HUMANIZED = {
+    "registration_view" => "Reg view",
+    "out_of_organization_phone_reveal" => "Non-org phone reveal"
+  }.freeze
+
   enum :kind, KIND_ENUM
 
   belongs_to :user
@@ -34,4 +39,8 @@ class UserEvent < AnalyticsRecord
   belongs_to :bike
 
   validates_presence_of :kind, :user_id
+
+  def self.kind_humanized(kind)
+    KIND_HUMANIZED[kind] || kind.humanize
+  end
 end

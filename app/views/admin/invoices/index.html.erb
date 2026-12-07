@@ -11,7 +11,7 @@
 
     <% unless params[:query].present? %>
       <div class="tw:my-6">
-        <%= render(UI::Container::Component.new) do %>
+        <%= render(UI::Container::Component.new(width: :form)) do %>
           <% *invoice_rows, all_row = {
               "First invoice" => matching_invoices.first_invoice,
               "Renewals" => matching_invoices.renewal_invoice,

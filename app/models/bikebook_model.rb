@@ -41,6 +41,12 @@ class BikebookModel < ApplicationRecord
     (where(catalog_id: Integrations::Bikebook::Catalog.base_id(value)).pick(:name) if value.to_s.match?(Integrations::Bikebook::Catalog::MODEL_ID)) || value
   end
 
+  # A model whose manufacturer Bike Index doesn't have has no row. Raises Catalog::Unreachable while the catalog doesn't
+  # answer
+  def self.record(id)
+    where(catalog_id: Integrations::Bikebook::Catalog.base_id(id)).pick(:data)&.dig(id) || Integrations::Bikebook::Catalog.model(id)
+  end
+
   # The model's record with its `market`'s variant laid over it
   def market_data(market: nil)
     market ||= "US"

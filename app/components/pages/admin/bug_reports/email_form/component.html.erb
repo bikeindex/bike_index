@@ -10,8 +10,10 @@
     <% end %>
 
     <%# formaction, since in the table's form this button isn't its default action %>
-    <%= render(UI::Button::Component.new(text: "Send email", color: :primary, type: :submit, form: table_form_id,
-      formaction: email_admin_bug_reports_path, data: {action: "form-persist#clear"})) %>
+    <div class="tw:flex tw:justify-end">
+      <%= render(UI::Button::Component.new(text: "Send email", color: :primary, type: :submit, form: table_form_id,
+        formaction: email_admin_bug_reports_path, data: {action: "form-persist#clear"})) %>
+    </div>
   <% end %>
 <% end %>
 

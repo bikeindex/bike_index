@@ -2,7 +2,7 @@
   = render(Pages::Admin::Headers::Nav::Component.new(title: "Edit Snippet"))
 
 - newsletter = @mail_snippet.newsletter?
-= render(UI::Container::Component.new(width: newsletter ? :wide : :form, alignment: :left)) do
+= render(UI::Container::Component.new(width: newsletter ? :page : :form, alignment: :left)) do
   %div{class: ("tw:grid tw:items-start tw:gap-x-8 tw:lg:grid-cols-2" if newsletter)}
     -# contents, so the form and preview are grid items. The images card stays outside: an upload doesn't change the email
     %div{class: "tw:contents", data: {controller: "page-preview"}}

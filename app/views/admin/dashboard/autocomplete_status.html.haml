@@ -1,6 +1,6 @@
 = render(Pages::Admin::Headers::Nav::Component.new(title: "Autocomplete status"))
 
-= render(UI::Container::Component.new(alignment: :left)) do
+= render(UI::Container::Component.new(width: :form, alignment: :left)) do
   = render(UI::Header::Component.new(text: "Autocomplete info", tag: :h2))
   = render(UI::Table::List::Component.new) do |list|
     - list.with_row(label: "Category Keys") do

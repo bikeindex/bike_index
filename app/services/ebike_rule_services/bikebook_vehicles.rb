@@ -14,6 +14,11 @@ module EbikeRuleServices
       nil
     end
 
+    def stock_classifications(record)
+      updated(Array(record["motors"]).flat_map { Array(it["operating_modes"]) }).select { stock?(it) }
+        .flat_map { Array(it["e_vehicle_classifications"]) }.uniq
+    end
+
     #
     # private below here
     #

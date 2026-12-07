@@ -2,7 +2,7 @@
 <% stolen_message = @kind == "organization_stolen_message" %>
 <% created_at = stolen_message ? @object&.content_added_at : @object&.created_at %>
 
-<%= render UI::Header::Component.new(text: t(".edit_html", kind: MailSnippet.kind_humanized(@kind)), html_class: "uncap") %>
+<%= render Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".edit_html", kind: MailSnippet.kind_humanized(@kind))) %>
 
 <% unless viewable_email_kinds.include?(@kind) %>
   <%= render UI::Alerts::Base::Component.new(kind: :warning, text: t(".not_normally_viewable")) %>

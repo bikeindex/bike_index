@@ -69,6 +69,8 @@ Every legacy stylesheet wraps itself in `@layer legacy` (see `app/assets/stylesh
 
 **`!important` reverses layer order**, so a legacy-layer `!important` beats a tailwind utility that isn't. A rule kept "just in case" in `revised.scss` is not inert — it is what paints. Delete the legacy rule rather than leaving it alongside; `revised.scss` is fully inside the layer, so the utility already wins without it.
 
+**Replacing a Bootstrap `.container`/`.container-fluid` with `twgutter` or `UI::Container` takes away more than its width.** The legacy reboot, card, button and body-font rules are scoped to `.container, .container-fluid, .bootstrapstyle`, so legacy markup under it silently loses them. Put `bootstrapstyle` on the wrapper until nothing legacy renders inside — `SharedBlocks::MainContent::Organized` does.
+
 ## Tailwind v4 traps
 
 - **A build that was right can go wrong under you.** Each workspace runs its own `tailwindcss:watch`, and one can overwrite `app/assets/builds/tailwind.css` with a scan from before your edit — so a rule you just wrote is served, then isn't. Before believing a CSS change doesn't work, count it in the build (`grep -o '<class>' app/assets/builds/tailwind.css | wc -l`, since the file is minified onto few lines) and check the built file's mtime against the source's. `bin/rails tailwindcss:build` restores it.
