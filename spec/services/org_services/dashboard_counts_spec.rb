@@ -82,13 +82,10 @@ RSpec.describe OrgServices::DashboardCounts do
 
     context "with child and nearby organizations" do
       let(:organization) do
-        FactoryBot.create(:organization_with_regional_bike_counts, kind: "bike_shop", location_latitude: 37.906,
-          location_longitude: -122.545)
+        FactoryBot.create(:organization_with_regional_bike_counts, kind: "bike_shop")
       end
       let!(:organization_child) { FactoryBot.create(:organization, name: "Child shop", parent_organization: organization) }
-      let!(:organization_nearby) do
-        FactoryBot.create(:organization, name: "Nearby shop", location_latitude: 37.91, location_longitude: -122.54)
-      end
+      let!(:organization_nearby) { FactoryBot.create(:organization, name: "Nearby shop") }
       let!(:bike_child) { FactoryBot.create(:bike_organized, creation_organization: organization_child, created_at: Time.current - 1.month) }
 
       it "counts each one's registrations in the period" do

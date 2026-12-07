@@ -92,8 +92,7 @@ module OrgServices
 
     # Ascend sends every bike sold, so a line it couldn't register is a sale without a registration
     def pos_details(organization, time_range)
-      unregistered = BulkImport.ascend.where(organization_id: organization.id, created_at: time_range)
-        .sum(Arel.sql("COALESCE(json_array_length(import_errors -> 'line'), 0)"))
+      unregistered = BulkImport.ascend.where(organization_id: organization.id, created_at: time_range).line_errors_count
 
       {sold: registered_at_sale(organization, time_range) + unregistered,
        last_sale_at: pos_ownerships(organization).maximum(:created_at)}
@@ -111,9 +110,11 @@ module OrgServices
     def related_organizations(organization, time_range)
       organizations = organization.child_organizations.reorder(:name).to_a +
         organization.nearby_organizations.reorder(:name).to_a
+      return [] if organizations.empty?
+
       counts = Bike.unscoped.current.where(created_at: time_range).joins(:bike_organizations)
-        .where(bike_organizations: {organization_id: organizations.map(&:id), deleted_at: nil})
-        .group("bike_organizations.organization_id").distinct.count(:id)
+        .where(bike_organizations: {organization_id: organizations.map(&:id)})
+        .group("bike_organizations.organization_id").count
 
       organizations.map { |related| {organization: related, child: related.parent_organization_id == organization.id, count: counts[related.id].to_i} }
     end

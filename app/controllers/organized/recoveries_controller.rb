@@ -47,7 +47,7 @@ module Organized
       distance_sql = Geocoder::Sql.full_distance(*coordinates, "stolen_records.latitude",
         "stolen_records.longitude", units: :mi)
 
-      StolenRecord.recovered.within_bounding_box(GeocodeHelper.bounding_box(coordinates, @distance))
+      StolenRecord.recovered.within_bounding_box(current_organization.bounding_box(@distance))
         .where("#{distance_sql} <= ?", @distance)
     end
 
