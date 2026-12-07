@@ -1,6 +1,5 @@
 import { Controller } from '@hotwired/stimulus'
 
-// An input left empty counts as its placeholder, the default it shows
 const number = (input) => Math.max(0, parseFloat(input.value || input.placeholder) || 0)
 
 // Connects to data-controller='org--staff-time-estimator'

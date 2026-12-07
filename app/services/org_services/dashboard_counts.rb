@@ -106,7 +106,6 @@ module OrgServices
       counts.map { |manufacturer_id, count| {name: names[manufacturer_id], count:} }
     end
 
-    # Child organizations, then the nearby ones a regional organization counts in its area
     def related_organizations(organization, time_range)
       organizations = organization.child_organizations.reorder(:name).to_a +
         organization.nearby_organizations.reorder(:name).to_a
