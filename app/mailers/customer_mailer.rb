@@ -45,6 +45,7 @@ class CustomerMailer < ApplicationMailer
   def additional_email_confirmation(user_email)
     @user_email = user_email
     @user = @user_email.user
+    @merging = User.merged_by_adding_email(user_email.email, user_id: user_email.user_id).present?
 
     I18n.with_locale(@user&.preferred_language) do
       mail(to: @user_email.email, tag: __callee__)
@@ -71,7 +72,7 @@ class CustomerMailer < ApplicationMailer
     headers["List-Unsubscribe"] = "<#{unsubscribe_update_user_url(@unsubscribe_signed_id)}>"
     headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
 
-    mail(to: @user.email, subject: @title, tag: __callee__)
+    mail(to: @user.email, subject: @title, tag: __callee__, message_stream: "default-newsletter")
   end
 
   def theft_survey(notification)
@@ -248,5 +249,17 @@ class CustomerMailer < ApplicationMailer
         tag: __callee__
       )
     end
+  end
+
+  # BCC'd to the inbox so the reply shows in its Gmail thread
+  def bug_report_reply(bug_report_reply)
+    bug_report = bug_report_reply.bug_report
+    receiver = bug_report.receiver || CONTACT_EMAIL
+    original_message_id = bug_report.message_id&.then { "<#{it}>" }
+    headers[BugReportsMailbox::REPLY_HEADER] = bug_report_reply.id.to_s
+
+    mail(to: bug_report_reply.email, from: "\"Bike Index\" <#{receiver}>", reply_to: receiver, bcc: receiver,
+      subject: "Re: #{bug_report.subject}", in_reply_to: original_message_id, references: original_message_id,
+      content_type: "text/plain", body: bug_report_reply.body, tag: __callee__)
   end
 end

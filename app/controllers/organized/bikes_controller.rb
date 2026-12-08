@@ -9,23 +9,6 @@ module Organized
     skip_before_action :set_period
     before_action :allow_x_frame, only: [:new_iframe, :create]
 
-    def recoveries
-      redirect_to(current_root_path) && return unless current_organization.enabled?("show_recoveries")
-
-      set_period
-      @per_page = permitted_per_page
-      # Default to showing regional recoveries
-      @search_only_organization = Binxtils::InputNormalizer.boolean(params[:search_only_organization])
-      # ... but if organization isn't regional, we can't show regional
-      @search_only_organization = true unless current_organization.regional?
-      recovered_records = @search_only_organization ? current_organization.recovered_records : current_organization.nearby_recovered_records
-
-      @matching_recoveries = recovered_records.where(recovered_at: @time_range)
-      @pagy, @recoveries = pagy(:countish, @matching_recoveries.reorder(recovered_at: :desc), limit: @per_page, page: permitted_page)
-      # When selecting through the organization bikes, it fails. Lazy solution: Don't permit doing that ;)
-      @render_chart = !@search_only_organization && Binxtils::InputNormalizer.boolean(params[:render_chart])
-    end
-
     def incompletes
       redirect_to(current_root_path) && return unless current_organization.enabled?("show_partial_registrations")
 
@@ -49,6 +32,18 @@ module Organized
         flash[:error] = "Unable to find that incomplete bike"
       end
       redirect_back(fallback_location: incompletes_organization_bikes_path(organization_id: current_organization.id))
+    end
+
+    # Loaded once the Owner & access card's "Show phone" opens, so the reveal is recorded
+    def out_of_organization_phone
+      bike = Bike.unscoped.find_id(params[:id])
+      return head(:not_found) if !bike.visible_by?(current_user) || bike.organized?(current_organization) ||
+        !bike.phoneable_by?(current_user, current_organization)
+
+      record_user_event(:out_of_organization_phone_reveal, organization: current_organization, bike_id: bike.id)
+      render html: helpers.turbo_frame_tag(Pages::Registrations::Show::WrapperOrgAdmin::Component::PHONE_FRAME_ID) {
+        helpers.render(Atoms::Phone::Component.new(phone: bike.phone))
+      }
     end
 
     def new

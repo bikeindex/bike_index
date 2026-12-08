@@ -743,7 +743,9 @@ CREATE TABLE public.bikebook_models (
     markets character varying[] DEFAULT '{}'::character varying[] NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    deleted_at timestamp(6) without time zone
+    deleted_at timestamp(6) without time zone,
+    data jsonb,
+    data_file character varying
 );
 
 
@@ -910,9 +912,9 @@ CREATE TABLE public.blogs (
     old_title_slug character varying(255),
     description_abbr text,
     is_listicle boolean DEFAULT false NOT NULL,
-    index_image character varying(255),
+    index_image text,
     index_image_id integer,
-    index_image_lg character varying(255),
+    index_image_lg text,
     language integer DEFAULT 0 NOT NULL,
     canonical_url character varying,
     is_info boolean DEFAULT false,
@@ -941,6 +943,44 @@ ALTER SEQUENCE public.blogs_id_seq OWNED BY public.blogs.id;
 
 
 --
+-- Name: bug_report_replies; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.bug_report_replies (
+    id bigint NOT NULL,
+    bug_report_id bigint NOT NULL,
+    kind integer DEFAULT 0 NOT NULL,
+    email text,
+    from_name text,
+    body text,
+    message_id text,
+    notification_id bigint,
+    inbound_email_id bigint,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: bug_report_replies_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.bug_report_replies_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: bug_report_replies_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.bug_report_replies_id_seq OWNED BY public.bug_report_replies.id;
+
+
+--
 -- Name: bug_reports; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -961,7 +1001,9 @@ CREATE TABLE public.bug_reports (
     from_name text,
     inbound_email_id bigint,
     status integer DEFAULT 0 NOT NULL,
-    receiver text
+    receiver text,
+    message_id text,
+    feedback_id bigint
 );
 
 
@@ -4893,6 +4935,13 @@ ALTER TABLE ONLY public.blogs ALTER COLUMN id SET DEFAULT nextval('public.blogs_
 
 
 --
+-- Name: bug_report_replies id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bug_report_replies ALTER COLUMN id SET DEFAULT nextval('public.bug_report_replies_id_seq'::regclass);
+
+
+--
 -- Name: bug_reports id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -5738,6 +5787,14 @@ ALTER TABLE ONLY public.blog_content_tags
 
 ALTER TABLE ONLY public.blogs
     ADD CONSTRAINT blogs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: bug_report_replies bug_report_replies_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bug_report_replies
+    ADD CONSTRAINT bug_report_replies_pkey PRIMARY KEY (id);
 
 
 --
@@ -6957,10 +7014,52 @@ CREATE INDEX index_blog_content_tags_on_content_tag_id ON public.blog_content_ta
 
 
 --
+-- Name: index_bug_report_replies_on_bug_report_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_bug_report_replies_on_bug_report_id ON public.bug_report_replies USING btree (bug_report_id);
+
+
+--
+-- Name: index_bug_report_replies_on_inbound_email_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_bug_report_replies_on_inbound_email_id ON public.bug_report_replies USING btree (inbound_email_id);
+
+
+--
+-- Name: index_bug_report_replies_on_message_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_bug_report_replies_on_message_id ON public.bug_report_replies USING btree (message_id);
+
+
+--
+-- Name: index_bug_report_replies_on_notification_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_bug_report_replies_on_notification_id ON public.bug_report_replies USING btree (notification_id);
+
+
+--
+-- Name: index_bug_reports_on_feedback_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_bug_reports_on_feedback_id ON public.bug_reports USING btree (feedback_id);
+
+
+--
 -- Name: index_bug_reports_on_inbound_email_id; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX index_bug_reports_on_inbound_email_id ON public.bug_reports USING btree (inbound_email_id);
+
+
+--
+-- Name: index_bug_reports_on_message_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_bug_reports_on_message_id ON public.bug_reports USING btree (message_id);
 
 
 --
@@ -8217,6 +8316,14 @@ CREATE TRIGGER bikes_search_vector_trigger BEFORE INSERT OR UPDATE OF serial_num
 
 
 --
+-- Name: bug_report_replies fk_rails_2b1aeb8a90; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bug_report_replies
+    ADD CONSTRAINT fk_rails_2b1aeb8a90 FOREIGN KEY (bug_report_id) REFERENCES public.bug_reports(id);
+
+
+--
 -- Name: theft_alerts fk_rails_3c23dcdc45; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8273,6 +8380,14 @@ ALTER TABLE ONLY public.active_storage_variant_records
 
 
 --
+-- Name: bug_report_replies fk_rails_995726575c; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bug_report_replies
+    ADD CONSTRAINT fk_rails_995726575c FOREIGN KEY (inbound_email_id) REFERENCES public.action_mailbox_inbound_emails(id) ON DELETE SET NULL;
+
+
+--
 -- Name: active_storage_attachments fk_rails_c3b3935057; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -8303,6 +8418,11 @@ ALTER TABLE ONLY public.bug_reports
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261204162214'),
+('20261201170000'),
+('20261128170000'),
+('20261127201240'),
+('20261127170000'),
 ('20261125171521'),
 ('20261125162741'),
 ('20261125050000'),

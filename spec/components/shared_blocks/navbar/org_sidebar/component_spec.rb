@@ -20,7 +20,7 @@ RSpec.describe SharedBlocks::Navbar::OrgSidebar::Component, type: :component do
 
     expect(component.css("[aria-controls^='org_sidebar_group_']").map { |button| button.text.strip })
       .to eq(["Brakebills Registrations", "Impounded Vehicles", "Parking Notifications",
-        "Bulk Import & Export", "Brakebills Settings"])
+        "Bulk Imports & Exports", "E-Vehicles", "Brakebills Settings"])
 
     # The sidebar stands in for the navbar, so it carries the account menu too -- whose rows
     # are SharedBlocks::Navbar::AccountMenu's spec's, not this one's
@@ -61,6 +61,11 @@ RSpec.describe SharedBlocks::Navbar::OrgSidebar::Component, type: :component do
     expect(courses["data-ui--active-link-match-paths-value"])
       .to eq "/o/#{organization.to_param}/education_courses/** " \
         "/o/#{organization.to_param}/education_course_pages/**"
+  end
+
+  it "draws the Bike Book row with its logo rather than a line icon, in the row's color" do
+    logo = component.at_css("a[href='/bikebook'] svg[viewBox='-4.981 -1.762 151 184']")
+    expect(logo[:class].split).to include("tw:[&_path]:fill-current")
   end
 
   it "links the unregistered notification row to its own page" do

@@ -60,6 +60,7 @@ Rails.application.routes.draw do
   get "ebike-rules/:country(/:region)", to: "ebike_rules#show", as: :ebike_rules_place, constraints: {country: /[a-z]{2}/i, region: /[a-z0-9]{1,3}/i}
   get "e-bike-rules(/*rest)", to: redirect { |_, request| request.fullpath.sub("/e-bike-rules", "/ebike-rules") }
   get "marketplace/how-it-works", to: "marketplace#how_it_works", as: :marketplace_how_it_works
+  get "ascend/setup", to: "landing_pages#ascend_setup", as: :ascend_setup
   get "theft-rings", to: "stolen_bike_listings#index" # Temporary, may switch to being an info post
 
   %w[stolen_bikes roadmap spokecard how_it_works image_resources dev_and_design].each { get it, to: redirect(path: "/resources") }
@@ -77,6 +78,8 @@ Rails.application.routes.draw do
   get "bikebook_schemas", to: "bikebook#schema_viewer"
   # before the glob below, which would take it for a model
   get "bikebook/license", to: "bikebook#license", as: :bikebook_license
+  post "bikebook/correction", to: "bikebook#correction"
+  post "bikebook/published", to: "bikebook#published"
   get "bikebook/*vehicle_model", to: "bikebook#vehicle", format: false
   get "bikebook_schemas/*id", to: "bikebook#schema", format: false
   get ":spelling(/*rest)", to: redirect { |params, request| request.fullpath.sub(params[:spelling], "bikebook") },
@@ -140,7 +143,9 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :ownerships, only: %i[show]
+  resources :ownerships, only: %i[show] do
+    resource :user_email, only: %i[new create], controller: "ownerships/user_emails"
+  end
   resources :sales, only: %i[new create]
 
   resources :stolen_notifications, only: %i[create new]
@@ -356,7 +361,7 @@ Rails.application.routes.draw do
       notifications organization_landing_pages organization_messages organization_statuses paper_trail_versions
       parking_notifications public_images
       strava_activities strava_gears strava_requests
-      stripe_prices stripe_subscriptions user_alerts user_bans user_registration_organizations
+      stripe_prices stripe_subscriptions user_alerts user_bans user_events user_registration_organizations
     ].each { resources it, only: %i[index] }
 
     %i[
@@ -379,6 +384,7 @@ Rails.application.routes.draw do
     resources :bug_reports, only: %i[index show update] do
       collection do
         post :assign_tags
+        post :email
         # Selection chips for the tags combobox on the show page
         post :tag_chips
       end
@@ -524,15 +530,19 @@ Rails.application.routes.draw do
         post :switches
       end
     end
+    resources :recoveries, only: %i[index]
     resources :bikes, only: %i[new create show update] do
       collection do
-        get :recoveries
         get :incompletes
         get :new_iframe
       end
-      member { post :resend_incomplete_email }
+      member do
+        post :resend_incomplete_email
+        get :out_of_organization_phone
+      end
     end
     resources :model_audits, only: %i[index create show]
+    resources :education_course_acknowledgments, only: %i[index]
     resources :exports, except: %i[edit]
     resources :bulk_imports, only: %i[index show new create]
     resources :emails, only: %i[index show edit update]

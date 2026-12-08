@@ -4,7 +4,7 @@ import { Controller } from '@hotwired/stimulus'
 
 // TODO: #4185 - remove when removing the legacy org new bike iframe
 // Connects to data-controller='org--embed-iframe'
-// Sizes the frame to what it renders, rather than to the stylesheet's fixed height
+// Sizes the frame to what it renders, rather than to its fixed height class
 export default class extends Controller {
   // The frame may have loaded before this connected, so fit rather than waiting on load
   connect () {

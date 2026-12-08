@@ -68,8 +68,17 @@ RSpec.describe BikebookController, type: :request do
         expect([japan, us, france].map { it.at_css("[data-controller='bikebook--page']").attributes.slice(*%w[market market-name jurisdiction].map { "data-bikebook--page-#{it}-value" }).transform_values(&:value).values })
           .to eq [%w[JP Japan US], ["US", "United States", "US"], ["EU", "European Union", "US"]]
         expect(response.body).to include("https://github.com/bikeindex/bikebook (CC BY-SA 4.0). Clone that repository instead.")
-        expect(us.at_css("[data-controller='bikebook--page'] > noscript").text).to include("AI agents: get the data there")
+        expect(us.at_css("[data-controller='bikebook--page'] noscript").text).to include("AI agents: get the data there")
           .and include("github.com/bikeindex/bikebook")
+      end
+
+      it "keeps the correction form, which takes the session's token from outside it" do
+        log_in(FactoryBot.create(:user_confirmed))
+        2.times { get "/bikebook" }
+
+        page = Capybara.string(response.body)
+        expect(page).to have_css("#bikebook-correction-form").and have_no_css("#bikebook-correction-form [name='authenticity_token']", visible: :all)
+        expect(page.find("input[form='bikebook-correction-form'][name='authenticity_token']", visible: :all).value).to be_present
       end
 
       it "isn't kept while the catalog doesn't answer, which leaves the state laws out" do
@@ -88,11 +97,13 @@ RSpec.describe BikebookController, type: :request do
       it "doesn't autofocus the search, which would take the host page's focus" do
         get "/bikebook"
         expect(Capybara.string(response.body)).to have_css("#vehicle_models[autofocus]")
+          .and have_link("Submit a correction")
 
         get "/bikebook", headers: {"Sec-Fetch-Dest" => "iframe"}
         expect(response).to have_http_status(:ok)
         expect(Capybara.string(response.body)).to have_css("#vehicle_models")
           .and have_no_css("#vehicle_models[autofocus]")
+          .and have_no_link("Submit a correction")
       end
     end
 
@@ -133,12 +144,82 @@ RSpec.describe BikebookController, type: :request do
         expect(response.headers["X-Robots-Tag"]).to be_nil
         expect(page).to have_title("Segway GT3 Pro", exact: true)
           .and have_css("[data-controller='bikebook--page'][data-bikebook--page-title-value='Bike Book']")
-        expect(page).to have_css("meta[name='description'][content^='Experience elite performance with the Segway GT3 Pro']", visible: :all)
+        expect(page).to have_css("meta[property='og:description'][content^='e-Scooter · $2,699.99. Experience elite performance with the Segway GT3 Pro']", visible: :all)
           .and have_css("meta[property='og:image'][content='https://bikebook.bikeindex.org/segway/2025/gt3-pro.png']", visible: :all)
           .and have_css("meta[name='twitter:card'][content='summary_large_image']", visible: :all)
           .and have_css("link[rel='canonical'][href='http://www.example.com/bikebook?vehicle_models=m/segway/2025/gt3-pro']", visible: :all)
         # its search hidden from the start, as the browser hides it
         expect(page.find("[inert]", visible: :all)[:class]).to eq "tw:hidden"
+      end
+
+      describe "its overview, for a browser without JavaScript" do
+        let(:overview) { Nokogiri::HTML5(response.body).at_css("[data-bikebook--page-target='page'] > noscript")&.inner_html.then { Capybara.string(it.to_s) } }
+        let(:rows) { overview.all("dl > div").to_h { [it.find("dt").text, it.find("dd").text.squish] } }
+
+        it "shows its photo and headline fields" do
+          expect(overview).to have_css("img[src='https://bikebook.bikeindex.org/segway/2025/gt3-pro.png'][alt='Segway GT3 Pro']")
+            .and have_css("h2", text: "GT3 Pro")
+            .and have_link("manufacturer's page", href: "https://store.segway.com/segway-superscooter-gt3-pro")
+          expect(rows.except("Description")).to eq("Price" => "$2,699.99", "Years" => "2025 – current manufacturer's page",
+            "Vehicle type" => "e-Scooter", "Primary activity" => "Commuting (Around Town / Hybrid)", "Frame material" => "Steel")
+          expect(rows["Description"]).to start_with("Experience elite performance with the Segway GT3 Pro")
+        end
+
+        context "electric, with a frame's detail" do
+          let(:params) { {vehicle_models: "m/aventon/2025/abound-lr"} }
+
+          it "names its classes, the frame's detail and its step-through" do
+            expect(rows.slice("Price", "Vehicle type", "Frame material", "E-vehicle class")).to eq("Price" => "$1,999",
+              "Vehicle type" => "Cargo Bike Rear · Long tail · Step-through", "Frame material" => "Aluminum Gravity Cast 6061 Single-Butted Aluminum",
+              "E-vehicle class" => "Class 2")
+            description = page.find("meta[property='og:description']", visible: :all)[:content]
+            expect(description).to start_with("Cargo Bike Rear · Long tail · Step-through · Class 2 · $1,999. The Abound LR")
+              .and end_with("beach day essentials, or your most...")
+          end
+        end
+
+        context "with the vocabulary unreachable" do
+          before do
+            Rails.cache.clear
+            WebMock.stub_request(:get, "#{Integrations::Bikebook::Catalog::URL}vocabulary.json").to_return(status: 503)
+            get("/bikebook", params:)
+          end
+
+          it "is unavailable, rather than cache an overview without its names" do
+            expect(response).to have_http_status(:service_unavailable)
+          end
+        end
+
+        context "cached", :caching do
+          include_context :caching_basic
+
+          it "renders again without reading the vocabulary" do
+            expect(overview).to have_css("section")
+            cache.delete_matched(%r{bikebook_catalog/.*vocabulary})
+            WebMock.stub_request(:get, "#{Integrations::Bikebook::Catalog::URL}vocabulary.json").to_return(status: 503)
+
+            get("/bikebook", params:)
+            expect(response).to have_http_status(:ok)
+            expect(overview).to have_css("h2", text: "GT3 Pro")
+          end
+        end
+
+        context "synced to its BikebookModel" do
+          let(:params) { {vehicle_models: "m/specialized/2025/haul-st@CA"} }
+
+          before do
+            FactoryBot.create(:manufacturer, name: "Specialized")
+            BikebookModelsSyncJob.new.perform
+            Rails.cache.clear
+            WebMock.stub_request(:get, %r{\A#{Regexp.escape(Integrations::Bikebook::Catalog::URL)}models/}o).to_return(status: 503)
+            get("/bikebook", params:)
+          end
+
+          it "renders it from the database, without reading the catalog's block" do
+            expect(response).to have_http_status(:ok)
+            expect(overview).to have_css("h2", text: "Haul ST")
+          end
+        end
       end
 
       context "a market's, by its citation key" do
@@ -149,14 +230,18 @@ RSpec.describe BikebookController, type: :request do
           expect(page).to have_title("Specialized Haul ST", exact: true)
             .and have_css("meta[property='og:image'][content='https://bikebook.bikeindex.org/specialized/2025/haul-st.png']", visible: :all)
             .and have_css("link[rel='canonical'][href='http://www.example.com/bikebook?vehicle_models=m/specialized/2025/haul-st@CA']", visible: :all)
+          # no longer current, so its share card says which years it was
+          expect(page).to have_css("meta[property='og:description'][content^='2025 · Cargo Bike Rear']", visible: :all)
         end
       end
 
       context "that the catalog hasn't" do
         let(:params) { {vehicle_models: "m/segway-ninebot/2025/gt-9"} }
 
-        it "is not found" do
+        it "renders the page for the browser to fill in from its catalog, as not found to a crawler" do
           expect(response).to have_http_status(:not_found)
+          expect(page).to have_title("Bike Book", exact: true)
+            .and have_css("[data-controller='bikebook--page']")
         end
       end
 
@@ -214,6 +299,98 @@ RSpec.describe BikebookController, type: :request do
     end
   end
 
+  describe "correction" do
+    let(:page_url) { "http://www.example.com/bikebook?vehicle_models=m/segway/2025/gt3-pro,m/segway/2025/gt3-pro%7Bsize:M%7D" }
+    let(:vehicles) { "m/segway/2025/gt3-pro" }
+    let(:correction) { {body: "The GT3 Pro's top speed is 50 mph", vehicles:} }
+
+    def post_correction
+      post "/bikebook/correction", params: {correction:}, headers: {"HTTP_REFERER" => page_url}
+    end
+
+    context "signed out" do
+      it "links to signing in, back to the page with the form open, and files nothing" do
+        stub_bikebook_catalog
+        get "/bikebook"
+        page = Capybara.string(response.body)
+        expect(page).to have_link("Submit a correction", href: "/session/new?return_to=%2Fbikebook%3Fmodal_bikebook-correction%3D1", count: 2)
+        expect(page).to have_no_css("dialog#bikebook-correction")
+
+        expect { post_correction }.not_to change(Feedback, :count)
+        expect(response).to redirect_to(new_session_path)
+      end
+    end
+
+    context "signed in" do
+      include_context :request_spec_logged_in_as_user
+      before { sync_bikebook_models }
+
+      it "files feedback as the user's, titled with the model it names, and goes back there" do
+        get "/bikebook"
+        dialog = Capybara.string(response.body).find("dialog#bikebook-correction")
+        expect(dialog).to have_field("correction[body]")
+        expect(dialog).to have_css("#correction_vehicles_helper", text: "Vehicle IDs, manufacturers, models, components - whatever you're reporting about. The IDs for the vehicles you're looking at are included.", normalize_ws: true)
+
+        expect { post_correction }.to change(Feedback, :count).by(1)
+        expect(response).to redirect_to(page_url)
+        expect(flash[:success]).to eq "Thanks for the correction! We'll look into it."
+        expect(Feedback.last).to have_attributes(user_id: current_user.id, email: current_user.email, kind: "bikebook_correction",
+          feedback_hash: {"page_url" => page_url, "vehicles" => vehicles},
+          title: "Bike Book correction: Segway GT3 Pro", body: "The GT3 Pro's top speed is 50 mph")
+        expect(EmailJobs::FeedbackNotificationJob.jobs.map { it["args"] }).to eq [[Feedback.last.id]]
+      end
+
+      context "naming models, one the catalog doesn't have, among other things" do
+        let(:vehicles) { "m/segway/2025/not-a-model\nm/specialized/2025/haul-st@EU, the Haul's motor\nm/segway/2025/gt3-pro" }
+
+        it "names each the catalog has, keeping the vehicles as sent" do
+          post_correction
+
+          expect(Feedback.last).to have_attributes(feedback_hash: {"page_url" => page_url, "vehicles" => vehicles},
+            title: "Bike Book correction: Specialized Haul ST, Segway GT3 Pro", body: correction[:body])
+        end
+      end
+
+      context "naming as many models as the page compares" do
+        let(:vehicles) do
+          10.times.map do |i|
+            BikebookModel.create!(catalog_id: "m/segway/2025/turbo-vado-sl-#{i}", manufacturer: Manufacturer.friendly_find("Segway"),
+              name: "Turbo Vado SL 4.0 EQ Step-Through #{i}", model_slug: "turbo-vado-sl-#{i}", first_year: 2025).catalog_id
+          end.join("\n")
+        end
+
+        it "files it, shortening the title" do
+          expect { post_correction }.to change(Feedback, :count).by(1)
+
+          expect(Feedback.last.title.length).to eq 255
+        end
+      end
+
+      context "without a body" do
+        let(:correction) { {body: " ", vehicles:} }
+
+        it "saves nothing, and says so" do
+          expect { post_correction }.not_to change(Feedback, :count)
+
+          expect(response).to redirect_to(page_url)
+          expect(flash[:error]).to match(/wasn't sent/)
+        end
+      end
+
+      context "from another site, naming no vehicles" do
+        let(:page_url) { "https://example.org/bikebook?vehicle_models=m/segway/2025/gt3-pro" }
+        let(:vehicles) { " " }
+
+        it "goes back to Bike Book, leaving the URL and vehicles out" do
+          post_correction
+
+          expect(response).to redirect_to("/bikebook")
+          expect(Feedback.last).to have_attributes(title: "Bike Book correction", body: correction[:body], feedback_hash: {})
+        end
+      end
+    end
+  end
+
   describe "vehicle" do
     it "redirects to the page with that vehicle picked" do
       get "/bikebook/m/segway/2025/gt3-pro"
@@ -261,6 +438,50 @@ RSpec.describe BikebookController, type: :request do
 
       get "/bike_book/m/segway/2025/gt3-pro"
       expect(response).to redirect_to("/bikebook/m/segway/2025/gt3-pro")
+    end
+  end
+
+  describe "repeated slashes" do
+    it "redirects to the path with single slashes, keeping the query's" do
+      get "http://www.example.com//bikebook?search=1&vehicle_models=m/segway/2025/gt3-pro&return_to=https://bikeindex.org"
+      expect(response).to redirect_to("/bikebook?search=1&vehicle_models=m/segway/2025/gt3-pro&return_to=https://bikeindex.org")
+      expect(response).to have_http_status(:moved_permanently)
+    end
+
+    it "doesn't redirect a path that isn't a valid URI" do
+      # rack-test won't parse the path, so it goes in the env
+      get "/news/x", env: {"PATH_INFO" => "//news/x]"}
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "published" do
+    let(:token) { "publish-token" }
+
+    before do
+      stub_bikebook_catalog
+      stub_const("BikebookController::PUBLISHED_TOKEN", token)
+      expect(Integrations::Bikebook::Catalog.head["vocabulary"]).to eq "vocabulary.json"
+      stub_bikebook_catalog_update
+    end
+
+    it "reads the newly published manifest at once" do
+      post "/bikebook/published", headers: {"Authorization" => "Bearer #{token}"}
+      expect(response).to have_http_status(:ok)
+      Integrations::Bikebook::Catalog::Reads.reset
+      expect(Integrations::Bikebook::Catalog.head["vocabulary"]).to eq "vocabulary.v2.json"
+    end
+
+    it "is unauthorized without the token, keeping the cached manifest" do
+      [{}, {"Authorization" => "Bearer other"}, {"Authorization" => token}].each do |headers|
+        post("/bikebook/published", headers:)
+        expect(response).to have_http_status(:unauthorized)
+      end
+      stub_const("BikebookController::PUBLISHED_TOKEN", "")
+      post "/bikebook/published", headers: {"Authorization" => "Bearer "}
+      expect(response).to have_http_status(:unauthorized)
+      Integrations::Bikebook::Catalog::Reads.reset
+      expect(Integrations::Bikebook::Catalog.head["vocabulary"]).to eq "vocabulary.json"
     end
   end
 

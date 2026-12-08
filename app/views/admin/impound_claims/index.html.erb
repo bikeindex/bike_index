@@ -6,7 +6,7 @@
     <%= render(UI::Chart::Component.new(series: [{name: "Impound Claims", data:}], time_range: @time_range, stacked: true)) %>
 
     <% unless params[:organization_id].present? %>
-      <%= render(UI::Container::Component.new) do %>
+      <%= render(UI::Container::Component.new(width: :form)) do %>
         <%= render(UI::Table::List::Component.new(wide_definition: true, classes: "tw:mt-6")) do |list| %>
           <% matching_impound_claims.distinct.pluck(:organization_id).map { |id| [id, matching_impound_claims.where(organization_id: id).count] }.sort_by { |_id, number| number }.each do |id, number| %>
             <% organization = Organization.unscoped.find_by_id(id) if id.present? %>

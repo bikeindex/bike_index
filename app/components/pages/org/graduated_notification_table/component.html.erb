@@ -9,7 +9,7 @@
       <small class="only-dev-visible"><%= graduated_notification.id %></small>
     <% end %>
 
-    <%= link_to organization_graduated_notification_path(component.link_id(graduated_notification).to_param, organization_id: graduated_notification.organization_id), class: "localizeTime preciseTime", data: {turbo_frame: "_top"} do %>
+    <%= link_to organization_graduated_notification_path(component.link_id(graduated_notification).to_param, organization_id: component.org_param(graduated_notification)), class: "localizeTime preciseTime", data: {turbo_frame: "_top"} do %>
       <%= l(graduated_notification.created_at, format: :convert_time) %>
     <% end %>
   <% end %>

@@ -1,32 +1,30 @@
 <div class="tw:px-1 tw:py-6">
-  <div class="tw:flex tw:items-start tw:gap-4">
-    <div
+  <%= render Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user,
+      subtitle: (translation(".organization_set_up_next_steps") if !invoiced? && (@few_registrations || @few_members))) do %>
+    <span
       class="
-        tw:flex tw:h-16 tw:w-16 tw:flex-none tw:items-center
+        tw:mr-2 tw:inline-flex tw:h-10 tw:w-10 tw:items-center
         tw:justify-center tw:rounded-full tw:bg-green-100 tw:text-green-600
         tw:dark:bg-green-950 tw:dark:text-green-400
       "
     >
-      <%= helpers.inline_svg_tag("icons/check.svg", class: "tw:h-7.5 tw:w-7.5", aria_hidden: true) %>
-    </div>
+      <%= helpers.inline_svg_tag("icons/check.svg", class: "tw:h-5 tw:w-5", aria_hidden: true) %>
+    </span>
 
-    <div>
-      <%= render UI::Header::Component.new(text: translation(".org_is_active", name: @organization.name), html_class: "uncap#{" tw:mb-1!" if invoiced?}",
-          subtitle: (translation(".organization_set_up_next_steps") if !invoiced? && (@few_registrations || @few_members))) %>
+    <%= translation(".org_bike_index_account_is_active", name: @organization.name) %>
+  <% end %>
 
-      <% if invoiced? %>
-        <p class="tw:mb-6 tw:text-gray-700 tw:dark:text-gray-300">
-          <%= translation(".has_paid_functionality") %>
+  <% if invoiced? %>
+    <p class="tw:mb-6 tw:text-gray-700 tw:dark:text-gray-300">
+      <%= translation(".has_paid_functionality") %>
 
-          <% if (due_at = next_invoice_due_at) %>
-            <%= translation(".next_invoice_due_html", time: render(UI::Time::Component.new(time: due_at, preposition: true))) %>
-          <% elsif endless_invoice? %>
-            <%= translation(".no_invoices_upcoming") %>
-          <% end %>
-        </p>
+      <% if (due_at = next_invoice_due_at) %>
+        <%= translation(".next_invoice_due_html", time: render(UI::Time::Component.new(time: due_at, preposition: true))) %>
+      <% elsif endless_invoice? %>
+        <%= translation(".no_invoices_upcoming") %>
       <% end %>
-    </div>
-  </div>
+    </p>
+  <% end %>
 
   <div class="tw:flex tw:max-w-md tw:flex-col tw:gap-2.5">
     <% if @return_to.present? %>
@@ -46,20 +44,25 @@
     <% end %>
   </div>
 
-  <%= render(UI::Card::Component.new(additional_classes: "tw:mt-10 tw:max-w-md")) do %>
-    <p class="twlabel tw:mb-1 tw:text-sm tw:font-semibold">
-      <%= translation(".your_public_registration_link") %>
-    </p>
+  <%= render UI::Card::Component.new(additional_classes: "tw:mt-10 tw:flex tw:flex-col tw:gap-4 tw:p-7!") do %>
+    <%= render UI::Header::Component.new(text: translation(".your_public_registration_link"), tag: :h2, html_class: "uncap tw:mt-0! tw:mb-0!") %>
 
-    <%= render Atoms::CopyableCode::Component.new(value: registration_url, label: translation(".copy_registration_link")) %>
+    <%= render Atoms::CopyableCode::Component.new(value: registration_url, label: translation(".copy_registration_link"), large: true) %>
 
-    <p class="tw:mt-2 tw:mb-0 tw:text-sm tw:text-gray-500 tw:dark:text-gray-400">
+    <%= render UI::Card::Component.new(additional_classes: "tw:flex tw:flex-wrap tw:items-center tw:gap-5") do %>
+      <%= qr_code_svg %>
+
+      <div class="tw:flex tw:max-w-sm tw:flex-col tw:gap-2">
+        <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">
+          <%= translation(".qr_code_description") %>
+        </p>
+
+        <%= link_to translation(".download_qr_code"), qr_code_path, class: "twlink tw:font-semibold" %>
+      </div>
+    <% end %>
+
+    <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">
       <%= translation(".associated_with_org_html", org_name: @organization.name) %>
-    </p>
-
-    <p class="tw:mt-4 tw:mb-0 tw:text-sm tw:text-gray-500 tw:dark:text-gray-400">
-      <%= translation(".get_qr_code_html",
-            qr_code_link: link_to(translation(".qr_code"), register_organization_path(@organization, format: :png), class: "twlink")) %>
     </p>
   <% end %>
 

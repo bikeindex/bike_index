@@ -1,15 +1,11 @@
 <div class="organized-exports">
-  <div class="organized-page-header">
-    <%= render(UI::Header::Component.new) do %>
-      <%= t(".exports") %>
-
-      <% if @export.finished? %>
-        <small>
-          <%= link_to t(".download_export"), @export.file.url, class: "btn btn-secondary pull-right" %>
-        </small>
+  <%= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".exports"))) do |header| %>
+    <% if @export.finished? %>
+      <% header.with_actions do %>
+        <%= render(UI::ButtonLink::Component.new(text: t(".download_export"), href: @export.file.url)) %>
       <% end %>
     <% end %>
-  </div>
+  <% end %>
 
   <% if @avery_export_redirect %>
     <%= render UI::Alerts::Base::Component.new(text: t(".shared_alert_body"), kind: :success) %>

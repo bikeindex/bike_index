@@ -113,6 +113,13 @@ class CustomerMailerPreview < ActionMailer::Preview
     CustomerMailer.marketplace_message_notification(MarketplaceMessage.last)
   end
 
+  def bug_report_reply
+    bug_report = BugReport.last
+    notification = Notification.new(kind: :bug_report_reply, notifiable: bug_report, user: User.admins.last, message_channel_target: bug_report.email)
+    CustomerMailer.bug_report_reply(BugReportReply.new(bug_report:, notification:, kind: :outbound,
+      email: bug_report.email, body: "Thanks for letting us know - this is fixed now."))
+  end
+
   private
 
   def preview_user

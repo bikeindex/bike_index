@@ -137,11 +137,11 @@ class User < ApplicationRecord
   validates_with UserNameValidator
   validates :password,
     presence: true,
-    length: {within: 12..100},
+    length: {minimum: 12},
     on: :create
   validates :password,
     confirmation: true,
-    length: {within: 12..100},
+    length: {minimum: 12},
     allow_blank: true,
     on: :update
   validate :preferred_language_is_an_available_locale
@@ -193,6 +193,11 @@ class User < ApplicationRecord
 
     def fuzzy_confirmed_or_unconfirmed_email_find(email)
       fuzzy_email_find(email) || fuzzy_unconfirmed_primary_email_find(email)
+    end
+
+    # The account that confirming email onto user_id's merges in
+    def merged_by_adding_email(email, user_id:)
+      fuzzy_unconfirmed_primary_email_find(email) || UserEmail.where.not(user_id:).where(email:).first&.user
     end
 
     def username_friendly_find(str)
@@ -269,6 +274,8 @@ class User < ApplicationRecord
   def confirmed_emails
     user_emails.confirmed.pluck(:email)
   end
+
+  def unconfirmed_email?(email) = user_emails.unconfirmed.where(email:).exists?
 
   # The primary address counts before it's confirmed
   def own_emails = [email] + confirmed_emails
@@ -590,8 +597,9 @@ class User < ApplicationRecord
     user_phones.confirmed.limit(1).any?
   end
 
+  # banning_account_email, read off the association so a preloaded one costs no query
   def email_banned?
-    email_bans_active.banning_account_email.any?
+    email_bans_active.any? { it.user_email_id.nil? }
   end
 
   def set_calculated_attributes

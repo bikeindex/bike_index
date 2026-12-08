@@ -1,0 +1,132 @@
+<%= render Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user,
+    text: translation(".impounding"), subtitle: translation(".subtitle")) %>
+
+<%= form_for @impound_configuration, url: organization_manage_impounding_path(organization_id: @organization.to_param), html: {data: {controller: "org--impound-settings",
+      "org--impound-settings-saved-prefix-value": saved_prefix,
+      "org--impound-settings-next-ids-value": next_ids.to_json,
+      "org--impound-settings-override-value": @impound_configuration.display_id_next_integer}} do |f| %>
+  <%= render UI::Forms::HorizontalRow::Component.new do |row| %>
+    <% row.with_label { translation(".public_search") } %>
+
+    <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :public_view,
+        label: translation(".public_page")) %>
+
+    <p
+      class="
+        tw:mt-1 tw:mb-0 tw:pl-6 tw:text-xs tw:text-gray-500
+        tw:dark:text-gray-400
+      "
+    >
+      <% public_page_path = organization_impounded_bikes_path(organization_id: @organization.to_param) %>
+      <%= translation(".public_page_vehicles_helper_html", link: link_to(public_page_path, public_page_path, class: "twlink")) %>
+    </p>
+  <% end %>
+
+  <% if @organization.enabled?("impound_bikes_locations") %>
+    <%= render UI::Forms::HorizontalRow::Component.new do |row| %>
+      <% row.with_label { translation(".impound_location") } %>
+
+      <div class="tw:text-sm">
+        <% default_location = @organization.default_impound_location %>
+        <% locations_path = locations_organization_manage_path(organization_id: @organization.to_param) %>
+
+        <% if default_location.present? %>
+          <p class="tw:mb-0">
+            <%= translation(".default_vehicle_location_html", name: tag.strong(default_location.name)) %>
+          </p>
+          <%= link_to translation(".update_locations"), locations_path, class: "twlink tw:text-xs" %>
+        <% else %>
+          <%= link_to translation(".set_locations"), locations_path, class: "twlink" %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <hr class="twhr tw:mb-6">
+
+  <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :email, label_text: translation(".impound_email"),
+      optional_badge: false, horizontal: true) do |group| %>
+    <% group.with_helper_text { translation(".impound_email_helper_html") } %>
+
+    <%= render UI::Forms::Email::Component.new(form_builder: f, attribute: :email,
+        html_options: {placeholder: @organization.auto_user&.email, "aria-describedby": group.helper_text_id}) %>
+  <% end %>
+
+  <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :display_id_prefix, label_text: translation(".id_prefix"),
+      optional_badge: false, horizontal: true) do |group| %>
+    <% group.with_helper_text do %>
+      <%= translation(".id_prefix_numbering_html", example: render(UI::Code::Inline::Component.new(text: "{prefix}1", small: true))) %>
+    <% end %>
+
+    <%= render UI::Forms::Input::Component.new(form_builder: f, attribute: :display_id_prefix,
+        html_options: {"aria-describedby": group.helper_text_id,
+                       data: {"org--impound-settings-target": "prefix", action: "input->org--impound-settings#preview"}}) %>
+
+    <div
+      class="
+        tw:mt-3 tw:flex tw:items-center tw:gap-2 tw:rounded-sm tw:border
+        tw:border-gray-200 tw:bg-gray-50 tw:px-3 tw:py-2.5 tw:text-sm
+        tw:dark:border-gray-700 tw:dark:bg-gray-800
+      "
+    >
+      <span><%= translation(".next_id") %></span>
+
+      <strong data-org--impound-settings-target="nextId">
+        <%= render UI::Code::Inline::Component.new(text: next_id) %>
+      </strong>
+
+      <span
+        class="tw:ml-auto tw:hidden"
+        data-org--impound-settings-target="unsaved"
+      >
+        <%= render UI::Badge::Component.new(text: translation(".unsaved"), color: :warning, size: :xs) %>
+      </span>
+    </div>
+
+    <% if other_prefixes.any? %>
+      <p
+        class="
+          tw:mt-2 tw:mb-0 tw:flex tw:flex-wrap tw:items-center tw:gap-1.5
+          tw:text-xs tw:text-gray-500 tw:dark:text-gray-400
+        "
+      >
+        <%= translation(".previous_prefixes") %>
+
+        <% other_prefixes.each do |prefix| %>
+          <%= render UI::Button::Component.new(text: prefix.presence || translation(".no_prefix"), color: :secondary,
+            size: :sm, title: translation(".use_this_prefix"),
+            data: {action: "org--impound-settings#use", "org--impound-settings-prefix-param": prefix}) %>
+        <% end %>
+      </p>
+    <% end %>
+  <% end %>
+
+  <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :expiration_period_days, label_text: translation(".expiration"),
+      optional_badge: false, horizontal: true) do |group| %>
+    <% group.with_helper_text { translation(".expiration_vehicles_helper_html") } %>
+
+    <div class="tw:w-40">
+      <%= render UI::Forms::Input::Component.new(form_builder: f, attribute: :expiration_period_days,
+          kind: :number_field, suffix: translation(".days"),
+          html_options: {step: 1, min: 0, "aria-describedby": group.helper_text_id}) %>
+    </div>
+  <% end %>
+
+  <%= render UI::Forms::HorizontalRow::Component.new(wrapper_class: "") do %>
+    <%= render UI::Button::Component.new(text: translation(".save"), color: :primary, size: :lg, type: "submit") %>
+  <% end %>
+<% end %>
+
+<% if @organization.enabled?("show_bulk_import_impound") %>
+  <hr class="twhr tw:mt-10 tw:mb-6">
+
+  <%= render UI::Forms::HorizontalRow::Component.new(wrapper_class: "") do |row| %>
+    <% row.with_label { translation(".bulk_import") } %>
+
+    <%= link_to translation(".import_impounded_vehicles"), new_organization_bulk_import_path(organization_id: @organization.to_param, kind: "impounded"), class: "twlink tw:text-sm tw:font-semibold" %>
+
+    <p class="tw:mt-1 tw:mb-0 tw:text-xs tw:text-gray-500 tw:dark:text-gray-400">
+      <%= translation(".upload_csv_of_vehicles") %>
+    </p>
+  <% end %>
+<% end %>

@@ -306,6 +306,20 @@ RSpec.describe Ownership, type: :model do
     end
   end
 
+  describe "claim_token?" do
+    let(:ownership) { FactoryBot.create(:ownership) }
+
+    it "matches only the current, unclaimed ownership's token" do
+      expect(ownership.claim_token?(ownership.token)).to be_truthy
+      expect(ownership.claim_token?("#{ownership.token}x")).to be_falsey
+      expect(ownership.claim_token?(nil)).to be_falsey
+
+      token = ownership.token
+      ownership.mark_claimed
+      expect(ownership.reload.claim_token?(token)).to be_falsey
+    end
+  end
+
   describe "claimable_by?" do
     let(:user) { FactoryBot.create(:user_confirmed) }
     it "true if user email matches" do
@@ -319,6 +333,25 @@ RSpec.describe Ownership, type: :model do
     it "false if it can't be claimed by user" do
       ownership = Ownership.new(owner_email: "fake#{user.email.titleize}")
       expect(ownership.claimable_by?(user)).to be_falsey
+    end
+    it "false without a user" do
+      expect(Ownership.new.claimable_by?(nil)).to be_falsey
+    end
+
+    context "address confirmed onto a second account, before the first merges in" do
+      let(:ownership) { FactoryBot.create(:ownership, owner_email: user.email) }
+      let(:second_user) { FactoryBot.create(:user_confirmed) }
+      before { FactoryBot.create(:user_email, user: second_user, email: user.email) }
+
+      it "is claimable by both, and claimed by the claimer" do
+        expect(ownership.reload.user_id).to eq user.id
+        expect(ownership.claimable_by?(user)).to be_truthy
+        expect(ownership.claimable_by?(second_user)).to be_truthy
+
+        ownership.mark_claimed(second_user)
+        expect(ownership.reload.claimed?).to be_truthy
+        expect(ownership.user_id).to eq second_user.id
+      end
     end
   end
 

@@ -6,12 +6,14 @@ RSpec.describe UserServices::MenuItemsOrg do
   describe "for" do
     subject(:items) { described_class.for(organization:, current_user:) }
 
+    let(:e_vehicles) { items.find { |item| item[:key] == :e_vehicles } }
+
     define_method(:link_item) do |label, path, icon: nil, **attributes|
       {type: :link, label:, path:, icon:, **attributes}
     end
 
-    define_method(:group_item) do |key, label, icon, children|
-      {type: :group, key:, label:, icon:, children:}
+    define_method(:group_item) do |key, label, icon, children, **attributes|
+      {type: :group, key:, label:, icon:, children:, **attributes}
     end
 
     context "with no organization" do
@@ -53,11 +55,17 @@ RSpec.describe UserServices::MenuItemsOrg do
           group_item(:registrations, "#{organization.short_name} Registrations", "bike", [
             link_item("Search Registrations", "/o/#{organization.to_param}/registrations"),
             link_item("Multi search", "/o/#{organization.to_param}/registrations/multi_search")
-          ]),
+          ], eyebrow: "Registrations"),
           link_item("Add a registration", "/o/#{organization.to_param}/registrations/new",
             icon: "plus-circle", match_params: {parking_notification: nil}),
           {type: :divider},
-          link_item("#{organization.short_name} Information", "/o/#{organization.to_param}/info")
+          group_item(:e_vehicles, "E-Vehicles", "bolt", [
+            link_item("E-Bike Rules", "/ebike-rules", match_paths: "/ebike-rules/**"),
+            link_item("Education Acknowledgments", "/o/#{organization.to_param}/education_course_acknowledgments")
+          ]),
+          link_item("Bike Book Database", "/bikebook", icon: "bikebook", match_paths: "/bikebook/**"),
+          {type: :divider},
+          link_item("#{organization.short_name} Information", "/o/#{organization.to_param}/info", eyebrow: "Information")
         ]
       end
 
@@ -101,15 +109,23 @@ RSpec.describe UserServices::MenuItemsOrg do
 
       it "groups the menu the way the design lays it out" do
         expect(items.map { |item| item[:type] }).to eq(%i[group link divider group group group link
-          link link link link divider group link])
+          group link link link link link divider group link])
 
         groups = items.select { |item| item[:type] == :group }
-        expect(groups.map { |group| group[:key] }).to eq(%i[registrations impounded parking bulk settings])
+        expect(groups.map { |group| group[:key] }).to eq(%i[registrations impounded parking bulk e_vehicles settings])
         expect(groups.map { |group| group[:icon] })
-          .to eq(%w[bike impound map-pin import-export gear])
+          .to eq(%w[bike impound map-pin import-export bolt gear])
       end
 
-      it "fills the registrations group with the design's five children" do
+      it "puts recoveries and Bike Book between the hot sheet and reports" do
+        labels = items.map { |item| item[:label] }
+
+        expect(labels[labels.index("Stolen Bike Hot Sheet"), 4]).to eq(["Stolen Bike Hot Sheet", "Recoveries", "Bike Book Database", "Reports"])
+        expect(items.find { |item| item[:label] == "Recoveries" })
+          .to eq(link_item("Recoveries", "/o/#{slug}/recoveries", icon: "shield-check"))
+      end
+
+      it "fills the registrations group with the design's four children" do
         registrations = items.find { |item| item[:key] == :registrations }
 
         expect(registrations[:label]).to eq "Brakebills Registrations"
@@ -117,7 +133,6 @@ RSpec.describe UserServices::MenuItemsOrg do
           link_item("Search Registrations", "/o/#{slug}/registrations"),
           link_item("Incomplete registrations", "/o/#{slug}/bikes/incompletes"),
           link_item("Multi search", "/o/#{slug}/registrations/multi_search"),
-          link_item("Recoveries", "/o/#{slug}/bikes/recoveries"),
           link_item("Registration stickers", "/o/#{slug}/stickers", match_paths: "/o/#{slug}/stickers/**")
         ])
       end
@@ -146,6 +161,15 @@ RSpec.describe UserServices::MenuItemsOrg do
           "/o/#{slug}/parking_notifications/new", match_params: {kind: nil}))
       end
 
+      it "puts audits, the e-bike rules and education acknowledgments under e-vehicles" do
+        expect(e_vehicles[:label]).to eq "E-Vehicles"
+        expect(e_vehicles[:children]).to eq([
+          link_item("Audits", "/o/#{slug}/model_audits", match_paths: "/o/#{slug}/model_audits/**"),
+          link_item("E-Bike Rules", "/ebike-rules", match_paths: "/ebike-rules/**"),
+          link_item("Education Acknowledgments", "/o/#{slug}/education_course_acknowledgments")
+        ])
+      end
+
       it "points reports at the overview dashboard" do
         expect(items.find { |item| item[:label] == "Reports" })
           .to eq(link_item("Reports", "/o/#{slug}/dashboard", icon: "bar-chart",
@@ -162,7 +186,8 @@ RSpec.describe UserServices::MenuItemsOrg do
 
       it "points messaging at the custom emails index, rather than at a single email" do
         expect(items.find { |item| item[:label] == "Messaging" })
-          .to eq(link_item("Messaging", "/o/#{slug}/emails", icon: "chat", match_paths: "/o/#{slug}/emails/**"))
+          .to eq(link_item("Messaging", "/o/#{slug}/emails", icon: "chat", match_paths: "/o/#{slug}/emails/**",
+            eyebrow: "Messaging"))
         expect(organization.enabled?("organization_stolen_message")).to be true
         expect(items.map { |item| item[:label] }).to_not include("Stolen Message")
       end
@@ -188,7 +213,7 @@ RSpec.describe UserServices::MenuItemsOrg do
       let(:organization) { FactoryBot.create(:organization_brakebills) }
 
       it "drops the settings group and messaging" do
-        expect(items.map { |item| item[:key] }.compact).to eq(%i[registrations impounded parking bulk])
+        expect(items.map { |item| item[:key] }.compact).to eq(%i[registrations impounded parking bulk e_vehicles])
         expect(items.map { |item| item[:label] }).to_not include("Messaging")
       end
 
@@ -204,10 +229,12 @@ RSpec.describe UserServices::MenuItemsOrg do
         FactoryBot.create(:organization_with_organization_features, enabled_feature_slugs: ["impound_bikes"])
       end
 
-      it "renders adding an impounded vehicle as disabled, there being nowhere to link" do
+      it "links adding an impounded vehicle to the unregistered notification form" do
         impounded = items.find { |item| item[:key] == :impounded }
 
-        expect(impounded[:children].last).to eq({type: :disabled, label: "Add an Impounded Vehicle"})
+        expect(impounded[:children].last).to eq(link_item("Add an Impounded Vehicle",
+          "/o/#{organization.to_param}/parking_notifications/new?kind=impound_notification",
+          match_params: {kind: "impound_notification"}))
       end
     end
 

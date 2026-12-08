@@ -26,6 +26,12 @@ class LandingPagesController < ApplicationController
     ))
   end
 
+  def ascend_setup
+    render SharedBlocks::Marketing::Wrapper::Component.new(page: Pages::LandingPages::AscendSetup::Component.new(
+      has_shop: current_user&.has_shop_organization_role?
+    ))
+  end
+
   protected
 
   def instantiate_feedback

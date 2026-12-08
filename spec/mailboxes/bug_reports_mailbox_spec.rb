@@ -18,7 +18,7 @@ RSpec.describe BugReportsMailbox do
     expect(BugReport.last).to have_attributes(email: user.email, user_id: user.id,
       receiver: "bugs@bikeindex.org", subject: "Search is broken",
       body: "I searched and nothing happened",
-      inbound_email_id: ActionMailbox::InboundEmail.last.id)
+      inbound_email_id: ActionMailbox::InboundEmail.last.id, message_id: ActionMailbox::InboundEmail.last.message_id)
     expect(BugReport.last.received_at).to be_present
     expect(BugReportAutoPrioritizeJob.jobs.map { it["args"] }).to eq([[BugReport.last.id]])
   end
@@ -81,34 +81,54 @@ RSpec.describe BugReportsMailbox do
   end
 
   context "a feedback panel notification" do
-    let(:sender) { "contact@bikeindex.org" }
-    let(:in_reply_to) { nil }
     let(:mail) do
-      Mail.new(from: sender, reply_to: "sender@example.com", to: "contact@bikeindex.org", subject: "Found Bike",
-        in_reply_to:, body: %(Help me\nread full message: https://bikeindex.org/admin/feedbacks/12))
+      Mail.new(from: "contact@bikeindex.org", reply_to: "sender@example.com", to: "contact@bikeindex.org",
+        subject: "Found Bike", body: %(Help me\nread full message: https://bikeindex.org/admin/feedbacks/12))
+        .tap { it[BugReportsMailbox::FEEDBACK_HEADER] = "12" }
     end
 
-    it "tags it feedback" do
+    it "links it to the feedback" do
       receive_inbound_email_from_source(mail.to_s)
-      expect(BugReport.last.tags).to eq %w[feedback]
+      expect(BugReport.last).to have_attributes(feedback_id: 12, tags: [])
     end
 
     context "from someone else" do
-      let(:sender) { "sender@example.com" }
+      let!(:bug_report) { FactoryBot.create(:bug_report, feedback_id: 12, body: "Help me") }
 
-      it "does not tag it" do
-        receive_inbound_email_from_source(mail.to_s)
-        expect(BugReport.last.tags).to eq []
+      before { mail.from = "spammer@example.com" }
+
+      it "ignores the header" do
+        expect { receive_inbound_email_from_source(mail.to_s) }.to change(BugReport, :count).by 1
+
+        expect(BugReport.last).to have_attributes(feedback_id: nil, email: "spammer@example.com")
+        expect(bug_report.reload.body).to eq "Help me"
       end
     end
 
-    context "replying to the notification" do
-      let(:sender) { "staff@bikeindex.org" }
-      let(:in_reply_to) { "<original@bikeindex.org>" }
+    context "with the feedback's bug report" do
+      let!(:bug_report) do
+        FactoryBot.create(:bug_report, feedback_id: 12, email: "sender@example.com", receiver: nil, body: "Help me")
+      end
 
-      it "does not tag it" do
-        receive_inbound_email_from_source(mail.to_s)
-        expect(BugReport.last.tags).to eq []
+      it "associates the email with it" do
+        expect { receive_inbound_email_from_source(mail.to_s) }.not_to change(BugReport, :count)
+
+        expect(bug_report.reload).to have_attributes(inbound_email_id: ActionMailbox::InboundEmail.last.id,
+          message_id: ActionMailbox::InboundEmail.last.message_id, receiver: "contact@bikeindex.org",
+          email: "sender@example.com", subject: "Found Bike", body: %(Help me\nread full message: https://bikeindex.org/admin/feedbacks/12))
+      end
+    end
+
+    context "forwarded, without the header" do
+      let(:mail) do
+        Mail.new(from: "staff@bikeindex.org", to: "contact@bikeindex.org", subject: "Fwd: Found Bike",
+          body: %(Help me\nread full message: https://bikeindex.org/admin/feedbacks/12))
+      end
+      let!(:bug_report) { FactoryBot.create(:bug_report, feedback_id: 12) }
+
+      it "creates a separate report" do
+        expect { receive_inbound_email_from_source(mail.to_s) }.to change(BugReport, :count).by 1
+        expect(BugReport.last).to have_attributes(feedback_id: nil, tags: [])
       end
     end
   end
@@ -160,6 +180,82 @@ RSpec.describe BugReportsMailbox do
 
       expect(BugReport.last).to have_attributes(email: user.email, user_id: user.id,
         receiver: "support@bikeindex.org", subject: "Hi")
+    end
+  end
+
+  context "a reply in a report's thread" do
+    let!(:bug_report) { FactoryBot.create(:bug_report, message_id: "original@example.com") }
+    let(:mail) do
+      Mail.new do
+        from "Someone Reporting <someone@example.com>"
+        to "contact@bikeindex.org"
+        subject "Re: Something is broken"
+        in_reply_to "<our-reply@mtasv.net>"
+        references "<original@example.com> <our-reply@mtasv.net>"
+        body "Still broken"
+        add_file Rails.root.join("spec/fixtures/bike.jpg").to_s
+      end
+    end
+
+    it "adds it to the report" do
+      expect { receive_inbound_email_from_source(mail.to_s) }.to change(BugReportReply, :count).by(1)
+        .and change(BugReport, :count).by(0)
+
+      expect(bug_report.replies.sole).to have_attributes(kind: "inbound", email: "someone@example.com",
+        from_name: "Someone Reporting", message_id: mail.message_id, inbound_email_id: ActionMailbox::InboundEmail.last.id)
+      expect(bug_report.replies.sole.body).to match "Still broken"
+      expect(bug_report.replies.sole.images.map { it.filename.to_s }).to eq(["bike.jpg"])
+    end
+
+    context "on a resolved report" do
+      let!(:bug_report) { FactoryBot.create(:bug_report, message_id: "original@example.com", status: :resolved) }
+
+      it "reopens it" do
+        receive_inbound_email_from_source(mail.to_s)
+        expect(bug_report.reload.status).to eq "unprioritized"
+      end
+    end
+
+    context "on an ignored report" do
+      let!(:bug_report) { FactoryBot.create(:bug_report, message_id: "original@example.com", status: :ignored) }
+
+      it "leaves it ignored" do
+        receive_inbound_email_from_source(mail.to_s)
+        expect(bug_report.reload.status).to eq "ignored"
+      end
+    end
+
+    context "referencing only our reply" do
+      let!(:bug_report) { FactoryBot.create(:bug_report, message_id: nil) }
+      let!(:bug_report_reply) { FactoryBot.create(:bug_report_reply_outbound, bug_report:, message_id: "our-reply@mtasv.net") }
+
+      it "adds it to the report" do
+        expect { receive_inbound_email_from_source(mail.to_s) }.not_to change(BugReport, :count)
+
+        expect(bug_report.replies.inbound.sole.message_id).to eq mail.message_id
+      end
+    end
+  end
+
+  context "the BCC of our reply" do
+    let!(:bug_report_reply) { FactoryBot.create(:bug_report_reply_outbound, email: "someone@example.com") }
+    let(:mail) do
+      Mail.new(from: "contact@bikeindex.org", to: "someone@example.com", subject: "Re: Something is broken", body: "Fixed")
+        .tap { it[BugReportsMailbox::REPLY_HEADER] = bug_report_reply.id.to_s }
+    end
+
+    it "records the Message-ID it was delivered with" do
+      expect { receive_inbound_email_from_source(mail.to_s) }.not_to change(BugReport, :count)
+      expect(bug_report_reply.reload.message_id).to eq mail.message_id
+    end
+
+    context "addressed to someone else" do
+      before { mail.to = "other@example.com" }
+
+      it "doesn't record it" do
+        receive_inbound_email_from_source(mail.to_s)
+        expect(bug_report_reply.reload.message_id).to be_nil
+      end
     end
   end
 end

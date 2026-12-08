@@ -117,6 +117,9 @@
 
   %p
     = feedback_body
+  - if @feedback.bikebook_correction?
+    - @feedback.feedback_hash.each do |key, value|
+      %p #{key.humanize}: #{value}
 
 %p.bike-index-administration-links
   Bike Index administrator links:
@@ -124,4 +127,7 @@
     = link
     %span{ style: "inline-block; padding: 0 0.3rem;" }
       \|
-  = link_to "read full message", admin_feedback_url(@feedback)
+  - if @feedback.bikebook_correction?
+    = link_to "view bug report", admin_bug_report_url(@feedback.bug_report)
+  - else
+    = link_to "read full message", admin_feedback_url(@feedback)

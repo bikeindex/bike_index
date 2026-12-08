@@ -1,0 +1,71 @@
+<% metric = @hot_sheet_configuration.search_radius_metric_units? %>
+<%= render Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".stolen_bike_hot_sheet")) %>
+
+<% unless current_organization.search_coordinates_set? %>
+  <%= render UI::Alerts::Base::Component.new(kind: :error, header: t(".no_base_location"), margin_classes: "tw:mb-8") do %>
+    <%= t(".add_location_to_enable_html",
+      link: link_to(t(".add_a_location"), locations_organization_manage_path(organization_id: current_organization.to_param), class: "twlink-underlined")) %>
+  <% end %>
+<% end %>
+
+<div class="tw:mb-8 tw:max-w-xl">
+  <%= render(UI::Table::List::Component.new) do |list| %>
+    <% list.with_row(label: t(".enabled_question")) do %>
+      <% if @hot_sheet_configuration.on? %>
+        <%= check_mark %>
+      <% else %>
+        <small class="tw:text-gray-500 tw:dark:text-gray-400"><%= t(".not_on") %></small>
+      <% end %>
+    <% end %>
+
+    <% if @hot_sheet_configuration.on? %>
+      <% list.with_row(label: t(".generates_at")) do %>
+        <%= render(UI::Time::Component.new(time: @hot_sheet_configuration.send_today_at, format: :localize_time_precise)) %>
+        <span class="localizeTimezone"></span>
+      <% end %>
+
+      <% list.with_row(label: t(".recipients")) do %>
+        <ul class="tw:mb-0 tw:max-h-[250px] tw:overflow-y-auto tw:text-sm">
+          <% @hot_sheet_configuration.current_recipients.pluck(:email).each do |email| %>
+            <li><%= email %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>
+
+<%= render UI::Alerts::ObjectError::Component.new(object: @hot_sheet_configuration) %>
+
+<%= form_for @hot_sheet_configuration, url: organization_hot_sheet_path(organization_id: current_organization.to_param), method: :patch do |f| %>
+  <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :send_hour, kind: :number_field,
+      label_text: t(".hour_to_create"), optional_badge: false, horizontal: true,
+      html_options: {min: 0, max: 24, step: 0.1}) do |group| %>
+    <% group.with_label_note { t(".twenty_four_hour_clock") } %>
+  <% end %>
+
+  <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: metric ? :search_radius_kilometers : :search_radius_miles, kind: :number_field,
+      label_text: t(".search_radius"), optional_badge: false, horizontal: true,
+      html_options: {min: 5, step: 1}) do |group| %>
+    <% if metric %>
+      <% group.with_label_note { t(".in_km") } %>
+    <% else %>
+      <% group.with_label_note { t(".in_miles") } %>
+    <% end %>
+  <% end %>
+
+  <%# tzinfo names so hiddenFieldTimezone can select the browser's zone; it'd overwrite a saved one %>
+  <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :timezone_str, label_text: t(".timezone"),
+      optional_badge: false, horizontal: true) do %>
+    <%= render UI::Forms::Select::Component.new(form_builder: f, attribute: :timezone_str, option_tags: ActiveSupport::TimeZone.all.sort.map { [it.to_s, it.tzinfo.name] },
+        options: {prompt: t(".choose_timezone")}, html_options: {class: ("hiddenFieldTimezone" if @hot_sheet_configuration.id.blank?)}) %>
+  <% end %>
+
+  <%= render UI::Forms::HorizontalRow::Component.new do %>
+    <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :is_on, label: t(".enabled")) %>
+  <% end %>
+
+  <%= render UI::Forms::HorizontalRow::Component.new(wrapper_class: "") do %>
+    <%= render UI::Button::Component.new(text: t(".save"), color: :primary, size: :lg, type: "submit") %>
+  <% end %>
+<% end %>

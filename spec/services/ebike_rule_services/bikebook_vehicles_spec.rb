@@ -66,6 +66,33 @@ RSpec.describe EbikeRuleServices::BikebookVehicles do
         .to have_attributes(e_bike_class: 2, class_unknown: false, watts: 500, top_assist_mph: 20, throttle: true)
     end
 
+    context "with Class 3 assist and a throttle given no class" do
+      let(:throttle_kmh) { nil }
+
+      before do
+        stub_unclassified_level_2 do |mode|
+          if mode["mode"] == "assist"
+            mode.merge!("max_speed" => 45, "e_vehicle_classifications" => ["evc/us/class-3"])
+          elsif throttle_kmh
+            mode["max_speed"] = throttle_kmh
+          end
+        end
+      end
+
+      it "classes the throttle as Class 2" do
+        expect(described_class.find("m/aventon/2022/level-2")).to have_attributes(e_bike_class: 3, e_bike_classes: [2, 3], stock_throttle: true)
+        expect(described_class.stock_classifications(Integrations::Bikebook::Catalog.model("m/aventon/2022/level-2"))).to eq %w[evc/us/class-3 evc/us/class-2]
+      end
+
+      context "recorded past 20 mph" do
+        let(:throttle_kmh) { 40 }
+
+        it "leaves it unclassed" do
+          expect(described_class.find("m/aventon/2022/level-2")).to have_attributes(e_bike_class: 3, e_bike_classes: [3])
+        end
+      end
+    end
+
     it "gives no class to a model too fast for one, whose motors' power is their total" do
       expect(described_class.find("m/segway/2025/gt3-pro"))
         .to have_attributes(e_bike_class: nil, class_unknown: false, watts: 3_400, throttle: true)

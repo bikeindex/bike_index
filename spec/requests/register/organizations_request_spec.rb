@@ -17,6 +17,7 @@ RSpec.describe Register::OrganizationsController, type: :request do
     get "/register/#{organization.slug}.png"
     expect(response.status).to eq(200)
     expect(response.media_type).to eq "image/png"
+    expect(response.headers["Cache-Control"]).to eq "max-age=86400, public"
     expect(assigns(:organization)).to eq organization
     expect(assigns(:qr_url)).to eq target_url
 

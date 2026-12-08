@@ -1,0 +1,33 @@
+<%= render Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user, text: translation(".locations")) %>
+
+<%= render UI::Alerts::ObjectError::Component.new(object: @organization) %>
+
+<%= form_for @organization, url: organization_manage_path(id: @organization.id, organization_id: @organization.to_param),
+    html: {data: form_data} do |f| %>
+  <%= hidden_field_tag :locations_page, true %>
+
+  <% unless @organization.lock_show_on_map %>
+    <%= render UI::Container::Component.new(width: :form, alignment: :left) do %>
+      <%= render UI::Card::Component.new(additional_classes: "tw:mb-6 tw:sm:p-6") do %>
+        <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :show_on_map,
+            html_options: {data: {"org--manage-locations-target": "showOnMap", action: "org--manage-locations#updateVisibility"}}) do %>
+          <%= translation(".display_org_on_map_html", org_name: @organization.name,
+              map_link: link_to(translation(".bike_index_partner_map"), where_path, target: "_blank", class: "twlink")) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render UI::Forms::NestedFields::Component.new(form_builder: f, association: :locations,
+      fields_component: Pages::Org::LocationFields::Component,
+      fields_args: {organization: @organization, current_country_id: @current_country_id},
+      obj_attrs: {organization_id: @organization.id, name: @organization.name},
+      class_name: "tw:grid tw:gap-x-6 tw:xl:grid-cols-2") do %>
+    <div class="tw:flex tw:items-center tw:justify-between tw:gap-4 tw:xl:col-span-2">
+      <%= render UI::Button::Component.new(text: translation(".add_location"), color: :purple,
+          data: {action: "click->#{UI::Forms::NestedFields::Component::CONTROLLER}#add"}) %>
+
+      <%= render UI::Button::Component.new(text: translation(".save"), color: :primary, size: :lg, type: "submit") %>
+    </div>
+  <% end %>
+<% end %>

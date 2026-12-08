@@ -16,6 +16,8 @@ module Integrations
       GITHUB_REPO_URL = "https://github.com/bikeindex/bikebook"
       GITHUB_FILES_URL = "#{GITHUB_REPO_URL}/blob/main"
       MODEL_ID = %r{\Am/([a-z0-9-]+/\d{4})/[a-z0-9-]+(?:@[A-Z]+)?\z}
+      # a market variant's citation key is its model's catalog id, @ and its market
+      MARKET = /@([A-Z]+)\z/
 
       Unreachable = Class.new(StandardError)
       FAILURES = [Faraday::Error, JSON::ParserError, SystemCallError, Unreachable].freeze
@@ -25,28 +27,24 @@ module Integrations
         attribute :values, default: -> { {} }
       end
 
-      # The model's title, description and image_url, nil for one the catalog hasn't. Raises Unreachable when it isn't
-      # readable?
-      def vehicle(id)
-        raise Unreachable unless readable?
+      # The record of a catalog id or citation key, nil for one the catalog hasn't. Raises Unreachable while it doesn't answer
+      def model(id) = model_markets(id)&.dig(id)
 
-        model(id)&.then { {title: "#{it["manufacturer"]} #{it["model"]}", description: it["description"], image_url: it["stock_photo"]} }
-      end
-
-      # The model's record, its `market`'s variant where the catalog has one keyed id@market, nil for a model it hasn't.
-      # Raises Unreachable while the catalog doesn't answer. Cached apart from its far larger block, under the manifest's
+      # The records of the model and its market variants, by citation key, nil for a model the catalog hasn't. Raises
+      # Unreachable while the catalog doesn't answer. Cached apart from their far larger block, under the manifest's
       # digest: a cached one needs no manifest read, and an updated catalog re-keys them all
-      def model(id, market: nil)
+      def model_markets(id)
         return unless id.to_s.match?(MODEL_ID)
         raise Unreachable unless head
 
-        record = cached(["bikebook_catalog/model", head["digest"], id, market].compact, expires_in: 1.day) do
+        records = cached(["bikebook_catalog/model_markets", head["digest"], base_id(id)], expires_in: 1.day) do
           block = (manifest || raise(Unreachable)).dig("blocks", id[MODEL_ID, 1])
-          models = block ? read(block)["models"] : {}
-          models["#{id}@#{market}"] || models[id] || {}
+          (block ? read(block)["models"] : {}).select { |key, _| base_id(key) == base_id(id) }
         end
-        (record || raise(Unreachable)).presence
+        (records || raise(Unreachable)).presence
       end
+
+      def base_id(id) = id.to_s.sub(MARKET, "")
 
       # The catalog's market for a country's ISO code: it lists an EU member's models under the EU. The US for one that's
       # unknown, as Cloudflare's CF-IPCountry is XX, or T1 over Tor, when it can't tell
@@ -56,14 +54,15 @@ module Integrations
         EbikeRuleServices::Places::EU_MEMBERS.include?(iso) ? "EU" : iso
       end
 
-      # The index's models, nil while the catalog doesn't answer. Too big to cache, and read by a job, outside rack-timeout
-      def index_models(path)
+      # The models of the index or a block, nil while the catalog doesn't answer. Uncached, as they're read by
+      # BikebookModelsSyncJob, outside rack-timeout
+      def file_models(path)
         read(path, timeout: 60)["models"]
       rescue *FAILURES
         nil
       end
 
-      # vehicle_models' entries: each vehicle's id, then in braces what's picked for it, m/trek/2026/marlin-5{size:M}{json}.
+      # vehicle_models' entries: each vehicle's id, then in braces what's picked for it, m/trek/2026/marlin-5{size:M}.
       # A name's commas are inside its braces
       def vehicle_entries(vehicle_models) = vehicle_models.to_s.scan(/(?:[^,{]|\{[^}]*\})+/)
 
@@ -81,6 +80,16 @@ module Integrations
 
       # What's at `keys` in the vocabulary, cached without the rest of the file. nil while the catalog doesn't answer
       def vocabulary_dig(*keys) = vocabulary&.then { file(it, *keys) }
+
+      # The vocabulary a model displays by, without the classifications' rules. nil while the catalog doesn't answer
+      def display_names
+        vocabulary&.then do |path|
+          cached(["bikebook_catalog/display_names", path], expires_in: 1.week) do
+            names, currencies, classifications = %w[names currencies e_vehicle_classifications].map { vocabulary_dig(it) || raise(Unreachable) }
+            {"names" => names, "currencies" => currencies, "classifications" => classifications.transform_values { it["name"] }}
+          end
+        end
+      end
 
       # Whether the catalog answers in the format /bikebook reads
       def readable? = head&.dig("format") == FORMAT
@@ -106,6 +115,12 @@ module Integrations
       def forget(key)
         Rails.cache.delete(key)
         Reads.values[key] = nil
+      end
+
+      # For a publish: the next read, this request's too, fetches the manifest
+      def forget_manifest
+        %i[head manifest].each { Rails.cache.delete(manifest_key(it)) }
+        Reads.reset
       end
 
       #
@@ -138,8 +153,9 @@ module Integrations
         once(:fetched_manifest) do
           body = body(MANIFEST)
           manifest = JSON.parse(body)
-          BikebookModelsSyncJob.enqueue_for(manifest["index"])
-          {head: manifest.slice("format", "vocabulary").merge("digest" => Digest::SHA256.hexdigest(body)), manifest:}
+          digest = Digest::SHA256.hexdigest(body)
+          BikebookModelsSyncJob.enqueue_for(digest)
+          {head: manifest.slice("format", "vocabulary").merge("digest" => digest), manifest:}
         rescue *FAILURES
           nil
         end

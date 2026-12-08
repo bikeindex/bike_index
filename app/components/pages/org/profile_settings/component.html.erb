@@ -1,0 +1,140 @@
+<%= render Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user, text: translation(".profile")) %>
+
+<%= render UI::Alerts::ObjectError::Component.new(object: @organization) %>
+
+<%= form_for @organization, url: organization_manage_path(id: @organization.id, organization_id: @organization.to_param),
+    html: {class: "tw:flex tw:flex-col tw:gap-6"} do |f| %>
+  <%= render Pages::Org::SettingsSection::Component.new(title: translation(".organization")) do %>
+    <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :name, label_text: translation(".name"),
+        required: true, html_options: {disabled: identity_locked?}) do |group| %>
+      <% if identity_locked? && !all_locked? %>
+        <% group.with_helper_text { translation(".contact_to_update_name_html", link: contact_link) } %>
+      <% end %>
+    <% end %>
+
+    <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :short_name, label_text: translation(".abbreviation"),
+        optional_badge: false, html_options: {disabled: @organization.block_short_name_edit?}) do |group| %>
+      <% if @organization.block_short_name_edit? && !all_locked? %>
+        <% group.with_helper_text { translation(".contact_to_update_html", link: contact_link) } %>
+      <% end %>
+    <% end %>
+
+    <% unless Organization.admin_required_kinds.include?(@organization.kind) %>
+      <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :kind, label_text: translation(".organization_type"),
+          optional_badge: false) do %>
+        <%= render UI::Forms::Select::Component.new(form_builder: f, attribute: :kind, option_tags: kind_options,
+          html_options: {disabled: identity_locked?}) %>
+      <% end %>
+    <% end %>
+
+    <% if all_locked? %>
+      <p class="tw:text-sm tw:text-gray-500 tw:dark:text-gray-400">
+        <%= translation(".contact_to_update_name_html", link: contact_link) %>
+      </p>
+    <% end %>
+  <% end %>
+
+  <%= render Pages::Org::SettingsSection::Component.new(title: translation(".profile"), description: translation(".profile_description")) do %>
+    <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :website, optional_badge: false) %>
+
+    <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :avatar, label_text: translation(".organization_logo"),
+        optional_badge: false) do |group| %>
+      <% group.with_helper_text { translation(".square_image") } %>
+
+      <%= render UI::Forms::Files::Upload::Component.new(form_builder: f, attribute: :avatar, accept: ImageUploader.permitted_extensions,
+          html_options: {"aria-describedby": group.helper_text_id}) %>
+
+      <%= f.hidden_field :avatar_cache %>
+    <% end %>
+  <% end %>
+
+  <% if @organization.locations.any?(&:new_record?) %>
+    <%= render Pages::Org::SettingsSection::Component.new(title: translation(".location")) do %>
+      <%= f.fields_for :locations do |location_form| %>
+        <%= location_form.fields_for :address_record do |address_form| %>
+          <%= render UI::Forms::AddressGroup::Component.new(form_builder: address_form, required: [:city]) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render Pages::Org::SettingsSection::Component.new(title: translation(".registrations"),
+      description: translation(".org_email_address_html", org_name: @organization.name)) do %>
+    <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :embedable_user_email,
+        label_text: translation(".registration_email"), optional_badge: false, wrapper_class: "tw:mb-3") do %>
+      <%= render UI::Forms::Select::Component.new(form_builder: f, attribute: :embedable_user_email,
+          option_tags: @organization.users.pluck(:email), options: {prompt: translation(".select_email"), selected: auto_user_email}) %>
+    <% end %>
+
+    <div class="tw:mb-4">
+      <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :send_self_registration_email) do %>
+        <%= translation(".send_self_registration_email_to_html", email: render(UI::Code::Inline::Component.new(text: auto_user_email))) %>
+      <% end %>
+
+      <p
+        class="
+          tw:mt-1 tw:mb-0 tw:pl-6 tw:text-xs tw:text-gray-500
+          tw:dark:text-gray-400
+        "
+      >
+        <%= translation(".send_self_registration_email_note", email: auto_user_email) %>
+
+        <% if @organization.enabled?("parking_notifications") %>
+          <%= translation(".send_self_registration_email_includes_unregistered") %>
+        <% end %>
+      </p>
+    </div>
+
+    <% if @organization.bike_shop? && @organization.lightspeed_pos? %>
+      <%# not translated, because the POS integration isn't %>
+      <div class="tw:mb-4">
+        <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :lightspeed_register_with_phone,
+            label: "Add phone to Lightspeed POS registrations") %>
+
+        <p
+          class="
+            tw:mt-1 tw:mb-0 tw:pl-6 tw:text-xs tw:text-gray-500
+            tw:dark:text-gray-400
+          "
+        >
+          If checked, bikes from Lightspeed POS will be registered with their
+          phone number (if one is available)
+        </p>
+      </div>
+    <% end %>
+  <% end %>
+
+  <%= render Pages::Org::SettingsSection::Component.new(title: translation(".stolen_emails"),
+      description: translation(".unclaimed_registration_definition")) do %>
+    <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :direct_unclaimed_notifications,
+        label: translation(".send_emails_directly")) %>
+
+    <p
+      class="
+        tw:mt-1 tw:mb-0 tw:pl-6 tw:text-xs tw:text-gray-500
+        tw:dark:text-gray-400
+      "
+    >
+      <%= translation(".when_checked_go_direct") %>
+      <em><%= translation(".why_no_direct_by_default") %></em>
+    </p>
+  <% end %>
+
+  <div class="tw:flex tw:justify-end">
+    <%= render UI::Button::Component.new(text: translation(".update"), color: :primary, size: :lg, type: "submit") %>
+  </div>
+<% end %>
+
+<% unless @organization.is_invoiced? %>
+  <hr class="twhr tw:mt-10 tw:mb-6">
+
+  <div class="tw:text-center" data-controller="ui--collapse">
+    <%= render UI::Collapse::Component.new(text: translation(".i_would_like_to_terminate_my_account"), color: :link) %>
+
+    <div class="tw:mt-4 tw:hidden" data-ui--collapse-target="content">
+      <%= render UI::ButtonLink::Component.new(text: translation(".delete_organization"),
+          href: organization_manage_path(id: @organization.to_param, organization_id: @organization.to_param),
+          method: :delete, color: :error, confirm: translation(".removal_confirmation", org_name: @organization.name)) %>
+    </div>
+  </div>
+<% end %>

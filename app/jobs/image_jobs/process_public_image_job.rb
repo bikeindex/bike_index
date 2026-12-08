@@ -20,6 +20,9 @@ module ImageJobs
 
       # Last, so "processed" means every variant exists
       stamp!(blob, {"processed" => true, "bike_id" => bike_id}.compact)
+    rescue Vips::Error => e
+      # Retrying can't fix a file vips can't decode. Unstamped, so a re-enqueue tries it again
+      Honeybadger.notify(e, context: {public_image_id:})
     end
 
     private
@@ -30,7 +33,10 @@ module ImageJobs
     def prepare_image(blob)
       to_webp = PublicImage::WEBP_SOURCE_TYPES.include?(blob.content_type)
       prepared = blob.open do |file|
+        # A truncated jpeg warns at every restart marker past the cut, and jpegload gives up at 100.
+        # Other loaders read unlimited as lifting their size limits
         source = ImageProcessing::Vips.source(file).saver(strip: true)
+          .loader(unlimited: blob.content_type == "image/jpeg")
         # n: -1 keeps every gif frame; vips reads page one otherwise. Not when converting -
         # pages there are a tiff's scans, which shouldn't become an animation
         to_webp ? source.convert("webp").call : source.loader(n: -1).call

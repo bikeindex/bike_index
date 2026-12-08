@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Admin::ManufacturersController, type: :request do
-  let(:base_url) { "/admin/manufacturers/" }
+  let(:base_url) { "/admin/manufacturers" }
   let(:subject) { FactoryBot.create(:manufacturer) }
   include_context :request_spec_logged_in_as_superuser
 

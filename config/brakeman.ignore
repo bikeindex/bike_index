@@ -811,20 +811,20 @@
     {
       "warning_type": "Redirect",
       "warning_code": 18,
-      "fingerprint": "aa08b21c06ac5438244cb08a68b3ad238388eaa492db7bfca2b7dc4508086f67",
+      "fingerprint": "9f65f6e40e55785865a4915ad224752388d378eecfae90a96ee4f6b596869929",
       "check_name": "Redirect",
       "message": "Possible unprotected redirect",
       "file": "app/controllers/memberships_controller.rb",
       "line": 18,
       "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
-      "code": "redirect_to(StripeSubscription.create_for(:stripe_price => StripePrice.active.where(stripe_price_parameters).first, :user => current_user, :referral_source => referral_source_from_params).stripe_checkout_session_url, :allow_other_host => true)",
+      "code": "redirect_to(StripeSubscription.create_for(:stripe_price => StripePrice.active.where(stripe_price_parameters).first, :user => current_user, :referral_source => referral_source_param(:referral_source)).stripe_checkout_session_url, :allow_other_host => true)",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "MembershipsController",
         "method": "create"
       },
-      "user_input": "StripeSubscription.create_for(:stripe_price => StripePrice.active.where(stripe_price_parameters).first, :user => current_user, :referral_source => referral_source_from_params).stripe_checkout_session_url",
+      "user_input": "StripeSubscription.create_for(:stripe_price => StripePrice.active.where(stripe_price_parameters).first, :user => current_user, :referral_source => referral_source_param(:referral_source)).stripe_checkout_session_url",
       "confidence": "Weak",
       "cwe_id": [
         601
@@ -1445,6 +1445,29 @@
         79
       ],
       "note": "image_url is a CarrierWave-generated path, not user-controlled HTML"
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "639c539cc6e4ed486cbd5f9844b8600bcba5a5dc4ae2195a215ac87a37f0127d",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/controllers/organized/recoveries_controller.rb",
+      "line": 51,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "StolenRecord.recovered.within_bounding_box(GeocodeHelper.bounding_box(current_organization.search_coordinates, @distance)).where(\"#{Geocoder::Sql.full_distance(*current_organization.search_coordinates, \"stolen_records.latitude\", \"stolen_records.longitude\", :units => :mi)} <= ?\", @distance)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Organized::RecoveriesController",
+        "method": "nearby_recoveries"
+      },
+      "user_input": "Geocoder::Sql.full_distance(*current_organization.search_coordinates, \"stolen_records.latitude\", \"stolen_records.longitude\", :units => :mi)",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "Geocoder::Sql.full_distance interpolates the organization's stored coordinates; the distance is a bound parameter"
     }
   ],
   "brakeman_version": "8.1.0"

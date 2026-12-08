@@ -1,0 +1,13 @@
+<div class="tw:hidden" data-form-persist-target="unsaved">
+  <div
+    class="
+      tw:mt-2 tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:text-xs
+      tw:text-gray-500 tw:dark:text-gray-400
+    "
+  >
+    <%= translation(".unsaved_changes") %>
+
+    <%= render(UI::Button::Component.new(text: translation(".revert"), color: :link,
+      data: {action: "form-persist#revert"})) %>
+  </div>
+</div>

@@ -1,15 +1,10 @@
-.organized-page-header.mb-4
-  = render(UI::Header::Component.new) do
-    %em= current_organization.name
-    = t(".stickers")
+= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".registration_stickers")))
 
 - claimedness = "claimed" if params[:search_claimedness] == "claimed"
 - claimedness ||= "unclaimed" if params[:search_claimedness] == "unclaimed"
 - claimedness ||= "all"
 
-= form_tag organization_stickers_path(organization_id: current_organization.to_param),
-  method: :get,
-  class: "stickers-form" do
+= form_tag organization_stickers_path(organization_id: current_organization.to_param), method: :get do
   = render partial: "/shared/hidden_search_fields"
 
   .row
@@ -25,21 +20,13 @@
         class: "form-control"
 
     .col-sm-2.text-right
-      = submit_tag t(".search"), class: "btn btn-primary"
+      = render(UI::Button::Component.new(text: t(".search"), color: :primary, type: "submit"))
 
     .col-md-12
-      .btn-group#organized-bike-code-claimedness{ role: "group", "aria-label" => "Claimedness", data: { toggle: "buttons" }, style: "margin-top: 0.3rem;" }
-        %label.btn.btn-sm.btn-secondary{ class: ("active" if claimedness == "all") }
-          %input{ type: "radio", name: "search_claimedness", autocomplete: "off", checked: claimedness == "all", value: "all" }
-          = t(".all")
-
-        %label.btn.btn-sm.btn-secondary{ class: ("active" if claimedness == "claimed") }
-          %input{ type: "radio", name: "search_claimedness", autocomplete: "off", checked: claimedness == "claimed", value: "claimed" }
-          = t(".claimed")
-
-        %label.btn.btn-sm.btn-secondary{ class: ("active" if claimedness == "unclaimed") }
-          %input{ type: "radio", name: "search_claimedness", autocomplete: "off", checked: claimedness == "unclaimed", value: "unclaimed" }
-          = t(".unclaimed")
+      %div{class: "tw:mt-1", role: "group", "aria-label" => "Claimedness", data: {controller: "auto-submit"}}
+        = render(UI::Forms::RadioButtonGroup::Component.new(name: "search_claimedness", kind: :toggle, selected: claimedness,
+          entries: [{value: "all", label: t(".all")}, {value: "claimed", label: t(".claimed")}, {value: "unclaimed", label: t(".unclaimed")}],
+          html_options: {data: {action: "change->auto-submit#submit"}}))
 
 .mt-4
   %p{ style: "margin-bottom: 0;" }

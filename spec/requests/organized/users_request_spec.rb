@@ -69,7 +69,10 @@ RSpec.describe Organized::UsersController, type: :request do
       it "renders the page" do
         get "#{base_url}/new", params: {organization_id: current_organization.to_param}
         expect(response.code).to eq("200")
-        expect(response).to render_template :new
+        expect(response.media_type).to eq "text/html"
+        expect(response.body).to include("Invite user")
+        expect(response.body).to include("multiple_emails_invited")
+        expect(Capybara.string(response.body)).to have_checked_field("organization_role_role_member", visible: :all)
       end
       context "passwordless_users with a permitted domain" do
         let(:current_organization) do
@@ -92,7 +95,10 @@ RSpec.describe Organized::UsersController, type: :request do
           get "#{base_url}/#{organization_role.id}/edit", params: {organization_id: current_organization.to_param}
           expect(assigns(:organization_role)).to eq organization_role
           expect(response.code).to eq("200")
-          expect(response).to render_template :edit
+          expect(response.media_type).to eq "text/html"
+          expect(response.body).to include(organization_role.user.email)
+          expect(response.body).to include("organization_role_role_member")
+          expect(Capybara.string(response.body)).to have_checked_field("organization_role_role_#{organization_role.role}", visible: :all)
         end
       end
     end
@@ -186,6 +192,7 @@ RSpec.describe Organized::UsersController, type: :request do
             post base_url, params: {organization_role: organization_role_params.merge(invited_email: " ")}
           }.to change(OrganizationRole, :count).by(0)
           expect(assigns(:organization_role).errors.full_messages).to be_present
+          expect(response.body).to include("Invite user")
         end
       end
       context "available invitations" do
@@ -240,14 +247,15 @@ RSpec.describe Organized::UsersController, type: :request do
       context "multiple invitations" do
         let(:multiple_emails_invited) { %w[stuff@stuff.com stuff@stuff2.com stuff@stuff.com stuff3@stuff.com stuff4@stuff.com stuff4@stuff.com stuff4@stuff.com] }
         let(:target_invited_emails) { %w[stuff@stuff.com stuff@stuff2.com stuff3@stuff.com stuff4@stuff.com] + [current_user.email] }
-        it "invites, dedupes" do
+        it "invites, dedupes, splits on newlines, commas and semicolons" do
           Sidekiq::Testing.inline! do
             ActionMailer::Base.deliveries = []
             expect(current_organization.remaining_invitation_count).to eq 4
             expect {
               post base_url, params: {
                 organization_role: organization_role_params,
-                multiple_emails_invited: multiple_emails_invited.join("\n ") + "\n"
+                multiple_emails_invited: "#{multiple_emails_invited[0..2].join("\n ")}, #{multiple_emails_invited[3..4].join(";")}\n" \
+                  "#{multiple_emails_invited[5..].map(&:upcase).join(" ")}"
               }
             }.to change(OrganizationRole, :count).by 4
             expect(current_organization.remaining_invitation_count).to eq 0
@@ -255,6 +263,30 @@ RSpec.describe Organized::UsersController, type: :request do
             expect(current_organization.organization_roles.pluck(:invited_email)).to match_array(target_invited_emails)
             expect(current_organization.users.count).to eq 1
             expect(ActionMailer::Base.deliveries.empty?).to be_falsey
+          end
+        end
+        context "one email" do
+          it "invites with the single email message" do
+            expect {
+              post base_url, params: {organization_role: organization_role_params, multiple_emails_invited: " stuff@stuff.com\n"}
+            }.to change(OrganizationRole, :count).by 1
+            expect(flash[:success]).to eq "stuff@stuff.com was invited to #{current_organization.name}!"
+          end
+        end
+        context "an invalid email" do
+          it "renders the error, doesn't create any" do
+            expect {
+              post base_url, params: {organization_role: organization_role_params, multiple_emails_invited: "stuff@stuff.com\nstuff2"}
+            }.to_not change(OrganizationRole, :count)
+            expect(assigns(:organization_role).errors.full_messages).to eq(["Not valid emails: stuff2"])
+          end
+        end
+        context "blank" do
+          it "renders the error, doesn't create any" do
+            expect {
+              post base_url, params: {organization_role: organization_role_params.merge(invited_email: ""), multiple_emails_invited: " \n"}
+            }.to_not change(OrganizationRole, :count)
+            expect(assigns(:organization_role).errors.full_messages).to eq(["Enter an email to invite"])
           end
         end
         context "more than available" do
@@ -269,6 +301,9 @@ RSpec.describe Organized::UsersController, type: :request do
                 }
               }.to_not change(OrganizationRole, :count)
               expect(ActionMailer::Base.deliveries.count).to eq 0
+              expect(response.body).to include(multiple_emails_invited.first)
+              get base_url
+              expect(flash[:error]).to be_blank
             end
           end
           context "restrict_invitations? is false" do

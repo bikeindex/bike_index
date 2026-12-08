@@ -221,7 +221,8 @@ RSpec.describe Organized::ExportsController, type: :request do
       it "renders" do
         get "#{base_url}/new"
         expect(response.code).to eq("200")
-        expect(response).to render_template(:new)
+        expect(response.media_type).to eq "text/html"
+        expect(response.body).to include("Create export")
         expect(flash).to_not be_present
       end
 
@@ -238,7 +239,8 @@ RSpec.describe Organized::ExportsController, type: :request do
         it "renders still" do
           get "#{base_url}/new"
           expect(response.code).to eq("200")
-          expect(response).to render_template(:new)
+          expect(response.media_type).to eq "text/html"
+          expect(response.body).to include("Create export")
           expect(flash).to_not be_present
         end
       end
@@ -265,7 +267,8 @@ RSpec.describe Organized::ExportsController, type: :request do
         it "renders with those options" do
           get "#{base_url}/new?#{export_properties.to_query}"
           expect(response.code).to eq("200")
-          expect(response).to render_template(:new)
+          expect(response.media_type).to eq "text/html"
+          expect(response.body).to include("Create export")
           expect(flash).to_not be_present
           export = assigns(:export)
           expect(export.headers).to eq(%w[link registered_at manufacturer model color serial status])
@@ -440,6 +443,8 @@ RSpec.describe Organized::ExportsController, type: :request do
             post base_url, params: {export: avery_params}
           }.to_not change(Export, :count)
           expect(flash[:error]).to be_present
+          expect(response.media_type).to eq "text/html"
+          expect(response.body).to include("Create export")
         end
       end
       context "organization with avery export" do

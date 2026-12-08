@@ -1,14 +1,13 @@
-<div class="organized-page-header">
-  <%= render(UI::Header::Component.new(text: translation(".parking_notifications"))) %>
-</div>
+<%= render(Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user,
+      text: translation(".search_parking_notifications_heading"))) %>
 
 <%= render partial: "organized/parking_notifications/repeated_updates_information", locals: {notifications_failed_resolved: @notifications_failed_resolved, repeated_kind: @repeated_kind} %>
 
 <%# TODO: add translations %>
 
 <%= tag.div(data: controller_data) do %>
-  <div class="new-unregistered-btn-wrap">
-    <%= link_to "New notification for unregistered bike", new_organization_parking_notification_path(organization_id: @organization), class: "btn btn-sm btn-outline-primary" %>
+  <div class="tw:mb-6 tw:text-right">
+    <%= render(UI::ButtonLink::Component.new(text: "New notification for unregistered bike", href: new_organization_parking_notification_path(organization_id: @organization), size: :sm)) %>
   </div>
 
   <div
@@ -175,7 +174,7 @@
         <%= render UI::Button::Component.new(
           text: "retrieve/send repeat notification",
           size: :sm,
-          data: {action: "org--parking-notifications-index#showMultiselect"}
+          data: {action: "org--parking-notifications-index#showMultiselect", "org--parking-notifications-index-target": "multiselectButton"}
         ) %>
       </div>
     </div>
@@ -190,34 +189,28 @@
       <%# similar form on parking notification show %>
       <div class="row">
         <div class="mt-4 mb-4 col-md-8 offset-md-2 col-xl-6 offset-xl-3">
-          <div class="card">
-            <div class="card-block">
-              <div class="card-title">
-                <h3 class="uncap">
-                  Mark retrieved or send follow up notifications
-                  <br>
-                  <em class="small less-strong">For table rows with checks</em>
-                </h3>
+          <%= render(UI::Card::Component.new) do %>
+            <%= render(UI::Header::Component.new(tag: :h3, html_class: "uncap")) do %>
+              Mark retrieved or send follow up notifications
+              <br>
+              <em class="small less-strong">For table rows with checks</em>
+            <% end %>
+
+            <%# Matching form is on parking notification show %>
+            <div
+              class="row"
+              data-controller="org--parking-notification-repeat"
+              data-org--parking-notification-repeat-resolve-text-value="Resolve notifications"
+            >
+              <div class="col-xs-6">
+                <%= select_tag :kind, options_for_select(helpers.parking_notification_repeat_kinds), prompt: "...", class: "form-control", required: true, data: {action: "org--parking-notification-repeat#updateSubmitText"} %>
               </div>
 
-              <div class="card-body">
-                <%# Matching form is on parking notification show %>
-                <div
-                  class="row"
-                  data-controller="org--parking-notification-repeat"
-                  data-org--parking-notification-repeat-resolve-text-value="Resolve notifications"
-                >
-                  <div class="col-xs-6">
-                    <%= select_tag :kind, options_for_select(helpers.parking_notification_repeat_kinds), prompt: "...", class: "form-control", required: true, data: {action: "org--parking-notification-repeat#updateSubmitText"} %>
-                  </div>
-
-                  <div class="col-xs-6 text-center">
-                    <%= submit_tag "Create notifications", class: "btn btn-success btn-md-lg", data: {"org--parking-notification-repeat-target": "submit"} %>
-                  </div>
-                </div>
+              <div class="col-xs-6 text-center">
+                <%= render(UI::Button::Component.new(text: "Create notifications", color: :primary, type: "submit", data: {"org--parking-notification-repeat-target": "submit"})) %>
               </div>
             </div>
-          </div>
+          <% end %>
         </div>
       </div>
     </div>

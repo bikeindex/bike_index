@@ -341,19 +341,28 @@ RSpec.describe Organized::EmailsController, type: :request do
         all_viewable_email_kinds.each do |kind|
           get "#{base_url}/#{kind}/edit"
           expect(response.status).to eq(200)
-          expect(response).to render_template(:edit)
+          expect(response.media_type).to eq "text/html"
           expect(assigns(:kind)).to eq kind
           unless %w[partial_registration finished_registration].include?(kind)
             expect(assigns(:can_edit)).to be_truthy
           end
         end
       end
+      it "renders the subject field once" do
+        get "#{base_url}/appears_abandoned_notification/edit"
+        expect(response.status).to eq(200)
+        expect(response.media_type).to eq "text/html"
+        expect(response.body.scan('name="mail_snippet[subject]"').count).to eq 1
+        expect(response.body).to include('name="mail_snippet[body]"')
+        expect(response.body).to include("Preview of email sent:")
+      end
       context "partial_registration without access" do
         let(:enabled_feature_slugs) { %w[customize_emails graduated_notifications] }
         it "redirects" do
           get "#{base_url}/partial_registration/edit"
           expect(response.status).to eq(200)
-          expect(response).to render_template(:edit)
+          expect(response.media_type).to eq "text/html"
+          expect(response.body).to include("Not customizable directly")
           expect(assigns(:kind)).to eq "finished_registration"
         end
       end
@@ -427,7 +436,7 @@ RSpec.describe Organized::EmailsController, type: :request do
         viewable_kinds.each do |kind|
           get "#{base_url}/#{kind}/edit"
           expect(response.status).to eq(200)
-          expect(response).to render_template(:edit)
+          expect(response.media_type).to eq "text/html"
           expect(assigns(:kind)).to eq kind
           unless %w[partial_registration finished_registration].include?(kind)
             expect(assigns(:can_edit)).to be_truthy
@@ -451,7 +460,7 @@ RSpec.describe Organized::EmailsController, type: :request do
         it "redirects" do
           get "#{base_url}/partial_registration/edit"
           expect(response.status).to eq(200)
-          expect(response).to render_template(:edit)
+          expect(response.media_type).to eq "text/html"
           expect(assigns(:kind)).to eq "partial_registration"
         end
       end
@@ -476,7 +485,7 @@ RSpec.describe Organized::EmailsController, type: :request do
           expect(organization_stolen_message).to be_present
           get "#{base_url}/organization_stolen_message/edit"
           expect(response.status).to eq(200)
-          expect(response).to render_template(:edit)
+          expect(response.media_type).to eq "text/html"
           expect(organization_stolen_message.kind).to eq "association"
           expect(organization_stolen_message.body).to be_blank
           expect(organization_stolen_message.is_enabled).to be_falsey

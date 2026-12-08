@@ -11,7 +11,6 @@ RSpec.describe Organized::BikesController, type: :request do
     let(:org_root_path) { organization_root_path(organization_id: current_organization) }
 
     it "redirects to the organization root" do
-      expect(get("#{base_url}/recoveries")).to redirect_to(org_root_path)
       expect(get("#{base_url}/incompletes")).to redirect_to(org_root_path)
       expect(get("#{base_url}/new")).to redirect_to(org_root_path)
       expect(post("#{base_url}/12/resend_incomplete_email")).to redirect_to(org_root_path)
@@ -239,6 +238,7 @@ RSpec.describe Organized::BikesController, type: :request do
       end
 
       context "different auto_user, impound_notification" do
+        let(:enabled_feature_slugs) { %w[impound_bikes] }
         let!(:auto_user) { FactoryBot.create(:organization_user, organization: current_organization) }
         let!(:impound_configuration) { FactoryBot.create(:impound_configuration, organization_id: current_organization.id, public_view: true) }
         let(:parking_notification_abandoned) do
@@ -325,46 +325,6 @@ RSpec.describe Organized::BikesController, type: :request do
     end
   end
 
-  describe "recoveries" do
-    let(:bike) { FactoryBot.create(:stolen_bike) }
-    let(:bike2) { FactoryBot.create(:stolen_bike) }
-    let(:recovered_record) { bike.fetch_current_stolen_record }
-    let(:recovered_record2) { bike2.fetch_current_stolen_record }
-    let!(:bike_organization) { FactoryBot.create(:bike_organization, bike: bike, organization: current_organization) }
-    let!(:bike_organization2) { FactoryBot.create(:bike_organization, bike: bike2, organization: current_organization) }
-    let(:date) { "2016-01-10 13:59:59" }
-    let(:recovery_information) do
-      {
-        recovered_description: "recovered it on a special corner",
-        index_helped_recovery: true,
-        can_share_recovery: true,
-        recovered_at: "2016-01-10 13:59:59"
-      }
-    end
-    before do
-      recovered_record.add_recovery_information
-      recovered_record2.add_recovery_information(recovery_information)
-    end
-    it "renders, assigns search_query_present and stolenness all" do
-      expect(recovered_record2.recovered_at.to_date).to eq Date.parse("2016-01-10")
-      get "#{base_url}/recoveries", params: {
-        period: "custom",
-        start_time: Time.parse("2016-01-01").to_i
-      }
-      expect(response.status).to eq(200)
-      expect(assigns(:recoveries).pluck(:id)).to eq([recovered_record.id, recovered_record2.id])
-      expect(response).to render_template :recoveries
-    end
-    context "organization without an invoice" do
-      let(:current_organization) { FactoryBot.create(:organization) }
-      it "redirects" do
-        expect(current_organization.reload.is_invoiced?).to be_falsey
-        get "#{base_url}/recoveries"
-        expect(response.location).to match(organization_registrations_path(organization_id: current_organization.to_param))
-      end
-    end
-  end
-
   describe "incompletes" do
     let(:partial_reg_attrs) do
       {
@@ -446,6 +406,41 @@ RSpec.describe Organized::BikesController, type: :request do
         expect(current_organization.reload.is_invoiced?).to be_falsey
         get "#{base_url}/incompletes"
         expect(response.location).to match(organization_registrations_path(organization_id: current_organization.to_param))
+      end
+    end
+  end
+
+  describe "out_of_organization_phone" do
+    let(:enabled_feature_slugs) { %w[unstolen_notifications] }
+    let(:owner) { FactoryBot.create(:user_confirmed, notification_unstolen: true, phone: "7183914410") }
+    let(:bike) { FactoryBot.create(:bike, :with_ownership_claimed, user: owner) }
+
+    it "renders the phone and records the reveal" do
+      get "#{base_url}/#{bike.id}/out_of_organization_phone"
+      expect(response.status).to eq(200)
+      expect(response.body).to match(%r{<turbo-frame id="out_of_organization_phone">.*tel:718-391-4410}m)
+      expect { CreateUserEventJob.drain }.to change(UserEvent, :count).by 1
+      expect(UserEvent.last).to have_attributes(kind: "out_of_organization_phone_reveal", user_id: current_user.id,
+        organization_id: current_organization.id, bike_id: bike.id)
+    end
+
+    context "bike registered with the organization" do
+      let(:bike) { FactoryBot.create(:bike_organized, :with_ownership_claimed, user: owner, creation_organization: current_organization) }
+
+      it "doesn't render or record" do
+        get "#{base_url}/#{bike.id}/out_of_organization_phone"
+        expect(response.status).to eq(404)
+        expect(CreateUserEventJob.jobs.count).to eq 0
+      end
+    end
+
+    context "owner turned off non-stolen notifications" do
+      let(:owner) { FactoryBot.create(:user_confirmed, notification_unstolen: false, phone: "7183914410") }
+
+      it "doesn't render or record" do
+        get "#{base_url}/#{bike.id}/out_of_organization_phone"
+        expect(response.status).to eq(404)
+        expect(CreateUserEventJob.jobs.count).to eq 0
       end
     end
   end

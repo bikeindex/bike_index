@@ -1,0 +1,195 @@
+<% kind_labels = {"organization_import" => t(".bikes_with_their_owner"), "impounded" => t(".impounded_bikes"),
+                 "stolen" => t(".stolen_bikes")}
+  stolen = @active_kind == "stolen"
+  # Duplicates are on by default where skipping one would lose its stolen/impounded data
+  allow_duplicate_default = (true unless @active_kind == "organization_import")
+  example_csv_url = "https://raw.githubusercontent.com/bikeindex/bike_index/main/public"
+  code = ->(text) { render(UI::Code::Inline::Component.new(text:)) } %>
+
+<%= render Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".register_bikes_from_a_csv")) %>
+
+<%= render UI::Header::Component.new(text: t(".notes_on_successfully_importing"), tag: :h3, html_class: "tw:mt-6") %>
+
+<ul class="tw:mb-8 tw:ml-4 tw:list-disc tw:space-y-1">
+  <li><%= t(".you_must_upload_a_csv_html", csv: code[".CSV"]) %></li>
+  <li><%= t(".for_best_results") %></li>
+
+  <li>
+    <%= t(".headers_must_match_exactly_html", header: code["serial #"]) %>
+  </li>
+
+  <li><%= t(".doing_an_import") %></li>
+</ul>
+
+<%# Each kind's tab reloads the page with its form, since only the active kind's form renders %>
+<% if form_kinds.count > 1 %>
+  <%= render UI::Tabs::Component.new(nav_label: t(".import_kinds"), margin_classes: "tw:mb-6",
+      tabs: form_kinds.map { |kind|
+        ComponentStructs::Shapes.tab(kind_labels[kind],
+          new_organization_bulk_import_path(organization_id: current_organization.to_param, kind:), active: kind == @active_kind)
+      }) %>
+<% else %>
+  <%= render UI::Header::Component.new(text: t(".importing", kind: kind_labels[@active_kind]), tag: :h2, html_class: "uncap tw:mb-6") %>
+<% end %>
+
+<div class="tw:mb-8 tw:space-y-3">
+  <% if @active_kind == "impounded" %>
+    <p>
+      <strong><%= t(".must_have_required_headers_html") %></strong>
+
+      <% if form_kinds.count > 1 %>
+        <strong class="tw:text-amber-600 tw:uppercase tw:dark:text-amber-400"><%= t(".note") %></strong>
+        <%= t(".impounded_headers_are_different_html") %>
+      <% end %>
+    </p>
+
+    <p>
+      <%= t(".impounded_required_headers_html", headers: to_sentence(%w[manufacturer model color serial impounded_at].map(&code))) %>
+    </p>
+
+    <p>
+      <%= t(".impounded_at_formatted_html", impounded_at: code["impounded_at"],
+        link: link_to("ISO 8601", "https://www.w3.org/QA/Tips/iso-date", class: "twlink")) %>
+
+      <span class="tw:text-gray-500 tw:dark:text-gray-400">
+        <%= t(".impounded_at_time_example_html", time: code[Time.current.iso8601]) %>
+      </span>
+    </p>
+
+    <p>
+      <%= t(".look_at_impounded_examples_html",
+        example_link: link_to(t(".our_example_impounded_csv_here"), "#{example_csv_url}/import_impounded_only_required.csv", class: "twlink"),
+        all_options_link: link_to(t(".example_impounded_csv_with_all_optional_columns"), "#{example_csv_url}/import_impounded_all_optional_fields.csv", class: "twlink")) %>
+    </p>
+  <% else %>
+    <p>
+      <strong><%= t(".must_have_required_headers_html") %></strong>
+      <%= t(".required_headers_html", headers: to_sentence(%w[manufacturer model color email serial].map(&code))) %>
+    </p>
+
+    <p>
+      <%= t(".look_at_example_csv_and_html",
+        link_to_example_csv: link_to(t(".our_example_csv_here"), "#{example_csv_url}/import_only_required.csv", class: "twlink")) %>
+
+      <%= link_to(t(".example_csv_with_all_options"), "#{example_csv_url}/import_all_optional_fields.csv", class: "twlink") %>.
+    </p>
+  <% end %>
+
+  <% if stolen %>
+    <p>
+      <%= t(".stolen_import_intended_for_html", email_link: link_to("gavin@bikeindex.org", "mailto:gavin@bikeindex.org", class: "twlink")) %>
+    </p>
+
+    <p><%= t(".stolen_new_registrations") %></p>
+  <% end %>
+</div>
+
+<%= render UI::Alerts::ObjectError::Component.new(object: @bulk_import) %>
+
+<%= form_with model: @bulk_import, url: organization_bulk_imports_path(organization_id: current_organization.to_param) do |f| %>
+  <%= f.hidden_field :kind, value: @active_kind %>
+
+  <% if stolen %>
+    <%# A failed create re-renders with what was submitted %>
+    <% stolen_record = StolenRecord.new(phone: current_user.current_user_phone, date_stolen: Binxtils::TimeParser.round(Time.current),
+         **@bulk_import.stolen_record_attrs.slice(*StolenRecord.attribute_names).symbolize_keys) %>
+
+    <%= fields_for :stolen_record, stolen_record do |srecord| %>
+      <%# Blank without JavaScript, which reads the time in the zone the field rendered in %>
+      <%= srecord.hidden_field :timezone, value: "", class: "hiddenFieldTimezone" %>
+
+      <%= render UI::Forms::Group::Component.new(form_builder: srecord, attribute: :date_stolen, kind: :datetime_local_field,
+          label_text: t(".when_was_it_stolen_at"), required: true, horizontal: true,
+          html_options: {max: Binxtils::TimeParser.round(Time.current + 1.day), class: "dateInputUpdateZone",
+                         "data-controller": "max-now", "data-initialtime": stolen_record.date_stolen.iso8601}) %>
+
+      <%= render UI::Forms::Group::Component.new(form_builder: srecord, attribute: :phone, optional_badge: false, horizontal: true) %>
+
+      <%= render UI::Forms::Group::Component.new(form_builder: srecord, attribute: :secondary_phone, optional_badge: false, horizontal: true) %>
+
+      <%= render UI::Forms::HorizontalRow::Component.new do %>
+        <div class="tw:space-y-2">
+          <%= render UI::Forms::Checkbox::Component.new(form_builder: srecord, attribute: :phone_for_users, label: t(".show_phone_users")) %>
+
+          <%= render UI::Forms::Checkbox::Component.new(form_builder: srecord, attribute: :phone_for_shops, label: t(".show_phone_shops")) %>
+
+          <%= render UI::Forms::Checkbox::Component.new(form_builder: srecord, attribute: :phone_for_police, label: t(".show_phone_police")) %>
+        </div>
+      <% end %>
+
+      <%= render UI::Forms::HorizontalRow::Component.new do |row| %>
+        <% row.with_label(beside_input: true) { t(".where_was_it_stolen") } %>
+
+        <%= render UI::Forms::AddressGroup::Component.new(form_builder: srecord, street_label: t(".address_or_intersection"),
+            required: %i[country_id street city]) %>
+      <% end %>
+
+      <%= render UI::Forms::Group::Component.new(form_builder: srecord, attribute: :theft_description, kind: :text_area,
+          label_text: t(".description_of_the_incident"), required: true, horizontal: true, html_options: {rows: 3}) %>
+
+      <%= render UI::Forms::Group::Component.new(form_builder: srecord, attribute: :police_report_number,
+          label_text: t(".police_report"), optional_badge: false, horizontal: true) do |group| %>
+        <% group.with_helper_text { t(".without_a_valid_report_number_html") } %>
+
+        <%= render UI::Forms::Input::Component.new(form_builder: srecord, attribute: :police_report_number,
+            html_options: {"aria-describedby": group.helper_text_id}) %>
+      <% end %>
+
+      <%= render UI::Forms::Group::Component.new(form_builder: srecord, attribute: :police_report_department,
+          label_text: t(".department_city"), optional_badge: false, horizontal: true) %>
+    <% end %>
+
+    <hr class="twhr tw:mb-6">
+  <% end %>
+
+  <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :file, required: true, horizontal: true,
+      label_text: (@active_kind == "impounded") ? t(".csv_file_with_impounded_bikes") : t(".csv_file_with_bikes")) do %>
+    <%= render UI::Forms::Files::Upload::Component.new(form_builder: f, attribute: :file, html_options: {required: true}) %>
+  <% end %>
+
+  <%= render UI::Forms::HorizontalRow::Component.new do %>
+    <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :allow_duplicate, checked: allow_duplicate_default) do %>
+      <% if allow_duplicate_default %>
+        <%= t(".create_duplicates_enabled_html") %>
+      <% else %>
+        <%= t(".create_duplicates_html") %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render UI::Forms::HorizontalRow::Component.new(wrapper_class: "") do %>
+    <%= render UI::Button::Component.new(text: t(".upload_and_begin_import"), color: :primary, size: :lg, type: "submit") %>
+  <% end %>
+<% end %>
+
+<hr class="twhr tw:mt-10 tw:mb-6">
+
+<%= render UI::Header::Component.new(text: t(".optional_additions"), tag: :h3) %>
+
+<ul class="tw:ml-4 tw:list-disc tw:space-y-1">
+  <li><%= t(".we_support_a_few_additional") %></li>
+  <li><%= t(".if_only_some_of_your_bikes_html") %></li>
+
+  <% if current_organization.enabled?("bike_stickers") %>
+    <li><%= t(".importing_stickers_html") %></li>
+  <% end %>
+
+  <li>
+    <%= t(".photo_url_must_be_the_image_html", photo_url: code["photo_url"]) %>
+
+    <ul class="tw:mt-3 tw:ml-4 tw:list-disc tw:space-y-3 tw:break-all">
+      <li>
+        <%= t(".correct_actual_image_url_html") %>
+        <% spokecard_image_url = "https://upload.wikimedia.org/wikipedia/commons/6/68/Bike_Index_registration_spokecard.jpg" %>
+        <%= link_to spokecard_image_url, spokecard_image_url, class: "twlink tw:text-sm" %>
+      </li>
+
+      <li>
+        <%= t(".incorrect_image_on_webpage_html") %>
+        <% spokecard_page_url = "https://en.wikipedia.org/wiki/Bike_Index#/media/File:Bike_Index_registration_spokecard.jpg" %>
+        <%= link_to spokecard_page_url, spokecard_page_url, class: "twlink tw:text-sm" %>
+        <em class="tw:text-red-600 tw:dark:text-red-400">- <%= t(".this_will_not_work") %></em>
+      </li>
+    </ul>
+  </li>
+</ul>

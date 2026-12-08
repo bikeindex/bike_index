@@ -7,10 +7,10 @@ export default class extends Controller {
   static values = { resolveText: String }
 
   connect () {
-    this.createText = this.submitTarget.value
+    this.createText = this.submitTarget.textContent
   }
 
   updateSubmitText (event) {
-    this.submitTarget.value = event.target.value === 'mark_retrieved' ? this.resolveTextValue : this.createText
+    this.submitTarget.textContent = event.target.value === 'mark_retrieved' ? this.resolveTextValue : this.createText
   }
 }

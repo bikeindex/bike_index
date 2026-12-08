@@ -2,41 +2,49 @@
 
 module EmailJobs
   class NewsletterJob < ApplicationJob
-    sidekiq_options queue: "low_priority", retry: 1
+    include Sidekiq::IterableJob
 
-    class << self
-      def enqueue_for(mail_snippet_id, limit: 1_000)
-        users_to_send(mail_snippet_id).limit(limit).pluck(:id)
-          .each { |id| EmailJobs::NewsletterJob.perform_async(id, mail_snippet_id) }
+    # A send mostly waits on Postmark, so this many jobs send in parallel
+    PARTITIONS = 5
+
+    sidekiq_options queue: "low_priority"
+
+    def build_enumerator(mail_snippet_id, skip_mailchimp_subscribed = false, start_id = nil, finish_id = nil, cursor:)
+      @mail_snippet = MailSnippet.newsletter.find(mail_snippet_id)
+      users = users_to_send(skip_mailchimp_subscribed)
+
+      if finish_id.nil?
+        self.class.perform_bulk(id_ranges(users).map { [mail_snippet_id, skip_mailchimp_subscribed, it.begin, it.end] })
+        return
       end
 
-      def users_to_send(mail_snippet_id)
-        User.confirmed.valid_only.where(notification_newsletters: true)
-          .where.not(id: Notification.settled.newsletter.where(notifiable_id: mail_snippet_id).select(:user_id))
+      active_record_records_enumerator(users, cursor: cursor || start_id, finish: finish_id)
+    end
+
+    def each_iteration(user, *)
+      notification = user.notifications.newsletter.find_or_create_by(notifiable: @mail_snippet)
+
+      Notifications::Deliver.track_email(notification) do
+        CustomerMailer.newsletter(user:, mail_snippet: @mail_snippet).deliver_now
       end
     end
 
-    def perform(user_id, mail_snippet_id, force_send = false)
-      user = User.find_by(id: user_id)
-      mail_snippet = MailSnippet.newsletter.find(mail_snippet_id)
-      return if user.blank? || mail_snippet.blank?
+    private
 
-      unless force_send
-        return unless user.notification_newsletters
+    def id_ranges(users)
+      first_id, last_id = users.pick(Arel.sql("MIN(users.id)"), Arel.sql("MAX(users.id)"))
+      return [] if first_id.nil?
 
-        notifications = user.notifications.newsletter.where(notifiable_id: mail_snippet_id)
+      step = (last_id - first_id) / PARTITIONS + 1
+      (first_id..last_id).step(step).map { it..[it + step - 1, last_id].min }
+    end
 
-        # If we sent already, don't send again
-        return false if notifications.settled.any?
+    def users_to_send(skip_mailchimp_subscribed)
+      users = User.confirmed.valid_only.where(notification_newsletters: true)
+        .where.not(id: Notification.settled.newsletter.where(notifiable: @mail_snippet).select(:user_id))
+      return users unless skip_mailchimp_subscribed
 
-        notification = notifications.last
-      end
-
-      notification ||= Notification.create(user_id: user.id, kind: :newsletter, notifiable: mail_snippet)
-
-      Notifications::Deliver.track_email(notification) do
-        CustomerMailer.newsletter(user:, mail_snippet:).deliver_now
-      end
+      users.where.not(id: MailchimpDatum.subscribed.with_user.select(:user_id))
     end
   end
 end

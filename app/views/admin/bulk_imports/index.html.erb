@@ -5,7 +5,7 @@
 
 <% table_view = capture do %>
   <% if @org_count %>
-    <%= render(UI::Container::Component.new) do %>
+    <%= render(UI::Container::Component.new(width: :form)) do %>
       <div class="tw:mt-6">
         <% import_counts = matching_bulk_imports.group(:organization_id).count %>
         <% organizations = Organization.where(id: import_counts.keys).index_by(&:id) %>

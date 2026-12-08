@@ -1,0 +1,9 @@
+---
+en:
+  components:
+    ui:
+      forms:
+        persist_unsaved:
+          revert: Revert to saved version
+          unsaved_changes: You have unsaved changes. They are saved in the browser,
+            even if reloading.

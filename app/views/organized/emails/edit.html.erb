@@ -1,0 +1,154 @@
+<%# @object is nil for the kinds that can't be customized directly %>
+<% stolen_message = @kind == "organization_stolen_message" %>
+<% created_at = stolen_message ? @object&.content_added_at : @object&.created_at %>
+
+<%= render Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".edit_html", kind: MailSnippet.kind_humanized(@kind))) %>
+
+<% unless viewable_email_kinds.include?(@kind) %>
+  <%= render UI::Alerts::Base::Component.new(kind: :warning, text: t(".not_normally_viewable")) %>
+<% end %>
+
+<div data-controller="org--field-expander">
+  <% if @object.present? %>
+    <div class="twwiderow">
+      <%= render UI::Table::List::Component.new do |list| %>
+        <% list.with_row(label: t(".created")) do %>
+          <% if created_at.present? %>
+            <%= render UI::Time::Component.new(time: created_at, format: :localize_time_precise) %>
+          <% else %>
+            <span class="tw:text-gray-500 tw:dark:text-gray-400"><%= t(".not_created") %></span>
+          <% end %>
+        <% end %>
+
+        <% list.with_row(label: t(".last_updated")) do %>
+          <% if created_at.present? %>
+            <%= render UI::Time::Component.new(time: @object.updated_at, format: :localize_time_precise) %>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <%= render UI::Table::List::Component.new do |list| %>
+        <% list.with_row(label: t(".enabled_question")) do %>
+          <% if @object.is_enabled %>
+            <%= check_mark %>
+          <% else %>
+            <small class="tw:text-gray-500 tw:dark:text-gray-400"><%= t(".false") %></small>
+          <% end %>
+
+          <% if @impound_claim_kind && !current_organization.impound_claims? %>
+            <br>
+            <%= t(".impound_claims_not_enabled") %>
+            <small>
+              <%= t(".to_turn_on_impound_claims_html",
+                link: link_to(t(".publicly_accessible_impound_page"), edit_organization_manage_impounding_path(organization_id: current_organization.to_param), class: "twlink")) %>
+            </small>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%= render UI::Alerts::ObjectError::Component.new(object: @object) %>
+
+    <%= form_for @object, url: organization_email_path(@kind, organization_id: current_organization.to_param), method: :patch do |f| %>
+      <% if stolen_message %>
+        <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :report_url, label_text: t(".report_url"),
+            optional_badge: false, horizontal: true, wrapper_class: "tw:mt-6 tw:mb-6") do |group| %>
+          <% group.with_helper_text { t(".report_url_helper") } %>
+        <% end %>
+      <% end %>
+
+      <%= render UI::Header::Component.new(
+        text: stolen_message ? t(".edit_the_stolen_message") : t(".edit_the_email"),
+        tag: :h3, html_class: "uncap tw:mt-6"
+      ) %>
+
+      <% if @object.editable_subject? %>
+        <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :subject, label_text: t(".custom_email_subject"),
+            optional_badge: false, horizontal: true) %>
+      <% end %>
+
+      <%= render UI::Forms::Group::Component.new(form_builder: f, attribute: :body,
+          label_text: stolen_message ? t(".custom_alert_message") : t(".custom_html_message"),
+          optional_badge: false, horizontal: true) do |group| %>
+        <% group.with_helper_text do %>
+          <% if stolen_message %>
+            <% if @object.area? %>
+              <%= t(".stolen_bikes_within_html", radius: @object.search_radius_display) %>
+            <% else %>
+              <%= t(".stolen_bikes_registered_through") %>
+            <% end %>
+            <span class="tw:block"><%= t(".max_length_html", length: @object.max_body_length) %></span>
+          <% else %>
+            <%= t(".html_is_required_html") %>
+            <span class="tw:block">
+              <%= t(".need_help_with_html_html",
+                tutorial_link: link_to(t(".this_tutorial"), "https://developer.mozilla.org/en-US/docs/Learn/HTML/Introduction_to_HTML/Getting_started", target: "_blank", class: "twlink"),
+                email_link: link_to("gavin@bikeindex.org", "mailto:gavin@bikeindex.org", target: "_blank", class: "twlink")) %>
+            </span>
+          <% end %>
+        <% end %>
+
+        <%= render UI::Forms::Input::Component.new(form_builder: f, attribute: :body, kind: :text_area,
+            html_options: {rows: 4, maxlength: @object.max_body_length, placeholder: t(".custom_text"),
+                           "aria-describedby": group.helper_text_id, data: {action: "org--field-expander#expand"}}) %>
+      <% end %>
+
+      <% if @kind == "other_parking_notification" %>
+        <%= render UI::Forms::HorizontalRow::Component.new do %>
+          <%= render UI::Alerts::Base::Component.new(kind: :notice, margin_classes: "", text: t(".other_parking_notification_html")) %>
+        <% end %>
+      <% end %>
+
+      <%= render UI::Forms::HorizontalRow::Component.new do %>
+        <%= render UI::Forms::Checkbox::Component.new(form_builder: f, attribute: :is_enabled, label: t(".enabled")) %>
+
+        <p
+          class="
+            tw:mt-1 tw:mb-0 tw:pl-6 tw:text-xs tw:text-gray-500
+            tw:dark:text-gray-400
+          "
+        >
+          <%= stolen_message ? t(".message_wont_show_up_unless_checked") : t(".customizations_wont_show_up_unless_checked") %>
+        </p>
+      <% end %>
+
+      <%= render UI::Forms::HorizontalRow::Component.new(wrapper_class: "") do %>
+        <%= render UI::Button::Component.new(text: t(".save"), color: :primary, size: :lg, type: "submit") %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render UI::Alerts::Base::Component.new(header: t(".not_customizable_directly"), text: t(".ask_support"), kind: :notice) %>
+  <% end %>
+
+  <%# There's nothing to preview an impound claim email with until there's an impound record %>
+  <% if @impound_claim_kind && @impound_claim.blank? %>
+    <%= render UI::Header::Component.new(text: t(".cant_preview_email"), tag: :h3,
+        html_class: "uncap tw:mt-10 tw:mb-1! tw:text-yellow-700 tw:dark:text-yellow-400") %>
+    <p class="tw:mt-0"><%= t(".need_impounded_record_html") %></p>
+  <% else %>
+    <div data-org--field-expander-target="collapsed">
+      <%= render UI::Header::Component.new(text: t(".preview_of_email_sent"), tag: :h3, html_class: "uncap tw:mt-6") %>
+
+      <div
+        class="
+          tw:mx-auto tw:my-8 tw:w-full tw:max-w-[700px] tw:rounded tw:border
+          tw:border-gray-300 tw:bg-[#e6e6e6]
+        "
+      >
+        <p class="tw:mb-0 tw:text-center tw:text-xs tw:text-gray-500">
+          <%= t(".email_for_preview_only") %>
+        </p>
+
+        <iframe
+          title="<%= t(".email_preview") %>"
+          src="<%= organization_email_url(@kind, organization_id: current_organization.to_param) %>"
+          class="tw:min-h-[800px] tw:w-full tw:border-0"
+        ></iframe>
+      </div>
+    </div>
+
+    <div class="tw:hidden" data-org--field-expander-target="expanded">
+      <%= render UI::Header::Component.new(text: t(".save_to_see_preview"), tag: :h3, html_class: "uncap tw:mt-6") %>
+    </div>
+  <% end %>
+</div>
