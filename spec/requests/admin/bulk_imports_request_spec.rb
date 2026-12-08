@@ -27,7 +27,7 @@ RSpec.describe Admin::BulkImportsController, type: :request do
         page = Capybara.string(response.body)
         expect(page).to have_link(organization.name, href: "/admin/organizations/#{organization.id}")
         expect(page).to have_link("🔎", href: "/admin/bulk_imports?organization_id=#{organization.id}")
-        expect(page).to have_css("span[title='#{filename}']", exact_text: "Epicenter_Cycling_Mill_Valley_...MV.csv")
+        expect(page).to have_css("span[title='#{filename}']", exact_text: "Epicenter_Cycling_Mill_Valley_...20261203_-_MV.csv")
       end
     end
     context "search_errors failed" do

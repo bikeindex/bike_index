@@ -180,6 +180,14 @@ class BulkImport < ApplicationRecord
     file&.path&.split("/")&.last
   end
 
+  # Elides the middle, keeping the extension and any YYYYMMDD date after the first 30 characters
+  def file_filename_short
+    name = file_filename.to_s
+    date_index = name.rindex(/\d{8}/).to_i
+    tail = (date_index > 30) ? name[date_index..] : name.last(6)
+    (name.length > tail.length + 40) ? "#{name.first(30)}...#{tail}" : name
+  end
+
   def ascend_name
     file_filename.split("_-_").last.gsub(/\.\w{3,5}\z/, "")
   end

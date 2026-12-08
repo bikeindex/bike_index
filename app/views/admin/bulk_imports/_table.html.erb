@@ -54,8 +54,7 @@
         <% if bulk_import.file_cleaned? %>
           <em class="<%= UI::Alerts::Base::Component::TEXT_CLASSES[:warning] %>">file removed</em>
         <% else %>
-          <% filename = bulk_import.file_filename.to_s %>
-          <span title="<%= filename %>"><%= filename.length > 40 ? "#{filename.first(30)}...#{filename.last(6)}" : filename %></span>
+          <span title="<%= bulk_import.file_filename %>"><%= bulk_import.file_filename_short %></span>
         <% end %>
       </small>
     <% end %>
