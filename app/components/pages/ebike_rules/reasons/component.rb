@@ -28,11 +28,8 @@ module Pages
 
         # Bike Book shows it beside the model's class tiles, so it names the classes California's ban catches
         def reason(row)
-          if row[:note] == :classes_not_permitted
-            translation(".classes_2_and_3_not_permitted_in", state: @lookup.place[:name])
-          else
-            render(Pages::EbikeRules::RuleNote::Component.new(row:, law:, bike: @lookup.bike, state: @lookup.place))
-          end
+          note = (row[:note] == :classes_not_permitted) ? :classes_2_and_3_not_permitted : row[:note]
+          render(Pages::EbikeRules::RuleNote::Component.new(row: row.merge(note:), law:, bike: @lookup.bike, state: @lookup.place))
         end
 
         def rows

@@ -57,6 +57,8 @@ module Pages
             translation(".optional_classes_not_recognized_in", count: @row[:args][:e_bike_classes].size, state: @state[:name], **args)
           when :optional_throttle_not_allowed then translation(".optional_throttle_not_allowed")
           when :classes_not_permitted then translation(".class_3_assist_with_throttle_not_allowed_in", state: @state[:name])
+          # not the evaluator's: Pages::EbikeRules::Reasons' in its place, beside Bike Book's class tiles
+          when :classes_2_and_3_not_permitted then translation(".classes_2_and_3_not_permitted_in", state: @state[:name])
           when :not_classified then translation(".not_classified")
           when :class_unknown then translation(".class_unknown_in_bike_book_label")
           when :own_classes then translation(".own_classes")
