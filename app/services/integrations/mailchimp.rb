@@ -77,7 +77,7 @@ module Integrations
 
     # Lists are called "Audiences" outside of the API
     def get_lists
-      get("lists")["lists"].map { |l| l.slice("id", "name") }
+      get("lists")["lists"].map { |list| list.slice("id", "name") }
     end
 
     private
@@ -93,7 +93,7 @@ module Integrations
     end
 
     def without_links(items)
-      items.map { |l| l.except("_links") }
+      items.map { |item| item.except("_links") }
     end
 
     def connection
