@@ -16,7 +16,6 @@ class BikeVersionsController < ApplicationController
   end
 
   def create
-    # From a page opened before it was merged into its shop's POS registration
     bike = PosRegistrationMatch.saved_to!(Bike.unscoped.find_id(params[:bike_id]))
     if bike.authorized?(current_user)
       # Do it inline because it's blocking

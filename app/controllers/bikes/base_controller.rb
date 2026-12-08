@@ -50,8 +50,7 @@ module Bikes
       @bike = Bike.unscoped.find_id(params[:bike_id] || params[:id])
       return @bike if @bike.visible_by?(current_user)
 
-      # From a page opened before it was merged into its shop's POS registration
-      merged_into = PosRegistrationMatch.live_merged_into(@bike) unless request.get? || request.head?
+      merged_into = PosRegistrationMatch.merged_into(@bike) unless request.get? || request.head?
       if merged_into&.visible_by?(current_user)
         @from_before_merge = true
         return @bike = merged_into

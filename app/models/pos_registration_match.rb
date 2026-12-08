@@ -77,18 +77,16 @@ class PosRegistrationMatch < ApplicationRecord
     where(pos_bike_id:).where.not(bike_id:).and(where(bike_id: Bike.current_with_user_hidden.select(:id)).or(merged))
   end
 
-  # The registration a deleted one was merged into, so its links still go somewhere
-  def self.merged_into(bike) = bike.deleted? ? merged.find_by(bike_id: bike.id)&.pos_bike : nil
+  # The registration a deleted one was merged into, so its links still go somewhere. Nil once that's deleted too
+  def self.merged_into(bike) = bike.deleted? ? merged.find_by(bike_id: bike.id)&.pos_bike&.then { it unless it.deleted? } : nil
 
-  # Where a form or upload from a page opened before the merge is saved, unless it's been deleted since
-  def self.live_merged_into(bike) = merged_into(bike)&.then { it unless it.deleted? }
-
-  # The bike, or the registration it was merged into. Not found once that's been deleted too, so nothing is saved to
-  # the merged one
+  # Where a form or upload from a page opened before it was merged into its shop's POS registration is saved. Not
+  # found once that's deleted too, so nothing is saved to the merged one
   def self.saved_to!(bike)
-    return bike unless bike.deleted? && merged.exists?(bike_id: bike.id)
+    match = merged.find_by(bike_id: bike.id) if bike.deleted?
+    return bike unless match
 
-    live_merged_into(bike) || fail(ActiveRecord::RecordNotFound)
+    match.pos_bike&.then { it unless it.deleted? } || fail(ActiveRecord::RecordNotFound)
   end
 
   def merge_candidate? = review_reasons.none?
