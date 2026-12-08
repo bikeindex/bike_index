@@ -15,33 +15,32 @@ module Integrations
     end
 
     def get_tags(list)
-      result = get("lists/#{self.class.list_id(list)}/tag-search")
+      result = get("#{list_path(list)}/tag-search")
       @total_items = result["total_items"]
       without_links(result["tags"])
     end
 
     def get_merge_fields(list)
-      without_links(get("lists/#{self.class.list_id(list)}/merge-fields", count: 1000)["merge_fields"])
+      without_links(get("#{list_path(list)}/merge-fields", count: 1000)["merge_fields"])
     end
 
     def get_interest_categories(list)
-      without_links(get("lists/#{self.class.list_id(list)}/interest-categories")["categories"])
+      without_links(get("#{list_path(list)}/interest-categories")["categories"])
     end
 
     # requires a interest_category mailchimp_value
     def get_interests(mailchimp_value)
-      path = "lists/#{self.class.list_id(mailchimp_value.list)}/interest-categories/#{mailchimp_value.mailchimp_id}/interests"
-      without_links(get(path)["interests"])
+      without_links(get("#{list_path(mailchimp_value.list)}/interest-categories/#{mailchimp_value.mailchimp_id}/interests")["interests"])
     end
 
     def get_members(list, page:, count:)
-      result = get("lists/#{self.class.list_id(list)}/members", offset: count * page, count:)
+      result = get("#{list_path(list)}/members", offset: count * page, count:)
       @total_items = result["total_items"]
       without_links(result["members"])
     end
 
-    def get_member(mailchimp_datum, list = nil)
-      get(member_path(mailchimp_datum, list || mailchimp_datum.lists.first))
+    def get_member(mailchimp_datum, list = mailchimp_datum.lists.first)
+      get(member_path(mailchimp_datum, list))
     rescue Faraday::ResourceNotFound
       nil
     end
@@ -68,7 +67,6 @@ module Integrations
 
     def update_member_tags(mailchimp_datum, list)
       connection.post("#{member_path(mailchimp_datum, list)}/tags", {tags: mailchimp_datum.mailchimp_tags(list)})
-        .success?
     end
 
     def archive_member(mailchimp_datum, list)
@@ -88,8 +86,10 @@ module Integrations
       connection.get(path, params).body
     end
 
+    def list_path(list) = "lists/#{self.class.list_id(list)}"
+
     def member_path(mailchimp_datum, list)
-      "lists/#{self.class.list_id(list)}/members/#{mailchimp_datum.subscriber_hash}"
+      "#{list_path(list)}/members/#{mailchimp_datum.subscriber_hash}"
     end
 
     def without_links(items)
@@ -97,12 +97,11 @@ module Integrations
     end
 
     def connection
-      @connection ||= Faraday.new(url: API_URL) do |conn|
+      @connection ||= Faraday.new(url: API_URL, request: {timeout: 120}) do |conn|
         conn.request :authorization, :basic, "user", API_KEY
         conn.request :json
         conn.response :raise_error
-        conn.response :json, content_type: /\bjson$/
-        conn.options.timeout = 120
+        conn.response :json
       end
     end
   end
