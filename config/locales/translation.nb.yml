@@ -7623,15 +7623,8 @@ nb:
         rule_note:
           class_1_throttle: Klasse 1-sykler kan ikke ha gass
           class_3_optional_throttle_within_html: Valgfri gassstopp ved %{mph} mph
-          class_3_speed_with_throttle_html: Assisterer til %{mph} mph, ikke tillatt
-            med gasspedal
           class_3_throttle: Gassen må slås av ved 32 km/t
-          class_3_throttle_over_html: Gasspedalen går til %{mph} mph, over 20 mph
-            er tillatt for en klasse 3-gasspedal.
-          class_3_throttle_past: Gasspedalen går forbi 20 mph (32 km/t) som er tillatt
-            for klasse 3-gasspedalen.
           class_3_throttle_within_html: Gasspedalen stopper ved %{mph} mph
-          class_n: Klasse %{n}
           class_unknown_in_bike_book_label: Bike Book oppgir ikke klasse eller toppfart,
             så sjekk klassen på etiketten.
           classes_not_recognized_in:
@@ -7686,13 +7679,22 @@ nb:
             mph-grensen
           throttle_speed_within_cap_html: Gasspedalen går til %{mph} mph, innenfor
             grensen
-          throttle_with_class_3_assist: Ikke tillatt med klasse 3-assistanse
           watts_not_provided: Motoreffekt ikke oppgitt
           watts_over_cap_html: "%{watts}W-motoren overskrider %{cap}W-grensen"
           watts_to_check_html: Sjekk at motoren er nominell til %{cap}W eller mindre
           watts_within_cap_html: "%{watts}W-motoren er innenfor hetten"
-          classes_not_permitted_in: Det er en %{classes} elsykkel, som ikke er tillatt
-            i %{state}
+          class_3_assist_with_throttle_html: Hjelp til %{mph} mph er ikke tillatt
+            med gasspedal
+          class_3_assist_with_throttle_not_allowed_in: I %{state} er ikke gassassistanse
+            tillatt med gasspedalen opp til 45 km/t.
+          class_3_throttle_runs_past: En klasse 3-gass må stoppe ved 32 km/t, og denne
+            kjører forbi den.
+          class_3_throttle_runs_to_html: En Klasse 3-gass må stoppe ved 32 km/t, og
+            denne går til %{mph} km/t
+          throttle_not_allowed_with_class_3_assist: Gass er ikke tillatt med klasse
+            3-assistanse
+          classes_2_and_3_not_permitted_in: Det er en elsykkel i klasse 2 og 3, som
+            ikke er tillatt i %{state}
       memberships:
         new:
           become_a_member: Bli medlem

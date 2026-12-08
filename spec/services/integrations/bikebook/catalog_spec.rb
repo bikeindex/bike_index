@@ -42,6 +42,15 @@ RSpec.describe Integrations::Bikebook::Catalog do
       end
     end
 
+    it "takes up a catalog update at once, in the same request, once forgotten" do
+      expect(described_class.head["vocabulary"]).to eq "vocabulary.json"
+      stub_bikebook_catalog_update
+
+      described_class.forget_manifest
+      expect(described_class.head["vocabulary"]).to eq "vocabulary.v2.json"
+      expect(described_class.manifest.dig("blocks", "segway/2025")).to eq "models/segway/2025.v2.json"
+    end
+
     context "while the catalog doesn't answer" do
       before { WebMock.stub_request(:get, manifest_url).to_return(status: 503) }
 
