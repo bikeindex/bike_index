@@ -1,5 +1,6 @@
 <%= render Pages::Register::Parts::Shell::Component.new do %>
-  <%= render UI::Header::Component.new(text: translation(".new_unregistered_notification")) %>
+  <%= render Pages::Org::PageHeader::Component.new(organization: @organization, current_user: @current_user,
+      text: impound? ? translation(".add_an_impounded_vehicle") : translation(".new_unregistered_notification")) %>
 
   <%= form_with(model: Bike.new, scope: :bike, url: organization_bikes_path(organization_id: @organization.to_param),
       multipart: true, data: form_data) do |f| %>

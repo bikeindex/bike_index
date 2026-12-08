@@ -1,17 +1,17 @@
 <% organization = current_organization %>
 <% sticker_path = organization_sticker_path(id: @bike_sticker.code, organization_id: organization.to_param) %>
 
-<div class="tw:mb-6 tw:flex tw:flex-wrap tw:items-start tw:justify-between tw:gap-4">
-  <%= render UI::Header::Component.new(html_class: "tw:mb-0") do %>
-    <%= t(".edit_sticker") %>
-    <strong><%= @bike_sticker.pretty_code %></strong>
+<%= render Pages::Org::PageHeader::Component.new(organization:, current_user:) do |header| %>
+  <% if @bike_sticker.bike_id.present? %>
+    <% header.with_actions do %>
+      <%= render UI::ButtonLink::Component.new(href: organization_sticker_path(id: @bike_sticker.code, organization_id: organization.to_param, bike_id: nil),
+          text: t(".remove_bike_link"), method: :put, color: :error) %>
+    <% end %>
   <% end %>
 
-  <% if @bike_sticker.bike_id.present? %>
-    <%= render UI::ButtonLink::Component.new(href: organization_sticker_path(id: @bike_sticker.code, organization_id: organization.to_param, bike_id: nil),
-        text: t(".remove_bike_link"), method: :put, color: :error) %>
-  <% end %>
-</div>
+  <%= t(".edit_sticker") %>
+  <strong><%= @bike_sticker.pretty_code %></strong>
+<% end %>
 
 <%= render(UI::Table::List::Component.new) do |list| %>
   <% list.with_row(label: t(".sticker"), value: @bike_sticker.pretty_code) %>

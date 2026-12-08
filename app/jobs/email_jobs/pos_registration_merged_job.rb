@@ -10,7 +10,8 @@ module EmailJobs
       with_redlock(pos_registration_match_id) do
         match = PosRegistrationMatch.find_by_id(pos_registration_match_id)
         email = match&.merged_from_email
-        next unless match&.merged? && email.present?
+        # The email names the shop's registration, which may have been really deleted since
+        next unless email.present? && match.pos_bike.present?
 
         # The email may have an account, which may have asked for no email but theft alerts
         user = User.fuzzy_email_find(email)

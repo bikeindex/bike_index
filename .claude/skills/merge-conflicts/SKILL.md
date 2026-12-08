@@ -115,6 +115,8 @@ comm -12 <(git diff --name-only $MB origin/main | sort) <(git diff --name-only $
 
 A dependency bump arriving in the merge leaves the lockfile ahead of what's installed, and every `bin/` script and spec then dies at boot with `Could not find <gem> in locally installed gems (Bundler::GemNotFound)`. That reads like a broken script rather than a missing gem — `bundle install` is the whole fix, and it should leave the lockfile untouched (if it rewrites it, the merge resolved it wrong). A `bin/dev` already running keeps its old gems until it restarts — `bin/rails restart` is enough, and leaves its watchers up.
 
+**A merged `package-lock.json` needs `npm install` the same way**, and its failure is quieter: nothing dies, `bin/lint` just formats with the old herb, and CI's `html:format_check` rejects what it wrote. #4935 went red on a comment herb 0.10 dedented and 0.11 didn't.
+
 ## Run the linter, not just the specs
 
 `bin/lint` after every merge. A bad auto-merge that duplicates a method or strands a constant parses fine and passes its specs — `Lint/DuplicateMethods` is what catches it.

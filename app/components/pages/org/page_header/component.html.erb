@@ -1,0 +1,38 @@
+<header class="tw:mb-6">
+  <p
+    class="
+      tw:m-0 tw:mb-1.5 tw:text-[13px] tw:tracking-[0.08em] tw:text-gray-500
+      tw:uppercase tw:dark:text-gray-400
+    "
+  >
+    <%= translation(".eyebrow_html", org_name: tag.strong(@organization.short_name), group: @group) %>
+  </p>
+
+  <div
+    class="
+      tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-x-4
+      tw:gap-y-2
+    "
+  >
+    <h1
+      class="
+        tw:m-0 tw:font-header tw:text-[34px] tw:leading-tight tw:font-normal
+        tw:tracking-tight tw:normal-case tw:twtext-color
+      "
+    >
+      <%= page_title %>
+    </h1>
+
+    <% if actions? %>
+      <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+        <%= actions %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @subtitle %>
+    <p class="tw:mt-2 tw:mb-0 tw:text-sm tw:text-gray-500 tw:dark:text-gray-400">
+      <%= @subtitle %>
+    </p>
+  <% end %>
+</header>

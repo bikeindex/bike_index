@@ -9,6 +9,8 @@ module UI
         "tw:dark:text-gray-400 tw:dark:hover:bg-gray-700 tw:dark:hover:text-gray-100 " \
         "tw:focus:ring-2 tw:focus:ring-gray-400"
 
+      def self.data(value) = {controller: "ui--copy-button", "ui--copy-button-text-value": value, action: "ui--copy-button#copy"}
+
       def initialize(value:, label:, tooltip: false)
         @value = value
         @label = label
@@ -26,7 +28,7 @@ module UI
 
       private
 
-      def data = {controller: "ui--copy-button", "ui--copy-button-text-value": @value, action: "ui--copy-button#copy"}
+      def data = self.class.data(@value)
 
       def icons
         safe_join([

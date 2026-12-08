@@ -1,4 +1,4 @@
-<%= render(UI::Header::Component.new(html_class: "uncap")) do %>
+<%= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:)) do %>
   Previewing <strong><%= @education_course.status_display %></strong> education
   course
 <% end %>

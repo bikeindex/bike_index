@@ -47,6 +47,7 @@ RSpec.describe Organized::ModelAuditsController, type: :request do
         # But if passed search_zero, it includes the model_audit
         get base_url, params: {search_zero: true}
         expect(assigns(:organization_model_audits).pluck(:id)).to eq([organization_model_audit.id])
+        expect(Capybara.string(response.body)).to have_css("dialog#model-attestation-#{organization_model_audit.model_audit_id}", visible: :all)
       end
     end
 
@@ -58,7 +59,7 @@ RSpec.describe Organized::ModelAuditsController, type: :request do
         expect(response.code).to eq("200")
         expect(response).to render_template(:show)
         expect(assigns(:model_attestations).pluck(:id)).to eq([model_attestation.id])
-        # It renders with a model attestation too
+        expect(Capybara.string(response.body)).to have_css("dialog#model-attestation", visible: :all)
       end
       context "without attestations" do
         let!(:model_attestation) { nil }

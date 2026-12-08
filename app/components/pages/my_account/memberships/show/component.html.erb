@@ -1,5 +1,5 @@
 <div class="twgutter tw:py-8 tw:lg:py-12">
-  <%= render(UI::Container::Component.new) do %>
+  <%= render(UI::Container::Component.new(width: :form)) do %>
     <%= render(UI::Header::Component.new(text: translation(".your_membership"))) %>
 
     <% if @membership.blank? %>

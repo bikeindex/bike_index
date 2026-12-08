@@ -95,7 +95,7 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
         FactoryBot.create(:strava_gear, item: bike, strava_integration: FactoryBot.create(:strava_integration, user:))
       end
 
-      # Written because confirming an account with the shop's email reassigned the claimed registration to it
+      # Even when an account is later confirmed with the shop's email
       it "claims it for the owner's account, with their Strava gear, and tells the shop's email" do
         pos_bike.current_ownership.update_columns(owner_name: "Shop Customer", registration_info: {"phone" => "7183839292"})
         expect(pos_bike.user).to be_blank
@@ -112,6 +112,28 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
         expect(pos_bike.current_ownership.registration_info).to eq({})
         expect(pos_bike.current_ownership.owner_name).not_to eq "Shop Customer"
         expect(match.merge_record["pos_ownership"]).to include("user_id" => nil, "owner_email" => "shop-customer@example.com")
+      end
+
+      context "with the shop customer's address on the bike" do
+        let!(:address_record) { FactoryBot.create(:address_record, kind: :bike, bike_id: pos_bike.id) }
+
+        before do
+          pos_bike.update_columns(address_record_id: address_record.id, address_set_manually: true, latitude: 40.7, longitude: -74)
+          # A nameless account keeps the name typed at registration
+          user.update_column(:name, nil)
+          bike.current_ownership.update_column(:owner_name, "Bike Owner")
+        end
+
+        it "leaves it off, so editing the bike doesn't bring it back, and takes the owner's typed name" do
+          instance.perform(match.id)
+          expect(match.reload.status).to eq "merged"
+          expect(pos_bike.reload).to have_attributes(address_record_id: nil, address_set_manually: false, latitude: nil, longitude: nil)
+          expect(address_record.reload.bike_id).to be_nil
+          expect(pos_bike.find_or_build_address_record).to be_new_record
+          expect(pos_bike.current_ownership.owner_name).to eq "Bike Owner"
+          expect(match.merge_record["changes"]).to include({"table" => "address_records", "id" => address_record.id,
+            "before" => {"bike_id" => pos_bike.id}, "after" => {"bike_id" => nil}})
+        end
       end
     end
 
@@ -380,8 +402,10 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
     end
 
     context "when another live registration of the serial has no match yet" do
+      # Registration saves its serial segments
       before do
         FactoryBot.create(:bike, :with_ownership_claimed, manufacturer: bike.manufacturer, serial_number: bike.serial_number)
+          .create_normalized_serial_segments
       end
 
       it "records why, rather than choosing between them" do

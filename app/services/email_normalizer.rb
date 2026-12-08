@@ -11,10 +11,12 @@ module EmailNormalizer
   # googlemail.com as gmail.com
   def mailbox(email = nil)
     local, domain = normalize(email)&.split("@", 2)
-    return nil if domain.blank?
+    gmail = GMAIL_DOMAINS.include?(domain)
+    name = local.to_s.sub(/\+.*/, "")
+    name = name.delete(".") if gmail
+    return nil if name.blank? || domain.blank?
 
-    name = local.sub(/\+.*/, "")
-    GMAIL_DOMAINS.include?(domain) ? "#{name.delete(".")}@#{GMAIL_DOMAINS.first}" : "#{name}@#{domain}"
+    "#{name}@#{gmail ? GMAIL_DOMAINS.first : domain}"
   end
 
   def obfuscate(email = nil)

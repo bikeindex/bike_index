@@ -16,13 +16,13 @@ class BugReportAutoPrioritizeJob < ApplicationJob
   # per-environment so no partner address lives in the repo; expandable without a code change.
   ORGANIZATION_AUTO_REPLY_SENDERS = ENV.fetch("BUG_REPORT_ORGANIZATION_AUTO_REPLY_SENDERS", "")
     .split(",").map { it.strip.downcase }.reject(&:blank?).freeze
-  # Our own notifications - noise, or the feedback panel the mailbox tagged - shouldn't also be flagged spam
-  NON_SPAM_TAGS = (BugReport::IGNORED_TAGS - [BugReport::SPAM_TAG] + [BugReport::FEEDBACK_TAG]).freeze
+  # Our own notifications are noise, and shouldn't also be flagged spam
+  NON_SPAM_TAGS = (BugReport::IGNORED_TAGS - [BugReport::SPAM_TAG]).freeze
 
   def self.subject_tags(bug_report)
     subject = bug_report.subject.to_s.strip
     tags = AUTO_TAG_SUBJECT_REGEXES.select { |_tag, regex| subject.match?(regex) }.keys
-    recovery = bug_report.tags.include?(BugReport::FEEDBACK_TAG) && subject.match?(RECOVERY_SUBJECT_REGEX)
+    recovery = bug_report.feedback_id.present? && subject.match?(RECOVERY_SUBJECT_REGEX)
     recovery ? tags | [BugReport::INTERNAL_NOTIFICATION_TAG] : tags
   end
 
@@ -44,7 +44,7 @@ class BugReportAutoPrioritizeJob < ApplicationJob
   end
 
   def spam_tags(bug_report, classified)
-    return [] if (bug_report.tags + classified).intersect?(NON_SPAM_TAGS)
+    return [] if bug_report.feedback_id.present? || (bug_report.tags + classified).intersect?(NON_SPAM_TAGS)
     return [] unless SpamEstimator::BugReport.estimate(bug_report) > SpamEstimator::BugReport::MARK_SPAM_PERCENT
 
     [BugReport::SPAM_TAG]

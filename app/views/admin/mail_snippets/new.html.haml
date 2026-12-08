@@ -1,6 +1,6 @@
 = render(Pages::Admin::Headers::Nav::Component.new(title: "New Snippet"))
 
-= render(UI::Container::Component.new(alignment: :left)) do
+= render(UI::Container::Component.new(width: :form, alignment: :left)) do
   = form_for [:admin, @mail_snippet] do |f|
     = render partial: 'form', locals: { f: f }
 

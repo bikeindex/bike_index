@@ -19,6 +19,17 @@ RSpec.describe Pages::Admin::BugReports::Table::Component, type: :component do
     expect(component).not_to have_css("td.replied_cell", text: "✓")
   end
 
+  context "from feedback" do
+    let(:bug_report) { FactoryBot.create(:feedback, kind: :bikebook_correction).bug_report.tap { it.update!(receiver: "contact@bikeindex.org") } }
+
+    it "says feedback for the receiver, and links to its type" do
+      expect(component).to have_css("td.receiver_cell small", exact_text: "feedback")
+      expect(component).to have_link(href: "/admin/bug_reports?search_feedback_type=any")
+      expect(component).to have_css("td.feedback_type_cell small", exact_text: "Bike Book correction")
+      expect(component).to have_link(href: "/admin/bug_reports?search_feedback_type=bikebook_correction")
+    end
+  end
+
   context "with a reply" do
     before { Notification.create!(kind: :bug_report_reply, notifiable: bug_report, user: FactoryBot.create(:superuser), message_channel_target: bug_report.email) }
 

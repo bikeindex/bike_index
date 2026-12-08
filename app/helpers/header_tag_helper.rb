@@ -1,7 +1,9 @@
 module HeaderTagHelper
   def header_tags_component_options
     organization_name = current_organization&.short_name || @organization&.short_name
-    page_title = @page_title || page_title_for_edit_bikes(controller_name, action_name)
+    # Pages::Org::PageHeader's, escaped by content_for and again by HeaderTags
+    page_title = (CGI.unescapeHTML(content_for(:page_title)) if content_for?(:page_title)) ||
+      @page_title || page_title_for_edit_bikes(controller_name, action_name)
 
     {
       page_url: @page_url,

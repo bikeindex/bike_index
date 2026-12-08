@@ -2380,6 +2380,8 @@ nb:
             Kontakt support@bikeindex.org."
           user_was_invited: "%{invited_email} ble invitert til %{org_name}!"
           users_invited: "%{invite_count} brukere invitert til %{org_name}"
+          invalid_emails: 'Ugyldige e-postadresser: %{emails}'
+          no_emails_invited: Skriv inn en e-postadresse for å invitere
         destroy:
           deleted_user: Slettet bruker fra organisasjonen din.
         reject_self_updates:
@@ -2582,6 +2584,11 @@ nb:
         link_resent: Vi har sendt en ny lenke til %{email}.
         no_more_links: Vi har allerede sendt flere lenker til %{email}, så vi kan
           ikke sende en til. Sjekk spam-mappen din, eller kontakt support@bikeindex.org.
+    bikebook:
+      correction:
+        correction_failed: Rettelsen din ble ikke sendt. Vennligst forklar hva som
+          er galt.
+        thanks_for_the_correction: Takk for rettelsen! Vi skal se på det.
   customer_mailer:
     additional_email_confirmation:
       html:
@@ -3975,7 +3982,6 @@ nb:
     register_step_2: Legg til detaljene dine for %{cycle_type}
     search_marketplace_index: Sykkelindeksmarkedsplass
     strava_search_index: Sykkelindeks Strava-søk
-    registration_form_settings: Innstillinger for registreringsskjema
     marketplace_how_it_works: Slik fungerer Bike Index Marketplace
     register_landing: Registrer sykkelen din gratis
     organization_signup_confirm: Aktiver organisasjonen din
@@ -3985,6 +3991,7 @@ nb:
     organization_signup_update: Legg til organisasjonen din i Bike Index
     organization_signup_welcome: "%{organization} er aktiv"
     shop_index: Butikk - Sykkelindeks
+    landing_pages_ascend_setup: Sett opp Ascend POS med Bike Index
   money:
     currencies:
       en: USD
@@ -4277,8 +4284,7 @@ nb:
           du dokumenter, tips, artikler og anbefalinger for å hjelpe syklister der
           du bor og få kontakt med ambassadører rundt om i verden som gjør det samme
           i deres lokalsamfunn.
-        welcome_to_your_ambassador_homepage: Velkommen til Ambassador-hjemmesiden
-          din
+        ambassador_homepage: Ambassadørens hjemmeside
     bikes:
       incompletes:
         bike: Sykkel
@@ -4287,7 +4293,6 @@ nb:
         matching: matchende
         only_resend_with_permission: Send kun delvise registreringer på nytt med brukerens
           tillatelse! Ellers kvalifiserer e-postene som spam.
-        org_incomplete_registrations_html: "<em>%{org_name}</em> Ufullstendige registreringer"
         re_send: sende på nytt
         registration: registrering
         search: Søk
@@ -4297,15 +4302,7 @@ nb:
         motorized: e-kjøretøy?
         vehicle_type: Type
         step: Skritt
-      recoveries:
-        description: Beskrivelse
-        mfg_model_color_html: produsent, modell, <span class="less-strong">farge</span>
-        org_recoveries_html: "<em>%{org_name}</em> Gjenopprettinger"
-        owner: Eieren
-        recovered_at: Dato gjenopprettet
-        recovery: gjenoppretting
-        render_chart: Vis diagram
-        show_only_organization_recoveries: Vis kun %{org_short_name} sykler
+        incomplete_registrations: Ufullstendige registreringer
       sticker_header:
         connected_to_bike_html: Den er koblet til denne %{bike_link}.
         enter_url_of_the_bike_html: 'Du kan skrive inn URL-en til sykkelen du vil
@@ -4324,8 +4321,6 @@ nb:
         errors: Feil
         kind: Snill
         new_import: Ny import
-        org_ascend_imports_html: "<em>%{org_name}</em> Stigende import"
-        org_bulk_imports_html: "<em>%{org_name}</em> Bulkimport"
         progress: Framgang
         registrations: Registreringer
         impounded: beslaglegge import
@@ -4334,6 +4329,8 @@ nb:
         search_filter_with_errors: Kun import med feil
         search_filter_without_empty: Kun IKKE tomme importer
         search_filter_without_errors: Kun import uten feil
+        ascend_imports: Ascend Import
+        bulk_imports: Bulk import
       new:
         correct_actual_image_url_html: '<span class="text-success">Riktig</span> :
           faktisk bilde-url'
@@ -4347,9 +4344,6 @@ nb:
         if_only_some_of_your_bikes_html: Hvis bare noen av syklene dine har verdier
           i valgfrie kolonner, la cellen stå tom for de som ikke har det (f.eks. i
           stedet for å sette inn <em>ukjent</em> eller <em>n/a</em> ).
-        if_you_are_including_photo_url_html: 'Hvis du inkluderer "photo_url", sørg
-          for at nettadressen er til selve bildet. Hvis det er en nettside med bildet
-          på, <em>vil ikke bildeimporten fungere</em> . Eksempler:'
         importing_stickers_html: Hvis du importerer klistremerker sammen med sykler,
           vil klistremerker kun bli tildelt hvis klistremerkekoden er funnet og kan
           tildeles.
@@ -4361,17 +4355,10 @@ nb:
         optional_additions: 'Valgfrie tillegg:'
         our_example_csv_here: vårt eksempel CSV her
         register_bikes_from_a_csv: Registrer sykler fra en CSV
-        required_headers_are_html: De nødvendige overskriftene er <code>manufacturer</code>
-          , <code>model</code> , <code>color</code> , <code>email</code> og <code>serial</code>
-          .
         this_will_not_work: dette vil ikke fungere!
         upload_and_begin_import: Last opp og start importen
         we_support_a_few_additional: Vi støtter noen få ekstra, valgfrie kolonner.
           Du trenger ikke å inkludere dem med mindre du vil.
-        you_must_upload_a_dot_csv_html: Du må laste opp en <code>.CSV</code>
-        your_headers_must_match_html: Overskriftene dine må samsvare <em>nøyaktig</em>
-          med overskriftene våre - hvis du for eksempel har 'serienummer' som overskrift,
-          vil ikke importen fungere.
         create_duplicates_html: Opprett duplikater – legg til registreringer når en
           rad samsvarer med en eksisterende registrerings serienummer og eierens e-postadresse
           <span class="twless-strong">(av som standard)</span>
@@ -4388,15 +4375,9 @@ nb:
           med alle valgfrie kolonner
         import_kinds: Importer typer
         importing: Importerer %{kind}
-        impounded_at_example: "(f.eks. hvis det inkluderes tid, «%{time}»)"
-        impounded_at_format_html: "<code>impounded_at</code> skal formateres <strong>ÅÅÅÅ-MM-DD</strong>
-          - %{link}"
         impounded_bikes: Beslaglagte sykler
         impounded_headers_are_different_html: Disse overskriftene <em>er forskjellige
           fra</em> å importere «sykler med eieren sin»
-        impounded_required_headers_are_html: De obligatoriske overskriftene for <em>beslaglagte
-          importer</em> er <code>manufacturer</code> , <code>model</code> , <code>color</code>
-          , <code>serial</code> og <code>impounded_at</code> .
         look_at_impounded_examples_html: Se på %{example_link} og også vår %{all_options_link}
         note: 'Note:'
         our_example_impounded_csv_here: vårt eksempel på en beslaglagt CSV her
@@ -4416,6 +4397,19 @@ nb:
         where_was_it_stolen: Hvor ble det stjålet?
         without_a_valid_report_number_html: Uten et gyldig rapportnummer vil ikke
           sykkelen din bli inkludert i partnersøk fra <a href="https://bikeindex.org/news/bike-index-partners-with-leads-online">LeadsOnline</a>
+        headers_must_match_exactly_html: Overskriftene dine må samsvare <em>nøyaktig</em>
+          med overskriftene våre – for eksempel hvis du har %{header} som overskrift,
+          vil ikke importen fungere.
+        impounded_at_formatted_html: "%{impounded_at} skal formateres <strong>ÅÅÅÅ-MM-DD</strong>
+          - %{link}"
+        impounded_at_time_example_html: "(f.eks. hvis tid inkluderes, %{time})"
+        impounded_required_headers_html: De obligatoriske overskriftene for <em>beslaglagt
+          import</em> er %{headers}.
+        photo_url_must_be_the_image_html: 'Hvis du inkluderer %{photo_url}, må du
+          sørge for at nettadressen er til selve bildet. Hvis det er til en nettside
+          med bildet på, <em>vil ikke bildeimporten fungere</em> . Eksempler:'
+        required_headers_html: De obligatoriske overskriftene er %{headers}.
+        you_must_upload_a_csv_html: Du må laste opp en %{csv}
       show:
         ascend_import: Ascend import
         bulk_import: Masseimport
@@ -4438,7 +4432,6 @@ nb:
         download: nedlasting
         export: Eksport
         new_export: Ny eksport
-        org_exports_html: "%{org_name} Eksporter"
         progress: Framgang
         stickers_assigned: Tildelt klistremerker?
         stickers: klistremerker
@@ -4449,6 +4442,7 @@ nb:
           ble ikke lenger tilordnet
         stickers_undone_title: Klistremerker ble tildelt, deretter ble tildelingen
           angret
+        exports: Eksport
       show:
         avery_export: Avery Export
         bikes_exported: Sykler eksportert
@@ -4502,7 +4496,6 @@ nb:
         initial_sticker: 'Initial klistremerke #'
         leave_blank_to_skip: La feltet stå tomt for å hoppe over å tilordne klistremerker
           til sykler
-        new_export_html: "<em>%{org_name}</em> ny eksport"
         only_impounded_bikes_html: "<em>Kun</em> beslaglagte sykler"
         only_include_specific_bikes_html: Inkluder <em>kun</em> spesifikke sykler
         registered_after: Registrert etter
@@ -4513,6 +4506,7 @@ nb:
         set_before_time: Satt før tiden
         stickers_assigned_incrementally: Med utgangspunkt i de gitte inputene vil
           klistremerker bli tildelt sykler trinnvis.
+        new_export: Ny eksport
     stickers:
       edit:
         bike: Sykkel
@@ -4536,8 +4530,8 @@ nb:
         search_bike_url_or_id: Søk på sykkel-URL eller ID
         search_sticker_id: Søk klistremerke-ID
         sticker: Klistremerke
-        stickers: Klistremerker
         unclaimed: Ikke gjort krav på
+        registration_stickers: Registreringsklistremerker
     users:
       edit:
         confirmation: Er du sikker på at du vil fjerne %{user_name} fra %{org_name}?
@@ -4551,6 +4545,7 @@ nb:
         signed_up: Meldt seg
         update: Oppdater
         edit_organization_role_html: Rediger medlemskap for <em class="small">%{email}</em>
+        membership_details: Medlemskapsdetaljer
       index:
         claimed: Hevdet
         created: Opprettet
@@ -4559,7 +4554,6 @@ nb:
           .
         find_by_name_or_email: Finn etter navn eller e-post
         invite_more_users: Inviter flere brukere
-        manage_users: Administrer brukere
         manually_invite_email: invitere e-poster manuelt
         matching_user: Matchende bruker
         permitted_domain_info_html: Du har et tillatt domene, alle som registrerer
@@ -4578,8 +4572,8 @@ nb:
         admin: admin
         member: medlem
         no_bike_edit: ingen sykkelredigering
+        manage_users_heading: Administrer brukere
       new:
-        1_email_per_line: 1 e-post per linje
         automatic_passwordless: Organisasjonen din er konfigurert med automatisk passordløs
           pålogging. E-poster du inviterer vil kunne logge på ved å bruke "E-post
           påloggingslenke"-knappen på påloggingssiden.
@@ -4597,11 +4591,12 @@ nb:
         you_have_a_permitted_domain: Du har et tillatt domene
         you_have_invited_html: 'Du har invitert: <strong>%{users_count}</strong>'
         organization_role: Organisasjonsrolle
+        one_email_per_line: Én e-post per linje. Komma fungerer også.
     impound_records:
       index:
-        impound_records: Beslaglegg poster
         find_an_impound_record: Finn en beslaglagt registrering
         search_impound_records: Søk i beslaglagte poster
+        search_impounded_vehicles: Søk etter beslaglagte kjøretøy
     registrations:
       index:
         find_a_registration: Finn en registrering
@@ -4666,7 +4661,6 @@ nb:
         enabled: Aktivert
         enabled_question: Aktivert?
         generates_at: Genererer ved
-        hot_sheet_configuration_html: Konfigurasjon av <em>hotsheet for stjålet sykkel</em>
         hour_to_create: Time for å lage Hot Sheet hver dag
         in_km: i km
         in_miles: i miles
@@ -4677,6 +4671,7 @@ nb:
         search_radius: Søkeradius
         timezone: Tidssone
         twenty_four_hour_clock: 24-timers klokke
+        stolen_bike_hot_sheet: Stjålet Bike Hot Sheet
   organized_mailer:
     custom_message:
       subject: "%{org_name} - plasseringen av din %{mnfg_name}"
@@ -5007,7 +5002,6 @@ nb:
     menu_items_org:
       add_an_impounded_vehicle: Legg til et beslaglagt kjøretøy
       ascend_imports: Ascend Import
-      bulk_import_and_export: Import og eksport av store mengder
       bulk_imports: Bulk import
       discuss: Diskutere
       exports: Eksport
@@ -5048,6 +5042,11 @@ nb:
       e_vehicles: Elbiler
       ebike_rules: Regler for elsykkel
       education_acknowledgments: Utdanningsanerkjennelser
+      bulk_imports_and_exports: Import og eksport av store mengder
+      information: Informasjon
+      registrations: Registreringer
+      settings: Innstillinger
+      bike_book_database: Sykkelbokdatabase
     organization_signup:
       address_required: Vennligst skriv inn organisasjonens fullstendige adresse
       email_required: En gyldig e-postadresse er nødvendig
@@ -5633,8 +5632,6 @@ nb:
           ascend_unprocessable_html: Masseimport <span class="text-danger">mislyktes</span>
             fordi ingen organisasjon ble funnet med ascend-navnet <strong>%{ascend_name}</strong>
           contact_to_resolve_html: Kontakt %{email_link} for å få dette løst
-          edit_org_add_ascend_name_html: Rediger organisasjonen og legg til ascend-navnet
-            <code>%{ascend_name}</code>
           file: Fil
           file_errors: 'Filfeil:'
           find_org: Finn organisasjonen denne masseimporten skulle ha blitt tilordnet
@@ -5647,6 +5644,8 @@ nb:
           reprocess_instruction: Gå tilbake hit og klikk på knappen «behandle importen
             på nytt» nedenfor
           unknown_ascend_name: Ukjent Ascend-navn
+          edit_org_add_the_ascend_name_html: Rediger organisasjonen og legg til ascend-navnet
+            %{ascend_name}
         parking_notification_details:
           address: Adresse
           bike: Sykkel
@@ -5678,15 +5677,11 @@ nb:
             over_count_matching_html: Over %{number} treff
             per_page: Resultater per side
             showing_html: viser %{from}–%{to} av %{count}
-            view_as: Vis som
             export_unavailable_search_all: Du kan bare eksportere organisasjonens
               registreringer. Fjern merket for «Søk i alle registreringer» for å eksportere.
             ordered_by_asc: Sortert etter %{column}, stigende
             ordered_by_desc: Sortert etter %{column}, synkende
             ordered_by_tooltip: Bytt til tabellvisning for å endre rekkefølgen
-            view_cards: Kort
-            view_list: Liste
-            view_table: Bord
             loading_results: Laster inn resultater...
             per_page_option: "%{number} per side"
           chart_card:
@@ -5823,10 +5818,10 @@ nb:
         parking_notifications:
           index:
             matches_visible: synlig
-            parking_notifications: Parkeringsmeldinger
             find_a_parking_notification: Finn et parkeringsvarsel
             search_parking_notifications: Søk etter parkeringsvarsler
             search_notification_message_or_notes: Søk etter varslingsmelding/-notater
+            search_parking_notifications_heading: Søk etter parkeringsvarsler
           table:
             address: Adresse
             bike: Sykkel
@@ -5847,6 +5842,7 @@ nb:
             serial_number: Serienummer
             vehicle_info: Kjøretøyinformasjon
             vehicle_type: Bil type
+            add_an_impounded_vehicle: Legg til et beslaglagt kjøretøy
         register_settings:
           browser_only: Disse innstillingene brukes kun i nettleseren din – de påvirker
             ikke andre brukere
@@ -5881,17 +5877,19 @@ nb:
               <strong>%{org_name}</strong> .
             continue_where_you_were: Fortsett der du var
             copy_registration_link: Kopier registreringslenken
-            get_qr_code_html: Få en %{qr_code_link} som åpner lenken når den skannes.
             has_paid_functionality: Organisasjonen din har betalt funksjonalitet.
             invite_your_team: Inviter teamet ditt
             next_invoice_due_html: Neste faktura forfaller %{time}.
             no_invoices_upcoming: Ingen fakturaer på vei.
             no_password_yet: Du logger deg inn med e-postlenker foreløpig.
-            org_is_active: "%{name} er aktiv"
             organization_set_up_next_steps: Neste trinn for oppsett av organisasjonen
-            qr_code: QR-kode
             set_a_password: Angi et passord
             your_public_registration_link: Din offentlige registreringslenke
+            download_qr_code: Last ned QR-kode
+            qr_code_alt: QR-kode for registreringslenke
+            qr_code_description: Når du skanner denne koden, åpnes registreringslenken.
+              Skriv den ut på flygeblader eller heng den opp på sykkelparkeringen.
+            org_bike_index_account_is_active: "%{name} Bike Index-kontoen er aktiv"
         education_course_acknowledgments:
           index:
             acknowledged: Anerkjent
@@ -5899,7 +5897,6 @@ nb:
             course: Kurs
             for_everyone_start_html: Det generelle opplæringskurset for elbiler startet
               %{time}. Før det tok ikke brukerne noe opplæringskurs.
-            header: Takk til opplæring i elbiler
             matching_count_html: "%{count} samsvarende takksigelser"
             organization_start_html: "%{organization_name}-kurset i elbiler startet
               %{time}. Før det tok ikke brukerne noen opplæringskurs."
@@ -5910,6 +5907,7 @@ nb:
             registration: Registrering
             source: Kilde
             unfinished: Uferdig
+            education_acknowledgments: Utdanningsanerkjennelser
         impound_settings:
           bulk_import: Masseimport
           days: dager
@@ -5928,7 +5926,6 @@ nb:
           impound_email_helper_html: E-postadressen varsler om beslag (og krav, hvis
             aktivert) sendes fra. <em>Hvis tom, brukes standard organisasjons-e-postadresse.</em>
           impound_location: Beslagsplassering
-          impound_settings_html: "<em>%{org_name}</em> beslagsinnstillinger"
           next_id: ID for neste beslagspost
           no_prefix: ingen prefiks
           previous_prefixes: 'Tidligere prefikser:'
@@ -5945,6 +5942,7 @@ nb:
           update_locations: Oppdater steder
           upload_csv_of_vehicles: Last opp CSV-fil med beslaglagte kjøretøy
           use_this_prefix: Bruk dette prefikset
+          impounding: Beslagleggelse
         location_fields:
           location_name: Stedsnavn
           phone_number: Telefonnummer
@@ -5953,8 +5951,8 @@ nb:
           add_location: Legg til plassering
           bike_index_partner_map: Bike Index partner kart
           display_org_on_map_html: Vis <em>%{org_name}</em> på %{map_link}
-          location_settings_html: "<em>%{org_name}</em> plasseringsinnstillinger"
           save: Lagre
+          locations: Steder
         profile_settings:
           abbreviation: Forkortelse
           contact_to_update_html: Kontakt %{link} for å oppdatere forkortelsen
@@ -5966,7 +5964,6 @@ nb:
           name: Navn
           org_email_address_html: E-postadresse <em>%{org_name}</em> sykkelregistreringer
             vil bli sendt fra
-          org_settings: "%{org_name} profilinnstillinger"
           organization_logo: Organisasjonslogo
           organization_type: Organisasjonstype
           registration_email: E-post for registrering
@@ -5993,6 +5990,10 @@ nb:
           why_no_direct_by_default: Som standard sendes e-poster til sykler som ikke
             er gjort krav på, til organisasjonen din for å gjennomgå og videresende
             til sluttbrukeren, fordi disse brukerne ikke har meldt seg på Bike Index-varsler.
+          organization: Organisasjon
+          profile: Profil
+          profile_description: Hvordan organisasjonen din vises på Bike Index.
+          registrations: Registreringer
         organization_role_fields:
           admin: Admin
           admin_access: Full organisasjonstilgang
@@ -6003,6 +6004,43 @@ nb:
           member_no_bikes_access: Samme tilgang som medlem, men kan ikke redigere
             organisasjonssykler
           role_type: Rolletype
+          role: Rolle
+        recoveries:
+          index:
+            any_distance: "(hvilken som helst avstand)"
+            color: Farge
+            distance: Avstand
+            distance_miles:
+              one: "%{count} mil"
+              other: "%{count} miles"
+            manufacturer: Produsent
+            matching_html:
+              one: "%{number}-treff"
+              other: "%{number} treff"
+            miles_away_html: "%{number} mi unna"
+            model: Modell
+            no_organization_recoveries: Ingen gjenopprettinger samsvarer med disse
+              filtrene. Prøv et bredere datointervall.
+            no_recoveries: Ingen gjenopprettinger samsvarer med disse filtrene. Prøv
+              en større avstand eller et større datointervall.
+            of_organization: av %{org_name}
+            only_organization: Kun %{org_name}-registreringer
+            ordered_by_recovered: Sortert etter Gjenopprettet, synkende
+            recovered: Gjenopprettet
+            recoveries: Gjenopprettinger
+            stolen: Stjålet
+            subtitle: Stjålne kjøretøy som har kommet seg hjem i lokalsamfunnet ditt.
+            theft_location: Tyveristed
+            under_a_mile_away: under 1,6 km unna
+            within: Innenfor
+          result:
+            recovered: Gjenopprettet
+            stolen: Stjålet
+            stolen_from: Stjålet fra %{location}
+        page_header:
+          admin: Admin
+          eyebrow_html: "%{org_name} %{group}"
+          tab_title: "%{org_name} %{group} · %{title}"
       registrations:
         show:
           bike_details:
@@ -6350,6 +6388,10 @@ nb:
         result_view_select:
           cards_view: Vis som kort
           list_view: Vis som liste
+          view_as: Vis som
+          view_cards: Kort
+          view_list: Liste
+          view_table: Bord
         marketplace_intro:
           bike_index_members: Bike Index-medlemmer
           checked_for_theft: Sjekket for tyveri
@@ -7159,6 +7201,28 @@ nb:
           view_on_github: Se denne filen på GitHub
         schema:
           unreachable: Sykkelbok-arkivet svarer ikke. Prøv igjen om et øyeblikk.
+        correction:
+          affected_vehicles: Berørte kjøretøy
+          hide: Gjemme
+          see_something_wrong: Ser du noe som er galt eller mangler?
+          send: Sende
+          submit_a_correction: Send inn en rettelse
+          tell_us_whats_wrong: Fortell oss hva som er galt, så fikser vi det.
+          vehicles_helper: Kjøretøy-ID-er, produsenter, modeller, komponenter – hva
+            enn du rapporterer om. ID-ene for kjøretøyene du ser på er inkludert.
+          whats_wrong: Hva er galt?
+        model_overview:
+          current: nåværende
+          description: Beskrivelse
+          e_vehicle_class: Elbilklasse
+          frame_material: Rammemateriale
+          manufacturers_page: produsentens side
+          overview: Oversikt
+          price: Pris
+          primary_activity: Primæraktivitet
+          step_through: Gjennomgang
+          vehicle_type: Bil type
+          years: År
       ebike_rules:
         class_tile:
           class: Klasse
@@ -7559,15 +7623,8 @@ nb:
         rule_note:
           class_1_throttle: Klasse 1-sykler kan ikke ha gass
           class_3_optional_throttle_within_html: Valgfri gassstopp ved %{mph} mph
-          class_3_speed_with_throttle_html: Assisterer til %{mph} mph, ikke tillatt
-            med gasspedal
           class_3_throttle: Gassen må slås av ved 32 km/t
-          class_3_throttle_over_html: Gasspedalen går til %{mph} mph, over 20 mph
-            er tillatt for en klasse 3-gasspedal.
-          class_3_throttle_past: Gasspedalen går forbi 20 mph (32 km/t) som er tillatt
-            for klasse 3-gasspedalen.
           class_3_throttle_within_html: Gasspedalen stopper ved %{mph} mph
-          class_n: Klasse %{n}
           class_unknown_in_bike_book_label: Bike Book oppgir ikke klasse eller toppfart,
             så sjekk klassen på etiketten.
           classes_not_recognized_in:
@@ -7622,13 +7679,22 @@ nb:
             mph-grensen
           throttle_speed_within_cap_html: Gasspedalen går til %{mph} mph, innenfor
             grensen
-          throttle_with_class_3_assist: Ikke tillatt med klasse 3-assistanse
           watts_not_provided: Motoreffekt ikke oppgitt
           watts_over_cap_html: "%{watts}W-motoren overskrider %{cap}W-grensen"
           watts_to_check_html: Sjekk at motoren er nominell til %{cap}W eller mindre
           watts_within_cap_html: "%{watts}W-motoren er innenfor hetten"
-          classes_not_permitted_in: Det er en %{classes} elsykkel, som ikke er tillatt
-            i %{state}
+          class_3_assist_with_throttle_html: Hjelp til %{mph} mph er ikke tillatt
+            med gasspedal
+          class_3_assist_with_throttle_not_allowed_in: I %{state} er ikke gassassistanse
+            tillatt med gasspedalen opp til 45 km/t.
+          class_3_throttle_runs_past: En klasse 3-gass må stoppe ved 32 km/t, og denne
+            kjører forbi den.
+          class_3_throttle_runs_to_html: En Klasse 3-gass må stoppe ved 32 km/t, og
+            denne går til %{mph} km/t
+          throttle_not_allowed_with_class_3_assist: Gass er ikke tillatt med klasse
+            3-assistanse
+          classes_2_and_3_not_permitted_in: Det er en elsykkel i klasse 2 og 3, som
+            ikke er tillatt i %{state}
       memberships:
         new:
           become_a_member: Bli medlem
@@ -8471,7 +8537,6 @@ nb:
             finner den igjen, vil de kontakte butikken din, og du vil kontakte kunden.
             Vi samarbeider gjerne med deg om personverninnstillinger som passer din
             butikk.
-          email_subject: Ascend-oppsett
           email_us: Send oss en e-post
           lightspeed_body_html: Vi har også en %{lightspeed_link}.
           lightspeed_pos_integration: Lightspeed POS-integrasjon
@@ -8491,7 +8556,6 @@ nb:
           one_email_to_claim_their_bike: Én e-post for å hente sykkelen sin
           one_email_to_claim_their_bike_body: Kunder får én e-post som informerer
             dem om at sykkelen de kjøpte fra butikken din er registrert og venter.
-          open_ascend_guide: Åpne Ascend-guiden
           peace_of_mind: Sinnefred
           peace_of_mind_body: Sykkeldetaljene deres er allerede lagret, så de trenger
             aldri å lete etter serienummeret.
@@ -8505,14 +8569,9 @@ nb:
           questions_body_html: Send en e-post til %{email_link} eller les %{faq_link}.
           rather_they_didnt_get_an_email: De fikk heller ikke en e-post?
           register_every_bike_you_sell: Registrer alle sykler du selger, automatisk.
-          send_us_the_password: Send oss passordet
-          send_us_the_password_body: Send den på e-post til %{shops_email}, så fullfører
-            vi tilkoblingen av kontoene dine. Etter det er du ferdig.
           set_up_in_three_steps: Sett opp i tre trinn
           start_setup: Start oppsettet
           turn_on_bike_index_in_ascend: Slå på sykkelindeks i Ascend
-          turn_on_bike_index_in_ascend_body: Følg konfigurasjonsinstruksjonene i Ascends
-            kunnskapsbaseartikkel. Det er her du oppretter passordet for tilkoblingen.
           using_lightspeed_instead: Bruker du Lightspeed i stedet?
           we_hope_their_bike_is_never_stolen: Vi håper sykkelen deres aldri blir stjålet.
             Hvis den blir det, er de forsikret.
@@ -8522,6 +8581,144 @@ nb:
           your_shop_is_on_bike_index: Butikken din er på Bike Index
           your_shop_is_on_bike_index_body: Du er logget på organisasjonskontoen til
             butikken din, så dette trinnet er fullført.
+          open_setup_guide: Åpne oppsettveiledningen
+          password_for_ascend: Passord for Ascend
+          request_your_connection_password: Be om tilkoblingspassordet ditt
+          request_your_connection_password_body: Send e-post til %{shops_email}, så
+            sender vi deg passordet Ascend bruker for å sende oss salgene dine.
+          turn_on_bike_index_in_ascend_with_our_guide_body: Følg oppsettveiledningen
+            vår for å legge til spørringen og planlegge den nattlige leveringen. Etter
+            det er du ferdig.
+        ascend_setup:
+          about_15_minutes: Omtrent 15 minutter
+          add_product_alt: Ascends Legg til produkt-vindu med beskrivelse, SKU, estimert
+            kostnad, veiledende utsalgspris, ikke-lagerbeholdning og e-handel beskrevet
+          add_product_caption: Ascends Legg til produkt-vindu, med feltene som skal
+            fylles ut, omkranset av rødt.
+          add_the_query: Legg til sykkelindeksspørringen
+          add_the_query_intro_html: Gjør dette på Ascend-serveren din. Kopier spørringen
+            med knappen nedenfor, ingen nedlasting nødvendig. Hvis du vil ha mer informasjon
+            om hvordan du kjører en spørring, kan du se Ascends veiledning, %{guide_link}.
+          ascend_overview: Oversikt over Ascend-integrasjon
+          ascend_setup_guide: Ascend-oppsettveiledning
+          bike_index_sales_feed_query: Spørsmål om salgsfeed for sykkelindeks
+          bikes_category_html: "<strong>Plasser syklene dine i en kategori som heter
+            Sykler</strong> (eller en underkategori under den), gi hvert sykkelprodukt
+            en leverandør, skann serienummeret og legg ved en e-postadresse til en
+            kunde på hvert sykkelsalg."
+          bikes_missing: Sykler mangler på sykkelindeksen
+          bikes_missing_body_html: Sjekk at sykkelens kategori ligger under <strong>Sykler</strong>
+            , at sykkelproduktet har en <strong>leverandør</strong> , at salget har
+            en kunde med en e-postadresse, og at salget ikke inkluderer varen INGEN
+            SYKKELINDEKS.
+          category: Kategori
+          category_value: Enhver kategori som ikke er for sykler, for eksempel Tjenester
+          checked: Avkrysset
+          connect_ascend_to_bike_index: Koble Ascend til Bike Index
+          copied: Kopiert
+          copy_host_address: Kopier vertsadresse
+          copy_login: Kopier pålogging
+          copy_query: Kopier spørring
+          copy_the_query_step: Klikk på Kopier spørring nedenfor.
+          cost_and_msrp: Estimert kostnad og veiledende utsalgspris
+          create_shop_account_html: "<strong>Opprett en Bike Index-konto for butikken
+            din</strong> hvis du ikke har gjort det ennå: %{link}."
+          create_shop_account_link: opprett en butikkkonto
+          delivery_button_alt: Ascends spørreverktøylinje med leveringsknappen omrisset
+          delivery_button_caption: Leveringsknappen på spørreverktøylinjen.
+          delivery_method: Leveringsmetode
+          delivery_method_value: Klikk på FTP/SFTP
+          description: Beskrivelse
+          ecommerce: e-handel
+          email: E-post
+          email_value: Anbefales. Klikk på E-post og legg til adressen din for å få
+            et eksemplar hver kveld, slik at du kan se at det ble publisert.
+          execute_the_query_html: Klikk på <strong>Utfør</strong> . Når den spør etter
+            Startdato og Sluttdato, skriver du inn dagens dato i begge og klikker
+            på <strong>OK</strong> . Alle datoer fungerer for denne første kjøringen.
+          get_ready: Gjør deg klar
+          get_ready_intro: Sjekk disse først. En manglende er den vanlige grunnen
+            til at ingenting vises på Bike Index.
+          host_address: Vertsadresse
+          if_something_isnt_working: Hvis noe ikke fungerer
+          intro: Sett dette opp én gang, og hver sykkel du selger registreres automatisk
+            på Bike Index. Gratis, omtrent 15 minutter, gjort på Ascend-serveren din.
+          let_customers_opt_out: La kundene velge bort
+          login: Logg Inn
+          more_than_one_store: Mer enn én butikk?
+          more_than_one_store_body: Hvert sted trenger sin egen lagrede spørring og
+            sin egen tidsplan. Gjenta trinn 2 og 3 mens du er logget inn på hvert
+            sted.
+          no_sql_query_icon: Ingen SQL-spørringsikon, eller Utføring mislykkes
+          no_sql_query_icon_body_html: Ascend-brukeren din trenger tillatelsen <strong>«Tillat
+            kommandoer i SQL-vinduet»</strong> . Spør administratoren din, eller logg
+            inn som en. Ascends veiledning %{guide_link} dekker dette skjermbildet
+            mer detaljert.
+          non_inventory: Ikke-inventar
+          nothing_arrived: Ingenting kom over natten
+          nothing_arrived_body_html: Sjekk verten, porten, brukernavnet og passordet
+            på nytt, og at rapportparameterne er <strong>satt til I dag</strong> .
+            La serveren stå på over natten.
+          open_sql_query_html: I Ascend klikker du på <strong>Rapporter-</strong>
+            flisen og deretter på <strong>SQL-spørringsikonet</strong> øverst.
+          opt_out_intro: Hvis du vil gi kundene muligheten til å ikke delta i denne
+            gratistjenesten, kan du sette opp et «Ikke registrer deg»-element. Når
+            en kunde sier nei, kan du ringe den opp med sykkelen deres, og salget
+            blir utelatt fra feeden.
+          opt_out_sku_exact: Skriv inn SKU-en nøyaktig, med store bokstaver, siden
+            spørringen ser etter den teksten. Skriv deretter ut en strekkodeetikett
+            for hver kasse.
+          opt_out_steps_intro: Legg til et nytt produkt i Ascend med disse verdiene,
+            og lagre det.
+          optional: Valgfri
+          password: Passord
+          password_value: Passordet Bike Index sendte deg på e-post, fra trinn 1
+          paste_the_query: Klikk i den øverste boksen og lim inn.
+          port: Havn
+          protocol: Protokoll
+          protocol_value: FTP – Filoverføringsprotokoll
+          query_summary: Sykler solgt i datoperioden, hopper over INGEN SYKKELINDEKS-salg
+            og kunder uten e-postadresse
+          questions: Spørsmål?
+          questions_body_html: Send en e-post til %{email_link}, eller gå tilbake
+            til %{overview_link}.
+          recurrence: Gjentakelse
+          recurrence_value: Daglig, hver 1. dag
+          report_parameters: Rapportparametere
+          report_parameters_value: I dag
+          request_password_html: "<strong>Be oss om tilkoblingspassordet ditt.</strong>
+            Send en e-post til %{email_link}, så sender vi det til deg. Du skriver
+            det inn i trinn 3."
+          run_a_custom_query: Slik kjører du en tilpasset spørring
+          save_query_alt: Ascends dialogboks ber om et navn for spørringen, med et
+            butikknavn etterfulgt av Bike Index Sale Feed skrevet inn
+          save_query_caption: Navneboksen etter at du har klikket på Lagre. Bruk ditt
+            eget butikknavn og sted.
+          save_the_query_html: Klikk på <strong>Lagre</strong> på verktøylinjen, kall
+            den «Din butikk, by – sykkelindeks salgsfeed» og klikk på <strong>OK</strong>
+            . Den lagres under Rapporter i Mine spørringer.
+          schedule_delivery_alt: 'Ascends leveringsvindu for planlagte rapporter utfylt:
+            23:30, daglig hver dag, FTP/SFTP til ftp://ascendftp.bikeindex.org:20
+            på port 20 med pålogging ascendftp, og rapportparametere satt til I dag'
+          schedule_delivery_caption: Vinduet Planlegg rapportlevering, utfylt.
+          schedule_intro_html: Mens den lagrede spørringen fortsatt er åpen, klikker
+            du på <strong>Levering</strong> på verktøylinjen og fyller ut vinduet.
+          schedule_it_nightly: Planlegg den til å kjøre hver natt
+          set_up_in_three_steps: Sett opp i tre trinn
+          show_opt_out_steps: Vis trinnene for oppsett av bortvelgelse
+          sku: SKU
+          start_setup: Start oppsettet
+          test_and_save_html: Klikk på <strong>Testlevering</strong> for å sende en
+            testfil, og klikk deretter på <strong>Lagre</strong> . Du er ferdig.
+          time: Tid
+          time_value: 23:30, eller når som helst etter at du stenger
+          unchecked: Ikke avkrysset
+          update_ascend: Oppdater Ascend til den nyeste versjonen.
+          we_will_email_you_html: Vi sender deg en e-post hvis vi oppdager problemer
+            med testfilen din. Hvis du er usikker på om den fungerte, eller har spørsmål,
+            kan du sende oss en e-post på %{email_link}.
+          your_shop_is_on_bike_index_html: "<strong>Butikken din er på Bike Index.</strong>
+            Du er logget på butikkens organisasjon."
       marketplace:
         how_it_works:
           across_town_heading: På tvers av byen eller på tvers av landet

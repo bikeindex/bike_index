@@ -24,7 +24,7 @@ en:
             Email address impound notifications (and claims, if enabled) will be sent
             from. <em>If blank, uses the default organization email.</em>
           impound_location: Impound location
-          impound_settings_html: "<em>%{org_name}</em> impound settings"
+          impounding: Impounding
           next_id: Next impound record ID
           no_prefix: no prefix
           previous_prefixes: 'Previous prefixes:'

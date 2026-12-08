@@ -8,9 +8,9 @@ RSpec.describe UI::Container::Component, type: :component do
   end
 
   it "caps the width, centering unless aligned left, and adds no padding" do
-    expect(classes).to eq "tw:w-full tw:max-w-3xl tw:mx-auto"
-    expect(classes(width: :wide)).to eq "tw:w-full tw:max-w-7xl tw:mx-auto"
-    expect(classes(alignment: :left)).to eq "tw:w-full tw:max-w-3xl"
+    expect(classes).to eq "tw:w-full tw:max-w-7xl tw:mx-auto"
+    expect(classes(width: :form)).to eq "tw:w-full tw:max-w-3xl tw:mx-auto"
+    expect(classes(width: :form, alignment: :left)).to eq "tw:w-full tw:max-w-3xl"
     # The page owns the gutter (.twgutter), so nesting these can't compound padding
     expect(described_class::WIDTHS.map { |width| classes(width:) }.join).to_not include("px-")
   end

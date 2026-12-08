@@ -58,6 +58,19 @@ RSpec.describe EmailJobs::PosRegistrationMatchJob, type: :job do
       end
     end
 
+    context "with another registration of the serial since the match" do
+      before do
+        FactoryBot.create(:bike, :with_ownership_claimed, manufacturer: match.bike.manufacturer,
+          serial_number: match.bike.serial_number).create_normalized_serial_segments
+      end
+
+      it "records it" do
+        instance.perform(match.id)
+        expect(match.reload.review_reasons).to eq ["multiple_registrations"]
+        expect(ActionMailer::Base.deliveries.count).to eq 0
+      end
+    end
+
     context "when the POS registration is someone else's" do
       before { BikeServices::OwnershipTransferer.find_or_create(match.pos_bike, updator: user, new_owner_email: "new-owner@example.com") }
 

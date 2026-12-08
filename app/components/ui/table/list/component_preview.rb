@@ -19,6 +19,11 @@ module UI
           {template: "ui/table/list/component_preview/narrow"}
         end
 
+        # Under a title, in a card it fills edge to edge
+        def in_card
+          {template: "ui/table/list/component_preview/in_card"}
+        end
+
         # @!endgroup
       end
     end
