@@ -150,6 +150,7 @@ class BikesController < Bikes::BaseController
   end
 
   def update
+    remove_params_replacing if @from_before_merge
     if params[:bike].present?
       begin
         @bike = BikeServices::Updator.new(user: current_user, bike: @bike, params:, current_ownership: @current_ownership).update_available_attributes
@@ -246,6 +247,16 @@ class BikesController < Bikes::BaseController
     # NOTE: organization passed here is overridden by existing BParam params
     BParam.status_hash_from_params(params)
       .merge(organization: current_organization || passive_organization)
+  end
+
+  # A page from before the merge lists the organizations, their permissions and Strava gear in full, and an address
+  # that may only be its default, which would replace the merged registration's. The owner is told, in case they'd
+  # changed them
+  def remove_params_replacing
+    removed = params.extract!(:organization_ids_can_edit_claimed_present, :organization_ids_can_edit_claimed, :strava_gear_id).keys +
+      [params[:bike]&.delete(:bike_organization_ids)]
+    removed << params[:bike]&.delete(:address_record_attributes) if @bike.address_set_manually
+    flash[:notice] = translation(:not_changed, scope: %i[controllers bikes remove_params_replacing]) if removed.any?(&:present?)
   end
 
   def render_ad

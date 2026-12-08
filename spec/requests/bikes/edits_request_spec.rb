@@ -150,9 +150,11 @@ RSpec.describe Bikes::EditsController, type: :request do
     context "someone else" do
       let(:current_user) { FactoryBot.create(:user_confirmed) }
 
-      it "doesn't save" do
-        patch bike_path(bike.id), params: {bike: {description: "Lost"}}
+      it "doesn't save, or say what it didn't change" do
+        patch bike_path(bike.id), params: {bike: {description: "Lost"}, organization_ids_can_edit_claimed_present: true,
+                                           edit_template: "groups"}
         expect(flash[:error]).to be_present
+        expect(flash[:notice]).to be_blank
         expect(pos_bike.reload.description).not_to eq "Lost"
       end
     end

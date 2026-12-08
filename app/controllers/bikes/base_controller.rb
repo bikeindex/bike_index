@@ -53,20 +53,11 @@ module Bikes
       # From a page opened before it was merged into its shop's POS registration
       merged_into = PosRegistrationMatch.live_merged_into(@bike) unless request.get? || request.head?
       if merged_into&.visible_by?(current_user)
-        remove_params_replacing(merged_into)
+        @from_before_merge = true
         return @bike = merged_into
       end
 
       redirect_merged_bike_or_not_found(@bike)
-    end
-
-    # The page lists the organizations, their permissions and Strava gear in full, and an address that may only be
-    # its default, which would replace the merged registration's. The owner is told, in case they'd changed them
-    def remove_params_replacing(merged_bike)
-      removed = params.extract!(:organization_ids_can_edit_claimed_present, :organization_ids_can_edit_claimed, :strava_gear_id).keys +
-        [params[:bike]&.delete(:bike_organization_ids)]
-      removed << params[:bike]&.delete(:address_record_attributes) if merged_bike.address_set_manually
-      flash[:notice] = translation(:not_changed, scope: %i[controllers bikes remove_params_replacing]) if removed.any?(&:present?)
     end
 
     def find_or_new_b_param
