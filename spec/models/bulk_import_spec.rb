@@ -87,6 +87,18 @@ RSpec.describe BulkImport, type: :model do
     end
   end
 
+  describe "blocking_errors" do
+    let!(:line_error) { FactoryBot.create(:bulk_import_success, import_errors: {line: [2, "dddd"]}) }
+    let!(:file_error) { FactoryBot.create(:bulk_import_success, import_errors: {file: "dddd"}) }
+    let!(:ascend_error) { FactoryBot.create(:bulk_import_ascend, import_errors: {ascend: "unable to associate"}) }
+    let!(:timed_out) { FactoryBot.create(:bulk_import, progress: "ongoing", created_at: Time.current - 30.minutes) }
+    let!(:ongoing) { FactoryBot.create(:bulk_import, progress: "ongoing") }
+    it "matches blocking_error?" do
+      expect(BulkImport.blocking_errors.pluck(:id)).to match_array([file_error.id, ascend_error.id, timed_out.id])
+      expect(BulkImport.all.select(&:blocking_error?).map(&:id)).to match_array([file_error.id, ascend_error.id, timed_out.id])
+    end
+  end
+
   describe "organization_for_ascend_name" do
     let!(:bulk_import) { BulkImport.new }
     before { allow(bulk_import).to receive(:file_filename) { "Bike_Index_Reserve_20190207_-_BIKE_LANE_CHIC.csv" } }

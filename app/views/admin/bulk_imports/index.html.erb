@@ -1,6 +1,6 @@
 <% rendered_chart = capture do %>
-  <% chart_data = UI::Chart::Component.time_range_counts(collection: matching_bulk_imports, time_range: @time_range) %>
-  <%= render(UI::Chart::Component.new(series: [{name: "Bulk imports", data: chart_data}], time_range: @time_range)) %>
+  <% series = {"Success" => matching_bulk_imports.where.not(id: BulkImport.blocking_errors), "Failed" => matching_bulk_imports.blocking_errors}.map { |name, collection| {name:, data: UI::Chart::Component.time_range_counts(collection:, time_range: @time_range)} } %>
+  <%= render(UI::Chart::Component.new(series:, time_range: @time_range, stacked: true, colors: %w[#059669 #DC2626])) %>
 <% end %>
 
 <% table_view = capture do %>

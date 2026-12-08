@@ -45,6 +45,7 @@ class BulkImport < ApplicationRecord
   # NOTE: the timeout_failure? method is slightly different - it has a shorter timeout for pending status
   scope :timeout_failure, -> { not_finished.where("created_at < ?", Time.current - TIMEOUT_FAILURE_DELAY) }
   scope :import_errors, -> { file_errors.or(line_errors).or(timeout_failure) }
+  scope :blocking_errors, -> { file_errors.or(ascend_errors).or(timeout_failure) }
   scope :no_import_errors, -> { where("(import_errors -> 'line') IS NULL").where("(import_errors -> 'file') IS NULL") }
   scope :no_bikes, -> { where("(import_errors -> 'bikes') IS NOT NULL") }
   scope :with_bikes, -> { where.not("(import_errors -> 'bikes') IS NOT NULL") }
