@@ -66,7 +66,15 @@ RSpec.describe Pages::EbikeRules::Reasons::Component, type: :component do
 
     it "says its classes aren't permitted, and why" do
       expect(component).to have_css("turbo-frame p",
-        exact_text: "It is a Class 2 and Class 3 e-bike, which is not permitted in California. Assists to 28 mph, not allowed with a throttle.")
+        exact_text: "It is a Class 2 & 3 e-bike, which is not permitted in California. Assist to 28 mph is not allowed with a throttle.")
+    end
+
+    context "whose throttle runs past 20 mph, so isn't Class 2" do
+      let(:bike) { super().with(e_vehicle_classifications: ["evc/us/class-3"], throttle_mph: 25) }
+
+      it "doesn't call it Class 2 & 3" do
+        expect(component).to have_css("turbo-frame p", exact_text: "Assist to 28 mph is not allowed with a throttle.")
+      end
     end
 
     context "that's optional" do

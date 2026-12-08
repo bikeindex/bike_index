@@ -220,6 +220,20 @@ RSpec.describe InfoController, type: :request do
       expect(response).to render_template(:where)
       expect(assigns(:organizations).pluck(:id)).to match_array([organization1.id, organization3.id])
     end
+
+    # /where's N+1 ran past Rack::Timeout on a cache miss
+    it "doesn't query per location" do
+      query_count = lambda do
+        count = 0
+        ActiveSupport::Notifications.subscribed(->(*) { count += 1 }, "sql.active_record") { get "/where" }
+        count
+      end
+      initial_count = query_count.call
+      FactoryBot.create(:organization, :in_chicago, show_on_map: true)
+      FactoryBot.create(:organization, :in_los_angeles, show_on_map: true)
+      expect(query_count.call).to eq initial_count
+      expect(response.body).to include("Illinois", "California", "Canada")
+    end
   end
 
   describe "support_the_index and support_bike_index" do
