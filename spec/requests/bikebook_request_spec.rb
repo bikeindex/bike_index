@@ -238,8 +238,10 @@ RSpec.describe BikebookController, type: :request do
       context "that the catalog hasn't" do
         let(:params) { {vehicle_models: "m/segway-ninebot/2025/gt-9"} }
 
-        it "is not found" do
+        it "renders the page for the browser to fill in from its catalog, as not found to a crawler" do
           expect(response).to have_http_status(:not_found)
+          expect(page).to have_title("Bike Book", exact: true)
+            .and have_css("[data-controller='bikebook--page']")
         end
       end
 
@@ -450,6 +452,36 @@ RSpec.describe BikebookController, type: :request do
       # rack-test won't parse the path, so it goes in the env
       get "/news/x", env: {"PATH_INFO" => "//news/x]"}
       expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "published" do
+    let(:token) { "publish-token" }
+
+    before do
+      stub_bikebook_catalog
+      stub_const("BikebookController::PUBLISHED_TOKEN", token)
+      expect(Integrations::Bikebook::Catalog.head["vocabulary"]).to eq "vocabulary.json"
+      stub_bikebook_catalog_update
+    end
+
+    it "reads the newly published manifest at once" do
+      post "/bikebook/published", headers: {"Authorization" => "Bearer #{token}"}
+      expect(response).to have_http_status(:ok)
+      Integrations::Bikebook::Catalog::Reads.reset
+      expect(Integrations::Bikebook::Catalog.head["vocabulary"]).to eq "vocabulary.v2.json"
+    end
+
+    it "is unauthorized without the token, keeping the cached manifest" do
+      [{}, {"Authorization" => "Bearer other"}, {"Authorization" => token}].each do |headers|
+        post("/bikebook/published", headers:)
+        expect(response).to have_http_status(:unauthorized)
+      end
+      stub_const("BikebookController::PUBLISHED_TOKEN", "")
+      post "/bikebook/published", headers: {"Authorization" => "Bearer "}
+      expect(response).to have_http_status(:unauthorized)
+      Integrations::Bikebook::Catalog::Reads.reset
+      expect(Integrations::Bikebook::Catalog.head["vocabulary"]).to eq "vocabulary.json"
     end
   end
 

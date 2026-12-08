@@ -466,6 +466,18 @@ RSpec.describe Organized::BulkImportsController, type: :request do
               expect(bulk_import.file_errors).to be_blank
               expect(bulk_import.line_errors).to be_blank
             end
+
+            # Ascend's client sends this, and Rack 3.2.9 rejected every upload with it
+            context "comma before the boundary in the content type" do
+              it "creates the import" do
+                expect {
+                  post "/o/ascend/bulk_imports", params: Rack::Test::Utils.build_multipart({file:}),
+                    headers: {"Authorization" => "XXXZZZ", "CONTENT_TYPE" => "multipart/form-data, boundary=#{Rack::Test::MULTIPART_BOUNDARY}"}
+                }.to change(BulkImport, :count).by 1
+                expect(response.status).to eq(201)
+                expect(BulkImport.last.file_url).to be_present
+              end
+            end
           end
           context "invalid file type" do
             let(:file) { Rack::Test::UploadedFile.new(File.open(File.join("public", "powered-by-bike-index.png"))) }
