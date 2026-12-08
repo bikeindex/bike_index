@@ -94,8 +94,8 @@ RSpec.describe BulkImport, type: :model do
     let!(:timed_out) { FactoryBot.create(:bulk_import, progress: "ongoing", created_at: Time.current - 30.minutes) }
     let!(:ongoing) { FactoryBot.create(:bulk_import, progress: "ongoing") }
     it "matches blocking_error?" do
-      expect(BulkImport.blocking_errors.pluck(:id)).to match_array([file_error.id, ascend_error.id, timed_out.id])
-      expect(BulkImport.all.select(&:blocking_error?).map(&:id)).to match_array([file_error.id, ascend_error.id, timed_out.id])
+      expect(BulkImport.blocking_errors).to match_array([file_error, ascend_error, timed_out])
+      expect(BulkImport.all.select(&:blocking_error?)).to match_array(BulkImport.blocking_errors)
     end
   end
 
