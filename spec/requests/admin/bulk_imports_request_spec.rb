@@ -20,11 +20,7 @@ RSpec.describe Admin::BulkImportsController, type: :request do
       let(:organization) { FactoryBot.create(:organization) }
       let(:filename) { "Epicenter_Cycling_Mill_Valley_-_Bike_Index_Sales_Feed_20261203_-_MV.csv" }
       let!(:bulk_import) do
-        Dir.mktmpdir do |dir|
-          path = File.join(dir, filename)
-          FileUtils.cp(Rails.root.join("public", "import_only_required.csv"), path)
-          FactoryBot.create(:bulk_import, organization:, file: File.open(path))
-        end
+        FactoryBot.create(:bulk_import, organization:, file: Rack::Test::UploadedFile.new(Rails.root.join("public", "import_only_required.csv"), original_filename: filename))
       end
       it "links the organization and its imports, and truncates the filename's middle" do
         get base_url
