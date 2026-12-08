@@ -468,11 +468,10 @@ RSpec.describe Organized::BulkImportsController, type: :request do
             end
 
             context "comma before the boundary in the content type" do
-              let(:body) { Rack::Test::Utils.build_multipart({file:}) }
-              let(:content_type) { "multipart/form-data, boundary=#{Rack::Test::MULTIPART_BOUNDARY}" }
               it "creates the import" do
                 expect {
-                  post "/o/ascend/bulk_imports", params: body, headers: {"Authorization" => "XXXZZZ", "CONTENT_TYPE" => content_type}
+                  post "/o/ascend/bulk_imports", params: Rack::Test::Utils.build_multipart({file:}),
+                    headers: {"Authorization" => "XXXZZZ", "CONTENT_TYPE" => "multipart/form-data, boundary=#{Rack::Test::MULTIPART_BOUNDARY}"}
                 }.to change(BulkImport, :count).by 1
                 expect(response.status).to eq(201)
                 expect(BulkImport.last.file_url).to be_present
