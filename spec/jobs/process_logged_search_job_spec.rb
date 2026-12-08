@@ -78,10 +78,8 @@ RSpec.describe ProcessLoggedSearchJob, type: :job do
           instance.perform(logged_search.id)
           instance.perform(logged_search_ebike_rules.id)
 
-          expect(logged_search.reload.processed?).to be_truthy
-          expect(logged_search.latitude).to be_nil
-          expect(logged_search_ebike_rules.reload.processed?).to be_truthy
-          expect(logged_search_ebike_rules.latitude).to be_nil
+          expect(logged_search.reload).to have_attributes(processed: true, latitude: nil)
+          expect(logged_search_ebike_rules.reload).to have_attributes(processed: true, latitude: nil)
         end
       end
 

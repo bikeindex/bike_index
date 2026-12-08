@@ -17,7 +17,7 @@ class ProcessLoggedSearchJob < ApplicationJob
   private
 
   def assign_ip_location(logged_search)
-    # Each IP is a paid MaxMind lookup, and crawlers rotate through IPs on BikeBook
+    # Each IP is a paid MaxMind lookup, and crawlers rotate through IPs on Bike Book
     return if logged_search.latitude.present? || LoggedSearch.bikebook_endpoints.include?(logged_search.endpoint&.to_sym)
 
     logged_search.attributes = GeocodeHelper.assignable_address_hash_for(logged_search.ip_address, new_attrs: true)
