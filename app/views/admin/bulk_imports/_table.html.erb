@@ -43,8 +43,9 @@
     <% end %>
 
     <% table.column(label: "Organization & file") do |bulk_import| %>
-      <% if bulk_import.organization.present? %>
-        <%= link_to bulk_import.organization.name, admin_bulk_imports_url(sort_state.search_params.merge(organization_id: bulk_import.organization.to_param)), class: "twlink" %>
+      <% if bulk_import.organization_id.present? %>
+        <%= render(Atoms::Admin::TableCells::Organization::Component.new(organization: bulk_import.organization, render_search: render_sortable,
+              search_url: admin_bulk_imports_path(sort_state.search_params.merge(organization_id: bulk_import.organization_id)))) %>
       <% else %>
         <%= link_to "no org", admin_bulk_imports_url(organization_id: "none"), class: "tw:text-gray-300 tw:dark:text-gray-600" %>
       <% end %>
@@ -53,7 +54,8 @@
         <% if bulk_import.file_cleaned? %>
           <em class="<%= UI::Alerts::Base::Component::TEXT_CLASSES[:warning] %>">file removed</em>
         <% else %>
-          <%= bulk_import.file_filename %>
+          <% filename = bulk_import.file_filename.to_s %>
+          <span title="<%= filename %>"><%= filename.length > 40 ? "#{filename.first(30)}...#{filename.last(6)}" : filename %></span>
         <% end %>
       </small>
     <% end %>

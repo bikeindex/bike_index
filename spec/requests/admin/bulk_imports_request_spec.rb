@@ -16,6 +16,24 @@ RSpec.describe Admin::BulkImportsController, type: :request do
       expect(response).to be_ok
       expect(response.body).to include("missing org!")
     end
+    context "with an organization and a long filename" do
+      let(:organization) { FactoryBot.create(:organization) }
+      let(:filename) { "Epicenter_Cycling_Mill_Valley_-_Bike_Index_Sales_Feed_20261203_-_MV.csv" }
+      let!(:bulk_import) do
+        Dir.mktmpdir do |dir|
+          path = File.join(dir, filename)
+          FileUtils.cp(Rails.root.join("public", "import_only_required.csv"), path)
+          FactoryBot.create(:bulk_import, organization:, file: File.open(path))
+        end
+      end
+      it "links the organization and its imports, and truncates the filename's middle" do
+        get base_url
+        page = Capybara.string(response.body)
+        expect(page).to have_link(organization.name, href: "/admin/organizations/#{organization.id}")
+        expect(page).to have_link("🔎", href: "/admin/bulk_imports?organization_id=#{organization.id}")
+        expect(page).to have_css("span[title='#{filename}']", exact_text: "Epicenter_Cycling_Mill_Valley_...MV.csv")
+      end
+    end
     context "search_errors failed" do
       let!(:ascend_error) { FactoryBot.create(:bulk_import_ascend, import_errors: {ascend: "unable to associate"}) }
       let!(:line_error) { FactoryBot.create(:bulk_import_success, import_errors: {line: [2, "dddd"]}) }
