@@ -361,11 +361,11 @@ RSpec.describe EbikeRulesController, type: :request do
 
       expect(page).to have_css("[role='status']", text: "The Aventón Level 4 REC is not classified as an e-bike in California.")
       top_line = page.all("[role='status'] > div > ul > li").map { it.text.strip }
-      expect(top_line.first).to eq "It is a Class 2 and Class 3 e-bike, which is not permitted in California. In California, it may fall under Moped."
+      expect(top_line.first).to eq "In California, assist to 28 mph is not allowed with a throttle. In California, it may fall under Moped."
       expect(top_line.second).to start_with "Kept off bike paths and trails"
       # its speed and throttle fail too, which the classes' note already gives as the reason
-      speed = page.find("li", text: /28\W*mph top assisted speed\s*Assists to 28\W*mph, not allowed with a throttle/)
-      throttle = page.find("li", text: /Throttle allowed\s*Not allowed with Class 3 assist/)
+      speed = page.find("li", text: /28\W*mph top assisted speed\s*Assist to 28\W*mph is not allowed with a throttle/)
+      throttle = page.find("li", text: /Throttle allowed\s*A throttle is not allowed with Class 3 assist/)
       [speed, throttle].each { expect(it).to have_css("[role='img'][aria-label='Does not meet this rule']") }
 
       get "/ebike-rules/US/CO", params: {vehicle_models: "m/aventon/2026/level-4-rec"}
@@ -373,7 +373,7 @@ RSpec.describe EbikeRulesController, type: :request do
 
       # as is one entered by hand, which is both classes as such a model is
       get "/ebike-rules/US/CA", params: {manual: "1", top_speed: "28", throttle: "1"}
-      expect(page).to have_css("[role='status'] li", text: "It is a Class 2 and Class 3 e-bike, which is not permitted in California.")
+      expect(page).to have_css("[role='status'] li", text: "In California, assist to 28 mph is not allowed with a throttle.")
       # under the e-moto's tile rather than its classes', with California's out of class ID
       expect(page.all("section[aria-live] [data-controller~='ui--tooltip'] > button[aria-label$='e-bike']").map { it[:"aria-label"] }).to eq ["E-moto, not an e-bike"]
       expect(page.find("section[aria-live] [role='tooltip'] code", visible: :all).text(:all).strip).to eq "evc/out-of-class/us/ca"
@@ -457,7 +457,7 @@ RSpec.describe EbikeRulesController, type: :request do
 
       get "/ebike-rules/US/CO", params: {manual: "1", top_speed: "20", watts: "250", throttle: "1", throttle_speed: "21"}
       expect(page).to have_css("[role='status']", text: "This isn't an e-bike under current Colorado rules.")
-        .and have_css("[role='status'] li", text: "Throttle runs past the 20 mph a Class 3's throttle is allowed.")
+        .and have_css("[role='status'] li", text: "A Class 3's throttle must stop at 20 mph, and this one runs past it.")
         .and have_css("dd", text: "Yes, over 20 mph")
         .and have_checked_field("throttle_speed", with: "21")
         .and have_css("input[name='throttle_speed']", visible: :all, count: 2)

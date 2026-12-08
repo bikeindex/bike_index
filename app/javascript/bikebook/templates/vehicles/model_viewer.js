@@ -186,12 +186,18 @@ class ModelViewer {
     return throttles.length ? 'throttle' : null
   }
 
-  // An app update replaces the modes of its kind the bike leaves the factory with, as a Class 3 assist does a Class 1's
+  // An app update replaces the modes of its kind the bike leaves the factory with, as a Class 3 assist does a Class 1's.
+  // As EbikeRuleServices::BikebookVehicles has it, a throttle given no class beside Class 3 is Class 2, unless it's past 20 mph
   #classifiedModes (data) {
     const modes = array(data.motors).flatMap((motor) => array(motor.operating_modes))
     const updated = new Set(modes.filter(({ availability }) => availability === 'app_update').map(({ mode }) => mode))
-    return modes.filter(({ mode, availability }) => !(updated.has(mode) && [undefined, null, 'stock'].includes(availability)))
+    const classified = modes.filter(({ mode, availability }) => !(updated.has(mode) && [undefined, null, 'stock'].includes(availability)))
       .map(({ mode, availability, max_speed: maxSpeed, e_vehicle_classifications: ids }) => ({ mode, availability, maxSpeed, ids: array(ids) }))
+    if (!classified.some(({ ids }) => ids.includes('evc/us/class-3'))) return classified
+    const { km, mi } = this.kit.conversions.mm
+    return classified.map((mode) => mode.mode === 'throttle' && !mode.ids.length && !(Math.round(mode.maxSpeed * km / mi) > 20)
+      ? { ...mode, ids: ['evc/us/class-2'] }
+      : mode)
   }
 
   #frameMounts (frame, sizes) {

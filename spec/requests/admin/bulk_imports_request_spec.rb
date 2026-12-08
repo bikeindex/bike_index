@@ -16,6 +16,29 @@ RSpec.describe Admin::BulkImportsController, type: :request do
       expect(response).to be_ok
       expect(response.body).to include("missing org!")
     end
+    context "with an organization and a long filename" do
+      let(:organization) { FactoryBot.create(:organization) }
+      let(:filename) { "Epicenter_Cycling_Mill_Valley_-_Bike_Index_Sales_Feed_20261203_-_MV.csv" }
+      let!(:bulk_import) do
+        FactoryBot.create(:bulk_import, organization:, file: Rack::Test::UploadedFile.new(Rails.root.join("public", "import_only_required.csv"), original_filename: filename))
+      end
+      it "links the organization and its imports, and truncates the filename's middle" do
+        get base_url
+        page = Capybara.string(response.body)
+        expect(page).to have_link(organization.name, href: "/admin/organizations/#{organization.id}")
+        expect(page).to have_link("🔎", href: "/admin/bulk_imports?organization_id=#{organization.id}")
+        expect(page).to have_css("span[title='#{filename}']", exact_text: "Epicenter_Cycling_Mill_Valley_...20261203_-_MV.csv")
+      end
+    end
+    context "search_errors failed" do
+      let!(:ascend_error) { FactoryBot.create(:bulk_import_ascend, import_errors: {ascend: "unable to associate"}) }
+      let!(:line_error) { FactoryBot.create(:bulk_import_success, import_errors: {line: [2, "dddd"]}) }
+      it "renders only blocking errors" do
+        get base_url, params: {search_errors: "failed"}
+        expect(response).to be_ok
+        expect(assigns(:bulk_imports)).to eq([ascend_error])
+      end
+    end
   end
 
   describe "show" do
@@ -24,6 +47,7 @@ RSpec.describe Admin::BulkImportsController, type: :request do
       get "#{base_url}/#{bulk_import.id}"
       expect(response).to be_ok
       expect(response).to render_template(:show)
+      expect(Capybara.string(response.body)).to have_link(href: bulk_import.file_url, exact_text: "import_only_required.csv")
       expect(flash).to_not be_present
       action = "/admin/bulk_imports/#{bulk_import.id}?reprocess=true"
       expect(Capybara.string(response.body)).to have_css("form[action='#{action}'] input[name=_method][value=put]", visible: :hidden)
