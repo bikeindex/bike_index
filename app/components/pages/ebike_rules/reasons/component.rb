@@ -41,8 +41,10 @@ module Pages
 
           rules = EbikeRuleServices::Evaluator.rules(law:, bike:)
           if EbikeRuleServices::Evaluator.verdict(rules) == :red
-            # The tiles already say it's in no class, and its speed's row why a Class 3's throttle isn't permitted
-            rules.select { it[:status] == :fail && %i[not_classified throttle_with_class_3_assist].exclude?(it[:note]) }
+            # The tiles already say it's in no class, and its speed's row why a Class 3's throttle isn't permitted. A throttle
+            # past 20 mph isn't Class 2's, so the classes' note would misname it
+            excluded = [:not_classified, :throttle_with_class_3_assist, (:classes_not_permitted unless bike.e_bike_classes.include?(2))]
+            rules.select { it[:status] == :fail && excluded.exclude?(it[:note]) }
           else
             rules.select { it[:note] == :optional_throttle_not_allowed }
           end
