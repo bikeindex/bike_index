@@ -70,6 +70,21 @@ RSpec.describe ProcessLoggedSearchJob, type: :job do
         expect(logged_search).to have_attributes target_location_attrs
       end
 
+      context "bikebook endpoints" do
+        let(:logged_search) { FactoryBot.create(:logged_search, ip_address: "181.41.206.24", endpoint: :web_bikebook) }
+        let(:logged_search_ebike_rules) { FactoryBot.create(:logged_search, ip_address: "181.41.206.24", endpoint: :web_ebike_rules) }
+
+        it "doesn't geocode the ip address" do
+          instance.perform(logged_search.id)
+          instance.perform(logged_search_ebike_rules.id)
+
+          expect(logged_search.reload.processed?).to be_truthy
+          expect(logged_search.latitude).to be_nil
+          expect(logged_search_ebike_rules.reload.processed?).to be_truthy
+          expect(logged_search_ebike_rules.latitude).to be_nil
+        end
+      end
+
       context "maxmind response" do
         # Override default_location for geocoder_default_location, this is a Maxmind response
         let(:default_location) { {country_code: "US", region_code: "CO", state_code: "CO", city: "Denver", latitude: 39.738800, longitude: -104.986800, error: nil} }
