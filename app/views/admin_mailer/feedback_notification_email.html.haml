@@ -119,9 +119,7 @@
     = feedback_body
   - if @feedback.bikebook_correction?
     - @feedback.feedback_hash.each do |key, value|
-      %p
-        #{key.humanize}:
-        = value
+      %p #{key.humanize}: #{value}
 
 %p.bike-index-administration-links
   Bike Index administrator links:
