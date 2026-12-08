@@ -56,9 +56,7 @@ module Pages
           when :optional_classes_not_recognized
             translation(".optional_classes_not_recognized_in", count: @row[:args][:e_bike_classes].size, state: @state[:name], **args)
           when :optional_throttle_not_allowed then translation(".optional_throttle_not_allowed")
-          when :classes_not_permitted
-            translation(".classes_not_permitted_in", classes: @row[:args][:e_bike_classes].map { translation(".class_n", n: it) }.to_sentence,
-              state: @state[:name])
+          when :classes_not_permitted then translation(".classes_2_and_3_not_permitted_in", state: @state[:name])
           when :not_classified then translation(".not_classified")
           when :class_unknown then translation(".class_unknown_in_bike_book_label")
           when :own_classes then translation(".own_classes")
@@ -72,7 +70,7 @@ module Pages
           when :speed_within_cap then translation(".speed_within_cap_html", **args)
           when :throttle_speed_within_cap then translation(".throttle_speed_within_cap_html", **args)
           when :throttle_speed_over_cap then translation(".throttle_speed_over_cap_html", **args)
-          when :class_3_speed_with_throttle then translation(".class_3_speed_with_throttle_html", **args)
+          when :class_3_speed_with_throttle then translation(".class_3_assist_with_throttle_html", **args)
           when :speed_over_cap then translation(".speed_over_cap_html", **args)
           when :speed_past_cap then translation(".speed_past_cap_html", **args)
           when :speed_past then translation(".speed_past_html", **args)
@@ -83,7 +81,7 @@ module Pages
           when :throttle_not_stated then translation(".throttle_not_stated")
           when :class_1_throttle then translation(".class_1_throttle")
           when :throttle_allowed then translation(".throttle_allowed")
-          when :throttle_with_class_3_assist then translation(".throttle_with_class_3_assist")
+          when :throttle_with_class_3_assist then translation(".throttle_not_allowed_with_class_3_assist")
           when :class_3_throttle then translation(".class_3_throttle")
           when :class_3_throttle_within
             if @bike.optional_throttle?
@@ -91,8 +89,8 @@ module Pages
             else
               translation(".class_3_throttle_within_html", **args)
             end
-          when :class_3_throttle_over then translation(".class_3_throttle_over_html", **args)
-          when :class_3_throttle_past then translation(".class_3_throttle_past")
+          when :class_3_throttle_over then translation(".class_3_throttle_must_stop_html", **args)
+          when :class_3_throttle_past then translation(".class_3_throttle_must_stop")
           else translation(".has_throttle")
           end
         end
