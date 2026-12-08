@@ -55,46 +55,48 @@ class PosRegistrationMatch < ApplicationRecord
   scope :review_candidate, -> { where.not(review_reasons: []) }
   scope :with_review_reason, ->(reason) { where("review_reasons @> ARRAY[?]::text[]", reason) }
 
-  # Stolen history counts any manufacturer's bike with either serial, including deleted and example ones
-  def self.review_reasons_for(bike, pos_bike)
-    serial = bike.serial_normalized_no_space
-    serials = [serial, pos_bike.serial_normalized_no_space].uniq
-    bike_ids = [bike.id, pos_bike.id]
-    versions = BikeVersion.unscoped.where(bike_id: bike_ids)
-    listings = MarketplaceListing.where(item_type: "Bike", item_id: bike_ids)
-      .or(MarketplaceListing.where(item_type: "BikeVersion", item_id: versions.select(:id)))
-    # A standards marking is printed on many frames, so it's checked as entered
-    not_a_serial = BikeDuplicatesServices::Cues.not_a_serial(serial,
-      manufacturer_names: BikeDuplicatesServices::Cues.fetch_manufacturer_name_serials) ||
-      BikeDuplicatesServices::Cues.standard_marking([bike.serial_number, pos_bike.serial_number])
-    ordered_reasons([("stolen_history" if BikeDuplicatesServices::Finder.stolen_serials?(serials)),
-      ("impounded" if ImpoundRecord.where(bike_id: bike_ids).exists?),
-      ("marketplace_listing" if listings.exists?),
-      ("bike_versions" if versions.exists?), ("not_a_serial" if not_a_serial)].compact)
+  class << self
+    # Stolen history counts any manufacturer's bike with either serial, including deleted and example ones
+    def review_reasons_for(bike, pos_bike)
+      serial = bike.serial_normalized_no_space
+      serials = [serial, pos_bike.serial_normalized_no_space].uniq
+      bike_ids = [bike.id, pos_bike.id]
+      versions = BikeVersion.unscoped.where(bike_id: bike_ids)
+      listings = MarketplaceListing.where(item_type: "Bike", item_id: bike_ids)
+        .or(MarketplaceListing.where(item_type: "BikeVersion", item_id: versions.select(:id)))
+      # A standards marking is printed on many frames, so it's checked as entered
+      not_a_serial = BikeDuplicatesServices::Cues.not_a_serial(serial,
+        manufacturer_names: BikeDuplicatesServices::Cues.fetch_manufacturer_name_serials) ||
+        BikeDuplicatesServices::Cues.standard_marking([bike.serial_number, pos_bike.serial_number])
+      ordered_reasons([("stolen_history" if BikeDuplicatesServices::Finder.stolen_serials?(serials)),
+        ("impounded" if ImpoundRecord.where(bike_id: bike_ids).exists?),
+        ("marketplace_listing" if listings.exists?),
+        ("bike_versions" if versions.exists?), ("not_a_serial" if not_a_serial)].compact)
+    end
+
+    def ordered_reasons(reasons) = REVIEW_REASONS.keys & reasons
+
+    # Other registrations matched to the same POS registration, which an admin should sort out: live ones, and
+    # merged ones, since a registration whose match was recorded after the merge is a third
+    def other_registration_matches(bike_id:, pos_bike_id:)
+      where(pos_bike_id:).where.not(bike_id:).and(where(bike_id: Bike.current_with_user_hidden.select(:id)).or(merged))
+    end
+
+    def other_registrations?(bike, pos_bike)
+      other_registration_matches(bike_id: bike.id, pos_bike_id: pos_bike.id).exists? ||
+        other_serial_registrations?(bike, except_ids: [bike.id, pos_bike.id])
+    end
+
+    # Matched or not, such as a second POS registration the shop sent to another email. Through serial segments, since
+    # bikes has no index for a manufacturer's serial
+    def other_serial_registrations?(bike, except_ids:)
+      BikeDuplicatesServices::Finder.serial_bikes(bike).where.not(id: except_ids)
+        .where(id: NormalizedSerialSegment.where(segment: bike.serial_normalized_no_space).select(:bike_id)).exists?
+    end
+
+    # The registration a deleted one was merged into, so its links still go somewhere
+    def merged_into(bike) = bike.deleted? ? merged.find_by(bike_id: bike.id)&.pos_bike : nil
   end
-
-  def self.ordered_reasons(reasons) = REVIEW_REASONS.keys & reasons
-
-  # Other registrations matched to the same POS registration, which an admin should sort out: live ones, and
-  # merged ones, since a registration whose match was recorded after the merge is a third
-  def self.other_registration_matches(bike_id:, pos_bike_id:)
-    where(pos_bike_id:).where.not(bike_id:).and(where(bike_id: Bike.current_with_user_hidden.select(:id)).or(merged))
-  end
-
-  def self.other_registrations?(bike, pos_bike)
-    other_registration_matches(bike_id: bike.id, pos_bike_id: pos_bike.id).exists? ||
-      other_serial_registrations?(bike, except_ids: [bike.id, pos_bike.id])
-  end
-
-  # Matched or not, such as a second POS registration the shop sent to another email. Through serial segments, since
-  # bikes has no index for a manufacturer's serial
-  def self.other_serial_registrations?(bike, except_ids:)
-    BikeDuplicatesServices::Finder.serial_bikes(bike).where.not(id: except_ids)
-      .where(id: NormalizedSerialSegment.where(segment: bike.serial_normalized_no_space).select(:bike_id)).exists?
-  end
-
-  # The registration a deleted one was merged into, so its links still go somewhere
-  def self.merged_into(bike) = bike.deleted? ? merged.find_by(bike_id: bike.id)&.pos_bike : nil
 
   def merge_candidate? = review_reasons.none?
 
