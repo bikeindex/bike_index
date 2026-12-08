@@ -148,7 +148,7 @@ The one that talks itself into existence is the "still accurate" update — a la
 
 ## Screenshots
 
-**A diff that isn't frontend** (per the classifier above) skips the section outright — **unless a `## Screenshots` comment already exists**: the user asked for those captures, so a commit since the last one that changes what they show stales them even here. Recapture only those pages.
+**A diff that isn't frontend** (per the classifier above) skips the section outright — **unless a `## Screenshots` comment already exists**: the user asked for those captures, so a commit since the last one that changes what they show stales them even here. Recapture only those pages. One with no images — a failed probe's, or one saying the captures couldn't be posted — isn't that: skip, and leave its body for the next frontend run that can post to replace.
 
 **A dev server you believe is down is not a gate.** Run `curl -fs "$BASE_URL/"` now, whatever an earlier check in the session said — the user starts `bin/dev` whenever, and #4319 went out without screenshots on a stale "isn't running". Only a failing curl *this* run is a reason to stop and ask — and a 500 is a server that's up, usually on the pending migration the merge from the base just brought: `frontend-screenshots`' preflight has the fix.
 

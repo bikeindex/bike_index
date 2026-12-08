@@ -18,7 +18,7 @@ When the diff touches `app/assets/tailwind/**`, check that `app/assets/builds/ta
 
 ## 1. Decide whether screenshots are needed and which URLs to capture
 
-You're only here because the diff is frontend (SKILL.md's classifier gates on that). Whether a `## Screenshots` comment exists decides the scope. Reading it is `github-pr-images`'s job, since it owns it — ask it for the current body first. This costs no browser: it's a `gh api` read.
+You're only here because the diff is frontend (SKILL.md's classifier gates on that). Whether a `## Screenshots` comment exists decides the scope. Reading it is `github-pr-images`'s job, since it owns it — ask it for the current body first. This costs no browser: it's a `gh api` read. A `## Screenshots` comment with no images — a probe's, or one saying the captures couldn't be posted — counts as none.
 
 - New PR, or an existing one with no `## Screenshots` comment → capture every page the whole branch diff affects, not just the commits since the last run.
 - Existing PR with a screenshots comment → continue only if its captures are stale: a commit since the last capture touched a page already screenshotted, or a new affected page now appears in the diff. Limit the capture to those pages. If nothing has moved, return the PR URL.
@@ -37,7 +37,7 @@ From the changed files, infer the affected routes. Heuristics:
 
 ## Steps 2–4 run in one subagent
 
-**A subagent sent here skips this section.** Capturing, recapturing on the base and posting take dozens of turns, and each would re-read this session's whole conversation. Once step 1 has picked the URLs, hand steps 2–4 to one subagent the way `AGENTS.md`'s **Who runs this** describes — `model: "sonnet"` (it works out how to drive each page; the pages are chosen) — and wait for it. Its prompt says to follow `.claude/skills/pr/references/screenshots.md` from step 1's **Confirm the page renders what changed**, and gives it the `(url-path, page-slug)` pairs with any interaction steps and sign-in, which pages are new on this branch, `<base>`, `<number>`, the base label, and — when updating — which `### <url-path>` blocks to replace or drop. A page that doesn't render the change comes back unconfirmed rather than replaced: picking another is step 1's judgment, so choose one here (or ask the user) and continue the same agent with `SendMessage`. It replies with the comment URL — or, when the preflight said this session can't post, the PNG paths and the body file — or the pages it couldn't capture and why. It closes the shared browser, so finish with any page this session still needs first.
+**A subagent sent here skips this section.** Capturing, recapturing on the base and posting take dozens of turns, and each would re-read this session's whole conversation. Once step 1 has picked the URLs, hand steps 2–4 to one subagent the way `AGENTS.md`'s **Who runs this** describes — `model: "sonnet"` (it works out how to drive each page; the pages are chosen) — and wait for it. Its prompt says to follow `.claude/skills/pr/references/screenshots.md` from step 1's **Confirm the page renders what changed**, and gives it the `(url-path, page-slug)` pairs with any interaction steps and sign-in, which pages are new on this branch, `<base>`, `<number>`, the base label, whether the preflight said this session can post (and why not), and — when updating — which `### <url-path>` blocks to replace or drop. A page that doesn't render the change comes back unconfirmed rather than replaced: picking another is step 1's judgment, so choose one here (or ask the user) and continue the same agent with `SendMessage`. It replies with the comment URL — or, when the preflight said this session can't post, the PNG paths and the body file — or the pages it couldn't capture and why. It closes the shared browser, so finish with any page this session still needs first.
 
 ## 2. Capture branch screenshots
 
@@ -64,9 +64,9 @@ Two things the checkout itself does, either side of it:
 
 ## 4. Compose the Screenshots comment and hand it back
 
-`browser_close` first — the captures are done and posting doesn't use the browser. Then write the body to a temp file and invoke `github-pr-images` with it. That skill owns the comment — finding the existing one, creating or editing it, verifying it rendered — and it posts what you hand it verbatim. Everything below is what goes *in* the body.
+`browser_close` first — the captures are done and posting doesn't use the browser. Then write the body to a temp file and invoke `github-pr-images` with it — unless the preflight said this session can't post, when the body file and PNGs go back as the preflight describes. That skill owns the comment — finding the existing one, creating or editing it, verifying it rendered — and it posts what you hand it verbatim. Everything below is what goes *in* the body.
 
-Each `src` is the PNG's repo-relative path (`tmp/pr_screenshots/…png`); `github-pr-images` uploads each one and swaps the path for its asset URL. When the preflight sent it to the sandbox's fallback, host both sets in one `commit_images.sh` call first and use the URLs it prints instead.
+Each `src` is the PNG's repo-relative path (`tmp/pr_screenshots/…png`); `github-pr-images` uploads each one and swaps the path for its asset URL. When the sandbox's probe passed, host both sets in one `commit_images.sh` call first and use the URLs it prints instead.
 
 Its first line is always `## Screenshots`, because that heading is the handle it's found by next time.
 
