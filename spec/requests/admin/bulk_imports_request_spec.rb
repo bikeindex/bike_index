@@ -24,7 +24,7 @@ RSpec.describe Admin::BulkImportsController, type: :request do
       get "#{base_url}/#{bulk_import.id}"
       expect(response).to be_ok
       expect(response).to render_template(:show)
-      expect(Capybara.string(response.body)).to have_link("import_only_required.csv", href: bulk_import.file_url)
+      expect(Capybara.string(response.body)).to have_link(href: bulk_import.file_url, exact_text: "import_only_required.csv")
       expect(flash).to_not be_present
       action = "/admin/bulk_imports/#{bulk_import.id}?reprocess=true"
       expect(Capybara.string(response.body)).to have_css("form[action='#{action}'] input[name=_method][value=put]", visible: :hidden)
