@@ -23,7 +23,16 @@ module Pages
         private
 
         def reasons
-          rows.map { safe_join([render(Pages::EbikeRules::RuleNote::Component.new(row: it, law:, bike: @lookup.bike, state: @lookup.place)), "."]) }
+          rows.map { safe_join([reason(it), "."]) }
+        end
+
+        # Bike Book shows it beside the model's class tiles, so it names the classes California's ban catches
+        def reason(row)
+          if row[:note] == :classes_not_permitted
+            translation(".classes_2_and_3_not_permitted_in", state: @lookup.place[:name])
+          else
+            render(Pages::EbikeRules::RuleNote::Component.new(row:, law:, bike: @lookup.bike, state: @lookup.place))
+          end
         end
 
         def rows
