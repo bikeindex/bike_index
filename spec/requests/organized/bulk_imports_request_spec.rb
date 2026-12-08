@@ -467,6 +467,7 @@ RSpec.describe Organized::BulkImportsController, type: :request do
               expect(bulk_import.line_errors).to be_blank
             end
 
+            # Ascend's client sends this, and Rack 3.2.9 rejected every upload with it
             context "comma before the boundary in the content type" do
               it "creates the import" do
                 expect {
