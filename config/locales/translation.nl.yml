@@ -7889,16 +7889,8 @@ nl:
           class_1_throttle: Motorfietsen van klasse 1 mogen geen gashendel hebben.
           class_3_optional_throttle_within_html: Optionele gashendel stopt bij %{mph}
             mph
-          class_3_speed_with_throttle_html: Assistentie tot %{mph} mph, niet toegestaan
-            met gashendel
           class_3_throttle: Het gaspedaal moet bij 32 km/u (20 mph) worden uitgeschakeld.
-          class_3_throttle_over_html: Het gaspedaal gaat tot %{mph} mph, voorbij de
-            20 mph die het gaspedaal van een klasse 3-voertuig is toegestaan.
-          class_3_throttle_past: Het gaspedaal wordt ingedrukt als de snelheid van
-            20 mph (32 km/u) wordt overschreden, de snelheid die is toegestaan voor
-            een voertuig van klasse 3.
           class_3_throttle_within_html: Gashendel stopt bij %{mph} mph
-          class_n: Klasse %{n}
           class_unknown_in_bike_book_label: Bike Book vermeldt de klasse of topsnelheid
             niet, dus controleer de klasse op het label.
           classes_not_recognized_in:
@@ -7959,15 +7951,24 @@ nl:
             de %{cap} mph-limiet.
           throttle_speed_within_cap_html: Gashendel loopt tot %{mph} mph, binnen de
             limiet
-          throttle_with_class_3_assist: Niet toegestaan met assistentie van klasse
-            3
           watts_not_provided: Motorvermogen niet opgegeven
           watts_over_cap_html: "%{watts}W motor overschrijdt de %{cap}W capaciteit"
           watts_to_check_html: Controleer of de motor een vermogen heeft van %{cap}W
             of minder.
           watts_within_cap_html: "%{watts}W-motor bevindt zich in de kap"
-          classes_not_permitted_in: Het is een %{classes} e-bike, die niet is toegestaan
-            in %{state}
+          class_3_assist_with_throttle_html: Assistentie bij %{mph} mph is niet toegestaan
+            met een gaspedaal
+          class_3_assist_with_throttle_not_allowed_in: In %{state} is ondersteuning
+            tot 28 mph niet toegestaan met een gashendel.
+          class_3_throttle_runs_past: Bij een klasse 3-voertuig moet het gaspedaal
+            stoppen bij 20 mph (32 km/u), en dit voertuig rijdt daar voorbij.
+          class_3_throttle_runs_to_html: Bij een klasse 3-voertuig moet het gaspedaal
+            stoppen bij 20 mph, en dit voertuig rijdt door tot %{mph} mph
+          throttle_not_allowed_with_class_3_assist: Het gebruik van de gashendel is
+            niet toegestaan bij assistentie van klasse 3.
+        reasons:
+          classes_2_and_3_not_permitted_in: Het is een e-bike van klasse 2 en 3, die
+            niet is toegestaan in %{state}.
       memberships:
         new:
           become_a_member: Word lid

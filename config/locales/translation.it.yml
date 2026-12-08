@@ -8000,15 +8000,8 @@ it:
           class_1_throttle: Le moto di classe 1 non possono avere l'acceleratore
           class_3_optional_throttle_within_html: L'acceleratore opzionale si ferma
             a %{mph} mph
-          class_3_speed_with_throttle_html: Assiste fino a %{mph} mph, non consentito
-            con un acceleratore
           class_3_throttle: L'acceleratore deve disattivarsi a 20 mph
-          class_3_throttle_over_html: L'acceleratore funziona fino a %{mph} mph, oltre
-            i 20 mph è consentito l'acceleratore di una Classe 3
-          class_3_throttle_past: L'acceleratore supera i 20 mph consentiti per un
-            acceleratore di Classe 3
           class_3_throttle_within_html: L'acceleratore si ferma a %{mph} mph
-          class_n: Classe %{n}
           class_unknown_in_bike_book_label: Bike Book non indica la sua classe o la
             velocità massima, quindi controlla la classe sull'etichetta.
           classes_not_recognized_in:
@@ -8066,14 +8059,24 @@ it:
             il limite di %{cap} mph.
           throttle_speed_within_cap_html: L'acceleratore raggiunge %{mph} mph, entro
             il limite
-          throttle_with_class_3_assist: Non consentito con assistenza di Classe 3
           watts_not_provided: Potenza del motore non specificata
           watts_over_cap_html: Il motore %{watts}W supera il limite %{cap}W
           watts_to_check_html: Verifica che il suo motore abbia una potenza nominale
             pari o inferiore a %{cap}W.
           watts_within_cap_html: "%{watts}Il motore W è all'interno del tappo"
-          classes_not_permitted_in: Si tratta di una e-bike %{classes}, che non è
-            consentita in %{state}
+          class_3_assist_with_throttle_html: L'assistenza a %{mph} mph non è consentita
+            con un acceleratore
+          class_3_assist_with_throttle_not_allowed_in: In %{state}, l'assistenza fino
+            a 28 mph non è consentita con un acceleratore
+          class_3_throttle_runs_past: L'acceleratore di un veicolo di Classe 3 deve
+            fermarsi a 20 miglia orarie, e questo lo supera
+          class_3_throttle_runs_to_html: L'acceleratore di un veicolo di Classe 3
+            deve fermarsi a 20 mph, e questo arriva a %{mph} mph
+          throttle_not_allowed_with_class_3_assist: L'acceleratore non è consentito
+            con l'assistenza di Classe 3
+        reasons:
+          classes_2_and_3_not_permitted_in: Si tratta di una e-bike di classe 2 e
+            3, che non è consentita in %{state}
       memberships:
         new:
           become_a_member: Diventa membro
