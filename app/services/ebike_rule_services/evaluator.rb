@@ -42,7 +42,7 @@ module EbikeRuleServices
       elsif bike.e_bike_class.nil?
         row(:classes, :fail, :not_classified)
       elsif bike.out_of_class_under?(law)
-        row(:classes, :fail, :classes_not_permitted, e_bike_classes: classes)
+        row(:classes, :fail, :classes_not_permitted)
       # limits not yet in force describe the coming law, so the rider checks the law's dated rules for today's
       elsif (date = law[:limits_start_on])
         row(:classes, :check, :classes_start_on, date:)

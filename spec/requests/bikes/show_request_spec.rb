@@ -831,6 +831,7 @@ RSpec.describe "BikesController#show", type: :request do
     it "renders" do
       get "#{base_url}/#{bike.id}.png"
       expect(response.status).to eq(200)
+      expect(response.headers["Cache-Control"]).to eq "max-age=86400, public"
       # Previously, it was .gif
       get "#{base_url}/#{bike.id}.gif"
       expect(response).to redirect_to("#{base_url}/#{bike.id}.png")

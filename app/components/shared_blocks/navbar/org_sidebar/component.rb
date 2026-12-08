@@ -9,6 +9,8 @@ module SharedBlocks
         # Template Dependency: SharedBlocks::Navbar::AccountMenu::Component
         COLLAPSE_BREAKPOINT = 1100
         MOBILE_BREAKPOINT = 760
+        # A product's logo, where a row shows it in place of a line icon - filled in the row's color, as the icons are stroked
+        LOGOS = {"bikebook" => "logos/bikebook.svg"}.freeze
 
         # A top-level row -- the group toggles and the leaf links share it, so they stay
         # the same height as each other
@@ -92,7 +94,8 @@ module SharedBlocks
         end
 
         def icon(name, html_class:)
-          helpers.inline_svg_tag("icons/#{name}.svg", class: html_class)
+          logo = LOGOS[name]
+          helpers.inline_svg_tag(logo || "icons/#{name}.svg", class: [html_class, ("tw:[&_path]:fill-current" if logo)].compact.join(" "))
         end
       end
     end

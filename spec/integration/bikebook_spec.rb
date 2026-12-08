@@ -1160,7 +1160,7 @@ RSpec.describe "Bike Book", :js, type: :system do
     # each with why, from /ebike-rules
     reasons = "[aria-label='Overview comparison'] td turbo-frame p"
     expect(page).to have_css(reasons, count: 2)
-    expect(all(reasons).map(&:text)).to eq ["It is a Class 2 and Class 3 e-bike, which is not permitted in California. Assists to 28 mph, not allowed with a throttle.",
+    expect(all(reasons).map(&:text)).to eq ["It is a Class 2 & 3 e-bike, which is not permitted in California. Assist to 28 mph is not allowed with a throttle.",
       "It's legal only without its optional throttle."]
     choose_option("Jurisdiction", "New Jersey")
     expect(page).to have_css(reasons, text: "Classes 2 and 3 aren't recognized in New Jersey.", count: 2)

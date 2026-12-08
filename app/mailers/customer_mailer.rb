@@ -264,14 +264,14 @@ class CustomerMailer < ApplicationMailer
   end
 
   # BCC'd to the inbox so the reply shows in its Gmail thread
-  def bug_report_reply(notification, message)
-    bug_report = notification.notifiable
+  def bug_report_reply(bug_report_reply)
+    bug_report = bug_report_reply.bug_report
     receiver = bug_report.receiver || CONTACT_EMAIL
     original_message_id = bug_report.message_id&.then { "<#{it}>" }
-    headers[BugReportsMailbox::REPLY_HEADER] = bug_report.id.to_s
+    headers[BugReportsMailbox::REPLY_HEADER] = bug_report_reply.id.to_s
 
-    mail(to: notification.message_channel_target, from: "\"Bike Index\" <#{receiver}>", reply_to: receiver, bcc: receiver,
+    mail(to: bug_report_reply.email, from: "\"Bike Index\" <#{receiver}>", reply_to: receiver, bcc: receiver,
       subject: "Re: #{bug_report.subject}", in_reply_to: original_message_id, references: original_message_id,
-      content_type: "text/plain", body: message, tag: __callee__)
+      content_type: "text/plain", body: bug_report_reply.body, tag: __callee__)
   end
 end

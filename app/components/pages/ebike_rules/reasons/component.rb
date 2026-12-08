@@ -23,7 +23,13 @@ module Pages
         private
 
         def reasons
-          rows.map { safe_join([render(Pages::EbikeRules::RuleNote::Component.new(row: it, law:, bike: @lookup.bike, state: @lookup.place)), "."]) }
+          rows.map { safe_join([reason(it), "."]) }
+        end
+
+        # Bike Book shows it beside the model's class tiles, so it names the classes California's ban catches
+        def reason(row)
+          note = (row[:note] == :classes_not_permitted) ? :classes_2_and_3_not_permitted : row[:note]
+          render(Pages::EbikeRules::RuleNote::Component.new(row: row.merge(note:), law:, bike: @lookup.bike, state: @lookup.place))
         end
 
         def rows
@@ -32,8 +38,10 @@ module Pages
 
           rules = EbikeRuleServices::Evaluator.rules(law:, bike:)
           if EbikeRuleServices::Evaluator.verdict(rules) == :red
-            # The tiles already say it's in no class, and its speed's row why a Class 3's throttle isn't permitted
-            rules.select { it[:status] == :fail && %i[not_classified throttle_with_class_3_assist].exclude?(it[:note]) }
+            # The tiles already say it's in no class, and its speed's row why a Class 3's throttle isn't permitted. A throttle
+            # past 20 mph isn't Class 2's, so the classes' note would misname it
+            excluded = [:not_classified, :throttle_with_class_3_assist, (:classes_not_permitted unless bike.e_bike_classes.include?(2))]
+            rules.select { it[:status] == :fail && excluded.exclude?(it[:note]) }
           else
             rules.select { it[:note] == :optional_throttle_not_allowed }
           end
