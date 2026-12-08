@@ -15,7 +15,7 @@ module EbikeRuleServices
     end
 
     def stock_classifications(record)
-      updated(Array(record["motors"]).flat_map { Array(it["operating_modes"]) }).select { stock?(it) }
+      modes(record["motors"]).select { stock?(it) }
         .flat_map { Array(it["e_vehicle_classifications"]) }.uniq
     end
 
@@ -25,7 +25,7 @@ module EbikeRuleServices
 
     def attributes_from(record)
       motors = record["motors"]
-      modes = updated(motors.flat_map { it["operating_modes"] || [] })
+      modes = modes(motors)
       throttle_modes = modes.select { it["mode"] == "throttle" }
       assist_modes = modes.select { it["mode"] == "assist" }
       certifications = motors.flat_map { [*it["certifications"], *it.dig("battery", "certifications")] }
@@ -93,9 +93,20 @@ module EbikeRuleServices
     def stock?(mode) = [nil, "stock", "app_update"].include?(mode["availability"])
 
     # An app update replaces the modes of its kind the bike leaves the factory with, as a Class 3 assist does a Class 1's
-    def updated(modes)
+    def modes(motors)
+      modes = Array(motors).flat_map { Array(it["operating_modes"]) }
       kinds = modes.filter_map { it["mode"] if it["availability"] == "app_update" }
-      modes.reject { [nil, "stock"].include?(it["availability"]) && kinds.include?(it["mode"]) }
+      class_2_throttles(modes.reject { [nil, "stock"].include?(it["availability"]) && kinds.include?(it["mode"]) })
+    end
+
+    # A Class 3's throttle may only take it to 20 mph, so one the catalog gives no class is Class 2, unless it's recorded as faster
+    def class_2_throttles(modes)
+      return modes unless modes.any? { Array(it["e_vehicle_classifications"]).include?("evc/us/class-3") }
+
+      modes.map do |mode|
+        unclassified = mode["mode"] == "throttle" && Array(mode["e_vehicle_classifications"]).none?
+        (unclassified && mph([mode]).to_i <= 20) ? mode.merge("e_vehicle_classifications" => ["evc/us/class-2"]) : mode
+      end
     end
 
     def total(motors, power) = motors.filter_map { it[power] }.then { it.sum if it.any? }
@@ -104,6 +115,6 @@ module EbikeRuleServices
 
     def kmh(modes) = modes.filter_map { it["max_speed"] }.max
 
-    conceal :attributes_from, :e_bike_class, :stock_throttle?, :optional_classes, :stock?, :updated, :total, :mph, :kmh
+    conceal :attributes_from, :e_bike_class, :stock_throttle?, :optional_classes, :stock?, :modes, :class_2_throttles, :total, :mph, :kmh
   end
 end

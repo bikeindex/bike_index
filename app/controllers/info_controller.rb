@@ -26,7 +26,8 @@ class InfoController < ApplicationController
   end
 
   def where
-    @organizations = Organization.show_on_map.includes(:locations)
+    @organizations = Organization.show_on_map
+      .includes(locations: {address_record: %i[region_record country]})
   end
 
   def serials
