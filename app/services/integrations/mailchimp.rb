@@ -1,9 +1,7 @@
-require "MailchimpMarketing"
-
 module Integrations
   class Mailchimp
     API_KEY = ENV["MAILCHIMP_KEY"]
-    SERVER_PREFIX = "us6" # I don't think this changes?
+    API_URL = "https://us6.api.mailchimp.com/3.0/"
 
     LISTS = {
       organization: "b675299293",
@@ -17,57 +15,45 @@ module Integrations
     end
 
     def get_tags(list)
-      result = client.lists.tag_search(self.class.list_id(list))
+      result = get("lists/#{self.class.list_id(list)}/tag-search")
       @total_items = result["total_items"]
-      result.dig("tags").map { |l| l.except("_links") }
+      without_links(result["tags"])
     end
 
     def get_merge_fields(list)
-      client.lists.get_list_merge_fields(self.class.list_id(list), count: 1000)
-        .dig("merge_fields").map { |l| l.except("_links") }
+      without_links(get("lists/#{self.class.list_id(list)}/merge-fields", count: 1000)["merge_fields"])
     end
 
     def get_interest_categories(list)
-      client.lists.get_list_interest_categories(self.class.list_id(list))
-        .dig("categories").map { |l| l.except("_links") }
+      without_links(get("lists/#{self.class.list_id(list)}/interest-categories")["categories"])
     end
 
     # requires a interest_category mailchimp_value
     def get_interests(mailchimp_value)
-      client.lists.list_interest_category_interests(self.class.list_id(mailchimp_value.list), mailchimp_value.mailchimp_id)
-        .dig("interests").map { |l| l.except("_links") }
+      path = "lists/#{self.class.list_id(mailchimp_value.list)}/interest-categories/#{mailchimp_value.mailchimp_id}/interests"
+      without_links(get(path)["interests"])
     end
 
     def get_members(list, page:, count:)
-      result = client.lists.get_list_members_info(self.class.list_id(list),
-        offset: (count * page), count: count)
+      result = get("lists/#{self.class.list_id(list)}/members", offset: count * page, count:)
       @total_items = result["total_items"]
-      result.dig("members").map { |l| l.except("_links") }
+      without_links(result["members"])
     end
 
     def get_member(mailchimp_datum, list = nil)
-      list ||= mailchimp_datum.lists.first
-      begin
-        client.lists.get_list_member(self.class.list_id(list),
-          mailchimp_datum.subscriber_hash)
-      rescue MailchimpMarketing::ApiError => e
-        return if e.status == 404
-
-        raise e # re-raise if it isn't a 404
-      end
+      get(member_path(mailchimp_datum, list || mailchimp_datum.lists.first))
+    rescue Faraday::ResourceNotFound
+      nil
     end
 
     def update_member(mailchimp_datum, list)
-      client.lists.set_list_member(self.class.list_id(list), mailchimp_datum.subscriber_hash,
-        member_update_hash(mailchimp_datum, list))
-        .except("_links")
-    rescue MailchimpMarketing::ApiError => e
-      if e.status == 400 && e.to_s.match(/looks fake/i)
-        # SHIT method to get error detail. e.detail returns nil
-        return {"error" => e.to_s.gsub(/\A.*detail/, "").gsub(/",.*/, "").gsub(/\\+/, "")}
-      end
+      connection.put(member_path(mailchimp_datum, list), member_update_hash(mailchimp_datum, list))
+        .body.except("_links")
+    rescue Faraday::BadRequestError => e
+      detail = e.response_body["detail"]
+      raise unless detail&.match?(/looks fake/i)
 
-      raise e # re-raise if it isn't a 404
+      {"error" => detail}
     end
 
     def member_update_hash(mailchimp_datum, list)
@@ -81,29 +67,43 @@ module Integrations
     end
 
     def update_member_tags(mailchimp_datum, list)
-      client.lists.update_list_member_tags(self.class.list_id(list), mailchimp_datum.subscriber_hash,
-        {tags: mailchimp_datum.mailchimp_tags(list)}.as_json)
+      connection.post("#{member_path(mailchimp_datum, list)}/tags", {tags: mailchimp_datum.mailchimp_tags(list)})
+        .success?
     end
 
     def archive_member(mailchimp_datum, list)
-      client.lists.delete_list_member(self.class.list_id(list), mailchimp_datum.subscriber_hash)
-    rescue MailchimpMarketing::ApiError => e
-      return if e.status == 404
-
-      raise e # re-raise if it isn't a 404
-    end
-
-    def client
-      @client ||= MailchimpMarketing::Client.new(
-        api_key: API_KEY,
-        server: SERVER_PREFIX
-      )
+      connection.delete(member_path(mailchimp_datum, list))
+    rescue Faraday::ResourceNotFound
+      nil
     end
 
     # Lists are called "Audiences" outside of the API
     def get_lists
-      client.lists.get_all_lists.as_json
-        .dig("lists").map { |l| l.slice("id", "name") }
+      get("lists")["lists"].map { |l| l.slice("id", "name") }
+    end
+
+    private
+
+    def get(path, params = {})
+      connection.get(path, params).body
+    end
+
+    def member_path(mailchimp_datum, list)
+      "lists/#{self.class.list_id(list)}/members/#{mailchimp_datum.subscriber_hash}"
+    end
+
+    def without_links(items)
+      items.map { |l| l.except("_links") }
+    end
+
+    def connection
+      @connection ||= Faraday.new(url: API_URL) do |conn|
+        conn.request :authorization, :basic, "user", API_KEY
+        conn.request :json
+        conn.response :raise_error
+        conn.response :json, content_type: /\bjson$/
+        conn.options.timeout = 120
+      end
     end
   end
 end
