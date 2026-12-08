@@ -10,9 +10,9 @@ en:
           class_3_optional_throttle_within_html: Optional throttle stops at %{mph}
             mph
           class_3_throttle: Throttle must cut out at 20 mph
-          class_3_throttle_must_stop: A Class 3's throttle must stop at 20 mph, and
+          class_3_throttle_runs_past: A Class 3's throttle must stop at 20 mph, and
             this one runs past it
-          class_3_throttle_must_stop_html: A Class 3's throttle must stop at 20 mph,
+          class_3_throttle_runs_to_html: A Class 3's throttle must stop at 20 mph,
             and this one runs to %{mph} mph
           class_3_throttle_within_html: Throttle stops at %{mph} mph
           class_unknown_in_bike_book_label: Bike Book doesn't list its class or top

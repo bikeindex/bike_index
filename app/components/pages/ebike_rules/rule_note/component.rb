@@ -89,8 +89,8 @@ module Pages
             else
               translation(".class_3_throttle_within_html", **args)
             end
-          when :class_3_throttle_over then translation(".class_3_throttle_must_stop_html", **args)
-          when :class_3_throttle_past then translation(".class_3_throttle_must_stop")
+          when :class_3_throttle_over then translation(".class_3_throttle_runs_to_html", **args)
+          when :class_3_throttle_past then translation(".class_3_throttle_runs_past")
           else translation(".has_throttle")
           end
         end
