@@ -455,6 +455,36 @@ RSpec.describe BikebookController, type: :request do
     end
   end
 
+  describe "published" do
+    let(:token) { "publish-token" }
+
+    before do
+      stub_bikebook_catalog
+      stub_const("BikebookController::PUBLISHED_TOKEN", token)
+      expect(Integrations::Bikebook::Catalog.head["vocabulary"]).to eq "vocabulary.json"
+      stub_bikebook_catalog_update
+    end
+
+    it "reads the newly published manifest at once" do
+      post "/bikebook/published", headers: {"Authorization" => "Bearer #{token}"}
+      expect(response).to have_http_status(:ok)
+      Integrations::Bikebook::Catalog::Reads.reset
+      expect(Integrations::Bikebook::Catalog.head["vocabulary"]).to eq "vocabulary.v2.json"
+    end
+
+    it "is unauthorized without the token, keeping the cached manifest" do
+      [{}, {"Authorization" => "Bearer other"}, {"Authorization" => token}].each do |headers|
+        post("/bikebook/published", headers:)
+        expect(response).to have_http_status(:unauthorized)
+      end
+      stub_const("BikebookController::PUBLISHED_TOKEN", "")
+      post "/bikebook/published", headers: {"Authorization" => "Bearer "}
+      expect(response).to have_http_status(:unauthorized)
+      Integrations::Bikebook::Catalog::Reads.reset
+      expect(Integrations::Bikebook::Catalog.head["vocabulary"]).to eq "vocabulary.json"
+    end
+  end
+
   describe "up" do
     before { stub_bikebook_catalog }
 

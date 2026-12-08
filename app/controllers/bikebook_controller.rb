@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
 class BikebookController < ApplicationController
+  PUBLISHED_TOKEN = ENV["BIKEBOOK_PUBLISHED_TOKEN"].freeze
+
   before_action :authenticate_user, only: :correction
+  skip_before_action :verify_authenticity_token, only: :published
 
   def show
     entries = Integrations::Bikebook::Catalog.vehicle_entries(params[:vehicle_models])
@@ -52,6 +55,16 @@ class BikebookController < ApplicationController
       flash[:error] = translation(:correction_failed)
     end
     redirect_to page_url || bikebook_path
+  end
+
+  # The catalog's publish calls this once Cloudflare serves the new manifest, so it shows here at once rather than
+  # within the 5 minutes the server keeps a manifest
+  def published
+    return head(:unauthorized) unless PUBLISHED_TOKEN.present? &&
+      ActiveSupport::SecurityUtils.secure_compare(request.authorization.to_s, "Bearer #{PUBLISHED_TOKEN}")
+
+    Integrations::Bikebook::Catalog.forget_manifest
+    head(Integrations::Bikebook::Catalog.readable? ? :ok : :service_unavailable)
   end
 
   # For uptime monitoring: the page breaks whenever the catalog doesn't answer in the format it reads. Green or red, as /up is

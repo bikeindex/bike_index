@@ -117,6 +117,12 @@ module Integrations
         Reads.values[key] = nil
       end
 
+      # For a publish: the next read, this request's too, fetches the manifest
+      def forget_manifest
+        %i[head manifest].each { Rails.cache.delete(manifest_key(it)) }
+        Reads.reset
+      end
+
       #
       # private below here
       #
