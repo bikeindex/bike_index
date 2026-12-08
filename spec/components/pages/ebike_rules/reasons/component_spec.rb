@@ -69,6 +69,7 @@ RSpec.describe Pages::EbikeRules::Reasons::Component, type: :component do
         exact_text: "It is a Class 2 & 3 e-bike, which is not permitted in California. Assist to 28 mph is not allowed with a throttle.")
     end
 
+    # m/urlife/2025/t2's record, whose note called it a Class 3 e-bike
     context "whose record carries only Class 3, with a throttle of no stated speed" do
       let(:bike) { super().with(e_vehicle_classifications: ["evc/us/class-3"], throttle_mph: nil) }
 
