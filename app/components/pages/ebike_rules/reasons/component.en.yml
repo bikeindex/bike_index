@@ -1,8 +1,0 @@
----
-en:
-  components:
-    pages:
-      ebike_rules:
-        reasons:
-          classes_2_and_3_not_permitted_in: It is a Class 2 & 3 e-bike, which is not
-            permitted in %{state}
