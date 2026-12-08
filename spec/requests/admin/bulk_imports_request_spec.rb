@@ -16,6 +16,15 @@ RSpec.describe Admin::BulkImportsController, type: :request do
       expect(response).to be_ok
       expect(response.body).to include("missing org!")
     end
+    context "search_errors failed" do
+      let!(:file_error) { FactoryBot.create(:bulk_import_success, import_errors: {file: "dddd"}) }
+      let!(:line_error) { FactoryBot.create(:bulk_import_success, import_errors: {line: [2, "dddd"]}) }
+      it "renders only blocking errors" do
+        get base_url, params: {search_errors: "failed"}
+        expect(response).to be_ok
+        expect(assigns(:bulk_imports).pluck(:id)).to eq([file_error.id])
+      end
+    end
   end
 
   describe "show" do
