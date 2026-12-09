@@ -551,14 +551,10 @@ RSpec.describe "RegistrationsController#show", type: :request do
       context "with parking notifications enabled" do
         let(:organization) { FactoryBot.create(:organization_with_organization_features, enabled_feature_slugs: ["parking_notifications"]) }
 
-        it "shows the create parking notification button" do
-          get "#{base_url}/#{bike.id}"
-          expect(whitespace_normalized_body_text).to match("New Parking Notification")
-        end
-
-        it "shows the View notifications panel even with no notifications" do
+        it "shows the create parking notification button, and the View notifications panel even with no notifications" do
           get "#{base_url}/#{bike.id}"
           body = whitespace_normalized_body_text
+          expect(body).to match("New Parking Notification")
           expect(body).to match("No parking notifications")
           # The button subtitle summarizes activity counts
           expect(body).to match("0 Active - 0 Resolved")
@@ -715,7 +711,12 @@ RSpec.describe "RegistrationsController#show", type: :request do
 
     context "limited role (member_no_bike_edit)" do
       let(:current_user) { FactoryBot.create(:organization_user, organization: organization, role: "member_no_bike_edit") }
-      it "hides owner contact and shows the restricted card" do
+      it "resolves a bare ?view_as org slug to the limited view, and hides owner contact behind the restricted card" do
+        get "#{base_url}/#{bike.id}", params: {view_as: organization.to_param}
+        body = whitespace_normalized_body_text
+        expect(body).to match("Limited")
+        expect(body).to_not match("not allowed to view this registration")
+
         get "#{base_url}/#{bike.id}"
         body = whitespace_normalized_body_text
         expect(body).to match("Limited")
@@ -724,13 +725,6 @@ RSpec.describe "RegistrationsController#show", type: :request do
         # Owner name shows for any member of the registering org, email is staff-only
         expect(body).to match(bike.owner_name)
         expect(body).to_not match(bike.owner_email)
-      end
-
-      it "resolves a bare ?view_as org slug to the limited view, without an error" do
-        get "#{base_url}/#{bike.id}", params: {view_as: organization.to_param}
-        body = whitespace_normalized_body_text
-        expect(body).to match("Limited")
-        expect(body).to_not match("not allowed to view this registration")
       end
 
       context "with parking notifications, impound and bike_stickers enabled" do
@@ -798,7 +792,7 @@ RSpec.describe "RegistrationsController#show", type: :request do
 
     context "view_as switching" do
       let(:current_user) { FactoryBot.create(:organization_admin, organization: organization) }
-      it "offers a switcher, applies an allowed view_as, and rejects a disallowed one" do
+      it "offers a switcher, applies an allowed view_as, rejects a disallowed one, and drops the passive organization when switching to public" do
         get "#{base_url}/#{bike.id}"
         expect(whitespace_normalized_body_text).to match("Staff")
         expect(response.body).to include("view_as=public")
@@ -814,9 +808,8 @@ RSpec.describe "RegistrationsController#show", type: :request do
         body = whitespace_normalized_body_text
         expect(body).to match("Staff")
         expect(body).to match("not allowed to view this registration")
-      end
 
-      it "drops the passive organization when switching to public" do
+        # Switching to public drops the passive organization
         get "#{base_url}/#{bike.id}"
         expect(response.body).to include("organization_id=false")
 

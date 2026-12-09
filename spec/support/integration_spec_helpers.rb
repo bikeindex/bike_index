@@ -262,13 +262,15 @@ module IntegrationSpecHelpers
 
   # Click an async hotwire_combobox option, re-finding it if a later async
   # response re-renders the listbox and detaches the node between find and click.
+  # The options are a server round trip behind the typing, which a loaded runner can take
+  # past Capybara's 2s default.
   # The pick filters once more, and Turbo renders that response by putting focus back where
   # it was when the render began - so a fill landing in that frame types into the field
   # filled before it. This waits for the response and the frame after it.
   def click_combobox_option(text)
     combobox = nil
     retry_on_detach do
-      option = find(".hw-combobox__option", text:, match: :first)
+      option = find(".hw-combobox__option", text:, match: :first, wait: 10)
       combobox = option.ancestor("[data-controller~='hw-combobox']")
       option.click
     end

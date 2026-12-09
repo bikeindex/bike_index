@@ -122,6 +122,8 @@ page.execute_script("document.querySelector('.search-btn').click()")
 
 Clicking a top-nav link by its label is ambiguous — the footer repeats Marketplace, Blog, Donate and most of the rest, so scope it: `within("#primary-main-menu") { click_link "Marketplace" }`. The navbar renders each of those twice more, mobile and desktop, but only one is visible at a given width, so that isn't what the `Ambiguous` names.
 
+**A `tw:sr-only` radio is chosen through its label.** `choose("Label", allow_label_click: true)` clicks it at once, but any other option (`visible: :all`, `option:`) or a label that repeats elsewhere on the page sends `choose` at the hidden input first, which sits out the full 2s wait before falling back. Click the label yourself there: `find(:label, "Dark").click`, or `find(:radio_button, "throttle", option: "1").ancestor("label").click`.
+
 When repeated assertions get noisy, define small DSL-style helpers in the file (`def listing_for(item)`, `def thumbnail_selector(...)`) — they read better than scattered selectors and keep you out of `page.execute_script`. **Check `spec/support/integration_spec_helpers.rb` before writing one, and move it there once a second spec wants the same one.**
 
 ## Component system specs must assert accessibility
