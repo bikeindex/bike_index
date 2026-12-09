@@ -89,7 +89,7 @@ RSpec.describe Pages::Search::Form::Component, :js, type: :system do
     end
 
     it "submits after selecting a color" do
-      expect(combobox_values).to eq([])
+      expect(page).to have_no_css("input[name='query_items[]']", visible: :all)
       expect_axe_clean
       expect(page_text(page.text)).to_not match("miles of")
 
@@ -183,7 +183,7 @@ RSpec.describe Pages::Search::Form::Component, :js, type: :system do
       let(:kind_scopes) { %w[for_sale for_sale_proximity] }
       let(:preview_path) { "/rails/view_components/pages/search/form/component/for_sale" }
       it "renders and updates" do
-        expect(combobox_values).to eq([])
+        expect(page).to have_no_css("input[name='query_items[]']", visible: :all)
         expect(page_text(page.text)).not_to match("miles of")
         expect(find("#primary_activity-hw-hidden-field", visible: false).value).to eq ""
 
@@ -208,7 +208,7 @@ RSpec.describe Pages::Search::Form::Component, :js, type: :system do
         let(:primary_activity) { FactoryBot.create(:primary_activity_family, name: "ATB (All Terrain Biking)") }
 
         it "renders and updates" do
-          expect(combobox_values).to eq([])
+          expect(page).to have_no_css("input[name='query_items[]']", visible: :all)
           expect(page_text(page.text)).to match("miles of")
           expect(find("#primary_activity-hw-hidden-field", visible: false).value).to eq primary_activity.id.to_s
 
