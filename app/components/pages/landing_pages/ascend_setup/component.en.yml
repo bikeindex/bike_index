@@ -15,7 +15,6 @@ en:
             Do this on your Ascend server. Copy the query with the button below, no
             download needed. For more on running a query, see Ascend's guide, %{guide_link}.
           ascend_overview: Ascend integration overview
-          ascend_setup_guide: Ascend setup guide
           bike_index_sales_feed_query: Bike Index Sales Feed query
           bikes_category_html: >-
             <strong>Put your bikes in a category named Bikes</strong> (or a subcategory
@@ -91,7 +90,6 @@ en:
             Then print a barcode label for each register.
           opt_out_steps_intro: Add a new product in Ascend with these values, and
             save it.
-          optional: Optional
           password: Password
           password_value: The password Bike Index emailed you, from step 1
           paste_the_query: Click in the top box and paste.
