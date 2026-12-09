@@ -17,6 +17,8 @@ class AdminMailer < ApplicationMailer
         send_to += ", bryan@bikeindex.org, gavin@bikeindex.org"
       elsif @feedback.feedback_type.match?(/stolen_information/)
         send_to = "bryan@bikeindex.org"
+      elsif @feedback.bikebook_correction?
+        send_to = "seth@bikeindex.org"
       end
     end
     headers[BugReportsMailbox::FEEDBACK_HEADER] = feedback.id.to_s

@@ -93,6 +93,11 @@ class ApplicationController < ActionController::Base
     current_user&.id
   end
 
+  # Mailchimp links carry only UTMs
+  def referral_source_param(key)
+    [params[key], params[:utm_campaign]].grep(String).find(&:present?)
+  end
+
   def permitted_org_registration_search_params
     @stolenness ||= params["stolenness"].present? ? params["stolenness"] : "all"
     params.permit(*Bike.permitted_search_params).merge(stolenness: @stolenness)

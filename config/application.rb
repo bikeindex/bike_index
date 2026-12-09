@@ -17,6 +17,7 @@ require "sprockets/railtie"
 # require "rails/test_unit/railtie"
 
 require_relative "../lib/ip_spoof_attack_filter"
+require_relative "../lib/multipart_content_type_normalizer"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -81,6 +82,7 @@ module Bikeindex
     config.middleware.insert_after ActionDispatch::DebugExceptions, IpSpoofAttackFilter
     config.middleware.use Rack::Deflater
     config.middleware.insert 0, Rack::UTF8Sanitizer, sanitize_null_bytes: true
+    config.middleware.insert 0, MultipartContentTypeNormalizer
 
     # Add middleware to make i18n configuration thread-safe
     config.middleware.use I18n::Middleware

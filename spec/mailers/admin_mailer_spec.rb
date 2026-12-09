@@ -43,6 +43,21 @@ RSpec.describe AdminMailer, type: :mailer do
         expect(mail.tag).to eq("admin")
       end
     end
+    context "a bikebook_correction email" do
+      let(:feedback_type) { "bikebook_correction" }
+      let(:feedback) do
+        FactoryBot.create(:feedback, feedback_type:,
+          feedback_hash: {page_url: "https://bikeindex.org/bikebook?vehicle_models=segway-gt3", vehicles: "segway-gt3"})
+      end
+      it "sends it to seth, with the feedback hash and the bug report link" do
+        mail = AdminMailer.feedback_notification_email(feedback)
+        expect(mail.to).to eq(["seth@bikeindex.org"])
+        body = mail.deliver_now.html_part.body.to_s
+        expect(body).to include("Page url:", "https://bikeindex.org/bikebook?vehicle_models=segway-gt3", "Vehicles:")
+        expect(body).to include("/admin/bug_reports/#{feedback.bug_report.id}")
+        expect(body).to_not include("/admin/feedbacks/")
+      end
+    end
     context "serial_update" do
       let(:feedback_type) { "serial_update_request" }
       it "sends a serial update email" do

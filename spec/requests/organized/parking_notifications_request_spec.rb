@@ -11,10 +11,13 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
   describe "index" do
     def notification_rows = response.body.scan(%r{/parking_notifications/(\d+)"}).flatten.map(&:to_i).uniq
 
-    it "renders" do
+    it "renders, but isn't served as json" do
       get base_url
       expect(response.status).to eq(200)
       expect(response.body).to match("No matching notifications")
+
+      get base_url, params: {format: :json}
+      expect(response.status).to eq(406)
     end
     context "with parking notifications" do
       let!(:parking_notification) { FactoryBot.create(:parking_notification_organized, organization: current_organization, bike:) }
@@ -85,12 +88,6 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
 
         get base_url, params: {search_notes: "%"}
         expect(notification_rows).to eq([])
-      end
-    end
-    context "json" do
-      it "isn't served" do
-        get base_url, params: {format: :json}
-        expect(response.status).to eq(406)
       end
     end
   end
@@ -193,7 +190,7 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
       expect(response.body).to_not match("maps.googleapis.com")
       bike_title = parking_notification.bike.title_string
       page = Capybara.string(response.body)
-      expect(page).to have_title("#{bike_title} Parking Notification", exact: false)
+      expect(page).to have_title("#{current_organization.short_name} Parking Notifications · #{bike_title} Parking Notification")
       expect(page).to have_css("h1 strong", text: bike_title)
     end
   end
@@ -224,18 +221,6 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
             }
             expect(response).to redirect_to user_root_url
             expect(flash[:error]).to be_present
-          }.to_not change(ParkingNotification, :count)
-        end
-      end
-
-      context "without a required param" do
-        it "fails and renders error" do
-          expect {
-            post base_url, params: {
-              organization_id: current_organization.to_param,
-              parking_notification: parking_notification_params.except(:latitude)
-            }
-            expect(flash[:error]).to match(/address/i)
           }.to_not change(ParkingNotification, :count)
         end
       end
@@ -277,16 +262,15 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
           expect(parking_notification.street).to be_present
         end
 
-        it "reuses the earlier notification's location, notifying" do
+        it "reuses the earlier notification's location, notifying, and keeps a first notice to its own location" do
           expect {
             post base_url, params: {parking_notification: repeat_params.merge(kind: "appears_abandoned_notification")}
             expect(flash[:success]).to be_present
           }.to change(ParkingNotification, :count).by(1)
 
           expect(ParkingNotification.last).to have_attributes(earlier_notification.reload.attributes.slice("street", "latitude", "longitude"))
-        end
 
-        it "keeps a first notice to its own location" do
+          # A first notice keeps to its own location
           first_notice_params = repeat_params.merge(kind: "appears_abandoned_notification", is_repeat: "false")
           expect {
             post base_url, params: {parking_notification: first_notice_params}
@@ -304,7 +288,7 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
         let(:bike) { FactoryBot.create(:bike, :with_ownership_claimed, created_at: Time.current - 3.hours) }
         let(:impound_params) { parking_notification_params.merge(kind: "impound_notification") }
 
-        it "impounds before redirecting, leaving the email to sidekiq" do
+        it "impounds before redirecting, leaving the email to sidekiq, and does not create other kinds or send repeats" do
           Sidekiq::Job.clear_all
           ActionMailer::Base.deliveries = []
           expect {
@@ -321,9 +305,8 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
           ProcessParkingNotificationJob.drain
           expect(ActionMailer::Base.deliveries.count).to eq 1
           expect(ImpoundRecord.where(bike_id: bike.id).count).to eq 1
-        end
 
-        it "does not create other kinds or send repeats" do
+          # Other kinds aren't created, nor repeats sent
           parking_notification = FactoryBot.create(:parking_notification_organized, organization: current_organization, bike:)
           root_path = organization_root_path(organization_id: current_organization.to_param)
           expect {
@@ -337,7 +320,15 @@ RSpec.describe Organized::ParkingNotificationsController, type: :request do
         end
       end
 
-      it "creates" do
+      it "fails and renders error without a required param, and creates" do
+        expect {
+          post base_url, params: {
+            organization_id: current_organization.to_param,
+            parking_notification: parking_notification_params.except(:latitude)
+          }
+          expect(flash[:error]).to match(/address/i)
+        }.to_not change(ParkingNotification, :count)
+
         FactoryBot.create(:state_new_york)
         expect(current_organization.enabled?("parking_notifications")).to be_truthy
         bike.reload

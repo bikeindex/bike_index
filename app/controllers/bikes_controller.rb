@@ -38,6 +38,7 @@ class BikesController < Bikes::BaseController
         render :show
       end
       format.png do
+        expires_in 1.day, public: true
         qrcode = RQRCode::QRCode.new(bike_url(@bike))
         render plain: qrcode.as_png(size: 1200, border_modules: 0), template: nil, format: :png
       end

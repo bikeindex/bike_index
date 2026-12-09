@@ -23,7 +23,9 @@ RSpec.describe MembershipsController, type: :request do
           expect(response.code).to eq("200")
           expect(response).to render_template("new")
           expect(flash).to_not be_present
-          expect(assigns(:referral_source)).to eq "EMAIL_CAMPAIGN_2025_03_09_04_39"
+          expect(assigns(:referral_source)).to eq "94314xfasd-EMAIL_CAMPAIGN_2025_03_09_04_39"
+          get "#{base_url}/new?utm_campaign=eoy-2026"
+          expect(assigns(:referral_source)).to eq "eoy-2026"
         end
       end
       context "with currency=cad" do

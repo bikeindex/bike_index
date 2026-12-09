@@ -13,7 +13,7 @@ RSpec.describe "color scheme switcher", :js, type: :system do
     emulate_os("light")
     visit "/"
     wait_for_stimulus("color-scheme")
-    within("footer") { choose("Dark", allow_label_click: true) }
+    within("footer") { find(:label, "Dark").click }
     expect(page).to have_css("body.dark")
 
     visit "/about"
@@ -21,7 +21,7 @@ RSpec.describe "color scheme switcher", :js, type: :system do
     within("footer") { expect(page).to have_checked_field("Dark", visible: :all) }
 
     wait_for_stimulus("color-scheme")
-    within("footer") { choose("System", allow_label_click: true) }
+    within("footer") { find(:label, "System").click }
     expect(page).to have_no_css("body.dark")
     emulate_os("dark")
     expect(page).to have_css("body.dark")
@@ -34,7 +34,7 @@ RSpec.describe "color scheme switcher", :js, type: :system do
     expect(page).to have_no_css("body.dark")
 
     wait_for_stimulus("color-scheme")
-    within(".primary-edit-user-form") { choose("Dark", allow_label_click: true) }
+    within(".primary-edit-user-form") { find(:label, "Dark").click }
     expect(page).to have_css("body.dark")
     within("footer") { expect(page).to have_checked_field("Dark", visible: :all) }
     wait_for { user.reload.color_scheme_dark? }
@@ -45,18 +45,18 @@ RSpec.describe "color scheme switcher", :js, type: :system do
     emulate_os("light")
     expect(page).to have_css("body.dark")
 
-    within(".primary-edit-user-form") { choose("Light", allow_label_click: true) }
+    within(".primary-edit-user-form") { find(:label, "Light").click }
     expect(page).to have_no_css("body.dark")
     wait_for { user.reload.color_scheme_light? }
 
-    within(".primary-edit-user-form") { choose("System", allow_label_click: true) }
+    within(".primary-edit-user-form") { find(:label, "System").click }
     wait_for { user.reload.color_scheme_system? }
     emulate_os("dark")
     expect(page).to have_css("body.dark")
     emulate_os("light")
     expect(page).to have_no_css("body.dark")
 
-    within(".primary-edit-user-form") { choose("Dark", allow_label_click: true) }
+    within(".primary-edit-user-form") { find(:label, "Dark").click }
     wait_for { user.reload.color_scheme_dark? }
     # A reload, to check the server renders what was saved
     visit page.current_url

@@ -811,20 +811,20 @@
     {
       "warning_type": "Redirect",
       "warning_code": 18,
-      "fingerprint": "aa08b21c06ac5438244cb08a68b3ad238388eaa492db7bfca2b7dc4508086f67",
+      "fingerprint": "9f65f6e40e55785865a4915ad224752388d378eecfae90a96ee4f6b596869929",
       "check_name": "Redirect",
       "message": "Possible unprotected redirect",
       "file": "app/controllers/memberships_controller.rb",
       "line": 18,
       "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
-      "code": "redirect_to(StripeSubscription.create_for(:stripe_price => StripePrice.active.where(stripe_price_parameters).first, :user => current_user, :referral_source => referral_source_from_params).stripe_checkout_session_url, :allow_other_host => true)",
+      "code": "redirect_to(StripeSubscription.create_for(:stripe_price => StripePrice.active.where(stripe_price_parameters).first, :user => current_user, :referral_source => referral_source_param(:referral_source)).stripe_checkout_session_url, :allow_other_host => true)",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "MembershipsController",
         "method": "create"
       },
-      "user_input": "StripeSubscription.create_for(:stripe_price => StripePrice.active.where(stripe_price_parameters).first, :user => current_user, :referral_source => referral_source_from_params).stripe_checkout_session_url",
+      "user_input": "StripeSubscription.create_for(:stripe_price => StripePrice.active.where(stripe_price_parameters).first, :user => current_user, :referral_source => referral_source_param(:referral_source)).stripe_checkout_session_url",
       "confidence": "Weak",
       "cwe_id": [
         601
@@ -868,13 +868,13 @@
     {
       "warning_type": "Cross-Site Scripting",
       "warning_code": 4,
-      "fingerprint": "cf67c4d450644db6dfa8503bda560a24ce891ca5c55cd10c1cb60ec2e463ba24",
+      "fingerprint": "38aee96ce728fda87cc0c7a2f1f67a54ac6b80686949327c4c08213b2f71864e",
       "check_name": "LinkToHref",
       "message": "Potentially unsafe model attribute in `link_to` href",
       "file": "app/views/admin/bulk_imports/show.html.haml",
       "line": 16,
       "link": "https://brakemanscanner.org/docs/warning_types/link_to_href",
-      "code": "link_to(BulkImport.find(params[:id]).file_url, BulkImport.find(params[:id]).file_url, :class => \"twlink\")",
+      "code": "link_to(BulkImport.find(params[:id]).file_filename, BulkImport.find(params[:id]).file_url, :class => \"twlink\")",
       "render_path": [
         {
           "type": "controller",
