@@ -14,6 +14,6 @@ RSpec.describe Pages::Homepage::Top::Component, type: :component do
     expect(component).to have_css("div")
     expect(component).to have_text("Cities")
     expect(component).to have_text("The bike registry that works")
-    expect(component).to have_css(".stat-number span", exact_text: "$11M+")
+    expect(component).to have_css(".stat-number [data-homepage--animate-count-target-value='11']", exact_text: "$11M+")
   end
 end

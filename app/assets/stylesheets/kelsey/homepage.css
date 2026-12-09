@@ -77,6 +77,7 @@
   margin-bottom: -1.5rem;
   position: relative;
   z-index: 2;
+  animation: kelsey_styles_fadeIn 1s ease-in 0.5s both;
 }
 
 .kelsey_styles .stat-box {
@@ -158,6 +159,16 @@
   transform: translateY(60px);
 }
 
+@keyframes kelsey_styles_fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 /* Move side shields below main shield on small screens to prevent overflow */
 @media (max-width: 430px) {
   .kelsey_styles .stat-box:nth-child(1) {
@@ -222,6 +233,7 @@
 
 .kelsey_styles_buttons-grid .category-button:hover {
   text-decoration: none;
+  transform: translateY(-5px);
 }
 
 .kelsey_styles_buttons-grid .category-button:hover span {
