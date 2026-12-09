@@ -7,6 +7,7 @@ module Pages
         include MoneyHelper
 
         PILL = "tw:rounded-full! tw:font-semibold! tw:transition-all!"
+        LABEL = "tw:text-sm tw:font-bold tw:text-gray-500 tw:dark:text-gray-400"
 
         def initialize(recoveries_count:, recoveries_value:, organizations_count:, recovery_displays:,
           feedback:, current_user: nil)
