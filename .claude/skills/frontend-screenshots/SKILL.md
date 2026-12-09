@@ -130,9 +130,9 @@ If the returned content height is **less than the viewport height**, `browser_re
 
 **A loading state is captured by holding the request open, not by racing it.** In `browser_run_code_unsafe`, `page.route` the frame's URL and delay with `await page.waitForTimeout(90000)` before `route.continue()` — `setTimeout` isn't defined there — then trigger the fetch the way the frame does, by re-setting its `src`. Load the results first: a frame that goes busy from an empty page captures a header reading "0 matches".
 
-**One capture's `?organization_id=` or `?view_as=<org>` changes what the *next* param-less URL renders.** `set_passive_organization` writes the org into the session, and `/registrations/:id` with no params then resolves through `default_view_for` to that org's admin view — so a `/registrations/54` shot taken after a `view_as=brakebills.staff` one is the org page, in the org layout, at the same URL. Nothing errors, and the pair only looks wrong once you open it. Navigate `?organization_id=false` before any capture whose URL carries no `view_as`, and remember the session survives the base-branch checkout, so the branch and base loops can drift apart on this if their orders differ.
+**One capture's `?organization_id=` or `?view_as=<org>` changes what the *next* param-less URL renders.** `set_passive_organization` writes the org into the session, and `/registrations/:id` with no params then resolves through `default_view_for` to that org's admin view — so a `/registrations/54` shot taken after a `view_as=brakebills.staff` one is the org page, in the org layout, at the same URL. Nothing errors, and the pair only looks wrong once you open it. Navigate `?organization_id=false` before any capture whose URL carries no `view_as`, and remember the session carries over to the base capture, so the branch and base loops can drift apart on this if their orders differ.
 
-**`localStorage` survives that checkout too, and a mid-capture interaction writes to it.** The org search column toggle persists the checked set to `orgRegistrationColumns`, so a base loop run after a branch loop that toggled columns loads the branch's column set — the pair then compares different tables at the same URL. Clear the key, or re-apply the interaction, at the start of each loop rather than once per run.
+**An in-place capture keeps `localStorage` too, and a mid-capture interaction writes to it.** The org search column toggle persists the checked set to `orgRegistrationColumns`, so a base loop run after a branch loop that toggled columns loads the branch's column set — the pair then compares different tables at the same URL. Clear the key, or re-apply the interaction, at the start of each loop rather than once per run.
 
 **Being signed in is that same drifting state, and it reaches every page.** A run that captures public pages signed out and then signs in for one org-scoped page leaves the session behind for whatever it captures next — so the base loop's public pages come back with a signed-in navbar against a signed-out branch shot, and the pair differs on chrome the PR never touched. Capture each loop's pages in the same order, and `/goodbye` back to signed out before the public ones.
 
@@ -180,14 +180,25 @@ Previews that query the dev DB (e.g. `User.admins.first`) render nothing when th
 
 When the caller wants before/after, repeat the capture loop against the base ref. The caller passes the base — `origin/main` by default, or the PR's actual base when it isn't `main` (a stacked PR's base often isn't). Set `BASE_REF` to that remote ref (e.g. `origin/main`, `origin/sethherr/feature-x`) and use it throughout; `git fetch origin` first so it's current.
 
-**Capture the base at what the branch actually merged, not at the ref's tip.** A fetch moves `origin/main` to commits the branch hasn't taken, so a base capture there renders *the base's newer work* and the diff attributes it to this PR. Check `git rev-list --count HEAD..$BASE_REF` before detaching: non-zero means merge first, or detach at `$(git merge-base HEAD $BASE_REF)` instead. On a busy repo the base can move between the branch capture and the base capture of the same run.
+**Capture the base at what the branch actually merged, not at the ref's tip.** A fetch moves `origin/main` to commits the branch hasn't taken, so a base capture there renders *the base's newer work* and the diff attributes it to this PR. Check `git rev-list --count HEAD..$BASE_REF` first: non-zero means merge first, or capture at `$(git merge-base HEAD $BASE_REF)` instead. On a busy repo the base can move between the branch capture and the base capture of the same run. Call what you settle on `$BASE_AT`.
 
-**The detached checkout in step 4 is a sanctioned exception to "never change branch" — don't stop and ask for it.** It detaches at a *remote* ref, reads, and returns to the same branch within this section, committing nothing. Nothing here licenses any other checkout, `git checkout -b`, or one that outlives the capture.
+**Diff `db/migrate/` between the branch and `$BASE_AT`, not `$BASE_REF`; abort if it changed** — the base's code runs against this checkout's database either way, so a branch-only migration leaves the schema ahead of it and base pages can error. A migration that only shows up against the ref's tip belongs to commits the branch never took, and capturing at the merge-base is what resolves it; aborting there abandons a capture that was fine. **So does aborting on a migration that only adds a table, or a column with a default** — nothing on the base reads either, so load the target page on the base and abort only if it errors.
+
+### With a main reference
+
+`bin/main_reference serve $BASE_AT` — it moves the `$MAIN_REFERENCE` worktree to that commit, builds its CSS, and prints the URL of a server running it against **this checkout's** database and sign-in, so nothing here is checked out and no asset rebuild or `bundle install` is yours. Repeat the capture loop against that URL into `...-base-...` filenames, then `bin/main_reference release` — on a failed capture too. The server is shared and leased: it stops once every lease is released or 30 minutes old, so call `serve` again to renew a lease for a long run.
+
+- **Exit 2 means there's no main reference** (a cloud session, or `MAIN_REFERENCE` unset) — capture in place, below.
+- **"The main reference is serving …" means another workspace holds it** at a different commit or database, and names until when. Wait it out, or capture in place.
+- **`localStorage` is per-origin, so it doesn't carry from the branch's port to the reference's**, where the session and sign-in do.
+
+### In place
+
+**The detached checkout in step 3 is a sanctioned exception to "never change branch" — don't stop and ask for it.** It detaches at a *remote* ref, reads, and returns to the same branch within this section, committing nothing. Nothing here licenses any other checkout, `git checkout -b`, or one that outlives the capture.
 
 1. `git status` — abort if there are uncommitted changes.
-2. Settle what you're detaching at, per the note above — `$BASE_REF`, or `$(git merge-base HEAD $BASE_REF)` when the branch is behind it. Call that `$BASE_AT`.
-3. Diff `db/migrate/` between the branch and **`$BASE_AT`**, not `$BASE_REF`; abort if it changed — a branch-only migration leaves the DB schema ahead of the base's code, so base pages can error. A migration that only shows up against the ref's tip belongs to commits the branch never took, and detaching at the merge-base is what resolves it; aborting there abandons a capture that was fine. **So does aborting on a migration that only adds a table, or a column with a default** — nothing on the base reads either, so load the target page after detaching and abort only if it errors.
-4. `BRANCH=$(git rev-parse --abbrev-ref HEAD)`, `git checkout --detach $BASE_AT` (detached — checking out a branch name fails if a sibling worktree holds it; detached HEAD is allowed concurrently and is the same code), navigate the browser to force Rails to reload the changed files — the watcher can lag that first request, so confirm the page shows the base's markup (the changed element gone) and re-navigate if it doesn't — repeat capture into `...-base-...` filenames, then `git checkout $BRANCH`. Run `bin/rails tailwindcss:build` after each checkout, and `bin/rails dartsass:build` too when the diff touches `app/assets/stylesheets/**` — the watchers don't rebuild on a checkout, so a capture can render the other side's CSS.
+2. Settle `$BASE_AT` and check the migrations, per the notes above.
+3. `BRANCH=$(git rev-parse --abbrev-ref HEAD)`, `git checkout --detach $BASE_AT` (detached — checking out a branch name fails if a sibling worktree holds it; detached HEAD is allowed concurrently and is the same code), navigate the browser to force Rails to reload the changed files — the watcher can lag that first request, so confirm the page shows the base's markup (the changed element gone) and re-navigate if it doesn't — repeat capture into `...-base-...` filenames, then `git checkout $BRANCH`. Run `bin/rails tailwindcss:build` after each checkout, and `bin/rails dartsass:build` too when the diff touches `app/assets/stylesheets/**` — the watchers don't rebuild on a checkout, so a capture can render the other side's CSS.
 
 A `Gemfile.lock` diff is **not** a reason to abort — but when it moves a gem the page loads (hotwire_combobox's JS and CSS), run `bundle install` and `bin/rails restart` after each checkout, or the base renders the branch's gem.
 
@@ -200,7 +211,7 @@ magick compare <base>.png <branch>.png -compose src d.png && magick identify -fo
 
 The bounding box is what settles it: dev-only chrome that slipped past the hide step lands in one small box, a real change doesn't.
 
-The seeded DB persists across checkouts, so the existing session usually still works. Preview routes (`/rails/view_components/...`, `/lookbook/...`) reload across the checkout like ordinary pages, so their before/after works against any `$BASE_REF` too.
+The base runs against the same seeded DB either way, so the existing session usually still works. Preview routes (`/rails/view_components/...`, `/lookbook/...`) render on the base like ordinary pages, so their before/after works against any `$BASE_REF` too.
 
 ## Clean up
 

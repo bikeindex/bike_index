@@ -10,6 +10,7 @@
       "Bash(ruby bin/env:*)",
       "Bash(bin/lint:*)",
       "Bash(bin/char_count:*)",
+      "Bash(bin/main_reference:*)",
       "Bash(bin/rails:*)",
       "Bash(bundle exec rspec:*)",
       "Bash(bundle exec rails:*)"

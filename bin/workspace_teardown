@@ -60,6 +60,9 @@ if listener_pid
   end
 end
 
+# a main reference server leased to this workspace reads the databases dropped below
+system(File.join(APP_ROOT, "bin/main_reference"), "release", out: File::NULL, err: File::NULL)
+
 # Discover postgres databases tied to this workspace_id. config/database.yml
 # appends TEST_ENV_NUMBER straight onto the id with no separator, so a parallel
 # test DB ends in any run of digits — one process per core, well past 8.
