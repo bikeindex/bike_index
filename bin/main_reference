@@ -62,7 +62,7 @@ rescue SystemCallError, Net::OpenTimeout, Net::ReadTimeout
 end
 
 def alive?(pid)
-  !!pid && Process.kill(0, pid) == 1
+  !!(pid && Process.kill(0, pid))
 rescue Errno::ESRCH
   false
 end
@@ -72,7 +72,7 @@ def locked
   File.open(STATE_FILE, File::RDWR | File::CREAT) do |file|
     file.flock(File::LOCK_EX)
     state = file.read.then { it.empty? ? {} : JSON.parse(it) }
-    live = alive?(state["puma"]) ? state.merge("leases" => state["leases"].select { |_, expires| expires > Time.now.to_i }) : {}
+    live = alive?(state["puma"]) ? state.merge("leases" => state["leases"].select { |_, expires| expires > Time.now.to_i }) : {"leases" => {}}
     yield(live).tap do
       file.rewind
       file.truncate(0)
@@ -86,13 +86,13 @@ def busy(state)
   "The main reference is serving #{state["commit"][0, 10]} against workspace #{state["workspace_id"]} for #{holders.join(", ")}"
 end
 
-def stop(state)
-  if alive?(state["puma"])
-    Process.kill("TERM", -state["puma"])
-    60.times { alive?(state["puma"]) ? sleep(0.5) : break }
-    Process.kill("KILL", -state["puma"]) if alive?(state["puma"])
+def stop(pid)
+  if alive?(pid)
+    Process.kill("TERM", -pid)
+    60.times { alive?(pid) ? sleep(0.5) : break }
+    Process.kill("KILL", -pid) if alive?(pid)
   end
-  {}
+  {"leases" => {}}
 end
 
 def move(commit)
@@ -106,26 +106,23 @@ def move(commit)
   end
 end
 
-# The caller's DEV_PORT and BASE_URL rather than the reference's: the session and auth cookies
-# are keyed by DEV_PORT, so the caller's sign-in carries over, and generated links match its own
+# The caller's DEV_PORT rather than the reference's: the session and auth cookies are keyed
+# by it, so the caller's sign-in carries over
 def start(commit, workspace_id)
   move(commit)
   abort("== Something else is answering at #{url} ==") if responding?
   log = File.join(DIRECTORY, "log", "main_reference.log")
-  puma = Process.spawn(CLEAN_ENV.merge("WORKSPACE_ID" => workspace_id, "DEV_PORT" => workspace_id, "BASE_URL" => "http://localhost:#{workspace_id}",
+  puma = Process.spawn(CLEAN_ENV.merge("WORKSPACE_ID" => workspace_id, "DEV_PORT" => workspace_id,
     # bin/dev exports it before puma.rb reads it, where bin/env only loads after; workers crash on fork
     "WEB_CONCURRENCY" => "0"),
     "bundle", "exec", "puma", "-C", "config/puma.rb", "-e", "development", "-p", port,
     chdir: DIRECTORY, in: File::NULL, out: [log, "w"], err: [:child, :out], pgroup: true)
   Process.detach(puma)
   deadline = Time.now + 180
-  until responding? || Time.now > deadline
+  until responding?
     abort("== The main reference's server exited - see #{log} ==") unless alive?(puma)
+    stop(puma) && abort("== The main reference's server didn't answer in 3 minutes - see #{log} ==") if Time.now > deadline
     sleep 1
-  end
-  unless responding?
-    stop({"puma" => puma})
-    abort("== The main reference's server didn't answer in 3 minutes - see #{log} ==")
   end
   Process.detach(Process.spawn(File.expand_path(__FILE__), "watch", puma.to_s, chdir: CHECKOUT, in: File::NULL, out: File::NULL, err: File::NULL, pgroup: true))
   {"puma" => puma, "commit" => commit, "workspace_id" => workspace_id, "leases" => {}}
@@ -135,6 +132,8 @@ def configure(file)
   lines = File.exist?(file) ? File.readlines(file, chomp: true).reject { it.start_with?("MAIN_REFERENCE=") } : []
   File.write(file, [*lines, "MAIN_REFERENCE=#{DIRECTORY}", ""].join("\n"))
 end
+
+def position = git("log", "-1", "--format=#{DIRECTORY} is at %h %s", chdir: DIRECTORY)
 
 def commit(ref) = git("rev-parse", "--verify", "#{ref}^{commit}").then { it.empty? ? abort("== #{ref} isn't a commit ==") : it }
 
@@ -147,7 +146,7 @@ when "serve"
   locked do |state|
     if state["puma"] && state.values_at("commit", "workspace_id") != [target, workspace_id]
       abort(busy(state)) if state["leases"].except(CHECKOUT).any?
-      state = stop(state)
+      state = stop(state["puma"])
     end
     state = start(target, workspace_id) unless state["puma"]
     state.merge("leases" => state["leases"].merge(CHECKOUT => Time.now.to_i + LEASE_SECONDS))
@@ -155,8 +154,8 @@ when "serve"
   puts url
 when "release"
   locked do |state|
-    leases = state.fetch("leases", {}).except(CHECKOUT)
-    leases.empty? ? stop(state) : state.merge("leases" => leases)
+    leases = state["leases"].except(CHECKOUT)
+    leases.empty? ? stop(state["puma"]) : state.merge("leases" => leases)
   end
 when "setup", "update"
   abort("== MAIN_REFERENCE is already #{CONFIGURED} ==") if ARGV.first == "setup" && CONFIGURED && CONFIGURED != DIRECTORY
@@ -168,16 +167,16 @@ when "setup", "update"
     move(target)
     {}
   end
-  puts git("log", "-1", "--format=#{DIRECTORY} is at %h %s", chdir: DIRECTORY)
+  puts position
 when "status"
   state = locked { it }
-  puts Dir.exist?(DIRECTORY) ? git("log", "-1", "--format=#{DIRECTORY} is at %h %s", chdir: DIRECTORY) : "#{DIRECTORY} doesn't exist yet"
+  puts Dir.exist?(DIRECTORY) ? position : "#{DIRECTORY} doesn't exist yet"
   puts state["puma"] ? "#{busy(state)}, at #{url}" : "Its server isn't running"
 when "watch"
   puma = Integer(ARGV[1])
   loop do
     sleep 15
-    break if locked { |state| (state["puma"] == puma && state["leases"].empty?) ? stop(state) : state }["puma"] != puma
+    break if locked { |state| (state["puma"] == puma && state["leases"].empty?) ? stop(puma) : state }["puma"] != puma
   end
 else
   abort(File.read(__FILE__).lines.drop(3).take_while { it.start_with?("#") }.join.gsub(/^# ?/, ""))

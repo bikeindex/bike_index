@@ -53,7 +53,7 @@ Capture the **base-branch** version (the base from SKILL.md's **Orient**) of eve
 
 Skip per-page only when the URL didn't exist on the base (a brand-new route or page added in this PR) — there's nothing to compare to.
 
-Re-invoke `frontend-screenshots` with the same `(url-path, page-slug)` pairs, passing the base as its `BASE_REF` (`origin/main` unless **Orient** chose otherwise) — its "Cross-branch comparison" section does the rest, whether or not the base is `main`: on the `$MAIN_REFERENCE` worktree's server when there is one (`bin/main_reference`), with a detached checkout here in a cloud session. On a Mac with none set up, stop and ask the user to set it up before capturing the base.
+Re-invoke `frontend-screenshots` with the same `(url-path, page-slug)` pairs, passing the base as its `BASE_REF` (`origin/main` unless **Orient** chose otherwise) — its "Cross-branch comparison" section does the rest, whether or not the base is `main`: on the `$MAIN_REFERENCE` worktree's server when there is one (`bin/main_reference`), with a detached checkout here in a cloud session.
 
 **When an in-place detached checkout is refused** (auto mode's permission classifier can deny it), don't retry it another way. A base half already in the `## Screenshots` comment stays if `git log --since=<comment updated_at> origin/main -- <the page's paths>` is empty; a new page goes up branch-only. Say which in your summary.
 
