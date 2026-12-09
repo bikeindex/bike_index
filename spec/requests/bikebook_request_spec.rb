@@ -34,17 +34,15 @@ RSpec.describe BikebookController, type: :request do
       expect(page.find("p", text: "Bike Book data is free to use under CC BY-SA 4.0.")).to have_link("Learn how to use it", href: "/bikebook/license")
         .and have_link("view the raw data", href: "https://github.com/bikeindex/bikebook")
         .and have_text("Learn how to use it or view the raw data.", normalize_ws: true)
-    end
+      expect(page).to have_css("#vehicle_models[autofocus]")
+        .and have_link("Submit a correction")
 
-    context "comparing" do
-      it "isn't indexed, and shows the search it can't fill in as loading" do
-        get "/bikebook", params: {vehicle_models: "m/segway/2025/gt3-pro,m/aventon/2022/level-2"}
-        expect(response).to have_http_status(:ok)
-        expect(response.headers["X-Robots-Tag"]).to eq "noindex, follow"
-        shell = Capybara.string(response.body).find("[inert]")
-        expect(shell[:class]).to be_blank
-        expect(shell).to have_field("vehicle_models", placeholder: "Loading…")
-      end
+      # in a frame, autofocusing the search would take the host page's focus
+      get "/bikebook", headers: {"Sec-Fetch-Dest" => "iframe"}
+      expect(response).to have_http_status(:ok)
+      expect(Capybara.string(response.body)).to have_css("#vehicle_models")
+        .and have_no_css("#vehicle_models[autofocus]")
+        .and have_no_link("Submit a correction")
     end
 
     context "cached", :caching do
@@ -93,36 +91,25 @@ RSpec.describe BikebookController, type: :request do
       end
     end
 
-    context "in a frame" do
-      it "doesn't autofocus the search, which would take the host page's focus" do
-        get "/bikebook"
-        expect(Capybara.string(response.body)).to have_css("#vehicle_models[autofocus]")
-          .and have_link("Submit a correction")
-
-        get "/bikebook", headers: {"Sec-Fetch-Dest" => "iframe"}
-        expect(response).to have_http_status(:ok)
-        expect(Capybara.string(response.body)).to have_css("#vehicle_models")
-          .and have_no_css("#vehicle_models[autofocus]")
-          .and have_no_link("Submit a correction")
-      end
-    end
-
     context "the search the server can't fill in" do
-      let(:shell_class) { Capybara.string(response.body).find("[inert]")[:class] }
+      def shell = Capybara.string(response.body).find("[inert]")
 
-      it "is blank with filters" do
+      it "is blank with filters, with or without picks, and shows as loading when comparing or asked for alone" do
         get "/bikebook", params: {search: "1", manufacturer: "aventon"}
-        expect(shell_class).to eq "tw:invisible"
-      end
+        expect(shell[:class]).to eq "tw:invisible"
 
-      it "is blank with filters and picks" do
         get "/bikebook", params: {vehicle_models: "m/segway/2025/gt3-pro,m/aventon/2022/level-2", electric: "1"}
-        expect(shell_class).to eq "tw:invisible"
-      end
+        expect(shell[:class]).to eq "tw:invisible"
 
-      it "shows when asked for alone" do
         get "/bikebook", params: {search: "1"}
-        expect(shell_class).to be_blank
+        expect(shell[:class]).to be_blank
+
+        # comparing isn't indexed
+        get "/bikebook", params: {vehicle_models: "m/segway/2025/gt3-pro,m/aventon/2022/level-2"}
+        expect(response).to have_http_status(:ok)
+        expect(response.headers["X-Robots-Tag"]).to eq "noindex, follow"
+        expect(shell[:class]).to be_blank
+        expect(shell).to have_field("vehicle_models", placeholder: "Loading…")
       end
     end
 
@@ -133,13 +120,17 @@ RSpec.describe BikebookController, type: :request do
       let(:params) { {vehicle_models: "m/segway/2025/gt3-pro{size:M}{json}", filters: "1"} }
       let(:page) { Capybara.string(response.body) }
 
+      def overview = Nokogiri::HTML5(response.body).at_css("[data-bikebook--page-target='page'] > noscript")&.inner_html.then { Capybara.string(it.to_s) }
+
+      def rows = overview.all("dl > div").to_h { [it.find("dt").text, it.find("dd").text.squish] }
+
       before do
         stub_bikebook_catalog(status: catalog_status)
         get("/bikebook", params:)
       end
       after { WebMock.reset! }
 
-      it "renders the model's page, titled and described for it, canonically without the search or what's picked for it" do
+      it "renders the model's page, titled and described for it, canonically without the search or what's picked for it, with an overview of its photo and headline fields for a browser without JavaScript" do
         expect(response).to have_http_status(:ok)
         expect(response.headers["X-Robots-Tag"]).to be_nil
         expect(page).to have_title("Segway GT3 Pro", exact: true)
@@ -150,21 +141,16 @@ RSpec.describe BikebookController, type: :request do
           .and have_css("link[rel='canonical'][href='http://www.example.com/bikebook?vehicle_models=m/segway/2025/gt3-pro']", visible: :all)
         # its search hidden from the start, as the browser hides it
         expect(page.find("[inert]", visible: :all)[:class]).to eq "tw:hidden"
+
+        expect(overview).to have_css("img[src='https://bikebook.bikeindex.org/segway/2025/gt3-pro.png'][alt='Segway GT3 Pro']")
+          .and have_css("h2", text: "GT3 Pro")
+          .and have_link("manufacturer's page", href: "https://store.segway.com/segway-superscooter-gt3-pro")
+        expect(rows.except("Description")).to eq("Price" => "$2,699.99", "Years" => "2025 – current manufacturer's page",
+          "Vehicle type" => "e-Scooter", "Primary activity" => "Commuting (Around Town / Hybrid)", "Frame material" => "Steel")
+        expect(rows["Description"]).to start_with("Experience elite performance with the Segway GT3 Pro")
       end
 
       describe "its overview, for a browser without JavaScript" do
-        let(:overview) { Nokogiri::HTML5(response.body).at_css("[data-bikebook--page-target='page'] > noscript")&.inner_html.then { Capybara.string(it.to_s) } }
-        let(:rows) { overview.all("dl > div").to_h { [it.find("dt").text, it.find("dd").text.squish] } }
-
-        it "shows its photo and headline fields" do
-          expect(overview).to have_css("img[src='https://bikebook.bikeindex.org/segway/2025/gt3-pro.png'][alt='Segway GT3 Pro']")
-            .and have_css("h2", text: "GT3 Pro")
-            .and have_link("manufacturer's page", href: "https://store.segway.com/segway-superscooter-gt3-pro")
-          expect(rows.except("Description")).to eq("Price" => "$2,699.99", "Years" => "2025 – current manufacturer's page",
-            "Vehicle type" => "e-Scooter", "Primary activity" => "Commuting (Around Town / Hybrid)", "Frame material" => "Steel")
-          expect(rows["Description"]).to start_with("Experience elite performance with the Segway GT3 Pro")
-        end
-
         context "electric, with a frame's detail" do
           let(:params) { {vehicle_models: "m/aventon/2025/abound-lr"} }
 
@@ -238,8 +224,10 @@ RSpec.describe BikebookController, type: :request do
       context "that the catalog hasn't" do
         let(:params) { {vehicle_models: "m/segway-ninebot/2025/gt-9"} }
 
-        it "is not found" do
+        it "renders the page for the browser to fill in from its catalog, as not found to a crawler" do
           expect(response).to have_http_status(:not_found)
+          expect(page).to have_title("Bike Book", exact: true)
+            .and have_css("[data-controller='bikebook--page']")
         end
       end
 
@@ -321,7 +309,8 @@ RSpec.describe BikebookController, type: :request do
 
     context "signed in" do
       include_context :request_spec_logged_in_as_user
-      before { sync_bikebook_models }
+      let(:synced) { true }
+      before { sync_bikebook_models if synced }
 
       it "files feedback as the user's, titled with the model it names, and goes back there" do
         get "/bikebook"
@@ -365,6 +354,7 @@ RSpec.describe BikebookController, type: :request do
       end
 
       context "without a body" do
+        let(:synced) { false }
         let(:correction) { {body: " ", vehicles:} }
 
         it "saves nothing, and says so" do
@@ -376,6 +366,7 @@ RSpec.describe BikebookController, type: :request do
       end
 
       context "from another site, naming no vehicles" do
+        let(:synced) { false }
         let(:page_url) { "https://example.org/bikebook?vehicle_models=m/segway/2025/gt3-pro" }
         let(:vehicles) { " " }
 
@@ -390,19 +381,15 @@ RSpec.describe BikebookController, type: :request do
   end
 
   describe "vehicle" do
-    it "redirects to the page with that vehicle picked" do
+    it "redirects to the page with that vehicle picked, from its path or its id alone, and from an e-vehicle classification's id to its card" do
       get "/bikebook/m/segway/2025/gt3-pro"
       expect(response).to redirect_to("/bikebook?vehicle_models=m/segway/2025/gt3-pro")
       get "/bikebook/m/specialized/2025/haul-st@CA"
       expect(response).to redirect_to("/bikebook?vehicle_models=m/specialized/2025/haul-st@CA")
-    end
 
-    it "redirects from the vehicle's id alone" do
       get "/m/super-73/2024/s-adv"
       expect(response).to redirect_to("/bikebook?vehicle_models=m/super-73/2024/s-adv")
-    end
 
-    it "redirects from an e-vehicle classification's id to its card" do
       get "/evc/us/class-3"
       expect(response).to redirect_to("/bikebook?classifications=evc/us/class-3")
       get "/evc/off-highway-motorcycle"
@@ -440,16 +427,44 @@ RSpec.describe BikebookController, type: :request do
   end
 
   describe "repeated slashes" do
-    it "redirects to the path with single slashes, keeping the query's" do
+    it "redirects to the path with single slashes, keeping the query's, but not a path that isn't a valid URI" do
       get "http://www.example.com//bikebook?search=1&vehicle_models=m/segway/2025/gt3-pro&return_to=https://bikeindex.org"
       expect(response).to redirect_to("/bikebook?search=1&vehicle_models=m/segway/2025/gt3-pro&return_to=https://bikeindex.org")
       expect(response).to have_http_status(:moved_permanently)
-    end
 
-    it "doesn't redirect a path that isn't a valid URI" do
       # rack-test won't parse the path, so it goes in the env
       get "/news/x", env: {"PATH_INFO" => "//news/x]"}
       expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe "published" do
+    let(:token) { "publish-token" }
+
+    before do
+      stub_bikebook_catalog
+      stub_const("BikebookController::PUBLISHED_TOKEN", token)
+      expect(Integrations::Bikebook::Catalog.head["vocabulary"]).to eq "vocabulary.json"
+      stub_bikebook_catalog_update
+    end
+
+    it "reads the newly published manifest at once" do
+      post "/bikebook/published", headers: {"Authorization" => "Bearer #{token}"}
+      expect(response).to have_http_status(:ok)
+      Integrations::Bikebook::Catalog::Reads.reset
+      expect(Integrations::Bikebook::Catalog.head["vocabulary"]).to eq "vocabulary.v2.json"
+    end
+
+    it "is unauthorized without the token, keeping the cached manifest" do
+      [{}, {"Authorization" => "Bearer other"}, {"Authorization" => token}].each do |headers|
+        post("/bikebook/published", headers:)
+        expect(response).to have_http_status(:unauthorized)
+      end
+      stub_const("BikebookController::PUBLISHED_TOKEN", "")
+      post "/bikebook/published", headers: {"Authorization" => "Bearer "}
+      expect(response).to have_http_status(:unauthorized)
+      Integrations::Bikebook::Catalog::Reads.reset
+      expect(Integrations::Bikebook::Catalog.head["vocabulary"]).to eq "vocabulary.json"
     end
   end
 
@@ -530,7 +545,7 @@ RSpec.describe BikebookController, type: :request do
     let(:manufacturer_count) { fields.dig("manufacturer", "models_count") }
     let(:example_id) { fields.dig("manufacturer", "example_ids").first }
 
-    it "renders the vehicle model's fields with how many models fill each, opening what the URL names and the folds around it" do
+    it "renders the vehicle model's fields with how many models fill each, opening what the URL names and the folds around it, and another document's fields" do
       get "/bikebook_schemas", params: {open: "type,frame.mounts", by_count: "type"}
 
       expect(response).to have_http_status(:ok)
@@ -545,16 +560,15 @@ RSpec.describe BikebookController, type: :request do
         .and have_css("input[aria-label='type by count'][checked]")
         .and have_css("button[aria-label='#{ActiveSupport::NumberHelper.number_to_delimited(manufacturer_count)} models']")
         .and have_link(example_id, href: "/bikebook?vehicle_models=#{example_id}", visible: :all)
-    end
 
-    context "with another document" do
-      it "renders its fields" do
-        get "/bikebook_schemas", params: {document: "e_vehicle_classification"}
+      get "/bikebook_schemas", params: {document: "e_vehicle_classification"}
+      expect(response).to have_http_status(:ok)
+      expect(Capybara.string(response.body)).to have_css("[aria-current='page']", text: "E vehicle classification")
+        .and have_content("jurisdiction:")
 
-        expect(response).to have_http_status(:ok)
-        expect(Capybara.string(response.body)).to have_css("[aria-current='page']", text: "E vehicle classification")
-          .and have_content("jurisdiction:")
-      end
+      # a document the catalog doesn't publish renders the vehicle model's
+      get "/bikebook_schemas", params: {document: "vocabulary"}
+      expect(Capybara.string(response.body)).to have_css("[aria-current='page']", text: "Vehicle model")
     end
 
     context "with caching" do
@@ -580,22 +594,20 @@ RSpec.describe BikebookController, type: :request do
           .and have_css(old_badge, count: old_badges - 1)
       end
 
-      it "caches a field's fields inside its fragment, and on their own only where it renders afresh" do
+      it "caches a field's fields inside its fragment, and renders a field the URL opens anything in afresh rather than as cached closed" do
         written = []
         record = ->(*, payload) { written << payload[:key].to_s }
         ActiveSupport::Notifications.subscribed(record, "cache_write.active_support") { get "/bikebook_schemas" }
         expect(written.count { it.include?("/frame/") }).to eq 1
         expect(written.count { it.include?("/frame.mounts/") }).to eq 0
+        expect(Capybara.string(response.body)).to have_css("details:not([open])[data-schema-path='type']")
 
+        # its fields cached on their own only where it renders afresh
         written.clear
         ActiveSupport::Notifications.subscribed(record, "cache_write.active_support") { get "/bikebook_schemas", params: {open: "frame"} }
         expect(written.count { it.include?("/frame.mounts/") }).to eq 1
-      end
 
-      it "renders a field the URL opens anything in afresh, rather than as cached closed" do
-        get "/bikebook_schemas"
-        expect(Capybara.string(response.body)).to have_css("details:not([open])[data-schema-path='type']")
-
+        # open, rather than as cached closed
         get "/bikebook_schemas", params: {open: "type", by_count: "type"}
 
         page = Capybara.string(response.body)
@@ -615,14 +627,6 @@ RSpec.describe BikebookController, type: :request do
         expect(response).to have_http_status(:service_unavailable)
         expect(Capybara.string(response.body)).to have_content("Bike Book's catalog isn't answering")
           .and have_no_css("[aria-current='page']")
-      end
-    end
-
-    context "with a document the catalog doesn't publish" do
-      it "renders the vehicle model's" do
-        get "/bikebook_schemas", params: {document: "vocabulary"}
-
-        expect(Capybara.string(response.body)).to have_css("[aria-current='page']", text: "Vehicle model")
       end
     end
   end
@@ -706,7 +710,8 @@ RSpec.describe BikebookController, type: :request do
       WebMock::API.assert_requested(model, times: 1)
     end
 
-    it "is not found for an id the repository has no file for, or that isn't a record's" do
+    # Not with the pretty-print example, which caches the a100 file this one needs GitHub down for
+    it "is not found for an id the repository has no file for, or that isn't a record's, and unavailable while GitHub doesn't answer, asking again after a minute" do
       missing = WebMock.stub_request(:get, "#{url}vehicle_models/segway/2025/nope.json").to_return(status: 404)
 
       2.times { get "/bikebook_schemas/m/segway/2025/nope" }
@@ -716,9 +721,7 @@ RSpec.describe BikebookController, type: :request do
       expect(response).to have_http_status(:not_found)
       get "/bikebook_schemas/m/../config/secrets"
       expect(response).to have_http_status(:not_found)
-    end
 
-    it "is unavailable while GitHub doesn't answer, asking again after a minute" do
       down = WebMock.stub_request(:get, "#{url}components/aventon/2024/a100.json").to_return(status: 503)
 
       2.times { get "/bikebook_schemas/c/aventon/2024/a100" }

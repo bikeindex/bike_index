@@ -7977,14 +7977,8 @@ es:
           class_1_throttle: Las motocicletas de Clase 1 no pueden tener acelerador.
           class_3_optional_throttle_within_html: El acelerador opcional se detiene
             a %{mph} mph.
-          class_3_speed_with_throttle_html: Ayuda a %{mph} mph, no permitido con acelerador.
           class_3_throttle: El acelerador debe cortarse a 20 mph.
-          class_3_throttle_over_html: El acelerador funciona hasta %{mph} mph, más
-            allá de las 20 mph se permite el acelerador de un Clase 3.
-          class_3_throttle_past: El acelerador supera las 20 mph, velocidad permitida
-            para un vehículo de Clase 3.
           class_3_throttle_within_html: El acelerador se detiene a %{mph} mph
-          class_n: Clase %{n}
           class_unknown_in_bike_book_label: Bike Book no indica su clase ni su velocidad
             máxima, así que compruebe la clase en su etiqueta.
           classes_not_recognized_in:
@@ -8045,14 +8039,23 @@ es:
             el límite de %{cap} mph.
           throttle_speed_within_cap_html: El acelerador alcanza las %{mph} mph, dentro
             del límite.
-          throttle_with_class_3_assist: No permitido con asistencia de Clase 3
           watts_not_provided: Potencia del motor no proporcionada
           watts_over_cap_html: El motor %{watts}W supera la capacidad %{cap}W
           watts_to_check_html: Compruebe que su motor tenga una potencia nominal de
             %{cap}W o inferior.
           watts_within_cap_html: El motor %{watts}W está dentro de la tapa
-          classes_not_permitted_in: Es una bicicleta eléctrica %{classes}, que no
-            está permitida en %{state}.
+          class_3_assist_with_throttle_html: No se permite la asistencia a %{mph}
+            mph con el acelerador.
+          class_3_assist_with_throttle_not_allowed_in: En %{state}, no se permite
+            la asistencia a 28 mph con el acelerador.
+          class_3_throttle_runs_past: El acelerador de un vehículo de Clase 3 debe
+            detenerse a 20 mph, y este lo supera.
+          class_3_throttle_runs_to_html: El acelerador de un vehículo de Clase 3 debe
+            detenerse a 20 mph, y este llega a %{mph} mph.
+          throttle_not_allowed_with_class_3_assist: No se permite el uso del acelerador
+            con la asistencia de Clase 3.
+          classes_2_and_3_not_permitted_in: Es una bicicleta eléctrica de Clase 2
+            y 3, que no está permitida en %{state}
       memberships:
         new:
           become_a_member: Hazte miembro

@@ -45,6 +45,7 @@ class BulkImport < ApplicationRecord
   # NOTE: the timeout_failure? method is slightly different - it has a shorter timeout for pending status
   scope :timeout_failure, -> { not_finished.where("created_at < ?", Time.current - TIMEOUT_FAILURE_DELAY) }
   scope :import_errors, -> { file_errors.or(line_errors).or(timeout_failure) }
+  scope :blocking_errors, -> { file_errors.or(ascend_errors).or(timeout_failure) }
   scope :no_import_errors, -> { where("(import_errors -> 'line') IS NULL").where("(import_errors -> 'file') IS NULL") }
   scope :no_bikes, -> { where("(import_errors -> 'bikes') IS NOT NULL") }
   scope :with_bikes, -> { where.not("(import_errors -> 'bikes') IS NOT NULL") }
@@ -179,6 +180,14 @@ class BulkImport < ApplicationRecord
 
   def file_filename
     file&.path&.split("/")&.last
+  end
+
+  # Elides the middle, keeping the extension and any YYYYMMDD date after the first 30 characters
+  def file_filename_short
+    name = file_filename.to_s
+    date_index = name.rindex(/\d{8}/).to_i
+    tail = (date_index > 30) ? name[date_index..] : name.last(6)
+    (name.length > tail.length + 40) ? "#{name.first(30)}...#{tail}" : name
   end
 
   def ascend_name

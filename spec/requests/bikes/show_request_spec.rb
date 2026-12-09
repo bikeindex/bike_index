@@ -355,7 +355,7 @@ RSpec.describe "BikesController#show", type: :request do
     let(:ownership) { bike.current_ownership }
     let(:organization) { graduated_notification.organization }
     let(:current_user) { nil }
-    it "renders" do
+    it "renders with the token, an unknown token or a blank one, without marking it remaining" do
       graduated_notification.reload
       bike.reload
       expect(graduated_notification.processed?).to be_truthy
@@ -371,6 +371,29 @@ RSpec.describe "BikesController#show", type: :request do
       bike.reload
       graduated_notification.reload
       expect(graduated_notification.marked_remaining?).to be_falsey
+
+      # Unknown token
+      expect(bike.graduated?(organization)).to be_truthy
+      expect(bike.bike_organizations.pluck(:organization_id)).to eq([])
+      get "#{base_url}/#{bike.id}?graduated_notification_remaining=333#{graduated_notification.marked_remaining_link_token}"
+      expect(assigns(:bike)).to eq bike
+      expect(assigns(:token)).to eq "333#{graduated_notification.marked_remaining_link_token}"
+      expect(assigns(:token_type)).to eq "graduated_notification"
+      expect(assigns(:matching_notification)).to be_blank
+      expect(flash).to be_blank
+      bike.reload
+      graduated_notification.reload
+      expect(bike.graduated?(organization)).to be_truthy
+      expect(graduated_notification.status).to eq("bike_graduated")
+      expect(bike.bike_organizations.pluck(:organization_id)).to eq([])
+
+      # No token
+      get "#{base_url}/#{bike.id}?graduated_notification_remaining="
+      expect(assigns(:bike)).to eq bike
+      expect(assigns(:token)).to be_blank
+      expect(assigns(:token_type)).to be_blank
+      expect(assigns(:matching_notification)).to be_blank
+      expect(flash).to be_blank
     end
     context "already marked recovered" do
       let(:graduated_notification) { FactoryBot.create(:graduated_notification, :marked_remaining) }
@@ -388,41 +411,11 @@ RSpec.describe "BikesController#show", type: :request do
         expect(graduated_notification.marked_remaining?).to be_truthy
       end
     end
-    context "unknown token" do
-      it "renders" do
-        expect(bike.graduated?(organization)).to be_truthy
-        expect(bike.bike_organizations.pluck(:organization_id)).to eq([])
-        get "#{base_url}/#{bike.id}?graduated_notification_remaining=333#{graduated_notification.marked_remaining_link_token}"
-        expect(assigns(:bike)).to eq bike
-        expect(assigns(:token)).to eq "333#{graduated_notification.marked_remaining_link_token}"
-        expect(assigns(:token_type)).to eq "graduated_notification"
-        expect(assigns(:matching_notification)).to be_blank
-        expect(flash).to be_blank
-        bike.reload
-        graduated_notification.reload
-        expect(bike.graduated?(organization)).to be_truthy
-        expect(graduated_notification.status).to eq("bike_graduated")
-        expect(bike.bike_organizations.pluck(:organization_id)).to eq([])
-      end
-    end
-    context "no token" do
-      it "renders" do
-        expect(bike.graduated?(organization)).to be_truthy
-        expect(bike.bike_organizations.pluck(:organization_id)).to eq([])
-        get "#{base_url}/#{bike.id}?graduated_notification_remaining="
-        expect(assigns(:bike)).to eq bike
-        expect(assigns(:token)).to be_blank
-        expect(assigns(:token_type)).to be_blank
-        expect(assigns(:matching_notification)).to be_blank
-        expect(flash).to be_blank
-        bike.reload
-      end
-    end
   end
   describe "parking_notification_retrieved param" do
     let!(:parking_notification) { FactoryBot.create(:parking_notification_organized, kind: "parked_incorrectly_notification", bike: bike, created_at: Time.current - 2.hours) }
     let(:creator) { parking_notification.user }
-    it "renders" do
+    it "renders with the token, with direct_link, or with a token that isn't the notification's" do
       parking_notification.reload
       expect(parking_notification.current?).to be_truthy
       expect(parking_notification.retrieval_link_token).to be_present
@@ -438,6 +431,27 @@ RSpec.describe "BikesController#show", type: :request do
       parking_notification.reload
       expect(bike.current_parking_notification).to eq parking_notification
       expect(parking_notification.current?).to be_truthy
+
+      # with direct_link
+      expect(parking_notification.retrieval_link_token).to be_present
+      get "#{base_url}/#{bike.id}?parking_notification_retrieved=#{parking_notification.retrieval_link_token}&user_recovery=true"
+      expect(flash).to be_blank
+      expect(assigns(:bike)).to eq bike
+      expect(assigns(:token)).to eq parking_notification.retrieval_link_token
+      expect(assigns(:token_type)).to eq "parked_incorrectly_notification"
+      expect(assigns(:matching_notification)).to eq parking_notification
+      parking_notification.reload
+      expect(parking_notification.current?).to be_truthy
+
+      # not the notification's token
+      expect(parking_notification.retrieved?).to be_falsey
+      get "#{base_url}/#{bike.id}?parking_notification_retrieved=#{parking_notification.retrieval_link_token}xxx"
+      expect(flash).to be_blank
+      expect(assigns(:bike)).to eq bike
+      expect(assigns(:token)).to eq "#{parking_notification.retrieval_link_token}xxx"
+      expect(assigns(:token_type)).to eq "parked_incorrectly_notification"
+      expect(assigns(:matching_notification)).to be_blank
+      expect(parking_notification.retrieved?).to be_falsey
     end
     context "user not present" do
       let(:current_user) { nil }
@@ -455,38 +469,6 @@ RSpec.describe "BikesController#show", type: :request do
         expect(assigns(:matching_notification)).to eq parking_notification
         parking_notification.reload
         expect(parking_notification.current?).to be_truthy
-      end
-    end
-    context "with direct_link" do
-      it "renders" do
-        parking_notification.reload
-        expect(parking_notification.current?).to be_truthy
-        expect(parking_notification.retrieval_link_token).to be_present
-        expect(bike.current_parking_notification).to eq parking_notification
-        get "#{base_url}/#{bike.id}?parking_notification_retrieved=#{parking_notification.retrieval_link_token}&user_recovery=true"
-        expect(flash).to be_blank
-        expect(assigns(:bike)).to eq bike
-        expect(assigns(:token)).to eq parking_notification.retrieval_link_token
-        expect(assigns(:token_type)).to eq "parked_incorrectly_notification"
-        expect(assigns(:matching_notification)).to eq parking_notification
-        parking_notification.reload
-        expect(parking_notification.current?).to be_truthy
-      end
-    end
-    context "not notification token" do
-      it "renders" do
-        parking_notification.reload
-        expect(parking_notification.current?).to be_truthy
-        expect(parking_notification.retrieval_link_token).to be_present
-        expect(parking_notification.retrieved?).to be_falsey
-        expect(bike.current_parking_notification).to eq parking_notification
-        get "#{base_url}/#{bike.id}?parking_notification_retrieved=#{parking_notification.retrieval_link_token}xxx"
-        expect(flash).to be_blank
-        expect(assigns(:bike)).to eq bike
-        expect(assigns(:token)).to eq "#{parking_notification.retrieval_link_token}xxx"
-        expect(assigns(:token_type)).to eq "parked_incorrectly_notification"
-        expect(assigns(:matching_notification)).to be_blank
-        expect(parking_notification.retrieved?).to be_falsey
       end
     end
     context "already retrieved" do
@@ -765,25 +747,22 @@ RSpec.describe "BikesController#show", type: :request do
   context "not opted out of the redesign" do
     before { post update_legacy_view_registration_path(bike, show_legacy: false) }
 
-    it "redirects the html page but still renders the qr code png" do
+    it "redirects the html page with its query params, Turbo submissions too, normalizing the id, but renders the qr code png and lets a scanned sticker through" do
       get "#{base_url}/#{bike.id}"
       expect(response).to redirect_to(registration_path(bike))
 
       get "#{base_url}/#{bike.id}.png"
       expect(response.status).to eq(200)
-    end
 
-    it "redirects with the query params, so scanned stickers aren't lost" do
+      # Query params are kept, so scanned stickers aren't lost
       get "#{base_url}/#{bike.id}?scanned_id=XD8888&organization_id=cool-org"
       expect(response).to redirect_to(registration_path(bike, scanned_id: "XD8888", organization_id: "cool-org"))
-    end
 
-    it "redirects a Turbo submission, which asks for a turbo_stream" do
+      # A Turbo submission asks for a turbo_stream
       get "#{base_url}/#{bike.id}", headers: {"Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml"}
       expect(response).to redirect_to(registration_path(bike))
-    end
 
-    it "normalizes the id, rather than passing it along" do
+      # Normalizes the id, rather than passing it along
       get "#{base_url}/r/#{bike.id}"
       expect(response).to redirect_to(registration_path(bike))
 
@@ -794,9 +773,8 @@ RSpec.describe "BikesController#show", type: :request do
 
       get "#{base_url}/r"
       expect(response.status).to eq 404
-    end
 
-    it "lets a scanned sticker id through to its redirect" do
+      # A scanned sticker id gets through to its redirect
       get "#{base_url}/scannedUC123?organization_id=cool-org"
       expect(response).to redirect_to(scanned_bike_path("UC123", organization_id: "cool-org"))
     end
@@ -804,17 +782,13 @@ RSpec.describe "BikesController#show", type: :request do
     context "signed out" do
       let(:current_user) { nil }
 
-      it "redirects" do
+      it "redirects, until the session opts into the legacy view" do
         get "#{base_url}/#{bike.id}"
         expect(response).to redirect_to(registration_path(bike))
-      end
 
-      context "session opted into the legacy view" do
-        it "renders the legacy page" do
-          post update_legacy_view_registration_path(bike, show_legacy: true)
-          get "#{base_url}/#{bike.id}"
-          expect(response).to render_template(:show)
-        end
+        post update_legacy_view_registration_path(bike, show_legacy: true)
+        get "#{base_url}/#{bike.id}"
+        expect(response).to render_template(:show)
       end
     end
 
@@ -828,20 +802,17 @@ RSpec.describe "BikesController#show", type: :request do
     end
   end
   context "qr code png" do
-    it "renders" do
+    it "renders, redirects the old .gif, and renders spokecard (which actually renders .png internally)" do
       get "#{base_url}/#{bike.id}.png"
       expect(response.status).to eq(200)
       expect(response.headers["Cache-Control"]).to eq "max-age=86400, public"
       # Previously, it was .gif
       get "#{base_url}/#{bike.id}.gif"
       expect(response).to redirect_to("#{base_url}/#{bike.id}.png")
-    end
-    describe "spokecard" do
-      it "renders spokecard (which actually renders .png internally)" do
-        get "#{base_url}/#{bike.id}/spokecard"
-        expect(response.status).to eq(200)
-        expect(response).to render_template(:spokecard)
-      end
+
+      get "#{base_url}/#{bike.id}/spokecard"
+      expect(response.status).to eq(200)
+      expect(response).to render_template(:spokecard)
     end
   end
 
