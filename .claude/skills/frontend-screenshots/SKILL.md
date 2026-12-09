@@ -188,7 +188,8 @@ When the caller wants before/after, repeat the capture loop against the base ref
 
 `bin/main_reference serve $BASE_AT` — it moves the `$MAIN_REFERENCE` worktree to that commit, builds its CSS, and prints the URL of a server running it against **this checkout's** database and sign-in, so nothing here is checked out and no asset rebuild or `bundle install` is yours. Repeat the capture loop against that URL into `...-base-...` filenames, then `bin/main_reference release` — on a failed capture too. The server is shared and leased: it stops once every lease is released or 30 minutes old, so call `serve` again to renew a lease for a long run.
 
-- **Exit 2 means there's no main reference** (a cloud session, or `MAIN_REFERENCE` unset) — capture in place, below.
+- **Exit 3 means a Mac with no main reference set up.** Stop and ask the user to run the `bin/main_reference setup` the message names — or reply with it, as a subagent — and don't capture in place meanwhile.
+- **Exit 2 means a session with no main reference** (a cloud session) — capture in place, below.
 - **"The main reference is serving …" means another workspace holds it** at a different commit or database, and names until when. Wait it out, or capture in place.
 - **`localStorage` is per-origin, so it doesn't carry from the branch's port to the reference's**, where the session and sign-in do.
 

@@ -14,7 +14,7 @@ Run `eval "$(ruby bin/env --export)"` once so `$DEV_PORT` (and `$BASE_URL`, `$RE
 
 **A renamed initializer is the one that reads as anything but a stale boot**: `config/routes.rb` reloads, dies partway through its draw on the missing constant, and everything below that line 404s while the page itself raises a bare `NameError` on a route helper.
 
-**Anything that needs the base's code running uses the `$MAIN_REFERENCE` worktree, through `bin/main_reference`, rather than detaching this checkout.** `serve <ref>` moves it to that commit and leases its one server, run against the caller's database and sign-in; `release` gives the lease back, and the server stops once no lease is left. Where `MAIN_REFERENCE` isn't set (a cloud session) it exits 2 — work in this checkout instead.
+**Anything that needs the base's code running uses the `$MAIN_REFERENCE` worktree, through `bin/main_reference`, rather than detaching this checkout.** `serve <ref>` moves it to that commit and leases its one server, run against the caller's database and sign-in; `release` gives the lease back, and the server stops once no lease is left. Unset on a Mac, it exits 3: **stop and ask the user to run `bin/main_reference setup`**, which writes `MAIN_REFERENCE` to the root checkout's `.env.conductor_dev` and `.env.development` and creates the worktree — a subagent replies with that rather than working around it. Unset elsewhere (a cloud session), it exits 2 — work in this checkout instead.
 
 ## Code style
 

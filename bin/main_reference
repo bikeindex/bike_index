@@ -10,9 +10,12 @@
 #   bin/main_reference release       give this checkout's lease back
 #   bin/main_reference update [REF]  fetch and move the reference to REF (origin/main) while nobody's leasing it
 #   bin/main_reference status
+#   bin/main_reference setup [PATH]  write MAIN_REFERENCE=PATH to the root checkout's .env.conductor_dev
+#                                    and .env.development, and create the worktree there
 #
 # MAIN_REFERENCE comes from the environment, then .env.development, then the root checkout's
-# .env.conductor_dev. Without one (a cloud session) every command exits 2: work in place instead.
+# .env.conductor_dev. Without one every other command exits 3 on a Mac, where it should be set
+# up, and 2 elsewhere (a cloud session), which works in place instead.
 
 require "json"
 require "net/http"
@@ -23,15 +26,21 @@ def configured(file) = File.exist?(file) ? File.read(file)[/^MAIN_REFERENCE=["']
 
 CHECKOUT = git("rev-parse", "--show-toplevel")
 COMMON_DIRECTORY = git("rev-parse", "--path-format=absolute", "--git-common-dir")
-DIRECTORY = [ENV["MAIN_REFERENCE"], configured(File.join(CHECKOUT, ".env.development")),
-  configured(File.join(File.dirname(COMMON_DIRECTORY), ".env.conductor_dev"))]
+ROOT = File.dirname(COMMON_DIRECTORY)
+DEFAULT_DIRECTORY = File.join(File.dirname(ROOT), "#{File.basename(ROOT)}_main_reference")
+CONFIGURED = [ENV["MAIN_REFERENCE"], configured(File.join(CHECKOUT, ".env.development")), configured(File.join(ROOT, ".env.conductor_dev"))]
   .find { !it.to_s.strip.empty? }&.then { File.expand_path(it.strip) }
+DIRECTORY = (ARGV.first == "setup") ? File.expand_path(ARGV[1] || CONFIGURED || DEFAULT_DIRECTORY) : CONFIGURED
 STATE_FILE = File.join(COMMON_DIRECTORY, "main_reference.json")
 LEASE_SECONDS = 30 * 60
 # the caller's, which would otherwise pick the caller's port, database and Gemfile
 CLEAN_ENV = %w[WORKSPACE_ID DEV_PORT BASE_URL REDIS_URL BUNDLE_GEMFILE RUBYOPT].to_h { [it, nil] }.freeze
 
-unless DIRECTORY
+if !DIRECTORY && RUBY_PLATFORM.include?("darwin")
+  warn "No main reference is set up. Stop and ask the user to set one up with `bin/main_reference setup [PATH]` " \
+    "(PATH defaults to #{DEFAULT_DIRECTORY}) - it adds MAIN_REFERENCE to #{ROOT}/.env.conductor_dev and .env.development, and creates the worktree"
+  exit 3
+elsif !DIRECTORY
   warn "MAIN_REFERENCE isn't set, so there's no main reference here - work in this checkout instead"
   exit 2
 end
@@ -122,6 +131,11 @@ def start(commit, workspace_id)
   {"puma" => puma, "commit" => commit, "workspace_id" => workspace_id, "leases" => {}}
 end
 
+def configure(file)
+  lines = File.exist?(file) ? File.readlines(file, chomp: true).reject { it.start_with?("MAIN_REFERENCE=") } : []
+  File.write(file, [*lines, "MAIN_REFERENCE=#{DIRECTORY}", ""].join("\n"))
+end
+
 def commit(ref) = git("rev-parse", "--verify", "#{ref}^{commit}").then { it.empty? ? abort("== #{ref} isn't a commit ==") : it }
 
 case ARGV.first
@@ -144,9 +158,11 @@ when "release"
     leases = state.fetch("leases", {}).except(CHECKOUT)
     leases.empty? ? stop(state) : state.merge("leases" => leases)
   end
-when "update"
+when "setup", "update"
+  abort("== MAIN_REFERENCE is already #{CONFIGURED} ==") if ARGV.first == "setup" && CONFIGURED && CONFIGURED != DIRECTORY
+  %w[.env.conductor_dev .env.development].each { configure(File.join(ROOT, it)) } if ARGV.first == "setup"
   system("git", "fetch", "-q", "origin") || abort("== git fetch failed ==")
-  target = commit(ARGV[1] || "origin/main")
+  target = commit((ARGV.first == "update" && ARGV[1]) || "origin/main")
   locked do |state|
     abort(busy(state)) if state["puma"]
     move(target)
