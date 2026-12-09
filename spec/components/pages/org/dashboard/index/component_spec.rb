@@ -68,6 +68,24 @@ RSpec.describe Pages::Org::Dashboard::Index::Component, type: :component do
     end
   end
 
+  context "superuser" do
+    let(:current_user) { FactoryBot.create(:superuser) }
+
+    it "renders no export link without csv_exports" do
+      expect(text).to_not include("Export data")
+    end
+
+    context "with csv_exports" do
+      let(:organization) do
+        FactoryBot.create(:organization_with_organization_features, kind:, enabled_feature_slugs: ["csv_exports"])
+      end
+
+      it "links to the export" do
+        expect(component.css("a").map { it.text.squish }).to include("Export data")
+      end
+    end
+  end
+
   context "showing only the organization's bikes, without comparing" do
     let(:only_organization) { true }
     let(:compare) { false }

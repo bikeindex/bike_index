@@ -230,7 +230,7 @@ module Pages
 
           def top_brand_width(brand) = "#{percent(brand[:count], top_brands.first[:count])}%"
 
-          def exports? = @organization.enabled?("csv_exports") || @current_user.superuser?
+          def exports? = @organization.enabled?("csv_exports")
 
           def change_location? = @current_user.admin_of?(@organization)
         end
