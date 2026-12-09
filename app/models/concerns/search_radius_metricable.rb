@@ -13,6 +13,14 @@ module SearchRadiusMetricable
     GeocodeHelper.bounding_box(search_coordinates, distance)
   end
 
+  # The box narrows by index; its corners reach past the radius, so the distance trims them
+  def within_distance(scope, distance = search_radius_miles)
+    distance_sql = Geocoder::Sql.full_distance(*search_coordinates, "#{scope.table_name}.latitude",
+      "#{scope.table_name}.longitude", units: :mi)
+
+    scope.within_bounding_box(bounding_box(distance)).where("#{distance_sql} <= ?", distance)
+  end
+
   def search_radius_metric_units?
     @search_radius_metric_units ||= metric_units? # assign because through multiple tables
   end

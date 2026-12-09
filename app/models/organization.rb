@@ -560,7 +560,7 @@ class Organization < ApplicationRecord
     return Bike.none unless regional? && search_coordinates_set?
 
     # Need to unscope it so that we can call group-by on it
-    Bike.unscoped.current.within_bounding_box(bounding_box(distance))
+    within_distance(Bike.unscoped.current, distance)
   end
 
   def deliver_graduated_notifications?
