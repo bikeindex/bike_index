@@ -6,21 +6,17 @@ en:
         year_end:
           bikebook_body: The world's bicycle library — search, compare, and find your
             next ride.
-          bikebook_eyebrow: Your bike garage, on the internet
           bikebook_link: See a sneak peek of Bike Book
           bikebook_title: Meet Bike Book
-          building_eyebrow: What your gift builds next
           building_intro: Our goal is to make Bike Index your bike's home on the internet.
           building_title: Help us build what's next
           cta_sub: Keep it free for the next million riders. Our team thanks you!
           cta_title: Free since day one. Free for good.
-          eyebrow: Year-end giving · 2026
           form_title: Make your year-end gift
           goal: Our goal is %{goal} by December 31.
           headline: Make a year-end gift to Bike Index. Bring more stolen bikes home
             in 2027.
           headline_recovered: Your bike made it home. Help the next one get there.
-          impact_eyebrow: What your support did in 2026
           impact_intro: >-
             Every one of these came back because someone checked a serial number against
             a registry that costs nothing to use.
@@ -29,11 +25,9 @@ en:
             Bike Index has been free since day one, and it stays free for good. This
             year that free registry helped %{recovered} stolen bikes get home. Your
             year-end gift keeps it running and pays for what we build next.
-          major_eyebrow: Major giving
           major_title: Larger gifts move whole cities onto the registry
           marketplace_body: Continuing to build out the most trusted place to sell
             a used bicycle.
-          marketplace_eyebrow: Buy and sell used
           marketplace_link: Visit the Marketplace
           marketplace_title: Marketplace
           merch_body: Shirts, stickers, and caps. Every purchase supports the registry.
@@ -62,15 +56,12 @@ en:
           shipped_dashboard_title: See it all on your new dashboard
           shipped_ebike: Registering an e-bike now explains its class as you go.
           shipped_ebike_title: E-bike education, built in
-          shipped_eyebrow: Shipped this year
-          shipped_intro: A faster, friendlier Bike Index. Donations paid for every
-            part of it.
           shipped_legality: >-
             Find out where your e-bike is legal to ride, by class and jurisdiction,
             before you buy or before you ride somewhere new.
           shipped_legality_title: E-bike legality checker
-          shipped_messaging: Streamlined communication flow for stolen bike recovery
-            partners.
+          shipped_messaging_partners: Partners who recover stolen bikes can message
+            their owners directly.
           shipped_messaging_title: Better messaging
           shipped_partners: >-
             Smoother impounding for cities and campuses, and custom registration flows
@@ -78,7 +69,9 @@ en:
           shipped_partners_title: New partner features
           shipped_registration: Fewer steps between getting a bike and getting it
             registered.
-          shipped_registration_title: A streamlined registration flow
+          shipped_registration_faster_title: Faster registration
+          shipped_this_year_intro: What we shipped this year. Donations paid for every
+            part of it.
           shipped_title: Your new Bike Index is here
           stat_recovered: stolen bikes recovered in 2026
           stat_registered: bikes registered this year, free

@@ -11,11 +11,10 @@ RSpec.describe SharedBlocks::Marketing::SectionHeading::Component, type: :compon
     expect(component.css("p").count).to eq 0
   end
 
-  context "with a label and intro" do
-    let(:options) { {heading: "Registration", eyebrow: "Program", eyebrow_color: :purple, intro: "One registry"} }
+  context "with an intro" do
+    let(:options) { {heading: "Registration", intro: "One registry"} }
 
-    it "renders them around the heading" do
-      expect(component.css("p.tw\\:text-purple-500").text).to match "Program"
+    it "renders it below the heading" do
       expect(component.css("h2 + p").text).to match "One registry"
     end
   end

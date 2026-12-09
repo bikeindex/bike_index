@@ -15,7 +15,6 @@ en:
             for storing and charging e-bikes indoors, and certification is what they
             look for.
           banned_heading: Why uncertified bikes are being banned
-          battery_safety: Battery and fire safety
           bike_book_didnt_load: Bike Book didn't load. Enter your bike's details below.
           bike_book_loading: Loading Bike Book…
           bike_error: Pick a bike from the list, or enter its details manually.
@@ -34,7 +33,6 @@ en:
           country: Country
           details_legend: Your bike's details
           detected_place_html: We detected <strong>%{state}</strong>.
-          for_parents: For parents
           form_label: E-bike compliance lookup
           has_throttle: Has a throttle?
           heading: Know your e-bike rules.

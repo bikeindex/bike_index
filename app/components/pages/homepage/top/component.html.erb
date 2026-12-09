@@ -4,7 +4,7 @@
       <div class="hero-stats">
         <div class="stat-box">
           <div class="stat-number">
-            <%= render(Atoms::CurrencyMillions::Component.new(dollars_usd: @recoveries_value, animate: true)) %>
+            <%= render(Atoms::CurrencyMillions::Component.new(dollars_usd: @recoveries_value)) %>
           </div>
 
           <div class="stat-label">Total recovery value</div>
@@ -16,14 +16,7 @@
         </div>
 
         <div class="stat-box">
-          <div
-            class="stat-number"
-            data-controller="homepage--animate-count"
-            data-homepage--animate-count-target-value="<%= @organization_count %>"
-            data-homepage--animate-count-suffix-value="+"
-          >
-            <%= @organization_count %>+
-          </div>
+          <div class="stat-number"><%= @organization_count %>+</div>
 
           <div class="stat-label">Trusted organizations</div>
         </div>
@@ -180,9 +173,9 @@
             <h3>Step 1: REGISTER YOUR BIKE</h3>
 
             <p>
-              It's simple. Submit your name, bike manufacturer, serial number,
-              and component information to enter your bike into the most widely
-              used bike registry on the planet.
+              Submit your name, bike manufacturer, serial number, and component
+              information to enter your bike into the most widely used bike
+              registry on the planet.
             </p>
           </div>
 

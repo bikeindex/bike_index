@@ -5,10 +5,8 @@ en:
       memberships:
         new:
           become_a_member: Become a member
-          bike_index_membership: Bike Index membership
           bikes_registered_keep_it_free: "%{bikes} bikes are registered. Members keep
             it free for the next million."
-          builds_next: Builds next
           choose_your_membership: Choose your membership
           cycling_cap: Cycling cap
           every_tier_keeps_it_free: >-
@@ -48,9 +46,7 @@ en:
           join_monthly: Join as %{level} — %{price}/mo
           join_yearly: Join as %{level} — %{price}/yr
           keep_bike_index_free: Keep Bike Index free for every rider
-          keeps_free: Keeps free
           live: Live
-          member_gear: Member gear
           member_gear_body: >-
             Plus members get the Bike Index cycling cap. Patrons get the sun shirt.
             Both are designed by Kelsey Graywill, and we mail them to you after you

@@ -30,10 +30,9 @@ en:
             Meet local buyers somewhere public. For out-of-town buyers, ship with
             a bike shipping service like BikeFlights.
           heading: How the Bike Index Marketplace works
-          intro: >-
-            We want this to be the easiest, most trusted place to buy and sell a used
-            bike. Every bike listed is registered on Bike Index, and sales happen
-            directly between you and the other rider.
+          intro_registered_direct: >-
+            Every bike listed is registered on Bike Index, and sales happen directly
+            between you and the other rider.
           local_pickup: Local pickup
           local_pickup_body: >-
             Meet in person, test ride the bike, and check the serial before you pay.
@@ -49,7 +48,6 @@ en:
           pay_and_take_ownership: Pay and take ownership
           pay_and_take_ownership_body: You pay the seller directly. They transfer
             the Bike Index registration to you.
-          pro_tip: PRO TIP!
           pro_tip_heading: A few habits keep person-to-person sales safe.
           ready_heading: Ready to find your next bike?
           register_your_bike: Register your bike
@@ -92,7 +90,6 @@ en:
             person buying or selling it. Ask questions, keep your messages, and trust
             your instincts.
           what_we_check: What we check
-          why_a_marketplace: Why a marketplace?
           why_heading: Buying used shouldn’t mean taking a chance on a stolen bike.
           why_registry: >-
             Bike Index is a free, nonprofit bike registry. For years we’ve helped

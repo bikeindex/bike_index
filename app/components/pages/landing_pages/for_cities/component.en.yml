@@ -12,7 +12,6 @@ en:
           call_heading: Book a discovery call
           cape_logo_alt: Bike Index shield with a cape
           checker_choose_state: Choose a state
-          checker_eyebrow: E-bike compliance checker
           checker_form_heading: Check an e-bike
           checker_heading: Know your e-bike rules.
           checker_intro: >-
@@ -56,14 +55,12 @@ en:
             bike recovery, or registration
           contact_next_walkthrough: A walkthrough of how Bike Index would work for
             your city and its programs
-          education_eyebrow: E-bike education
-          education_heading: Riders learn the rules that apply to them.
-          education_intro: >-
+          education_flow_intro: >-
             When someone registers an e-bike, Bike Index walks them through a short
             education flow before the registration is confirmed: batteries and charging,
-            riding practices, your own rules, and a signed consent. The goal is real
-            understanding, not a checkbox. Pick an organization to see how the flow
-            changes.
+            riding practices, your own rules, and a signed consent. Pick an organization
+            to see how the flow changes.
+          education_heading: Riders learn the rules that apply to them.
           faq_account_answer: >-
             The city is the parent organization. Schools, apartment complexes, and
             other programs can be child accounts with their own staff and education
@@ -103,12 +100,7 @@ en:
             Find which bikes in your city carry UL 2849 or UL 2271 certified batteries,
             and use the data to shape policy and outreach.
           field_battery_title: Battery certification audits
-          field_eyebrow: E-bike management in the field
           field_heading: Connect any bike on the street to its record.
-          field_intro: >-
-            Education only matters if staff can check it. Parking enforcement, community
-            safety teams, and administrators can look up any bike and see what the
-            rider agreed to.
           field_organization: City or organization
           field_qr_body: >-
             Scan a bike's sticker with any phone to see its registration, including
@@ -118,6 +110,9 @@ en:
             Search by serial from the website or admin panel for the same registration
             and attestation record.
           field_serial_title: Serial number lookup
+          field_staff_intro: >-
+            Parking enforcement, community safety teams, and administrators can look
+            up any bike and see what the rider agreed to.
           heading_educate: Register every bike in your city. Educate E-bike riders
             about your city's rules.
           hero_image_alt: A bike in a superhero cape
@@ -129,21 +124,19 @@ en:
             City staff see registrations across every program. Staff at each program
             manage only their own rules and riders.
           hierarchy_dashboard_title: One dashboard for everyone
-          hierarchy_eyebrow: New · E-bike management
           hierarchy_heading: Your city sets the baseline. Each program adds its own.
-          hierarchy_intro: >-
+          hierarchy_program_intro: >-
             E-bike rules vary by context. A middle school may be stricter than the
             city, and an apartment complex may have its own charging and storage rules.
             Bike Index sets up your city as the parent organization, with each program
-            as a child account. City rules apply everywhere, and each program adds
-            its own.
+            as a child account.
           hierarchy_programs_body: >-
             A school, apartment complex, or neighborhood program can rewrite any step
             or add its own, in its own words.
           hierarchy_programs_title: Programs add their own
-          hot_sheet_body: >-
+          hot_sheet_daily_body: >-
             A printable list of stolen bikes in your area with owner phone numbers,
-            updated in real time for your police department.
+            emailed to your police department every day.
           hot_sheet_title: Stolen Bike Hot Sheet
           nav_checker: State checker
           nav_education: E-bike rules
@@ -151,14 +144,12 @@ en:
           nav_label: Bike Index for Cities
           nav_recovery: Recovery
           nav_registration: Registration
-          new: New
           open_the_checker: Open the full checker
           parent_name: City of Westbrook
           parent_note: Battery, riding, and city rules
           parent_organization: Parent organization
           partnership_data_body: The city owns its data and can export it at any time.
           partnership_data_title: Your data stays yours
-          partnership_eyebrow: Partnership
           partnership_fees_body: Free for residents to register.
           partnership_fees_title: No per-registration fees
           partnership_heading: Your nonprofit partner
@@ -175,7 +166,6 @@ en:
             Staff can see any bike's class, battery certification, and signed attestation.
           program_education_link: See the education flow
           program_education_title: E-bike education
-          program_eyebrow: What your program covers
           program_heading: It starts with registration.
           program_intro: >-
             Registration and stolen bike recovery have been the core of Bike Index
@@ -192,7 +182,6 @@ en:
             one searchable registry.
           program_registration_link: How registration works
           program_registration_title: Registration
-          recovery_eyebrow: Law enforcement & stolen bike recovery
           recovery_heading: When a bike is stolen, the whole network knows.
           recovery_intro: >-
             Stolen bike recovery is Bike Index's founding mission. More than 100 law
@@ -209,7 +198,6 @@ en:
             When a serial matches, officers contact the owner directly, without lengthy
             property room processing.
           recovery_step_3_title: The bike goes home
-          registration_eyebrow: Registration
           registration_heading: Every bike in your city, in one searchable registry.
           registration_import_body: >-
             Import them from a spreadsheet. Staff can also add bikes by hand and message

@@ -13,7 +13,7 @@ module Pages
           m/cannondale/2025/synapse-carbon-1].freeze
         # Bike Book's banner is taller below 1024px, which its frame reaches at 410px
         BIKE_BOOK_FRAME_CLASS = "tw:[--frame-crop-x:0px] tw:[--frame-crop-top:258px] tw:@min-[410px]:[--frame-crop-top:240px] tw:[--frame-scale:0.4]"
-        PRIVACY_ICON = SharedBlocks::Marketing::SectionHeading::Component::EYEBROW_COLORS[:yellow]
+        PRIVACY_ICON = "tw:text-yellow-800 tw:dark:text-yellow-300"
 
         # checker_place: the visitor's, as /ebike-rules detects it, which the checker's frame shows
         def initialize(recovery_displays:, current_user: nil, checker_place: nil)

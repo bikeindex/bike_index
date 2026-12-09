@@ -5,7 +5,6 @@ en:
       donate:
         page:
           cta_sub: Keep it free for the next million.
-          eyebrow: Recovered and returned
           form_title: Fund the next recovery
           headline: Every bike above came home because the registry was free
           lede_millions_registered: >-
@@ -19,7 +18,6 @@ en:
           major_body: >-
             Gifts at this level go toward partner onboarding, cross-border theft investigations,
             and the engineering behind promoted alerts.
-          major_eyebrow: Major giving
           major_title: Larger gifts move whole cities onto the registry
           millions_registered_no_owner_paid: "%{millions} million bikes are registered.
             Not one owner paid to be there."

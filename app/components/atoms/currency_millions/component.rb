@@ -7,13 +7,12 @@ module Atoms
     class Component < ApplicationComponent
       include MoneyHelper
 
-      def initialize(dollars_usd:, animate: false, currency: default_currency)
+      def initialize(dollars_usd:, currency: default_currency)
         @money = money_usd(dollars_usd, exchange_to: currency)
-        @animate = animate
       end
 
       def call
-        tag.span("#{prefix}#{number}#{suffix}", data: @animate ? animate_data : {})
+        tag.span("#{prefix}#{number}#{suffix}")
       end
 
       private
@@ -32,11 +31,6 @@ module Atoms
       def number = currency_parts[2]
 
       def suffix = "#{"M" if millions?}+#{currency_parts[3]}"
-
-      def animate_data
-        {controller: "homepage--animate-count", "homepage--animate-count-target-value": number.gsub(/\D/, ""),
-         "homepage--animate-count-prefix-value": prefix, "homepage--animate-count-suffix-value": suffix}
-      end
     end
   end
 end

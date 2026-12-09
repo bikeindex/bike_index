@@ -57,8 +57,8 @@ A marketing page is a `for_*` landing page, or the donate, recovery stories, e-b
 |---|---|
 | The page root (`tw:-mt-(--nav-gap) tw:-mb-(--footer-gap) tw:bg-white …`) and its font `<link>` | `SharedBlocks::Marketing::Wrapper`, rendered from the controller (`render SharedBlocks::Marketing::Wrapper::Component.new(page: …)`) |
 | A section's content width (`tw:mx-auto tw:max-w-6xl tw:px-…`) | `SharedBlocks::Marketing::Wrapper::Component::CONTAINER_CLASSES` |
-| An `h2` with an eyebrow or intro paragraph | `SharedBlocks::Marketing::SectionHeading` (`eyebrow:`, `eyebrow_color:`, `intro:`) |
-| An eyebrow on its own | `SharedBlocks::Marketing::SectionHeading::Component.eyebrow_classes(color)` |
+| An `h2` with an intro paragraph | `SharedBlocks::Marketing::SectionHeading` (`intro:`) |
+| A small uppercase label above a heading (an eyebrow) | Nothing — delete it; the heading says what the section is |
 | An icon in a colored circle beside a title and body | `SharedBlocks::Marketing::IconFeature` (`card: true` for the bordered tile) |
 | Bikes registered, recoveries, value returned, partners | `SharedBlocks::Marketing::RegistryStats`. It reads `Counts` itself, so the controller passes nothing |
 | Other figure/label blocks | `SharedBlocks::Marketing::NumberBlocks` |

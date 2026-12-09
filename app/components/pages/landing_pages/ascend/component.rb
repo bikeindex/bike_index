@@ -21,7 +21,7 @@ module Pages
 
         def shop_benefits
           [["icons/repeat.svg", translation(".nothing_to_do_at_checkout"), translation(".nothing_to_do_at_checkout_body")],
-            ["icons/mail-check.svg", translation(".bikes_waiting_for_customers"), translation(".bikes_waiting_for_customers_body")],
+            ["icons/mail-check.svg", translation(".bikes_waiting_for_customers"), translation(".bikes_waiting_for_customers_account_body")],
             ["icons/lucide-layout-dashboard.svg", translation(".a_dashboard_for_your_shop"), translation(".a_dashboard_for_your_shop_body")]]
         end
 
@@ -33,7 +33,7 @@ module Pages
         end
 
         def customer_benefits
-          [["icons/file-check.svg", translation(".peace_of_mind"), translation(".peace_of_mind_body")],
+          [["icons/file-check.svg", translation(".details_on_file"), translation(".peace_of_mind_body")],
             ["icons/siren.svg", translation(".a_full_suite_of_recovery_tools"), translation(".a_full_suite_of_recovery_tools_body")],
             ["icons/users.svg", translation(".a_network_on_their_side"), translation(".a_network_on_their_side_body")]]
         end

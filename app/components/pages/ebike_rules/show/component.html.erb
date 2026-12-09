@@ -244,8 +244,7 @@
 <section class="tw:border-b tw:border-gray-200 tw:dark:border-gray-700">
   <div class="tw:flex tw:flex-wrap tw:items-start tw:gap-x-14 tw:gap-y-8 tw:py-[clamp(44px,8vw,72px)] <%= SECTION_CLASSES %>">
     <div class="tw:max-w-[400px] tw:flex-[1_1_300px]">
-      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".for_parents"),
-        heading: unbroken_hyphen(translation(".parents_heading")), intro: copy[:parents_body], html_class: "tw:mb-5")) %>
+      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: unbroken_hyphen(translation(".parents_heading")), intro: copy[:parents_body], html_class: "tw:mb-5")) %>
 
       <a
         href="#state-laws"
@@ -303,7 +302,7 @@
 </section>
 
 <section class="tw:py-[clamp(44px,8vw,72px)] <%= SECTION_CLASSES %>">
-  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".battery_safety"), heading: translation(".ul_heading"),
+  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".ul_heading"),
     intro: translation(".ul_intro"), html_class: "tw:mb-7 tw:max-w-[640px]")) %>
 
   <div

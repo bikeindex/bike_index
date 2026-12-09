@@ -1,10 +1,6 @@
 <section class="tw:border-b tw:border-gray-200 tw:dark:border-gray-700">
   <div class="tw:grid tw:items-center tw:gap-16 tw:py-10 tw:md:py-16 tw:lg:grid-cols-[1.15fr_0.85fr] tw:lg:gap-12 <%= SECTION_CLASSES %>">
     <div>
-      <span class="tw:mb-4.5 tw:inline-block">
-        <%= render(UI::Badge::Component.new(text: translation(".for_bike_shops_free_nonprofit"), color: :notice, size: :lg)) %>
-      </span>
-
       <h1
         class="
           tw:m-0 tw:mb-4 tw:font-header tw:text-[38px] tw:leading-[1.05]
@@ -15,7 +11,7 @@
       </h1>
 
       <p class="tw:m-0 tw:mb-7 tw:max-w-125 tw:text-[17px] tw:leading-[1.55] tw:md:text-[19px] <%= MUTED %>">
-        <%= translation(".hero_lede_trust") %>
+        <%= translation(".hero_lede") %>
       </p>
 
       <%= render(SharedBlocks::Marketing::NumberBlocks::Component.new(items: hero_stats, layout: :row_from_md,
@@ -77,8 +73,8 @@
     "
   >
     <div>
-      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".set_it_and_forget_it"),
-        heading: translation(".ring_up_the_sale"), intro: translation(".no_extra_forms"), html_class: "tw:mb-6")) %>
+      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".ring_up_the_sale"),
+        intro: translation(".no_extra_forms"), html_class: "tw:mb-6")) %>
 
       <ul class="tw:m-0 tw:flex tw:list-none tw:flex-col tw:gap-3 tw:p-0">
         <% integrations.each do |name, live| %>
@@ -86,9 +82,7 @@
             <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:items-center tw:justify-between tw:gap-3")) do %>
               <span class="tw:text-lg <%= HEADING_CLASSES %>"><%= name %></span>
 
-              <% if live %>
-                <%= render(UI::Badge::Component.new(text: translation(".live"), color: :success)) %>
-              <% else %>
+              <% unless live %>
                 <%= render(UI::Badge::Component.new(text: translation(".coming_soon"), color: :purple)) %>
               <% end %>
             <% end %>
@@ -166,12 +160,8 @@
     "
   >
     <div>
-      <span class="tw:mb-3.5 tw:inline-block">
-        <%= render(UI::Badge::Component.new(text: translation(".new_our_first_retail_product"), color: :yellow)) %>
-      </span>
-
-      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".peace_of_mind_on_a_sticker"),
-        intro: translation(".sticker_body"), html_class: "tw:mb-5.5 tw:max-w-135")) %>
+      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".sell_our_new_stickers"),
+        intro: translation(".sticker_scan_body"), html_class: "tw:mb-5.5 tw:max-w-135")) %>
 
       <%= render(SharedBlocks::Marketing::NumberBlocks::Component.new(items: sticker_prices, html_class: "tw:mb-6.5 tw:max-w-90")) %>
 
@@ -236,8 +226,7 @@
   id="free-tools"
   class="tw:scroll-mt-8 tw:pb-12 tw:md:pb-18 <%= SECTION_CLASSES %> <%= "tw:pt-12 tw:md:pt-18" if @recovery_displays.none? %>"
 >
-  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".more_from_bike_index"),
-    eyebrow_color: :purple, heading: translation(".free_tools"), html_class: "tw:mb-6")) %>
+  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".free_tools"), html_class: "tw:mb-6")) %>
 
   <div class="twwiderow tw:gap-6">
     <% tools.each do |tool| %>

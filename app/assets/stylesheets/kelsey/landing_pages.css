@@ -94,10 +94,6 @@
   letter-spacing: 0.5px;
 }
 
-.kelsey_styles .le-btn-primary:hover {
-  transform: translateY(-2px);
-}
-
 .kelsey_styles .le-hero-stats {
   display: flex;
   gap: 3rem;
@@ -215,12 +211,6 @@
   background-color: var(--redesign-surface);
   padding: 2.5rem 2rem;
   text-align: center;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.kelsey_styles .le-feature-block:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
 .kelsey_styles .le-feature-icon {
@@ -546,7 +536,7 @@
 
 /* Final CTA Section */
 .kelsey_styles .le-cta-section {
-  background: linear-gradient(135deg, var(--redesign-purple-500) 0%, var(--redesign-blue-500) 100%);
+  background-color: var(--redesign-blue-500);
   color: white;
   padding: 4rem 0;
   text-align: center;
@@ -582,14 +572,14 @@
 
 .kelsey_styles .le-cta-section .le-btn-primary {
   background: white;
-  color: var(--redesign-purple-500);
+  color: var(--redesign-blue-500);
   border: 2px solid white;
 }
 
 .kelsey_styles .le-cta-section .le-btn-primary:hover {
   background: #f0f0f0;
   border-color: #f0f0f0;
-  color: var(--redesign-purple-500);
+  color: var(--redesign-blue-500);
 }
 
 /* Landing Page Responsive */

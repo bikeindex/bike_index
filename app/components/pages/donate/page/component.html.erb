@@ -10,7 +10,7 @@
   <section class="tw:pt-6.5 tw:md:pb-10 tw:lg:pt-11.5 <%= container %>">
     <div class="tw:flex tw:flex-col tw:gap-6 tw:lg:flex-row tw:lg:gap-14">
       <div class="tw:flex tw:flex-1 tw:flex-col tw:gap-4.5">
-        <%= render(Pages::Donate::Hero::Component.new(eyebrow: translation(".eyebrow"), headline: translation(".headline"))) do %>
+        <%= render(Pages::Donate::Hero::Component.new(headline: translation(".headline"))) do %>
           <span class="tw:lg:hidden"><%= translation(".lede_short") %></span>
           <span class="tw:hidden tw:lg:inline"><%= translation(".lede_millions_registered", millions: bikes_millions) %></span>
         <% end %>
@@ -27,8 +27,7 @@
 
   <section class="tw:border-y tw:py-5.5 tw:lg:border-b-0 tw:lg:py-11 <%= band %>">
     <div class="<%= container %>">
-      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".major_eyebrow"), eyebrow_color: :purple,
-        heading: translation(".major_title"), intro: translation(".major_body"), html_class: "tw:mb-6 tw:max-w-180")) %>
+      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".major_title"), intro: translation(".major_body"), html_class: "tw:mb-6 tw:max-w-180")) %>
 
       <div
         class="

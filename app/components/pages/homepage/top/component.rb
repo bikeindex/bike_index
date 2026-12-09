@@ -22,7 +22,7 @@ module Pages
             {
               stepNumber: "STEP 1",
               title: "REGISTER YOUR BIKE",
-              text: "It's simple. Submit your name, bike manufacturer, serial number, and component information to enter your bike into the most widely used bike registry on the planet.",
+              text: "Submit your name, bike manufacturer, serial number, and component information to enter your bike into the most widely used bike registry on the planet.",
               background: image_url("kelsey/step1.gif"),
               rotation: 0
             },
@@ -43,7 +43,7 @@ module Pages
             {
               stepNumber: "STEP 4",
               title: "YOU GET YOUR BIKE BACK",
-              text: "With the help of the Bike Index community and its partners, you have the information necessary to recover your lost or stolen bike at no cost to you. It's what we do.",
+              text: "With the help of the Bike Index community and its partners, you have the information necessary to recover your lost or stolen bike at no cost to you.",
               background: image_url("kelsey/step4.gif"),
               rotation: 270
             }
