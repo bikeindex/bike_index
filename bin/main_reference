@@ -13,9 +13,9 @@
 #   bin/main_reference setup [PATH]  write MAIN_REFERENCE=PATH (the root checkout's .claude/worktrees/main_reference)
 #                                    to its .env.conductor_dev and .env.development, and create the worktree there
 #
-# MAIN_REFERENCE comes from the environment, then .env.development, then the root checkout's
-# .env.conductor_dev. Without one every other command exits 3 on a Mac, where it should be set
-# up, and 2 elsewhere (a cloud session), which works in place instead.
+# MAIN_REFERENCE comes from the environment, then the root checkout's .env.conductor_dev, then
+# this checkout's .env.development. Without one every other command exits 3 on a Mac, where it
+# should be set up, and 2 elsewhere (a cloud session), which works in place instead.
 
 require "json"
 require "net/http"
@@ -28,7 +28,8 @@ CHECKOUT = git("rev-parse", "--show-toplevel")
 COMMON_DIRECTORY = git("rev-parse", "--path-format=absolute", "--git-common-dir")
 ROOT = File.dirname(COMMON_DIRECTORY)
 DEFAULT_DIRECTORY = File.join(ROOT, ".claude", "worktrees", "main_reference")
-CONFIGURED = [ENV["MAIN_REFERENCE"], configured(File.join(CHECKOUT, ".env.development")), configured(File.join(ROOT, ".env.conductor_dev"))]
+# the root's first: a workspace's .env.development is a copy that `setup` doesn't rewrite
+CONFIGURED = [ENV["MAIN_REFERENCE"], configured(File.join(ROOT, ".env.conductor_dev")), configured(File.join(CHECKOUT, ".env.development"))]
   .find { !it.to_s.strip.empty? }&.then { File.expand_path(it.strip) }
 DIRECTORY = (ARGV.first == "setup") ? File.expand_path(ARGV[1] || DEFAULT_DIRECTORY) : CONFIGURED
 STATE_FILE = File.join(COMMON_DIRECTORY, "main_reference.json")
@@ -81,7 +82,7 @@ def locked
   end
 end
 
-def leased(state) = state["leases"].map { |checkout, expires| "#{File.basename(checkout)} until #{Time.at(expires).strftime("%H:%M")}" }.join(", ")
+def leased(leases) = leases.map { |checkout, expires| "#{File.basename(checkout)} until #{Time.at(expires).strftime("%H:%M")}" }.join(", ")
 
 def stop(pid)
   if alive?(pid)
@@ -101,13 +102,13 @@ def move(commit)
       abort("== Adding the worktree at #{DIRECTORY} failed ==")
     run!("bin/workspace_setup")
   elsif head != commit
-    run!("git", "switch", "-q", "--detach", commit)
-    run!("bundle check > /dev/null || bundle install --quiet")
-    run!("bin/rails", "db:prepare", "tailwindcss:build", "dartsass:build")
+    # db:prepare's schema dump can leave db/structure.sql modified
+    run!("git", "switch", "-q", "--detach", "--discard-changes", commit)
+    run!("bin/setup", "--without_seeds")
   end
 end
 
-def start(commit)
+def start
   abort("== Something else is answering at #{url} ==") if responding?
   log = File.join(DIRECTORY, "log", "main_reference.log")
   # bin/dev exports it before puma.rb reads it, where bin/env only loads after; workers crash on fork
@@ -122,16 +123,16 @@ def start(commit)
     sleep 1
   end
   Process.detach(Process.spawn(File.expand_path(__FILE__), "watch", puma.to_s, chdir: CHECKOUT, in: File::NULL, out: File::NULL, err: File::NULL, pgroup: true))
-  {"puma" => puma, "commit" => commit, "leases" => {}}
+  puma
 end
 
 # Never waits on another lease: whoever else is capturing re-runs `serve` and moves it back
 def restart(state, commit)
   others = state["leases"].except(CHECKOUT)
-  warn "== Moving the main reference off #{state["commit"][0, 10]}, which #{leased({"leases" => others})} leased ==" if others.any?
+  warn "== Moving the main reference off #{head[0, 10]}, which #{leased(others)} leased ==" if others.any?
   stop(state["puma"])
   move(commit)
-  start(commit).merge("leases" => state["leases"])
+  {"puma" => start, "leases" => state["leases"]}
 end
 
 def configure(file)
@@ -147,7 +148,7 @@ case ARGV.first
 when "serve"
   target = commit(ARGV[1] || "origin/main")
   locked do |state|
-    state = restart(state, target) unless state["puma"] && state["commit"] == target
+    state = restart(state, target) unless state["puma"] && head == target
     state.merge("leases" => state["leases"].merge(CHECKOUT => Time.now.to_i + LEASE_SECONDS))
   end
   puts url
@@ -162,7 +163,7 @@ when "setup", "update"
   system("git", "fetch", "-q", "origin") || abort("== git fetch failed ==")
   target = commit((ARGV.first == "update" && ARGV[1]) || "origin/main")
   locked do |state|
-    next restart(state, target) if state["puma"] && state["commit"] != target
+    next restart(state, target) if state["puma"] && head != target
     move(target)
     state
   end
@@ -170,7 +171,7 @@ when "setup", "update"
 when "status"
   state = locked { it }
   puts Dir.exist?(DIRECTORY) ? position : "#{DIRECTORY} doesn't exist yet"
-  puts state["puma"] ? "Serving #{state["commit"][0, 10]} at #{url}, leased by #{leased(state)}" : "Its server isn't running"
+  puts state["puma"] ? "Serving at #{url}, leased by #{leased(state["leases"])}" : "Its server isn't running"
 when "watch"
   puma = Integer(ARGV[1])
   loop do
