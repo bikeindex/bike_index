@@ -36,19 +36,9 @@ module Organized
       recoveries = if @only_organization
         current_organization.recovered_records
       else
-        nearby_recoveries
+        current_organization.within_distance(StolenRecord.recovered, @distance)
       end
       recoveries.where(recovered_at: @time_range, bike_id: Bike.unscoped.current.select(:id))
-    end
-
-    # The box narrows by index; its corners reach past the radius, so the distance trims them
-    def nearby_recoveries
-      coordinates = current_organization.search_coordinates
-      distance_sql = Geocoder::Sql.full_distance(*coordinates, "stolen_records.latitude",
-        "stolen_records.longitude", units: :mi)
-
-      StolenRecord.recovered.within_bounding_box(GeocodeHelper.bounding_box(coordinates, @distance))
-        .where("#{distance_sql} <= ?", @distance)
     end
 
     def organized_bike_ids(recoveries)
