@@ -103,7 +103,7 @@ module ControllerHelpers
   end
 
   # Organized::BaseController#feature_enabled_or_superuser? sets it
-  def superuser_feature_override? = @superuser_feature_override.present?
+  def superuser_feature_override? = @superuser_feature_override
 
   def display_dev_info?
     return @display_dev_info if defined?(@display_dev_info)

@@ -39,11 +39,7 @@ module Organized
     end
 
     # The page header marks a page a superuser reaches past the organization's features
-    def feature_enabled_or_superuser?(enabled)
-      return true if enabled
-
-      @superuser_feature_override = current_user&.superuser?
-    end
+    def feature_enabled_or_superuser?(enabled) = enabled || (@superuser_feature_override = current_user.superuser?)
 
     def raise_do_not_have_access!
       flash[:error] = translation(:raise_do_not_have_access, scope: [:controllers, :organized, :base])

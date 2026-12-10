@@ -202,7 +202,7 @@ RSpec.describe Organized::BulkImportsController, type: :request do
           expect(response.status).to eq(200)
           expect(response).to render_template :show
           expect(Capybara.string(response.body)).to have_link(href: bulk_import.file_url, exact_text: "import_only_required.csv")
-          expect(response.body).not_to include("/admin/bulk_imports/#{bulk_import.to_param}")
+          expect(Capybara.string(response.body)).not_to have_link("superadmin")
         end
         context "with matching rows" do
           before { bulk_import.update(data: (bulk_import.data || {}).merge("matched_count" => 3)) }

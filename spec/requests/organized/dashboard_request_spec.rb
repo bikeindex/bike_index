@@ -162,7 +162,6 @@ RSpec.describe Organized::BaseController, type: :request do
             expect(body).to have_link(organization_member.name, href: organization_dashboard_index_path(organization_id: organization_member.to_param))
             expect(body).to have_text(organization_other.name)
             expect(body).not_to have_link(organization_other.name)
-            # A superuser sees the same links
             FactoryBot.create(:superuser_ability, user: current_user)
             get "/o/#{current_organization.to_param}/dashboard"
             expect(Capybara.string(response.body)).not_to have_link(organization_other.name)
