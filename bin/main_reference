@@ -2,16 +2,16 @@
 # frozen_string_literal: true
 
 # A detached worktree at $MAIN_REFERENCE for anything that needs the base's code running,
-# so no checkout has to detach itself. Its one server runs one commit against one caller's
-# database, so callers lease it, and it stops once every lease is released or has lapsed.
+# so no checkout has to detach itself. Its one server runs on its own seeded database, which
+# anyone may write to. Leases only keep it up: it stops once every one is released or has lapsed.
 #
-#   bin/main_reference serve [REF]   lease the server at REF (origin/main) against this checkout's
-#                                    database and sign-in, moving the reference there; prints its URL
+#   bin/main_reference serve [REF]   lease the server, moving the reference to REF (origin/main)
+#                                    first if it's elsewhere; prints its URL
 #   bin/main_reference release       give this checkout's lease back
-#   bin/main_reference update [REF]  fetch and move the reference to REF (origin/main) while nobody's leasing it
+#   bin/main_reference update [REF]  fetch and move the reference to REF (origin/main)
 #   bin/main_reference status
-#   bin/main_reference setup [PATH]  write MAIN_REFERENCE=PATH to the root checkout's .env.conductor_dev
-#                                    and .env.development, and create the worktree there
+#   bin/main_reference setup [PATH]  write MAIN_REFERENCE=PATH (the root checkout's .claude/worktrees/main_reference)
+#                                    to its .env.conductor_dev and .env.development, and create the worktree there
 #
 # MAIN_REFERENCE comes from the environment, then .env.development, then the root checkout's
 # .env.conductor_dev. Without one every other command exits 3 on a Mac, where it should be set
@@ -27,10 +27,10 @@ def configured(file) = File.exist?(file) ? File.read(file)[/^MAIN_REFERENCE=["']
 CHECKOUT = git("rev-parse", "--show-toplevel")
 COMMON_DIRECTORY = git("rev-parse", "--path-format=absolute", "--git-common-dir")
 ROOT = File.dirname(COMMON_DIRECTORY)
-DEFAULT_DIRECTORY = File.join(File.dirname(ROOT), "#{File.basename(ROOT)}_main_reference")
+DEFAULT_DIRECTORY = File.join(ROOT, ".claude", "worktrees", "main_reference")
 CONFIGURED = [ENV["MAIN_REFERENCE"], configured(File.join(CHECKOUT, ".env.development")), configured(File.join(ROOT, ".env.conductor_dev"))]
   .find { !it.to_s.strip.empty? }&.then { File.expand_path(it.strip) }
-DIRECTORY = (ARGV.first == "setup") ? File.expand_path(ARGV[1] || CONFIGURED || DEFAULT_DIRECTORY) : CONFIGURED
+DIRECTORY = (ARGV.first == "setup") ? File.expand_path(ARGV[1] || DEFAULT_DIRECTORY) : CONFIGURED
 STATE_FILE = File.join(COMMON_DIRECTORY, "main_reference.json")
 LEASE_SECONDS = 30 * 60
 # the caller's, which would otherwise pick the caller's port, database and Gemfile
@@ -81,10 +81,7 @@ def locked
   end
 end
 
-def busy(state)
-  holders = state["leases"].map { |checkout, expires| "#{File.basename(checkout)} until #{Time.at(expires).strftime("%H:%M")}" }
-  "The main reference is serving #{state["commit"][0, 10]} against workspace #{state["workspace_id"]} for #{holders.join(", ")}"
-end
+def leased(state) = state["leases"].map { |checkout, expires| "#{File.basename(checkout)} until #{Time.at(expires).strftime("%H:%M")}" }.join(", ")
 
 def stop(pid)
   if alive?(pid)
@@ -97,24 +94,24 @@ end
 
 def move(commit)
   if !Dir.exist?(DIRECTORY)
-    system("git", "worktree", "add", "-q", "--detach", DIRECTORY, commit, out: :err) || abort("== Adding the worktree at #{DIRECTORY} failed ==")
-    run!("bin/workspace_setup", "--without_seeds")
+    # a reference deleted without `git worktree remove` is still registered, which blocks the add
+    system("git", "worktree", "unlock", DIRECTORY, err: File::NULL)
+    system("git", "worktree", "prune")
+    system("git", "worktree", "add", "-q", "--detach", "--lock", "--reason", "the main reference - bin/main_reference", DIRECTORY, commit, out: :err) ||
+      abort("== Adding the worktree at #{DIRECTORY} failed ==")
+    run!("bin/workspace_setup")
   elsif head != commit
     run!("git", "switch", "-q", "--detach", commit)
     run!("bundle check > /dev/null || bundle install --quiet")
-    run!("bin/rails", "tailwindcss:build", "dartsass:build")
+    run!("bin/rails", "db:prepare", "tailwindcss:build", "dartsass:build")
   end
 end
 
-# The caller's DEV_PORT rather than the reference's: the session and auth cookies are keyed
-# by it, so the caller's sign-in carries over
-def start(commit, workspace_id)
-  move(commit)
+def start(commit)
   abort("== Something else is answering at #{url} ==") if responding?
   log = File.join(DIRECTORY, "log", "main_reference.log")
-  puma = Process.spawn(CLEAN_ENV.merge("WORKSPACE_ID" => workspace_id, "DEV_PORT" => workspace_id,
-    # bin/dev exports it before puma.rb reads it, where bin/env only loads after; workers crash on fork
-    "WEB_CONCURRENCY" => "0"),
+  # bin/dev exports it before puma.rb reads it, where bin/env only loads after; workers crash on fork
+  puma = Process.spawn(CLEAN_ENV.merge("WEB_CONCURRENCY" => "0"),
     "bundle", "exec", "puma", "-C", "config/puma.rb", "-e", "development", "-p", port,
     chdir: DIRECTORY, in: File::NULL, out: [log, "w"], err: [:child, :out], pgroup: true)
   Process.detach(puma)
@@ -125,7 +122,16 @@ def start(commit, workspace_id)
     sleep 1
   end
   Process.detach(Process.spawn(File.expand_path(__FILE__), "watch", puma.to_s, chdir: CHECKOUT, in: File::NULL, out: File::NULL, err: File::NULL, pgroup: true))
-  {"puma" => puma, "commit" => commit, "workspace_id" => workspace_id, "leases" => {}}
+  {"puma" => puma, "commit" => commit, "leases" => {}}
+end
+
+# Never waits on another lease: whoever else is capturing re-runs `serve` and moves it back
+def restart(state, commit)
+  others = state["leases"].except(CHECKOUT)
+  warn "== Moving the main reference off #{state["commit"][0, 10]}, which #{leased({"leases" => others})} leased ==" if others.any?
+  stop(state["puma"])
+  move(commit)
+  start(commit).merge("leases" => state["leases"])
 end
 
 def configure(file)
@@ -139,16 +145,9 @@ def commit(ref) = git("rev-parse", "--verify", "#{ref}^{commit}").then { it.empt
 
 case ARGV.first
 when "serve"
-  workspace_file = File.join(CHECKOUT, ".workspace_id")
-  abort("== #{CHECKOUT} has no .workspace_id - run bin/workspace_setup ==") unless File.exist?(workspace_file)
-  workspace_id = File.read(workspace_file).strip
   target = commit(ARGV[1] || "origin/main")
   locked do |state|
-    if state["puma"] && state.values_at("commit", "workspace_id") != [target, workspace_id]
-      abort(busy(state)) if state["leases"].except(CHECKOUT).any?
-      state = stop(state["puma"])
-    end
-    state = start(target, workspace_id) unless state["puma"]
+    state = restart(state, target) unless state["puma"] && state["commit"] == target
     state.merge("leases" => state["leases"].merge(CHECKOUT => Time.now.to_i + LEASE_SECONDS))
   end
   puts url
@@ -158,20 +157,20 @@ when "release"
     leases.empty? ? stop(state["puma"]) : state.merge("leases" => leases)
   end
 when "setup", "update"
-  abort("== MAIN_REFERENCE is already #{CONFIGURED} ==") if ARGV.first == "setup" && CONFIGURED && CONFIGURED != DIRECTORY
+  abort("== MAIN_REFERENCE is already #{CONFIGURED}, which still exists ==") if ARGV.first == "setup" && CONFIGURED != DIRECTORY && Dir.exist?(CONFIGURED.to_s)
   %w[.env.conductor_dev .env.development].each { configure(File.join(ROOT, it)) } if ARGV.first == "setup"
   system("git", "fetch", "-q", "origin") || abort("== git fetch failed ==")
   target = commit((ARGV.first == "update" && ARGV[1]) || "origin/main")
   locked do |state|
-    abort(busy(state)) if state["puma"]
+    next restart(state, target) if state["puma"] && state["commit"] != target
     move(target)
-    {}
+    state
   end
   puts position
 when "status"
   state = locked { it }
   puts Dir.exist?(DIRECTORY) ? position : "#{DIRECTORY} doesn't exist yet"
-  puts state["puma"] ? "#{busy(state)}, at #{url}" : "Its server isn't running"
+  puts state["puma"] ? "Serving #{state["commit"][0, 10]} at #{url}, leased by #{leased(state)}" : "Its server isn't running"
 when "watch"
   puma = Integer(ARGV[1])
   loop do
