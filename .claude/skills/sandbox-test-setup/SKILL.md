@@ -88,4 +88,6 @@ then `npm install && npx playwright install chromium`.
 ## Who starts `bin/dev`
 
 Where a human works — a Conductor workspace, the main checkout — ask (AGENTS.md). In a
-spawned worktree or the web sandbox, the checkout is yours: start it yourself.
+spawned worktree or the web sandbox, the checkout is yours: start it yourself. The
+`$MAIN_REFERENCE` worktree's server is `bin/main_reference serve`'s to start and stop —
+never run `bin/dev` there.
