@@ -39,6 +39,14 @@ RSpec.describe Organized::AmbassadorDashboardsController, type: :request do
         expect(assigns(:ambassadors).count).to eq(3)
         expect(response).to render_template(:show)
       end
+      it "renders a pending task's toggle" do
+        assignment = FactoryBot.create(:ambassador_task_assignment, ambassador: Ambassador.find(current_user.id))
+
+        get organization_ambassador_dashboard_path(current_organization)
+
+        expect(response.status).to eq(200)
+        expect(response.body).to include(organization_ambassador_task_assignment_path(current_organization, assignment))
+      end
       context "has not accepted vendor terms" do
         let(:current_user) { FactoryBot.create(:ambassador, vendor_terms_of_service: false, organization: current_organization) }
         it "redirects to accept the terms" do
