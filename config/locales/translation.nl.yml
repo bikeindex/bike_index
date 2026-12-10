@@ -6240,6 +6240,153 @@ nl:
           admin: Beheerder
           eyebrow_html: "%{org_name} %{group}"
           tab_title: "%{org_name} %{group} · %{title}"
+        dashboard:
+          index:
+            action: Actie
+            average_recovered_value_count_html:
+              one: Gemiddelde herstelde waarde, %{number} fiets
+              other: Gemiddelde herstelde waarde, %{number} fietsen
+            bikes_and_e_vehicles_count:
+              one: fiets of elektrisch voertuig
+              other: fietsen en elektrische voertuigen
+            bikes_in_regular_use: Fietsen die regelmatig gebruikt worden
+            bikes_registered_by_organization: Fietsen geregistreerd door %{org_name}
+              in deze periode.
+            bikes_registered_when_sold_count:
+              one: fiets geregistreerd bij verkoop
+              other: fietsen werden geregistreerd bij verkoop
+            bikes_reported_stolen_count:
+              one: fiets als gestolen opgegeven
+              other: fietsen als gestolen opgegeven
+            bikes_sold_through_pos: Fietsen verkocht via uw kassasysteem
+            busiest_month: Drukste maand
+            change_location: Locatie wijzigen
+            claimed_by_owners_html: "%{number} geclaimd door hun eigenaren"
+            climate_explanation: Bike Index meet geen fietsgebruik. Voer cijfers in
+              uit uw eigen reisenquête; de beginwaarden zijn plaatsaanduidingen.
+            climate_impact_estimator: Schattingstool voor de impact van klimaatverandering
+            climate_total_html: "~%{tons} t CO2 · ~%{cars} auto's"
+            co2_per_car_mile: CO2-uitstoot per autokilometer
+            co2_per_car_per_year: CO2-uitstoot per auto per jaar
+            compare_to_prior_year: Vergelijk met het voorgaande jaar
+            connect_ascend: Verbinden en stijgen
+            connect_lightspeed: Verbind Lightspeed
+            connect_pos_body: Koppel uw kassasysteem en Bike Index registreert elke
+              fiets die u verkoopt aan de nieuwe eigenaar. Uw klanten hebben een voorsprong
+              als hun fiets ooit gestolen wordt, want deze kaart wordt automatisch
+              ingevuld met uw gegevens.
+            count: tellen
+            count_in_month_html: "%{number} in %{month}"
+            counts_only_own_sales: Telt alleen de eigen verkopen van %{org_name} mee,
+              ongeacht de afstandsinstelling hierboven.
+            e_vehicle_courses: Cursussen voor elektrische voertuigen
+            e_vehicle_education_courses: E-voertuigopleidingen
+            e_vehicle_vs_pedal: Elektrische voertuigen versus fietsen
+            e_vehicles_registered: Geregistreerde elektrische voertuigen
+            e_vehicles_registered_count:
+              one: geregistreerd e-voertuig
+              other: geregistreerde e-voertuigen
+            epa: "(EPA)"
+            epa_typical_car: "(EPA, doorsnee personenauto)"
+            ever_registered: Ooit ingeschreven, inclusief verwijderde inschrijvingen
+              en afgestudeerden.
+            ever_registered_in_area: Ooit geregistreerd in dit gebied, met uitzondering
+              van verwijderde registraties.
+            explore_models_in_bike_book: Ontdek modellen in Bike Book
+            export_data: Exporteer gegevens
+            exports: Uitvoer
+            hours: Uren
+            hours_html: "%{number} uur"
+            impact: Invloed
+            impound_not_set_up: Inbeslagname is niet geregeld.
+            impounded: In beslag genomen bij
+            kilograms: "%{number} kg"
+            last_sale_received: Laatst ontvangen verkoop
+            marked_stolen: Gemarkeerd als gestolen
+            miles: mijlen
+            miles_of: mijl van
+            miles_per_bike_per_year: Aantal kilometers dat per fiets per jaar wordt
+              afgelegd
+            minutes_each: Min. elk
+            minutes_for: Minuten voor elk van %{action}
+            nearby: "(in de buurt)"
+            no_registrations_in_period: In deze periode is niets geregistreerd.
+            not_available: Niet van toepassing
+            number_all_time_html: "%{number} alle tijden"
+            number_recovered_html: "%{number} hersteld"
+            number_still_missing_html: "%{number} nog steeds ontbrekend"
+            owner_entered_value_count_html:
+              one: Door de eigenaar ingevoerde waarde, %{number} fiets
+              other: Door de eigenaar ingevoerde waarde, %{number} fietsen
+            parking_notifications: Verlaten records
+            percent_claimed: "%{percent}% geclaimd"
+            percent_e_vehicles: "%{percent}% e-voertuigen"
+            percent_of_bikes_sold: "%{percent}% van de verkochte fietsen"
+            percent_of_registrations: "%{percent}% van alle registraties"
+            percent_of_stolen: "%{percent}% van de fietsen die als gestolen zijn gemarkeerd"
+            percent_pedal_bikes_html: "%{percent}% trapfietsen (%{number})"
+            pos_connected: POS-aansluiting
+            prior_year: Vorig jaar
+            quietest_month: Rustigste maand
+            recovered: Hersteld
+            recoveries_keep_growing: Terugvorderingen vinden vaak pas maanden of jaren
+              na de aangifte van diefstal plaats, waardoor dit cijfer voor voorgaande
+              perioden steeds verder oploopt.
+            recovery_value: Herstelwaarde
+            register_every_bike_you_sell: Registreer elke fiets die je verkoopt, automatisch.
+            registered_at_sale: Geregistreerd bij verkoop
+            registered_with_each_organization: Geregistreerd bij elke organisatie
+              gedurende deze periode.
+            registered_within_html: Geregistreerd binnen %{distance} mijl
+            registrations: Registraties
+            registrations_by_month: Aanmeldingen per maand
+            registrations_claimed_count_html:
+              one: "%{number} registratie geclaimd door de eigenaar"
+              other: "%{number} registraties geclaimd door hun eigenaren"
+            related_organizations: Gerelateerde organisaties
+            resolved_by_owner_html: "%{number} opgelost door de eigenaar (%{percent}%)"
+            returned_to_owners_count_html:
+              one: teruggegeven aan %{number} eigenaar
+              other: teruggegeven aan %{number} eigenaren
+            scope_area_html: Fietsen en elektrische voertuigen geregistreerd binnen
+              een straal van %{distance} mijl van %{location}.
+            scope_area_without_location_html: Fietsen en elektrische voertuigen geregistreerd
+              binnen een straal van %{distance} mijl.
+            scope_organization: Alleen fietsen en elektrische voertuigen die bij uw
+              organisatie geregistreerd staan.
+            share_replacing_car_trip: Aandeel van die kilometers dat een autorit vervangt
+              (%)
+            show_only_organization: Toon alleen %{org_name} fietsen
+            sold_without_registering_html: "%{number} verkocht zonder registratie"
+            staff_time_explanation: Bespaarde minuten per actie, vermenigvuldigd met
+              hoe vaak de actie plaatsvond. Pas de minuten aan uw eigen proces aan.
+            staff_time_saved_estimator: Schatting van de tijdsbesparing voor personeel
+            stickers_assigned: Stickers toegewezen
+            still_missing_html: "%{number} van %{stolen} gemarkeerd als gestolen"
+            stolen_reports: Gestolen rapporten
+            theft_and_recovery_impact: Impact van diefstal en terugvordering
+            this_year: Dit jaar
+            title: Dashboard
+            title_bike_shop: Dashboard van de fietsenwinkel
+            title_city: Stadsdashboard
+            title_police: Politie Dashboard
+            title_university: Universiteitsdashboard
+            to_registrations_in_period: voor registraties in deze periode
+            tons: "%{number} t"
+            top_brands: Topmerken
+            total_registered: Totaal geregistreerd
+            users_completed_course_count:
+              one: gebruiker die de opleiding heeft afgerond
+              other: gebruikers die de opleiding hebben afgerond
+            users_completed_the_course_count:
+              one: gebruiker die de cursus heeft voltooid
+              other: gebruikers die de cursus hebben voltooid
+            value_recovered: Waarde teruggevonden
+            within: binnen
+          prior_year:
+            new: Nieuw
+            no_prior_year_data: geen gegevens van vorig jaar
+            versus_prior_year_html: versus %{number} vorig jaar
       registrations:
         show:
           bike_details:
