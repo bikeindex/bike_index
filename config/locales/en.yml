@@ -2028,6 +2028,8 @@ en:
           %{size}.
       destroy:
         cannot_delete: Whoops! How'd you do that? Can't delete mail snippet images.
+        cannot_delete_evidence: That image can't be deleted. Email support@bikeindex.org
+          if you need help.
         image_deleted: Image was successfully deleted
       ensure_authorized_to_update!:
         no_permission_to_edit: Sorry! You don't have permission to edit that image.
@@ -2285,6 +2287,8 @@ en:
           yet and it isn't marked stolen, so you have received this email to authorize
           contacting them.
       subject: Stolen %{bike_type} contact
+    suspicious_duplicate_email:
+      subject: This %{bike_type} might belong to someone else
     updated_terms_email:
       html:
         as_always_thanks_for_helping_register_bik: As always, thanks for helping register

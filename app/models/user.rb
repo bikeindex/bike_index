@@ -537,7 +537,13 @@ class User < ApplicationRecord
   end
 
   def deletable?
-    !superuser? && organization_roles.admin.limit(1).none?
+    !superuser? && organization_roles.admin.limit(1).none? && !suspicious_duplicate?
+  end
+
+  # Ownership covers a registration claimed after it was confirmed
+  def suspicious_duplicate?
+    SuspiciousDuplicate.where(user_id: id).or(SuspiciousDuplicate.where(bike_id: Ownership.current.where(user_id: id).select(:bike_id)))
+      .exists?
   end
 
   def partner_sign_up

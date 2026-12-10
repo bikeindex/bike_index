@@ -224,6 +224,24 @@ RSpec.describe PublicImagesController, type: :request do
 
   describe "destroy" do
     let(:mail_snippet) { FactoryBot.create(:mail_snippet) }
+    context "a suspicious duplicate's photo" do
+      let(:manufacturer) { FactoryBot.create(:manufacturer) }
+      let(:bike) { FactoryBot.create(:bike, :with_ownership_claimed, manufacturer:, serial_number: "WTU123C4567") }
+      let(:current_user) { bike.user }
+      let!(:public_image) { FactoryBot.create(:public_image, imageable: bike) }
+      before do
+        SuspiciousDuplicate.create!(bike:, stolen_bike: FactoryBot.create(:stolen_bike, manufacturer:, serial_number: "WTU123C4567"),
+          user: bike.user, confirmer: FactoryBot.create(:superuser))
+      end
+
+      it "keeps it as evidence" do
+        expect {
+          delete "#{base_url}/#{public_image.id}", headers: {"Accept" => "application/json"}
+        }.not_to change(PublicImage, :count)
+        expect(response.status).to eq 403
+      end
+    end
+
     context "blog, from the admin image list" do
       let(:current_user) { FactoryBot.create(:superuser) }
       let!(:public_image) { FactoryBot.create(:public_image, imageable: FactoryBot.create(:blog)) }
