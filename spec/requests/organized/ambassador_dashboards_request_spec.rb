@@ -39,6 +39,7 @@ RSpec.describe Organized::AmbassadorDashboardsController, type: :request do
         expect(assigns(:ambassadors).count).to eq(3)
         expect(response).to render_template(:show)
       end
+      # The toggle's table cell raised a NameError calling current_organization, which a UI::Table cell can't reach
       it "renders a pending task's toggle" do
         assignment = FactoryBot.create(:ambassador_task_assignment, ambassador: current_user)
 
