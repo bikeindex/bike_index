@@ -40,7 +40,7 @@ RSpec.describe Organized::AmbassadorDashboardsController, type: :request do
         expect(response).to render_template(:show)
       end
       it "renders a pending task's toggle" do
-        assignment = FactoryBot.create(:ambassador_task_assignment, ambassador: Ambassador.find(current_user.id))
+        assignment = FactoryBot.create(:ambassador_task_assignment, ambassador: current_user)
 
         get organization_ambassador_dashboard_path(current_organization)
 
