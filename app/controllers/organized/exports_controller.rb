@@ -110,7 +110,7 @@ module Organized
     end
 
     def ensure_access_to_exports!
-      return true if current_organization.enabled?("csv_exports") || current_user.superuser?
+      return true if feature_enabled_or_superuser?(current_organization.enabled?("csv_exports"))
 
       raise_do_not_have_access!
     end

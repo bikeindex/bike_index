@@ -635,6 +635,25 @@ RSpec.describe Bike, type: :model do
         expect(bike.phoneable_by?(superuser)).to be_truthy
       end
 
+      context "with an organization" do
+        let(:superuser) { FactoryBot.create(:superuser) }
+        let(:organization) { FactoryBot.create(:organization, kind: "law_enforcement") }
+
+        it "is what the organization's admin sees, for a superuser too" do
+          organization_admin = FactoryBot.create(:organization_admin, organization:)
+          expect(bike.phoneable_by?(organization_admin, organization)).to be_falsey
+          expect(bike.phoneable_by?(superuser, organization)).to be_falsey
+
+          stolen_record.phone_for_shops = true
+          expect(bike.phoneable_by?(organization_admin, organization)).to be_falsey
+          expect(bike.phoneable_by?(superuser, organization)).to be_falsey
+
+          stolen_record.phone_for_police = true
+          expect(bike.phoneable_by?(organization_admin, organization)).to be_truthy
+          expect(bike.phoneable_by?(superuser, organization)).to be_truthy
+        end
+      end
+
       it "returns true if phone_for_everyone" do
         stolen_record.phone_for_everyone = true
         expect(bike.current_stolen_record).to be_present

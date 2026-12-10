@@ -35,6 +35,7 @@ RSpec.describe Organized::ExportsController, type: :request do
           get base_url
           expect(response).to render_template(:index)
           expect(assigns(:current_organization)&.id).to eq current_organization.id
+          expect(response.body).to include("Feature not enabled — only visible as a superuser")
         end
       end
     end
@@ -56,6 +57,16 @@ RSpec.describe Organized::ExportsController, type: :request do
         expect(response).to render_template(:index)
         expect(assigns(:current_organization)).to eq current_organization
         expect(assigns(:exports).pluck(:id)).to eq([export.id])
+        expect(response.body).not_to include("Feature not enabled — only visible as a superuser")
+      end
+
+      context "logged in as super admin" do
+        let(:current_user) { FactoryBot.create(:superuser) }
+        it "renders without the superuser note" do
+          get base_url
+          expect(response).to render_template(:index)
+          expect(response.body).not_to include("Feature not enabled — only visible as a superuser")
+        end
       end
 
       context "with assigned bike stickers" do

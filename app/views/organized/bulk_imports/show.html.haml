@@ -1,6 +1,7 @@
 = render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:)) do |header|
-  - header.with_actions do
-    = render(UI::ButtonLink::Component.new(text: "superadmin", href: admin_bulk_import_path(@bulk_import.to_param), size: :sm))
+  - if current_user.superuser?
+    - header.with_actions do
+      = render(UI::ButtonLink::Component.new(text: "superadmin", href: admin_bulk_import_path(@bulk_import.to_param), size: :sm))
   - if @bulk_import.ascend?
     = t(".ascend_import")
   - elsif @bulk_import.impounded?

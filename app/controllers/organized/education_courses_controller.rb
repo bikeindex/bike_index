@@ -60,10 +60,9 @@ module Organized
       params.require(:education_course).permit(:faq_url, :acknowledgment_text)
     end
 
-    # Superusers can view regardless; org admins/members need the feature flag
     def ensure_access_to_education_courses!
       return unless ensure_current_organization!
-      return true if current_organization.enabled?("education_courses") || current_user.superuser?
+      return true if feature_enabled_or_superuser?(current_organization.enabled?("education_courses"))
 
       raise_do_not_have_access!
     end
@@ -75,7 +74,7 @@ module Organized
     end
 
     def can_edit_education_courses?
-      current_organization.enabled?("education_courses_edit") || current_user.superuser?
+      feature_enabled_or_superuser?(current_organization.enabled?("education_courses_edit"))
     end
   end
 end
