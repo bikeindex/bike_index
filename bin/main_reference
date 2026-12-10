@@ -8,28 +8,26 @@
 #   bin/main_reference serve [REF]   lease the server, moving the reference to REF (origin/main)
 #                                    first if it's elsewhere; prints its URL
 #   bin/main_reference release       give this checkout's lease back
-#   bin/main_reference update [REF]  fetch and move the reference to REF (origin/main)
 #   bin/main_reference status
 #   bin/main_reference setup [PATH]  write MAIN_REFERENCE=PATH (the root checkout's .claude/worktrees/main_reference)
-#                                    to its .env.conductor_dev and .env.development, and create the worktree there
+#                                    to its .env.conductor_dev, and create the worktree there
 #
-# MAIN_REFERENCE comes from the environment, then the root checkout's .env.conductor_dev, then
-# this checkout's .env.development. Without one every other command exits 3 on a Mac, where it
-# should be set up, and 2 elsewhere (a cloud session), which works in place instead.
+# MAIN_REFERENCE comes from the environment, then the root checkout's .env.conductor_dev. Without
+# one every other command exits 3 on a Mac, where it should be set up, and 2 elsewhere (a cloud
+# session), which works in place instead.
 
 require "json"
 require "net/http"
 
 def git(*command, chdir: Dir.pwd) = IO.popen(["git", *command], chdir:, err: File::NULL, &:read).strip
 
-def configured(file) = File.exist?(file) ? File.read(file)[/^MAIN_REFERENCE=["']?([^"'\n]+)/, 1] : nil
-
 CHECKOUT = git("rev-parse", "--show-toplevel")
 COMMON_DIRECTORY = git("rev-parse", "--path-format=absolute", "--git-common-dir")
 ROOT = File.dirname(COMMON_DIRECTORY)
 DEFAULT_DIRECTORY = File.join(ROOT, ".claude", "worktrees", "main_reference")
-# the root's first: a workspace's .env.development is a copy that `setup` doesn't rewrite
-CONFIGURED = [ENV["MAIN_REFERENCE"], configured(File.join(ROOT, ".env.conductor_dev")), configured(File.join(CHECKOUT, ".env.development"))]
+# rather than this checkout's .env.development, a copy `setup` doesn't rewrite
+ENV_FILE = File.join(ROOT, ".env.conductor_dev")
+CONFIGURED = [ENV["MAIN_REFERENCE"], (File.read(ENV_FILE)[/^MAIN_REFERENCE=["']?([^"'\n]+)/, 1] if File.exist?(ENV_FILE))]
   .find { !it.to_s.strip.empty? }&.then { File.expand_path(it.strip) }
 DIRECTORY = (ARGV.first == "setup") ? File.expand_path(ARGV[1] || DEFAULT_DIRECTORY) : CONFIGURED
 STATE_FILE = File.join(COMMON_DIRECTORY, "main_reference.json")
@@ -39,7 +37,7 @@ CLEAN_ENV = %w[WORKSPACE_ID DEV_PORT BASE_URL REDIS_URL BUNDLE_GEMFILE RUBYOPT].
 
 if !DIRECTORY && RUBY_PLATFORM.include?("darwin")
   warn "No main reference is set up. Stop and ask the user to set one up with `bin/main_reference setup [PATH]` " \
-    "(PATH defaults to #{DEFAULT_DIRECTORY}) - it adds MAIN_REFERENCE to #{ROOT}/.env.conductor_dev and .env.development, and creates the worktree"
+    "(PATH defaults to #{DEFAULT_DIRECTORY}) - it adds MAIN_REFERENCE to #{ENV_FILE} and creates the worktree"
   exit 3
 elsif !DIRECTORY
   warn "MAIN_REFERENCE isn't set, so there's no main reference here - work in this checkout instead"
@@ -95,10 +93,8 @@ end
 
 def move(commit)
   if !Dir.exist?(DIRECTORY)
-    # a reference deleted without `git worktree remove` is still registered, which blocks the add
-    system("git", "worktree", "unlock", DIRECTORY, err: File::NULL)
-    system("git", "worktree", "prune")
-    system("git", "worktree", "add", "-q", "--detach", "--lock", "--reason", "the main reference - bin/main_reference", DIRECTORY, commit, out: :err) ||
+    # forced twice: a reference deleted without `git worktree remove` is still registered, and locked
+    system("git", "worktree", "add", "-q", "-f", "-f", "--detach", "--lock", "--reason", "the main reference - bin/main_reference", DIRECTORY, commit, out: :err) ||
       abort("== Adding the worktree at #{DIRECTORY} failed ==")
     run!("bin/workspace_setup")
   elsif head != commit
@@ -135,11 +131,6 @@ def restart(state, commit)
   {"puma" => start, "leases" => state["leases"]}
 end
 
-def configure(file)
-  lines = File.exist?(file) ? File.readlines(file, chomp: true).reject { it.start_with?("MAIN_REFERENCE=") } : []
-  File.write(file, [*lines, "MAIN_REFERENCE=#{DIRECTORY}", ""].join("\n"))
-end
-
 def position = git("log", "-1", "--format=#{DIRECTORY} is at %h %s", chdir: DIRECTORY)
 
 def commit(ref) = git("rev-parse", "--verify", "#{ref}^{commit}").then { it.empty? ? abort("== #{ref} isn't a commit ==") : it }
@@ -157,16 +148,12 @@ when "release"
     leases = state["leases"].except(CHECKOUT)
     leases.empty? ? stop(state["puma"]) : state.merge("leases" => leases)
   end
-when "setup", "update"
-  abort("== MAIN_REFERENCE is already #{CONFIGURED}, which still exists ==") if ARGV.first == "setup" && CONFIGURED != DIRECTORY && Dir.exist?(CONFIGURED.to_s)
-  %w[.env.conductor_dev .env.development].each { configure(File.join(ROOT, it)) } if ARGV.first == "setup"
+when "setup"
+  abort("== MAIN_REFERENCE is already #{CONFIGURED}, which still exists ==") if CONFIGURED != DIRECTORY && Dir.exist?(CONFIGURED.to_s)
+  lines = File.exist?(ENV_FILE) ? File.readlines(ENV_FILE, chomp: true).reject { it.start_with?("MAIN_REFERENCE=") } : []
+  File.write(ENV_FILE, [*lines, "MAIN_REFERENCE=#{DIRECTORY}", ""].join("\n"))
   system("git", "fetch", "-q", "origin") || abort("== git fetch failed ==")
-  target = commit((ARGV.first == "update" && ARGV[1]) || "origin/main")
-  locked do |state|
-    next restart(state, target) if state["puma"] && head != target
-    move(target)
-    state
-  end
+  locked { |state| state.tap { move(commit("origin/main")) unless Dir.exist?(DIRECTORY) } }
   puts position
 when "status"
   state = locked { it }
