@@ -30,14 +30,6 @@ GIT
       stimulus-rails (>= 1.2)
       turbo-rails (>= 1.2)
 
-GIT
-  remote: https://github.com/mailchimp/mailchimp-marketing-ruby.git
-  revision: 2cd67937bff16b42d38e0b0a918b4f2014c1a98c
-  specs:
-    MailchimpMarketing (3.0.48)
-      excon (~> 0.76.0)
-      json (~> 2.1, >= 2.1.0)
-
 GEM
   remote: https://rubygems.org/
   specs:
@@ -922,7 +914,6 @@ PLATFORMS
   x86_64-linux-gnu
 
 DEPENDENCIES
-  MailchimpMarketing!
   active_model_serializers (~> 0.8.3)
   annotaterb
   api-pagination
