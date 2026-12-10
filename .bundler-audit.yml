@@ -1,9 +1,5 @@
 ---
 ignore:
-  # excon: headers leak only through RedirectFollower, which nothing here enables. The fixes are in
-  # 1.5.0 and 1.9.0, and fog-core 2.5 requires excon < 1
-  - CVE-2026-54171
-  - GHSA-h8qf-v835-mx7g
   # faraday: deferred; 1.10.6 fixes both
   - CVE-2026-25765
   - CVE-2026-54297
