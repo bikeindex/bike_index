@@ -66,6 +66,15 @@ RSpec.describe Pages::Org::Dashboard::Index::Component, type: :component do
       expect(component.css("a").map { it.text.squish }).to include("Member child")
       expect(component.css("a").map { it.text.squish }).to_not include("Other child", "Nearby shop")
     end
+
+    context "superuser" do
+      let(:current_user) { FactoryBot.create(:superuser) }
+
+      it "links only the child dashboards the superuser is a member of, as for an admin" do
+        expect(component.css("a").map { it.text.squish }).to include("Member child", "Change location")
+        expect(component.css("a").map { it.text.squish }).to_not include("Other child", "Nearby shop")
+      end
+    end
   end
 
   context "superuser" do
