@@ -219,7 +219,7 @@ module Pages
             organization = related[:organization]
             if !related[:child]
               safe_join([organization.name, tag.span(translation(".nearby"), class: "tw:text-gray-600 tw:dark:text-gray-400")], " ")
-            elsif @current_user.member_of?(organization, no_superuser_override: true)
+            elsif @current_user.member_of?(organization)
               link_to(organization.name, organization_dashboard_index_path(organization_id: organization.to_param), class: "twlink")
             else
               organization.name
