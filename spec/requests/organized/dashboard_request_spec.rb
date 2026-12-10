@@ -145,6 +145,29 @@ RSpec.describe Organized::BaseController, type: :request do
           # Official manufacturers start at 2017
           expect(assigns(:start_time)).to be_within(1.day).of Time.parse("2017-1-1")
         end
+
+        context "with organizations granting visibility" do
+          let(:organization_member) { FactoryBot.create(:organization) }
+          let(:organization_other) { FactoryBot.create(:organization) }
+          before do
+            [organization_member, organization_other].each do |organization|
+              FactoryBot.create(:organization_manufacturer, organization:, manufacturer:, can_view_counts: true)
+            end
+            FactoryBot.create(:organization_role_claimed, user: current_user, organization: organization_member)
+          end
+
+          it "links only the organizations the user is a member of" do
+            get "/o/#{current_organization.to_param}/dashboard"
+            body = Capybara.string(response.body)
+            expect(body).to have_link(organization_member.name, href: organization_dashboard_index_path(organization_id: organization_member.to_param))
+            expect(body).to have_text(organization_other.name)
+            expect(body).not_to have_link(organization_other.name)
+            # A superuser sees the same links
+            FactoryBot.create(:superuser_ability, user: current_user)
+            get "/o/#{current_organization.to_param}/dashboard"
+            expect(Capybara.string(response.body)).not_to have_link(organization_other.name)
+          end
+        end
       end
     end
   end

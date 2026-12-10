@@ -41,9 +41,13 @@
     = render(UI::TimeRange::Component.new(time_range: @time_range, period: @period))
   .mt-4
     - time_range = @time_range
+    - member_of = ->(organization) { current_user.member_of?(organization, no_superuser_override: true) }
     = render(UI::Table::Base::Component.new(records: @child_organizations.reorder(:name))) do |table|
       - table.column(label: "Organization") do |organization|
-        = link_to organization.name, organization_dashboard_index_path(organization_id: organization.to_param), class: "twlink"
+        - if member_of.call(organization)
+          = link_to organization.name, organization_dashboard_index_path(organization_id: organization.to_param), class: "twlink"
+        - else
+          = organization.name
       - table.column(label: "Signed up", header_classes: "tw:text-xs") do |organization|
         %small= render(UI::Time::Component.new(time: organization.created_at))
       - table.column(label: "Bikes") do |organization|
