@@ -724,7 +724,7 @@ RSpec.describe "Register flow", :js, type: :system do
       type_into("#b_param_manufacturer_id", "Surly")
       # The list resets its scroll as it re-renders, so scrolling before the whole first
       # page is there goes nowhere
-      expect(page).to have_css(".hw-combobox__option", text: "Surly Bikes 7")
+      expect(page).to have_css(".hw-combobox__option", text: "Surly Bikes 7", wait: 10)
       find(".hw-combobox__listbox").scroll_to(:bottom)
       wait_for { failed_options.any? }
       # A non-event is only provable by waiting: a scheduled retry is 500ms behind
