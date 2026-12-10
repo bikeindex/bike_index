@@ -262,7 +262,7 @@ GEM
     equalizer (0.0.11)
     erb (6.0.7)
     erubi (1.13.1)
-    excon (0.76.0)
+    excon (1.13.0)
     execjs (2.7.0)
     factory_bot (6.6.0)
       activesupport (>= 6.1.0)
@@ -304,9 +304,9 @@ GEM
       fog-core (~> 2.1)
       fog-json (~> 1.1)
       fog-xml (~> 0.1)
-    fog-core (2.5.0)
+    fog-core (2.7.0)
       builder
-      excon (~> 0.71)
+      excon (~> 1.10)
       formatador (>= 0.2, < 2.0)
       mime-types
     fog-json (1.2.0)
