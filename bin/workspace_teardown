@@ -60,7 +60,7 @@ if listener_pid
   end
 end
 
-# a main reference server leased to this workspace reads the databases dropped below
+# so its lease can't keep the main reference's server up after it
 system(File.join(APP_ROOT, "bin/main_reference"), "release", out: File::NULL, err: File::NULL)
 
 # Discover postgres databases tied to this workspace_id. config/database.yml
