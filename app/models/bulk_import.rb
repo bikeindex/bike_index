@@ -55,6 +55,8 @@ class BulkImport < ApplicationRecord
     ENV["ASCEND_API_TOKEN"]
   end
 
+  def self.line_errors_count = sum(Arel.sql("COALESCE(json_array_length(import_errors -> 'line'), 0)"))
+
   def self.kinds
     KIND_ENUM.keys.map(&:to_s)
   end

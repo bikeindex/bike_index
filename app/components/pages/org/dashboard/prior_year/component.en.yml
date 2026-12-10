@@ -1,0 +1,10 @@
+---
+en:
+  components:
+    pages:
+      org:
+        dashboard:
+          prior_year:
+            new: New
+            no_prior_year_data: no prior-year data
+            versus_prior_year_html: vs %{number} prior year
