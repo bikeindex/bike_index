@@ -38,9 +38,6 @@ module Organized
       redirect_to(organization_root_path) && return
     end
 
-    # The page header marks a page a superuser reaches past the organization's features
-    def feature_enabled_or_superuser?(enabled) = enabled || (@superuser_feature_override = current_user.superuser?)
-
     def raise_do_not_have_access!
       flash[:error] = translation(:raise_do_not_have_access, scope: [:controllers, :organized, :base])
       redirect_to(organization_root_path) && return
@@ -51,5 +48,10 @@ module Organized
     def chart_only?
       turbo_frame_request_id == Pages::Org::Search::ChartCard::Component::FRAME_ID.to_s
     end
+
+    private
+
+    # The page header marks a page a superuser reaches past the organization's features
+    def feature_enabled_or_superuser?(enabled) = enabled || (@superuser_feature_override = current_user.superuser?)
   end
 end
