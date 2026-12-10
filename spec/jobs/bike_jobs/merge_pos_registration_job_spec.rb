@@ -55,6 +55,85 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
         expect(Bike.unscoped.find(bike.id).deleted_at).to be_present
         expect(CallbackJobs::AfterBikeSaveJob.jobs.map { it["args"] }).to include([bike.id], [pos_bike.id])
         expect(PosRegistrationMatch.merged_into(Bike.unscoped.find(bike.id))).to eq pos_bike
+        expect(EmailJobs::PosRegistrationMergedJob.jobs).to be_empty
+        # What's needed to undo it
+        record = match.merge_record
+        expect(record["pos_bike"]).to include("frame_model" => nil, "year" => 2023, "user_hidden" => true)
+        expect(record["pos_ownership"]).to include("id" => pos_bike.current_ownership.id, "claimed" => false, "registration_info" => {})
+        expect(record["vehicle_specifications"]["bike"]).to include("id" => vehicle_specification.id, "bikebook_market" => "CA")
+        expect(record["vehicle_specifications"]["pos_bike"]).to include("bikebook_market" => "US")
+        expect(record["changes"]).to include(
+          *[public_image, private_image].map do
+            {"table" => "public_images", "id" => it.id, "before" => {"imageable_id" => bike.id}, "after" => {"imageable_id" => pos_bike.id}}
+          end,
+          *[component, customer_contact, notification].map do
+            {"table" => it.class.table_name, "id" => it.id, "before" => {"bike_id" => bike.id}, "after" => {"bike_id" => pos_bike.id}}
+          end,
+          {"table" => "bike_stickers", "id" => bike_sticker.id, "before" => {"bike_id" => bike.id, "previous_bike_id" => nil},
+           "after" => {"bike_id" => pos_bike.id, "previous_bike_id" => bike.id}},
+          {"table" => "bike_organizations", "id" => bike_organization.id, "before" => {"bike_id" => bike.id}, "after" => {"bike_id" => pos_bike.id}}
+        )
+        expect(record["created"]).to eq("bike_sticker_updates" => [BikeStickerUpdate.last.id])
+      end
+    end
+
+    context "when saving the shop's ownership creates its address from the registration info" do
+      before { bike.current_ownership.update_column(:registration_info, {"city" => "Chicago", "zipcode" => "60608"}) }
+
+      it "records the address it created" do
+        expect(pos_bike.current_ownership.address_record_id).to be_nil
+        instance.perform(match.id)
+        address_record_id = pos_bike.current_ownership.reload.address_record_id
+        expect(address_record_id).to be_present
+        expect(match.reload.merge_record["created"]).to include("address_records" => [address_record_id])
+      end
+    end
+
+    context "when the shop registered it to another email" do
+      let(:match) { FactoryBot.create(:pos_registration_match, :different_email, status: :confirmed) }
+      let!(:strava_gear) do
+        FactoryBot.create(:strava_gear, item: bike, strava_integration: FactoryBot.create(:strava_integration, user:))
+      end
+
+      # Even when an account is later confirmed with the shop's email
+      it "claims it for the owner's account, with their Strava gear, and tells the shop's email" do
+        pos_bike.current_ownership.update_columns(owner_name: "Shop Customer", registration_info: {"phone" => "7183839292"})
+        expect(pos_bike.user).to be_blank
+        instance.perform(match.id)
+        expect(match.reload.status).to eq "merged"
+        expect(pos_bike.reload).to have_attributes(user:, owner_email: user.email)
+        expect(pos_bike.current_ownership).to have_attributes(claimed: true, owner_email: user.email)
+        FactoryBot.create(:user_confirmed, email: "shop-customer@example.com")
+        expect(pos_bike.reload.user).to eq user
+        expect(strava_gear.reload.item_id).to eq pos_bike.id
+        expect(EmailJobs::PosRegistrationMergedJob.jobs.map { it["args"] }).to eq([[match.id]])
+        expect(match.merged_from_email).to eq "shop-customer@example.com"
+        # The shop customer's details stay theirs
+        expect(pos_bike.current_ownership.registration_info).to eq({})
+        expect(pos_bike.current_ownership.owner_name).not_to eq "Shop Customer"
+        expect(match.merge_record["pos_ownership"]).to include("user_id" => nil, "owner_email" => "shop-customer@example.com")
+      end
+
+      context "with the shop customer's address on the bike" do
+        let!(:address_record) { FactoryBot.create(:address_record, kind: :bike, bike_id: pos_bike.id) }
+
+        before do
+          pos_bike.update_columns(address_record_id: address_record.id, address_set_manually: true, latitude: 40.7, longitude: -74)
+          # A nameless account keeps the name typed at registration
+          user.update_column(:name, nil)
+          bike.current_ownership.update_column(:owner_name, "Bike Owner")
+        end
+
+        it "leaves it off, so editing the bike doesn't bring it back, and takes the owner's typed name" do
+          instance.perform(match.id)
+          expect(match.reload.status).to eq "merged"
+          expect(pos_bike.reload).to have_attributes(address_record_id: nil, address_set_manually: false, latitude: nil, longitude: nil)
+          expect(address_record.reload.bike_id).to be_nil
+          expect(pos_bike.find_or_build_address_record).to be_new_record
+          expect(pos_bike.current_ownership.owner_name).to eq "Bike Owner"
+          expect(match.merge_record["changes"]).to include({"table" => "address_records", "id" => address_record.id,
+            "before" => {"bike_id" => pos_bike.id}, "after" => {"bike_id" => nil}})
+        end
       end
     end
 
@@ -306,6 +385,32 @@ RSpec.describe BikeJobs::MergePosRegistrationJob, type: :job do
       it "records why" do
         instance.perform(match.id)
         expect(match.reload.review_reasons).to eq ["changed_since_confirmed"]
+        expect(bike.reload.deleted_at).to be_blank
+      end
+    end
+
+    context "when another account claimed the POS registration the shop registered to another email" do
+      let(:match) { FactoryBot.create(:pos_registration_match, :different_email, status: :confirmed) }
+      before { pos_bike.current_ownership.update!(user: FactoryBot.create(:user_confirmed), claimed: true) }
+
+      it "records why" do
+        instance.perform(match.id)
+        expect(match.reload.review_reasons).to eq ["changed_since_confirmed"]
+        expect(bike.reload.deleted_at).to be_blank
+        expect(EmailJobs::PosRegistrationMergedJob.jobs).to be_empty
+      end
+    end
+
+    context "when another live registration of the serial has no match yet" do
+      # Registration saves its serial segments
+      before do
+        FactoryBot.create(:bike, :with_ownership_claimed, manufacturer: bike.manufacturer, serial_number: bike.serial_number)
+          .create_normalized_serial_segments
+      end
+
+      it "records why, rather than choosing between them" do
+        instance.perform(match.id)
+        expect(match.reload.review_reasons).to eq ["multiple_registrations"]
         expect(bike.reload.deleted_at).to be_blank
       end
     end
