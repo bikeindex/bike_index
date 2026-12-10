@@ -2,10 +2,9 @@ module Organized
   class DashboardController < Organized::BaseController
     before_action :set_fallback_period
     before_action :set_period, only: [:index]
+    before_action :force_html_response, only: [:index]
 
     skip_before_action :ensure_not_ambassador_organization!, only: [:root]
-
-    helper_method :bikes_for_graph
 
     def root
       if current_organization.ambassador?
@@ -25,7 +24,7 @@ module Organized
       if current_organization.official_manufacturer?
         render_manufacturer
       else
-        render_child_and_regional
+        render_organization
       end
     end
 
@@ -43,21 +42,22 @@ module Organized
       render "manufacturer"
     end
 
-    def render_child_and_regional
-      @child_organizations = current_organization.child_organizations
-      @bikes_in_organizations = Bike.unscoped.current.organization(current_organization.nearby_and_partner_organization_ids).where(created_at: @time_range)
-      @bikes_in_organization_count = current_organization.bikes.where(created_at: @time_range).count
-      @bikes_ever_registered_count = current_organization.bikes_ever_registered.where(created_at: @time_range).count
+    def render_organization
+      dashboard = Pages::Org::Dashboard::Index::Component
+      area = dashboard.area?(current_organization)
+      distance = dashboard.permitted_distance(params[:search_distance], current_organization)
+      only_organization = !area || Binxtils::InputNormalizer.boolean(params[:search_only_organization])
+      compare = params[:search_compare] != "0"
+      bikes = only_organization ? OrgServices::DashboardCounts.organization_bikes(current_organization) : current_organization.nearby_bikes(distance)
+      blocks = dashboard.blocks(current_organization)
 
-      if current_organization.regional?
-        @bikes_not_in_organizations = current_organization.nearby_bikes.where.not(id: @bikes_in_organizations.pluck(:id)).where(created_at: @time_range)
-
-        @bikes_in_child_organizations_count = Bike.organization(@child_organizations.pluck(:id)).where(created_at: @time_range).count
-        @bikes_in_nearby_organizations_count = Bike.organization(current_organization.regional_ids).where(created_at: @time_range).count
-        @bikes_in_region_not_in_organizations_count = @bikes_not_in_organizations.count
-      end
-      set_claimed_ownerships
-      render "child_and_regional"
+      render dashboard.new(organization: current_organization, current_user:, period: @period, start_time: @start_time,
+        end_time: @end_time, area:, distance:, only_organization:, compare:,
+        stats: OrgServices::DashboardCounts.stats(organization: current_organization, bikes:, time_range: @time_range,
+          compare: dashboard.comparing?(compare, @period), blocks:),
+        details: OrgServices::DashboardCounts.details(organization: current_organization, bikes:, time_range: @time_range,
+          blocks:, area: !only_organization),
+        months: OrgServices::DashboardCounts.months(bikes:, end_time: @time_range.last))
     end
 
     def set_claimed_ownerships
