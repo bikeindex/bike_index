@@ -11,10 +11,10 @@ RSpec.describe "E-bike rules", :js, type: :system do
     wait_for_stimulus("ebike-rules--lookup")
     expect(page).to have_no_text("Throttle top speed")
     # answering a detail with no check to run yet leaves the prompt for a state
-    choose("throttle", option: "1", allow_label_click: true)
+    find(:radio_button, "throttle", option: "1").ancestor("label").click
     expect(page).to have_text("Throttle top speed")
       .and have_css("p", text: "Choose your state.")
-    choose("throttle", option: "0", allow_label_click: true)
+    find(:radio_button, "throttle", option: "0").ancestor("label").click
     expect(page).to have_no_text("Throttle top speed")
     # a top speed is a check waiting on a state, which arrowing through them doesn't move focus to
     find("label", text: "20 mph").click

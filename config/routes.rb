@@ -79,6 +79,7 @@ Rails.application.routes.draw do
   # before the glob below, which would take it for a model
   get "bikebook/license", to: "bikebook#license", as: :bikebook_license
   post "bikebook/correction", to: "bikebook#correction"
+  post "bikebook/published", to: "bikebook#published"
   get "bikebook/*vehicle_model", to: "bikebook#vehicle", format: false
   get "bikebook_schemas/*id", to: "bikebook#schema", format: false
   get ":spelling(/*rest)", to: redirect { |params, request| request.fullpath.sub(params[:spelling], "bikebook") },

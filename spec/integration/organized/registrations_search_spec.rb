@@ -224,7 +224,7 @@ RSpec.describe "Organized registrations search", :js, type: :system do
     # filters by period and custom time range — 12 bikes total: bike1 (2.years.ago), bike2 (3.days.ago), 10 create_list (now)
     # "past year" excludes bike1 (2 years ago)
     chart_src = chart_frame[:src]
-    choose("period_year", allow_label_click: true, visible: :all)
+    choose("period_year", allow_label_click: true)
     expect(page).to have_current_path(/period=year/, wait: 10)
     expect(page).to have_text("0 matches")
     # The date range is the search's, and the year chart isn't - so it stays as it was
@@ -236,13 +236,13 @@ RSpec.describe "Organized registrations search", :js, type: :system do
     expect(page).to have_text("11 matches", wait: 10)
 
     # "past day" additionally excludes bike2 (3 days ago)
-    choose("period_day", allow_label_click: true, visible: :all)
+    choose("period_day", allow_label_click: true)
     expect(page).to have_current_path(/period=day/, wait: 10)
     expect(page).to have_text("10 matches")
 
     # Combined email + period: bob is within "past year" (3 days ago), alice is not (2 years ago).
     # Search on the page (no URL navigation): switch to past year, then submit the email filter.
-    choose("period_year", allow_label_click: true, visible: :all)
+    choose("period_year", allow_label_click: true)
     expect(page).to have_current_path(/period=year/, wait: 10)
     expect(page).to have_css("turbo-frame#organized_bikes_results_frame table", wait: 10)
     fill_in "search_email", with: "bob@example.com"
@@ -257,7 +257,7 @@ RSpec.describe "Organized registrations search", :js, type: :system do
 
     # The date range submits the search form, so it carries the search - and, with no page
     # field in it, starts over at the first page
-    choose("period_month", allow_label_click: true, visible: :all)
+    choose("period_month", allow_label_click: true)
     expect(page).to have_current_path(/period=month/, wait: 10)
     expect(page).to have_current_path(/search_email=bob/)
     expect(page).not_to have_current_path(/page=2/)
@@ -276,7 +276,7 @@ RSpec.describe "Organized registrations search", :js, type: :system do
 
     # Switch to past 30 days, for daily chart bucketing
     open_filters_if_not
-    choose("period_month", allow_label_click: true, visible: :all)
+    choose("period_month", allow_label_click: true)
     expect(page).to have_current_path(/period=month/, wait: 10)
     expect(page).to have_css("tbody tr", count: 1, wait: 10)
     # The default year scope ignores the period, so the daily buckets are the search's
@@ -292,7 +292,7 @@ RSpec.describe "Organized registrations search", :js, type: :system do
     expect(page.html).to include(%(["#{cdt_date_key}",null]))
 
     # Custom time range narrowed to a ±1 day window around bike2.created_at — matches bike2 only.
-    choose("period_year", allow_label_click: true, visible: :all)
+    choose("period_year", allow_label_click: true)
     expect(page).to have_current_path(/period=year/, wait: 10)
     # Let the period navigation land before submitting. The search posts the
     # period the frame currently holds, so submitting mid-swap searches the past
@@ -510,7 +510,7 @@ RSpec.describe "Organized registrations search", :js, type: :system do
 
       # Choose "only stolen"
       open_filters_if_not
-      choose("search_status_stolen", allow_label_click: true, visible: :all)
+      choose("search_status_stolen", allow_label_click: true)
       expect(page).to have_current_path(/search_status=stolen/, wait: 10)
       expect(page).to have_css("table", wait: 10)
       expect(page).to have_css("tbody tr", count: 1)
@@ -527,7 +527,7 @@ RSpec.describe "Organized registrations search", :js, type: :system do
 
       # Settings persisted open via localStorage; choose "only impounded"
       expect_filters_open
-      choose("search_status_impounded", allow_label_click: true, visible: :all)
+      choose("search_status_impounded", allow_label_click: true)
       expect(page).to have_current_path(/search_status=impounded/, wait: 10)
       expect(page).to have_css("table", wait: 10)
       expect(page).to have_css("tbody tr", count: 1)
@@ -542,7 +542,7 @@ RSpec.describe "Organized registrations search", :js, type: :system do
       expect(page).to_not have_link "Export CSV"
 
       # Choose "not stolen or impounded"
-      choose("search_status_with_owner", allow_label_click: true, visible: :all)
+      choose("search_status_with_owner", allow_label_click: true)
       expect(page).to have_current_path(/search_status=with_owner/, wait: 10)
       expect(page).to have_css("table", wait: 10)
       expect(page).to have_css("tbody tr", count: 2)
@@ -550,7 +550,7 @@ RSpec.describe "Organized registrations search", :js, type: :system do
       expect(page).to have_no_text("View in the impounded vehicles search")
 
       # Choose "All" to show everything
-      choose("search_status_all", allow_label_click: true, visible: :all)
+      choose("search_status_all", allow_label_click: true)
       expect(page).to have_current_path(/search_status=all/, wait: 10)
       expect(page).to have_css("table", wait: 10)
       expect(page).to have_css("tbody tr", minimum: 4, wait: 10)
@@ -670,7 +670,7 @@ RSpec.describe "Organized registrations search", :js, type: :system do
         expect(page).to have_field("search_all", checked: false, disabled: false)
 
         # Switch to sticker search
-        choose "Registration Stickers", allow_label_click: true, visible: :all
+        choose "Registration Stickers", allow_label_click: true
 
         expect(page).to have_current_path(/search_kind=stickers/, wait: 5)
         expect(page).to have_field("serials", placeholder: /sticker codes/i)
@@ -694,7 +694,7 @@ RSpec.describe "Organized registrations search", :js, type: :system do
         expect(page).to have_css("#chip_0", class: badge_background(:success))
 
         # Switch back to serials
-        choose "Serials", allow_label_click: true, visible: :all
+        choose "Serials", allow_label_click: true
         expect(page).not_to have_current_path(/search_kind=stickers/)
 
         # "Search all" is interactive again on serial search, with the sticker tooltip hidden
@@ -737,7 +737,7 @@ RSpec.describe "Organized registrations search", :js, type: :system do
 
       # Open the search settings and choose "only with address"
       open_filters_if_not
-      choose("search_address_with_street", allow_label_click: true, visible: :all)
+      choose("search_address_with_street", allow_label_click: true)
       expect(page).to have_current_path(/search_address=with_street/, wait: 10)
       expect(page).to have_css("table", wait: 10)
       expect(page).to have_css("tbody tr", count: 1)
@@ -754,7 +754,7 @@ RSpec.describe "Organized registrations search", :js, type: :system do
       expect(page).to have_css("tbody tr", count: 1, wait: 10)
 
       expect_filters_open
-      choose("search_stickers_with", allow_label_click: true, visible: :all)
+      choose("search_stickers_with", allow_label_click: true)
       expect(page).to have_current_path(/search_stickers=with/, wait: 10)
       expect(page).to have_css("table", wait: 10)
       expect(page).to have_css("tbody tr", count: 0)
@@ -762,13 +762,13 @@ RSpec.describe "Organized registrations search", :js, type: :system do
       expect(page).to have_text("only with address")
       expect(page).to have_text("only with stickers")
 
-      choose("search_address_", allow_label_click: true, visible: :all)
+      choose("search_address_", allow_label_click: true)
       expect(page).to have_current_path(/search_stickers=with/, wait: 10)
       expect(page).to have_css("table", wait: 10)
       expect(page).to have_css("tbody tr", count: 1)
 
       # Location search - reg_address matches registrations by their address, not only stolen bikes
-      choose("search_stickers_", allow_label_click: true, visible: :all)
+      choose("search_stickers_", allow_label_click: true)
       expect(page).to have_css("tbody tr", count: 3, wait: 10)
       expect(page).not_to have_field("location", exact: true)
       check "show_location_search"
@@ -792,7 +792,7 @@ RSpec.describe "Organized registrations search", :js, type: :system do
       expect(page).to have_field("show_location_search", checked: true, disabled: true)
       expect(page).not_to have_field("location", exact: true)
       expect(page).to have_css("button[aria-label^=\"You can't search location\"]")
-      choose("search_status_stolen", allow_label_click: true, visible: :all)
+      choose("search_status_stolen", allow_label_click: true)
       expect(page).to have_current_path(/location=New\+York/, wait: 10)
       expect(page).to have_field("show_location_search", checked: true, disabled: false)
       expect(page).to have_field("location", with: "New York")

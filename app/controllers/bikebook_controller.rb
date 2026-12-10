@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
 class BikebookController < ApplicationController
+  PUBLISHED_TOKEN = ENV["BIKEBOOK_PUBLISHED_TOKEN"].freeze
+
   before_action :authenticate_user, only: :correction
+  skip_before_action :verify_authenticity_token, only: :published
 
   def show
     entries = Integrations::Bikebook::Catalog.vehicle_entries(params[:vehicle_models])
@@ -54,6 +57,16 @@ class BikebookController < ApplicationController
     redirect_to page_url || bikebook_path
   end
 
+  # The catalog's publish calls this once Cloudflare serves the new manifest, so it shows here at once rather than
+  # within the 5 minutes the server keeps a manifest
+  def published
+    return head(:unauthorized) unless PUBLISHED_TOKEN.present? &&
+      ActiveSupport::SecurityUtils.secure_compare(request.authorization.to_s, "Bearer #{PUBLISHED_TOKEN}")
+
+    Integrations::Bikebook::Catalog.forget_manifest
+    head(Integrations::Bikebook::Catalog.readable? ? :ok : :service_unavailable)
+  end
+
   # For uptime monitoring: the page breaks whenever the catalog doesn't answer in the format it reads. Green or red, as /up is
   def up
     up = Integrations::Bikebook::Catalog.readable?
@@ -82,7 +95,10 @@ class BikebookController < ApplicationController
   # A model picked alone is its own page, canonically without the search's other params
   def render_vehicle(id)
     @page_url = "#{bikebook_url}?vehicle_models=#{id}"
-    model = BikebookModel.record(id) || fail(ActiveRecord::RecordNotFound)
+    model = BikebookModel.record(id)
+    # the browser's copy of the catalog can be newer than ours, and have it
+    return render_page(status: :not_found) unless model
+
     @page_image = model["stock_photo"]
     overview = Pages::Bikebook::ModelOverview::Component.new(model:)
     @page_description = overview.description

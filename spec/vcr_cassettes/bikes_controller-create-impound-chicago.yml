@@ -168,4 +168,95 @@ http_interactions:
         : \"ChIJDe0hzsnSD4gRKquVpZ1evcI\",\n         \"types\" : \n         [\n            \"postal_code\"\n
         \        ]\n      }\n   ],\n   \"status\" : \"OK\"\n}"
   recorded_at: Mon, 16 Nov 2026 23:14:08 GMT
+- request:
+    method: get
+    uri: https://maps.googleapis.com/maps/api/geocode/json?address=2459%20West%20Division%20Street,%20Chicago,%20IL%2060622&key=<GOOGLE_GEOCODER>&language=en&sensor=false
+    body:
+      encoding: US-ASCII
+      string: ''
+    headers:
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+      User-Agent:
+      - Ruby
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Content-Type:
+      - application/json; charset=UTF-8
+      Date:
+      - Fri, 04 Dec 2026 17:51:39 GMT
+      Pragma:
+      - no-cache
+      Expires:
+      - Fri, 01 Jan 1990 00:00:00 GMT
+      Cache-Control:
+      - no-cache, must-revalidate
+      Access-Control-Allow-Origin:
+      - "*"
+      X-Goog-Maps-Metro-Area:
+      - Chicago, IL
+      Content-Security-Policy-Report-Only:
+      - script-src 'none'; form-action 'none'; frame-src 'none'; report-uri https://csp.withgoogle.com/csp/scaffolding/msaifdggmnwc:258:0
+      Cross-Origin-Opener-Policy-Report-Only:
+      - same-origin; report-to=msaifdggmnwc:258:0
+      Report-To:
+      - '{"group":"msaifdggmnwc:258:0","max_age":2592000,"endpoints":[{"url":"https://csp.withgoogle.com/csp/report-to/scaffolding/msaifdggmnwc:258:0"}],}'
+      Server:
+      - mafe
+      Content-Length:
+      - '2942'
+      X-Xss-Protection:
+      - '0'
+      X-Frame-Options:
+      - SAMEORIGIN
+      Server-Timing:
+      - gfet4t7; dur=128
+      Alt-Svc:
+      - h3=":443"; ma=2592000,h3-29=":443"; ma=2592000
+    body:
+      encoding: UTF-8
+      string: "{\n   \"results\" : \n   [\n      {\n         \"address_components\"
+        : \n         [\n            {\n               \"long_name\" : \"2459\",\n
+        \              \"short_name\" : \"2459\",\n               \"types\" : \n               [\n
+        \                 \"street_number\"\n               ]\n            },\n            {\n
+        \              \"long_name\" : \"West Division Street\",\n               \"short_name\"
+        : \"W Division St\",\n               \"types\" : \n               [\n                  \"route\"\n
+        \              ]\n            },\n            {\n               \"long_name\"
+        : \"West Town\",\n               \"short_name\" : \"West Town\",\n               \"types\"
+        : \n               [\n                  \"neighborhood\",\n                  \"political\"\n
+        \              ]\n            },\n            {\n               \"long_name\"
+        : \"Chicago\",\n               \"short_name\" : \"Chicago\",\n               \"types\"
+        : \n               [\n                  \"locality\",\n                  \"political\"\n
+        \              ]\n            },\n            {\n               \"long_name\"
+        : \"Cook County\",\n               \"short_name\" : \"Cook County\",\n               \"types\"
+        : \n               [\n                  \"administrative_area_level_2\",\n
+        \                 \"political\"\n               ]\n            },\n            {\n
+        \              \"long_name\" : \"Illinois\",\n               \"short_name\"
+        : \"IL\",\n               \"types\" : \n               [\n                  \"administrative_area_level_1\",\n
+        \                 \"political\"\n               ]\n            },\n            {\n
+        \              \"long_name\" : \"United States\",\n               \"short_name\"
+        : \"US\",\n               \"types\" : \n               [\n                  \"country\",\n
+        \                 \"political\"\n               ]\n            },\n            {\n
+        \              \"long_name\" : \"60622\",\n               \"short_name\" :
+        \"60622\",\n               \"types\" : \n               [\n                  \"postal_code\"\n
+        \              ]\n            },\n            {\n               \"long_name\"
+        : \"2941\",\n               \"short_name\" : \"2941\",\n               \"types\"
+        : \n               [\n                  \"postal_code_suffix\"\n               ]\n
+        \           }\n         ],\n         \"formatted_address\" : \"2459 W Division
+        St, Chicago, IL 60622, USA\",\n         \"geometry\" : \n         {\n            \"location\"
+        : \n            {\n               \"lat\" : 41.9027305,\n               \"lng\"
+        : -87.68927859999999\n            },\n            \"location_type\" : \"ROOFTOP\",\n
+        \           \"viewport\" : \n            {\n               \"northeast\" :
+        \n               {\n                  \"lat\" : 41.90421553029149,\n                  \"lng\"
+        : -87.68797241970849\n               },\n               \"southwest\" : \n
+        \              {\n                  \"lat\" : 41.9015175697085,\n                  \"lng\"
+        : -87.69067038029149\n               }\n            }\n         },\n         \"place_id\"
+        : \"ChIJSyHyaa7SD4gRQRfAc7ZrFBg\",\n         \"types\" : \n         [\n            \"street_address\",\n
+        \           \"subpremise\"\n         ]\n      }\n   ],\n   \"status\" : \"OK\"\n}"
+  recorded_at: Fri, 04 Dec 2026 17:51:39 GMT
 recorded_with: VCR 6.4.0
