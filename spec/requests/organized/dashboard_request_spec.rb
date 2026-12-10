@@ -97,6 +97,7 @@ RSpec.describe Organized::BaseController, type: :request do
         get "/o/#{current_organization.to_param}/dashboard"
         expect(response.status).to eq 200
         expect(response.body).to match("Police Dashboard")
+        expect(response.body).to include("Feature not enabled — only visible as a superuser")
       end
     end
     context "organization with claimed_ownerships" do

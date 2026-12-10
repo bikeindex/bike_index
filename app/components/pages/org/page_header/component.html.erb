@@ -6,6 +6,12 @@
     "
   >
     <%= translation(".eyebrow_html", org_name: tag.strong(@organization.short_name), group: @group) %>
+
+    <% if helpers.superuser_feature_override? %>
+      <span class="tw:ml-2 tw:font-bold tw:text-purple-500 tw:dark:text-purple-300">
+        <%= translation(".superuser_feature_override") %>
+      </span>
+    <% end %>
   </p>
 
   <div
