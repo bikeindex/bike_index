@@ -4,8 +4,6 @@ en:
     pages:
       stolen:
         index:
-          act_in_the_first_24_hours: Act in the first 24 hours
-          bike_stolen: Bike stolen
           bikes_that_came_home: Bikes that came home
           email: Email
           every_hour_it_sits_unregistered: Every hour it sits unregistered is an hour
@@ -41,9 +39,7 @@ en:
             Six steps, in order. The first two matter most: register on Bike Index
             so anyone who finds your bike can contact you, then file a police report.
           more_resources: More resources
-          no_account_yet: >-
-            No account yet? Registering a stolen bike creates one. Registration is
-            free, always.
+          no_account_needed: No account yet? Registering a stolen bike creates one.
           partner_organizations: partner shops, police departments, and cities
           pillar_alerts_promoted_body: >-
             Your listing gets shared to our social channels and promoted into feeds
@@ -57,7 +53,6 @@ en:
             Anyone can search a bike on Bike Index for free — bike shops, officers
             in the field, buyers before they hand over cash.
           pillar_record_title: A public record
-          promoted_alerts: Promoted alerts
           promoted_alerts_body: >-
             A promoted alert pushes your stolen bike listing into Facebook feeds in
             the area around the theft, plus our own social channels. It reaches people
@@ -96,47 +91,41 @@ en:
             Your listing generates a shareable stolen bike alert built for social.
             Post it, send it to local riding groups and neighborhood pages, and consider
             a promoted alert to reach the blocks around the theft.
-          step_alert_tag: 10 min
           step_alert_title: Send out your alert
           step_google_alerts_action: Set up Google Alerts
           step_google_alerts_body: >-
             Set up multiple Google Alerts with details matching your bike (make, model,
             distinctive components, color), so new listings and posts that mention
             it come to you.
-          step_google_alerts_tag: 5 min
           step_google_alerts_title: Set up Google Alerts
           step_listing_action: Edit your listing
           step_listing_body: >-
             A listing with the police report number, clear photos, and any identifying
             marks is one an officer can act on in minutes. Vague listings stall.
-          step_listing_report_number_tag: 1 min
           step_listing_report_number_title: Add the police report number to Bike Index
           step_police_action: Find your local report line
           step_police_bring_body: >-
             The case number is what lets an officer hand your bike back instead of
             impounding it, and every later step references it. Have the address and
             time it was taken and the serial number (if you have it).
-          step_police_tag: 15 min
           step_police_title: File a police report
           step_register_action: Register your stolen bike
           step_register_minimal_registration: >-
             If you have a serial number and photo of the bike it helps — but even
             a minimal registration with just the color and model recovers stolen bikes.
-          step_register_registry_body: >-
-            This is the switch that turns everything else on. Your bike goes into
-            a public registry that bike shops, police departments, pawn databases,
-            and used-bike buyers check before they touch a secondhand frame.
-          step_register_tag: 3 min · free
+          step_register_public_registry_body: >-
+            Your bike goes into a public registry that bike shops, police departments,
+            pawn databases, and used-bike buyers check before they touch a secondhand
+            frame.
           step_register_title: Register it as stolen on Bike Index
           step_shops_action: Find partner shops
           step_shops_recovered_body: >-
             Thieves bring stolen bikes in for repairs and parts. Shops that check
             Bike Index are how a large share of stolen bikes get recovered.
-          step_shops_tag: 20 min
           step_shops_title: Tell the shops near you
           stolen_bikes_recovered: stolen bikes recovered
+          takes_three_minutes: It takes three minutes.
           the_first_24_hours: The first 24 hours
-          three_minutes_and_no_cost: Three minutes and no cost.
           to_register_always: to register, always
           value_returned_to_owners: value returned to owners
           where_is_this_happening: Where is this happening? A URL, an address, any
@@ -145,5 +134,4 @@ en:
           why_registering_subhead: >-
             A stolen bike that nobody can identify is just a used bike. Registration
             makes yours identifiable to the people who handle used bikes all day.
-          work_top_to_bottom: Work top to bottom.
           your_bike_is_gone: Your bike is gone.

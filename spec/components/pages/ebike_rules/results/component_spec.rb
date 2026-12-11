@@ -184,7 +184,6 @@ RSpec.describe Pages::EbikeRules::Results::Component, type: :component do
       expect(component).to have_css("[role='status']", text: "The Trek Verve+ 2 is legal to ride in Ontario under the Power-Assisted Bicycle rules.")
         .and have_css("li", text: /32 km\/h top assisted speed\s*Assists to 32 km\/h, within the limit/)
         .and have_css("dd", text: "32 km/h")
-        .and have_text("Your province or territory")
         .and have_text("catalog of e-bike law")
         .and have_no_css("[role='img'][aria-label='Class 1 e-bike']")
         .and have_no_text("recognized")

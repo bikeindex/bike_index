@@ -48,13 +48,13 @@ module Pages
           [
             {
               image: "kelsey/universities/assets-uni_1.png",
-              title: "All-in-One Database",
-              text: "Streamlined registration, tracking, and impound management with clear workflows for lost and stolen bike cases across all campus departments."
+              title: "Registration & Impound",
+              text: "Registration, tracking, and impound management, with workflows for lost and stolen bike cases."
             },
             {
               image: "kelsey/universities/assets-uni_2.png",
-              title: "Extensive Tools & Workflows",
-              text: "QR stickers, searchable catalogs, direct messaging, and legacy transfer tools help you modernize operations and reduce administrative burden."
+              title: "Tools & Workflows",
+              text: "QR stickers, a searchable catalog, direct messaging, and an import of your existing registrations."
             },
             {
               image: "kelsey/universities/assets-uni_3.png",
@@ -66,14 +66,14 @@ module Pages
 
         def tools
           [
-            {image: "kelsey/universities/features_database.png.png", title: "All-in-One Database", text: "Staff can access the same information on bikes, locations, and updates, fostering seamless collaboration."},
+            {image: "kelsey/universities/features_database.png.png", title: "Shared Database", text: "Staff across departments see the same bikes, locations, and updates."},
             {image: "kelsey/universities/features_catalog.png", title: "Searchable Catalog", text: "Quickly find bike details and contact information for cyclists."},
             {image: "kelsey/universities/features_direct-communication.png", title: "Direct Messaging", text: "Communicate with students and faculty regarding their bikes and track message history."},
             {image: "kelsey/universities/features_updates.png", title: "Alerts & Recovery Network", text: "Issue alerts about maintenance, theft recovery, and more utilizing our national network."},
-            {image: "kelsey/universities/features_impound.png", title: "Impound Bikes With Ease", text: "Impound bikes in the field or from your dashboard and create a public searchable database."},
-            {image: "kelsey/universities/features_legacy-transfer.png", title: "Legacy Transfer", text: "Import existing bike registrations into Bike Index for continuity and ease of use."},
+            {image: "kelsey/universities/features_impound.png", title: "Impound Bikes", text: "Impound bikes in the field or from your dashboard and create a public searchable database."},
+            {image: "kelsey/universities/features_legacy-transfer.png", title: "Legacy Transfer", text: "Import existing bike registrations into Bike Index."},
             {image: "kelsey/universities/features_graduate.png", title: "Graduate Bikes", text: "Automatically remove bikes that are no longer on campus from your system."},
-            {image: "kelsey/universities/features_qr-stickers.png", title: "QR Code Stickers", text: "Permit, track and message bike owners quickly and easily with scannable stickers."}
+            {image: "kelsey/universities/features_qr-stickers.png", title: "QR Code Stickers", text: "Permit, track and message bike owners with scannable stickers."}
           ]
         end
 

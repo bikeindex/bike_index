@@ -6,9 +6,9 @@ module Pages
       class ComponentPreview < ApplicationComponentPreview
         def default
           recovery_displays = RecoveryDisplay.with_attached_photo_processed.limit(9)
-          render(Pages::RecoveryStories::Index::Component.new(recovery_displays:,
+          render(SharedBlocks::Marketing::Wrapper::Component.new(page: Pages::RecoveryStories::Index::Component.new(recovery_displays:,
             pagy: Pagy::Offset.new(count: RecoveryDisplay.count, page: 1, limit: 9),
-            stripe_prices: StripePrice.active_for(Currency.default)))
+            stripe_prices: StripePrice.active_for(Currency.default))))
         end
       end
     end

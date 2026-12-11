@@ -64,13 +64,13 @@ module Pages
 
         def program_cards
           [
-            {href: "#registration", icon: "icons/clipboard.svg", color: "tw:bg-blue-600", number: "01",
-             title: translation(".program_registration_title"), body: translation(".program_registration_body"),
+            {href: "#registration", icon: "icons/clipboard.svg", color: "tw:bg-blue-600",
+             title: translation(".program_registration_title"), body: translation(".program_registration_record_body"),
              link: translation(".program_registration_link")},
-            {href: "#education", icon: "icons/bolt.svg", color: "tw:bg-purple-500", new: true,
+            {href: "#education", icon: "icons/bolt.svg", color: "tw:bg-purple-500",
              title: translation(".program_education_title"), body: translation(".program_education_body"),
              link: translation(".program_education_link")},
-            {href: "#recovery", icon: "icons/megaphone.svg", color: "tw:bg-[#cc0000] tw:dark:bg-red-700", number: "02",
+            {href: "#recovery", icon: "icons/megaphone.svg", color: "tw:bg-[#cc0000] tw:dark:bg-red-700",
              title: translation(".program_recovery_title"), body: translation(".program_recovery_body"),
              link: translation(".program_recovery_link")}
           ]
@@ -103,8 +103,8 @@ module Pages
 
         def hierarchy_points
           [
-            {icon: "icons/map-pin.svg", color: "tw:bg-slate-900 tw:dark:bg-slate-600", title: translation(".hierarchy_city_title"), body: translation(".hierarchy_city_body")},
-            {icon: "icons/users.svg", color: "tw:bg-purple-500", title: translation(".hierarchy_programs_title"), body: translation(".hierarchy_programs_body")},
+            {icon: "icons/map-pin.svg", color: "tw:bg-slate-900 tw:dark:bg-slate-600", title: translation(".hierarchy_city_rules_title"), body: translation(".hierarchy_city_body")},
+            {icon: "icons/users.svg", color: "tw:bg-purple-500", title: translation(".hierarchy_program_rules_title"), body: translation(".hierarchy_programs_body")},
             {icon: "icons/bar-chart.svg", color: "tw:bg-blue-600", title: translation(".hierarchy_dashboard_title"), body: translation(".hierarchy_dashboard_body")}
           ]
         end

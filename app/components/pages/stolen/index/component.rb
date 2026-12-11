@@ -7,6 +7,7 @@ module Pages
         include MoneyHelper
 
         PILL = "tw:rounded-full! tw:font-semibold! tw:transition-all!"
+        LABEL = "tw:text-sm tw:font-bold tw:text-gray-500 tw:dark:text-gray-400"
 
         def initialize(recoveries_count:, recoveries_value:, organizations_count:, recovery_displays:,
           feedback:, current_user: nil)
@@ -30,29 +31,29 @@ module Pages
         end
 
         def steps
-          [{title: translation(".step_register_title"), tag: translation(".step_register_tag"),
-            body: [translation(".step_register_registry_body"), translation(".step_register_minimal_registration")],
+          [{title: translation(".step_register_title"),
+            body: [translation(".step_register_public_registry_body"), translation(".step_register_minimal_registration")],
             action: translation(".step_register_action"),
             href: register_stolen_path},
-            {title: translation(".step_police_title"), tag: translation(".step_police_tag"),
+            {title: translation(".step_police_title"),
              body: translation(".step_police_bring_body"), action: translation(".step_police_action"),
              href: get_your_stolen_bike_back_path},
-            {title: translation(".step_listing_report_number_title"), tag: translation(".step_listing_report_number_tag"),
+            {title: translation(".step_listing_report_number_title"),
              body: translation(".step_listing_body"), action: translation(".step_listing_action"),
              href: my_account_path},
-            {title: translation(".step_alert_title"), tag: translation(".step_alert_tag"),
+            {title: translation(".step_alert_title"),
              body: translation(".step_alert_body"), action: translation(".step_alert_action"),
              href: my_account_path},
-            {title: translation(".step_google_alerts_title"), tag: translation(".step_google_alerts_tag"),
+            {title: translation(".step_google_alerts_title"),
              body: translation(".step_google_alerts_body"), action: translation(".step_google_alerts_action"),
              href: "https://www.google.com/alerts"},
-            {title: translation(".step_shops_title"), tag: translation(".step_shops_tag"),
+            {title: translation(".step_shops_title"),
              body: translation(".step_shops_recovered_body"), action: translation(".step_shops_action"),
              href: where_path}]
         end
 
         def step_classes(priority)
-          priority ? "tw:bg-blue-100 tw:border-blue-200 tw:dark:bg-blue-950 tw:dark:border-blue-800" : "tw:bg-white tw:border-gray-200 tw:hover:border-blue-200 tw:dark:bg-gray-800 tw:dark:border-gray-700"
+          priority ? "tw:bg-blue-100 tw:border-blue-200 tw:dark:bg-blue-950 tw:dark:border-blue-800" : "tw:bg-white tw:border-gray-200 tw:dark:bg-gray-800 tw:dark:border-gray-700"
         end
 
         def step_action(step, priority)

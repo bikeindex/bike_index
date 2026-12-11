@@ -19,13 +19,10 @@ en:
           a_network_on_their_side_body: >-
             Our large network of nonprofit contributors helps support and assist with
             bike recovery.
-          about_10_minutes: About 10 minutes
-          ascend_pos_integration: Ascend POS integration
           bikes_waiting_for_customers: Bikes waiting for customers
-          bikes_waiting_for_customers_body: >-
+          bikes_waiting_for_customers_account_body: >-
             We create a Bike Index account for each customer. They check their email,
-            log in, and their new bike is already there. Prefer no emails? We can
-            turn customer notifications off entirely.
+            log in, and their new bike is already there.
           caped_hero_bike_alt: Caped hero bike
           create_shop_account: Create shop account
           create_your_shop_account: Create your shop account on Bike Index
@@ -35,6 +32,7 @@ en:
           customers_stay_in_control: Customers stay in control
           customers_stay_in_control_body: Owners can update, transfer, or delete their
             registration at any time.
+          details_on_file: Details on file
           email_notifications_off_body: >-
             We can turn email notifications off entirely. The bike stays registered
             under your shop's email instead, so if police recover it, they'll contact
@@ -46,9 +44,6 @@ en:
           link_your_accounts_once: >-
             Link your Ascend Retail and Bike Index accounts once. Free, and setup
             takes about 10 minutes.
-          never_sold_or_shared: Never sold or shared
-          never_sold_or_shared_body: Customer names and emails are not sold, rented,
-            or passed to third parties.
           new_bike_sales_get_a_bike_index_account: New bike sales automatically get
             the benefit of a Bike Index account
           no_marketing_lists: No marketing lists
@@ -64,7 +59,6 @@ en:
             your shop is registered and waiting.
           open_setup_guide: Open setup guide
           password_for_ascend: Password for Ascend
-          peace_of_mind: Peace of mind
           peace_of_mind_body: >-
             Their bike's details are already stored, so they never have to go searching
             for a serial number.
@@ -89,12 +83,8 @@ en:
             Follow our setup guide to add the query and schedule the nightly delivery.
             After that, you're done.
           using_lightspeed_instead: Using Lightspeed instead?
-          we_hope_their_bike_is_never_stolen: We hope their bike is never stolen.
-            If it is, they're covered.
           we_will_never_give_out_customer_data: We will never give out any of your
             customer data.
-          what_your_customers_get: What your customers get
-          your_customers_privacy: Your customers' privacy
           your_shop_is_on_bike_index: Your shop is on Bike Index
           your_shop_is_on_bike_index_body: You're signed in to your shop's organization
             account, so this step is done.

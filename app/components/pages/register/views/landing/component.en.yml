@@ -26,9 +26,8 @@ en:
               Volunteers, local recovery teams, and more than %{partners} police departments,
               universities, cities, and shops watch for stolen bikes and flag them.
             benefit_network_title: People looking out for it
-            benefit_private_body: >-
-              Your contact info stays hidden. We're a nonprofit, so we don't sell
-              data or run ads.
+            benefit_private_no_ads_body: Your contact info stays hidden, and we don't
+              run ads.
             benefit_private_title: Private by default
             benefit_proof_body: >-
               Your serial, photos, and receipt live in one permanent record. Useful
@@ -61,11 +60,9 @@ en:
               Register anyway and add it later. Flip the bike over and look under
               the bottom bracket, where the pedals meet the frame.
             faq_serial_question: I don't know my serial number.
-            free_nonprofit_worldwide: Free · Nonprofit · Worldwide
             fund_the_next_recovery: Fund the next recovery
             give_your_bike_a_way_home: Give your bike a way home.
             if_the_worst_happens: If the worst happens
-            keep_it_free: Keep it free
             lede: >-
               Register it now and you'll have proof it's yours, a one-click stolen
               alert, and a network of shops, police, and riders watching for it.

@@ -25,10 +25,11 @@ module Pages
         end
 
         def steps
-          colors = SharedBlocks::Marketing::SectionHeading::Component::EYEBROW_COLORS
-          [[colors[:blue], translation(".step_spread_title"), translation(".step_spread_body")],
-            [colors[:blue], translation(".step_register_title"), translation(".step_register_body")],
-            [colors[:red], translation(".step_stolen_title_html", stolen: tag.span(translation(".stolen"), class: colors[:red])),
+          blue = "tw:text-blue-600 tw:dark:text-blue-400"
+          red = "tw:text-[#cc0000] tw:dark:text-red-400"
+          [[blue, translation(".step_spread_title"), translation(".step_spread_body")],
+            [blue, translation(".step_register_title"), translation(".step_register_body")],
+            [red, translation(".step_stolen_title_html", stolen: tag.span(translation(".stolen"), class: red)),
               translation(".step_stolen_body")],
             ["tw:text-[#2e8b57] tw:dark:text-green-400", translation(".step_home_title"), translation(".step_home_body")]]
         end
