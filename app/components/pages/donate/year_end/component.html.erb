@@ -59,9 +59,9 @@
     <div class="tw:flex tw:flex-col tw:gap-8 <%= container %>">
       <%= render(heading.new(heading: translation(".impact_title"), intro: translation(".impact_intro"), html_class: "tw:max-w-180")) %>
 
-      <div class="twwiderow twwiderow-3 tw:gap-y-4">
+      <div class="twwiderow twwiderow-3 tw:gap-y-7">
         <% stories.each do |title, quote| %>
-          <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-3.5 tw:p-6!")) do %>
+          <div class="tw:flex tw:flex-col tw:gap-3.5">
             <h3 class="tw:m-0 tw:text-[17px] tw:leading-tight tw:font-extrabold">
               <%= title %>
             </h3>
@@ -74,7 +74,7 @@
             >
               <%= quote %>
             </p>
-          <% end %>
+          </div>
         <% end %>
       </div>
     </div>

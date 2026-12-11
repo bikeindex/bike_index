@@ -133,11 +133,11 @@
   <div
     class="
       tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]
-      tw:gap-5
+      tw:gap-x-10 tw:gap-y-8
     "
   >
     <% program_cards.each do |card| %>
-      <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-2.5 tw:rounded-lg! tw:p-6!")) do %>
+      <div class="tw:flex tw:flex-col tw:gap-2.5">
         <div class="tw:flex tw:items-center tw:justify-between">
           <span class="<%= ICON_DISC_CLASSES %> <%= card[:color] %>">
             <%= helpers.inline_svg_tag(card[:icon], class: "tw:size-5.5", aria_hidden: true) %>
@@ -173,7 +173,7 @@
           <%= card[:link] %>
           <span aria-hidden="true">→</span>
         </a>
-      <% end %>
+      </div>
     <% end %>
   </div>
 </section>
@@ -184,15 +184,10 @@
 >
   <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".registration_heading"), intro: translation(".registration_intro"), html_class: "tw:mb-10 tw:max-w-[720px]")) %>
 
-  <ol
-    class="
-      tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]
-      tw:gap-5
-    "
-  >
+  <ol class="tw:grid tw:gap-8 tw:sm:grid-cols-2 tw:lg:grid-cols-4">
     <% registration_steps.each_with_index do |(title, body), index| %>
       <li>
-        <%= render(UI::Card::Component.new(additional_classes: "tw:h-full tw:rounded-lg! tw:p-6!")) do %>
+        <div>
           <div
             class="
               tw:mb-3 tw:font-header tw:text-[15px] tw:font-black
@@ -215,7 +210,7 @@
           >
             <%= body %>
           </p>
-        <% end %>
+        </div>
       </li>
     <% end %>
   </ol>
@@ -471,14 +466,9 @@
   <div class="tw:py-20 <%= SECTION_CLASSES %>">
     <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".field_heading"), intro: translation(".field_staff_intro"), html_class: "tw:mb-10 tw:max-w-[720px]")) %>
 
-    <div
-      class="
-        tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]
-        tw:gap-5
-      "
-    >
+    <div class="tw:grid tw:gap-8 tw:sm:grid-cols-2 tw:lg:grid-cols-4">
       <% field_tools.each do |tool| %>
-        <%= render(UI::Card::Component.new(additional_classes: "tw:rounded-lg! tw:p-6!")) do %>
+        <div>
           <span class="tw:mb-3.5 <%= ICON_DISC_CLASSES %> <%= tool[:color] %>">
             <%= helpers.inline_svg_tag(tool[:icon], class: "tw:size-5.5", aria_hidden: true) %>
           </span>
@@ -495,7 +485,7 @@
           >
             <%= tool[:body] %>
           </p>
-        <% end %>
+        </div>
       <% end %>
     </div>
   </div>
@@ -508,14 +498,14 @@
     <%= image_tag "kelsey/illustrations/comic-assets_logo-cape.png", alt: translation(".cape_logo_alt"), loading: "lazy", width: 200, height: 120, class: "tw:h-30 tw:w-auto" %>
   </div>
 
-  <div
-    class="
-      tw:flex tw:flex-col tw:gap-px tw:overflow-hidden tw:rounded-lg
-      tw:bg-gray-200 tw:dark:bg-white/12
-    "
-  >
+  <div>
     <% partnership_points.each do |title, body| %>
-      <div class="tw:bg-white tw:px-6 tw:py-5 tw:dark:bg-slate-900">
+      <div
+        class="
+          tw:border-t tw:border-gray-200 tw:py-5 tw:first:border-t-0
+          tw:first:pt-0 tw:dark:border-white/12
+        "
+      >
         <div class="tw:font-header tw:text-lg tw:font-extrabold">
           <%= title %>
         </div>

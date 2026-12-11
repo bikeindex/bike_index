@@ -66,25 +66,23 @@
 
   <ol
     class="
-      tw:m-0 tw:grid tw:list-none tw:grid-cols-1 tw:gap-5 tw:p-0
+      tw:m-0 tw:grid tw:list-none tw:grid-cols-1 tw:gap-8 tw:p-0
       tw:@lg:grid-cols-2 tw:@4xl:grid-cols-4
     "
   >
     <% steps.each_with_index do |(color, title, body), index| %>
-      <li class="tw:flex">
-        <%= render(UI::Card::Component.new(additional_classes: "tw:w-full tw:p-6!")) do %>
-          <span class="tw:mb-2.5 tw:block tw:font-header tw:text-[34px] tw:leading-none tw:font-black <%= color %>">
-            <%= index + 1 %>
-          </span>
+      <li>
+        <span class="tw:mb-2.5 tw:block tw:font-header tw:text-[34px] tw:leading-none tw:font-black <%= color %>">
+          <%= index + 1 %>
+        </span>
 
-          <h3 class="tw:m-0 tw:mb-1.5 tw:font-header tw:text-lg tw:font-bold">
-            <%= title %>
-          </h3>
+        <h3 class="tw:m-0 tw:mb-1.5 tw:font-header tw:text-lg tw:font-bold">
+          <%= title %>
+        </h3>
 
-          <p class="tw:m-0 tw:text-[15px] tw:leading-[1.6] <%= MUTED %>">
-            <%= body %>
-          </p>
-        <% end %>
+        <p class="tw:m-0 tw:text-[15px] tw:leading-[1.6] <%= MUTED %>">
+          <%= body %>
+        </p>
       </li>
     <% end %>
   </ol>

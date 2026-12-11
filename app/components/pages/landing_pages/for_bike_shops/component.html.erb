@@ -76,15 +76,18 @@
       <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".ring_up_the_sale"),
         intro: translation(".no_extra_forms"), html_class: "tw:mb-6")) %>
 
-      <ul class="tw:m-0 tw:flex tw:list-none tw:flex-col tw:gap-3 tw:p-0">
+      <ul class="tw:m-0 tw:list-none tw:p-0">
         <% integrations.each do |name, live| %>
-          <li>
-            <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:items-center tw:justify-between tw:gap-3")) do %>
-              <span class="tw:text-lg <%= HEADING_CLASSES %>"><%= name %></span>
+          <li
+            class="
+              tw:flex tw:items-center tw:justify-between tw:gap-3
+              tw:border-b tw:border-gray-200 tw:py-4 tw:dark:border-gray-700
+            "
+          >
+            <span class="tw:text-lg <%= HEADING_CLASSES %>"><%= name %></span>
 
-              <% unless live %>
-                <%= render(UI::Badge::Component.new(text: translation(".coming_soon"), color: :purple)) %>
-              <% end %>
+            <% unless live %>
+              <%= render(UI::Badge::Component.new(text: translation(".coming_soon"), color: :purple)) %>
             <% end %>
           </li>
         <% end %>
@@ -132,9 +135,9 @@
     <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".what_your_customers_get"),
       html_class: "tw:mb-8 tw:max-w-170")) %>
 
-    <div class="twwiderow tw:gap-6">
+    <div class="twwiderow tw:gap-y-10">
       <% benefit_cards.each do |card| %>
-        <%= render(UI::Card::Component.new(shadow: :black, additional_classes: "tw:p-7!")) do %>
+        <div>
           <h3 class="tw:mb-4 tw:text-xl <%= HEADING_CLASSES %>">
             <%= card[:title] %>
           </h3>
@@ -144,7 +147,7 @@
               <%= render(SharedBlocks::Marketing::IconFeature::Component.new(icon:, circle: card[:circle], title:, body:)) %>
             <% end %>
           </div>
-        <% end %>
+        </div>
       <% end %>
     </div>
 
@@ -183,13 +186,7 @@
 </section>
 
 <%= render(SharedBlocks::Marketing::InvertedBlock::Component.new(html_class: "tw:py-12 tw:md:py-16")) do %>
-  <div
-    class="
-      tw:grid tw:items-center tw:gap-8 tw:rounded-lg tw:bg-slate-900/5
-      tw:p-7 tw:md:grid-cols-[auto_1fr] tw:md:gap-10 tw:md:p-10
-      tw:dark:bg-white/8
-    "
-  >
+  <div class="tw:grid tw:items-center tw:gap-8 tw:md:grid-cols-[auto_1fr] tw:md:gap-10">
     <span
       class="
         tw:flex tw:size-24 tw:items-center tw:justify-center tw:rounded-full
