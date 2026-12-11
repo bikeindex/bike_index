@@ -64,13 +64,13 @@ module Pages
 
         def program_cards
           [
-            {href: "#registration", icon: "icons/clipboard.svg", color: "tw:bg-blue-600", number: "01",
+            {href: "#registration", icon: "icons/clipboard.svg", color: "tw:bg-blue-600",
              title: translation(".program_registration_title"), body: translation(".program_registration_body"),
              link: translation(".program_registration_link")},
             {href: "#education", icon: "icons/bolt.svg", color: "tw:bg-purple-500",
              title: translation(".program_education_title"), body: translation(".program_education_body"),
              link: translation(".program_education_link")},
-            {href: "#recovery", icon: "icons/megaphone.svg", color: "tw:bg-[#cc0000] tw:dark:bg-red-700", number: "02",
+            {href: "#recovery", icon: "icons/megaphone.svg", color: "tw:bg-[#cc0000] tw:dark:bg-red-700",
              title: translation(".program_recovery_title"), body: translation(".program_recovery_body"),
              link: translation(".program_recovery_link")}
           ]

@@ -138,20 +138,9 @@
   >
     <% program_cards.each do |card| %>
       <div class="tw:flex tw:flex-col tw:gap-2.5">
-        <div class="tw:flex tw:items-center tw:justify-between">
-          <span class="<%= ICON_DISC_CLASSES %> <%= card[:color] %>">
-            <%= helpers.inline_svg_tag(card[:icon], class: "tw:size-5.5", aria_hidden: true) %>
-          </span>
-
-          <% if card[:number] %>
-            <span
-              class="tw:font-header tw:text-[15px] tw:font-black tw:text-gray-300"
-              aria-hidden="true"
-            >
-              <%= card[:number] %>
-            </span>
-          <% end %>
-        </div>
+        <span class="<%= ICON_DISC_CLASSES %> <%= card[:color] %>">
+          <%= helpers.inline_svg_tag(card[:icon], class: "tw:size-5.5", aria_hidden: true) %>
+        </span>
 
         <h3 class="tw:font-header tw:text-xl tw:font-bold">
           <%= card[:title] %>
