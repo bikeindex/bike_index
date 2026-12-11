@@ -82,12 +82,17 @@ RSpec.describe Organization, type: :model do
       FactoryBot.create(:bike, :with_address_record, address_in: :los_angeles)
       nyc_bike_ids = FactoryBot.create_list(:bike, 2, :with_address_record, address_in: :new_york).map(&:id)
       stolen_nyc_bike = FactoryBot.create(:stolen_bike_in_nyc)
+      # 45 miles north and 45 east of NYC: inside the 50 mile box, but 64 miles away
+      FactoryBot.create(:bike, address_set_manually: true,
+        address_record: FactoryBot.build(:address_record, :new_york, kind: :bike, latitude: 41.365, longitude: -73.14))
 
       chi_org = FactoryBot.create(:organization_with_regional_bike_counts, :in_chicago)
       nyc_org = FactoryBot.create(:organization_with_regional_bike_counts, :in_nyc)
 
+      expect(nyc_org.search_radius_miles).to eq 50
       expect(chi_org.nearby_bikes.pluck(:id)).to be_empty
       expect(nyc_org.nearby_bikes.pluck(:id)).to match_array([*nyc_bike_ids, stolen_nyc_bike.id])
+      expect(nyc_org.nearby_bikes(70).count).to eq 4
     end
   end
 

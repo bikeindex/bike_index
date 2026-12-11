@@ -6041,6 +6041,150 @@ nb:
           admin: Admin
           eyebrow_html: "%{org_name} %{group}"
           tab_title: "%{org_name} %{group} · %{title}"
+        dashboard:
+          index:
+            action: Handling
+            average_recovered_value_count_html:
+              one: Gjennomsnittlig gjenvunnet verdi, %{number} sykkel
+              other: Gjennomsnittlig gjenvunnet verdi, %{number} sykler
+            bikes_and_e_vehicles_count:
+              one: sykkel eller elbil
+              other: sykler og elbiler
+            bikes_in_regular_use: Sykler i regelmessig bruk
+            bikes_registered_by_organization: Sykler registrert av %{org_name} i denne
+              perioden.
+            bikes_registered_when_sold_count:
+              one: sykkel registrert ved salg
+              other: sykler registrert ved salg
+            bikes_reported_stolen_count:
+              one: sykkel meldt stjålet
+              other: sykler meldt stjålet
+            bikes_sold_through_pos: Sykler solgt via din POS
+            busiest_month: Travleste måned
+            change_location: Endre plassering
+            claimed_by_owners_html: "%{number} gjort krav på av eierne sine"
+            climate_explanation: Bike Index måler ikke sykling. Skriv inn tall fra
+              din egen reiseundersøkelse; startverdiene er plassholdere.
+            climate_impact_estimator: Klimapåvirkningsestimator
+            climate_total_html: "~%{tons} t CO2 · ~%{cars} biler"
+            co2_per_car_mile: CO2 per bilmil
+            co2_per_car_per_year: CO2 per bil per år
+            compare_to_prior_year: Sammenlign med året før
+            connect_ascend: Koble til Ascend
+            connect_lightspeed: Koble til Lightspeed
+            connect_pos_body: Koble til salgssystemet ditt, så registrerer Bike Index
+              hver sykkel du selger til den nye eieren. Kundene dine får et forsprang
+              hvis sykkelen deres noen gang blir stjålet, og dette kortet fylles ut
+              med tallene dine.
+            count: Telle
+            count_in_month_html: "%{number} i %{month}"
+            counts_only_own_sales: Teller kun %{org_name} sitt eget salg, uavhengig
+              av avstandsinnstillingen ovenfor.
+            e_vehicle_courses: Elbilkurs
+            e_vehicle_education_courses: Elbilutdanningskurs
+            e_vehicle_vs_pedal: Elbil vs. pedalsykler
+            e_vehicles_registered: Registrerte elbiler
+            e_vehicles_registered_count:
+              one: registrert elbil
+              other: registrerte elbiler
+            epa: "(EPA)"
+            epa_typical_car: "(EPA, typisk personbil)"
+            ever_registered: Noen gang registrert, inkludert slettet og uteksaminert
+            ever_registered_in_area: Noen gang registrert i dette området, ikke inkludert
+              slettede
+            explore_models_in_bike_book: Utforsk modeller i Bike Book
+            export_data: Eksporter data
+            exports: Eksport
+            hours: Timer
+            hours_html: "%{number} timer"
+            impact: Påvirkning
+            impound_not_set_up: Beslag er ikke satt opp
+            impounded: Beslaglagt
+            kilograms: "%{number} kg"
+            last_sale_received: Siste salg mottatt
+            marked_stolen: Merket som stjålet
+            miles: miles
+            miles_of: miles av
+            miles_per_bike_per_year: Kilometer kjørt per sykkel per år
+            minutes_each: Minst hver
+            minutes_for: Minutter for hver av %{action}
+            nearby: "(i nærheten)"
+            no_registrations_in_period: Ingenting registrert i denne perioden.
+            not_available: Ikke aktuelt
+            number_all_time_html: "%{number} hele tiden"
+            number_recovered_html: "%{number} gjenopprettet"
+            number_still_missing_html: "%{number} fortsatt savnet"
+            owner_entered_value_count_html:
+              one: Eierangitt verdi, %{number} sykkel
+              other: Eierangitt verdi, %{number} sykler
+            parking_notifications: Parkeringsmeldinger
+            percent_claimed: "%{percent}% gjort krav på"
+            percent_e_vehicles: "%{percent}% elbiler"
+            percent_of_bikes_sold: "%{percent}% av solgte sykler"
+            percent_of_registrations: "%{percent}% av alle registreringer"
+            percent_of_stolen: "%{percent}% av sykler merket som stjålet"
+            percent_pedal_bikes_html: "%{percent}% pedalsykler (%{number})"
+            pos_connected: POS-tilkoblet
+            prior_year: Forrige år
+            quietest_month: Roligste måned
+            recovered: Gjenopprettet
+            recoveries_keep_growing: Gjenfinninger kommer ofte måneder eller år etter
+              tyverimeldingen, så dette tallet fortsetter å øke i tidligere perioder.
+            recovery_value: Gjenvinningsverdi
+            register_every_bike_you_sell: Registrer alle sykler du selger, automatisk.
+            registered_at_sale: Registrert ved salg
+            registered_with_each_organization: Registrert hos hver organisasjon i
+              denne perioden.
+            registered_within_html: Registrert innenfor %{distance} miles
+            registrations: Registreringer
+            registrations_by_month: Registreringer per måned
+            registrations_claimed_count_html:
+              one: "%{number} registrering gjort krav på av eieren"
+              other: "%{number} registreringer gjort krav på av eierne sine"
+            related_organizations: Relaterte organisasjoner
+            resolved_by_owner_html: "%{number} løst av eieren (%{percent}%)"
+            returned_to_owners_count_html:
+              one: returnert til eieren av %{number}
+              other: returnert til %{number}-eierne
+            scope_area_html: Sykler og elbiler registrert innenfor %{distance} miles
+              fra %{location}.
+            scope_area_without_location_html: Sykler og elbiler registrert innenfor
+              %{distance} miles.
+            scope_organization: Kun sykler og elbiler registrert i din organisasjon.
+            share_replacing_car_trip: Andel av kilometerne som erstatter en biltur
+              (%)
+            show_only_organization: Vis bare %{org_name} sykler
+            sold_without_registering_html: "%{number} solgt uten registrering"
+            staff_time_explanation: Minutter spart per handling, multiplisert med
+              hvor ofte det skjedde. Endre minuttene slik at de samsvarer med din
+              egen prosess.
+            staff_time_saved_estimator: Tidsbesparende kalkulator for ansatte
+            stickers_assigned: Klistremerker tildelt
+            still_missing_html: "%{number} av %{stolen} merket som stjålet"
+            stolen_reports: Stjålne rapporter
+            theft_and_recovery_impact: Innvirkning på tyveri og gjenoppretting
+            this_year: I år
+            title: Dashbord
+            title_bike_shop: Sykkelbutikkens dashbord
+            title_city: Byens dashbord
+            title_police: Politiets dashbord
+            title_university: Universitetets dashbord
+            to_registrations_in_period: til registreringer i denne perioden
+            tons: "%{number} t"
+            top_brands: Toppmerker
+            total_registered: Totalt registrert
+            users_completed_course_count:
+              one: bruker som fullførte utdanningskurset
+              other: brukere som fullførte utdanningskurset
+            users_completed_the_course_count:
+              one: bruker som har fullført kurset
+              other: brukere som har fullført kurset
+            value_recovered: Gjenvunnet verdi
+            within: innenfor
+          prior_year:
+            new: Ny
+            no_prior_year_data: ingen data fra tidligere år
+            versus_prior_year_html: vs. %{number} året før
       registrations:
         show:
           bike_details:

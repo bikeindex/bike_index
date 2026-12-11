@@ -6330,6 +6330,153 @@ it:
           admin: Amministratore
           eyebrow_html: "%{org_name} %{group}"
           tab_title: "%{org_name} %{group} · %{title}"
+        dashboard:
+          index:
+            action: Azione
+            average_recovered_value_count_html:
+              one: Valore medio recuperato, bicicletta %{number}
+              other: Valore medio recuperato, %{number} biciclette
+            bikes_and_e_vehicles_count:
+              one: bicicletta o veicolo elettrico
+              other: biciclette e veicoli elettrici
+            bikes_in_regular_use: Biciclette in uso regolare
+            bikes_registered_by_organization: Biciclette registrate da %{org_name}
+              in questo periodo.
+            bikes_registered_when_sold_count:
+              one: bicicletta registrata al momento della vendita
+              other: biciclette registrate al momento della vendita
+            bikes_reported_stolen_count:
+              one: Bicicletta denunciata come rubata
+              other: Biciclette denunciate come rubate
+            bikes_sold_through_pos: Biciclette vendute tramite il tuo POS
+            busiest_month: Mese più impegnativo
+            change_location: Cambia posizione
+            claimed_by_owners_html: "%{number} rivendicati dai rispettivi proprietari"
+            climate_explanation: Bike Index non misura l'utilizzo della bicicletta.
+              Inserisci i dati del tuo sondaggio sugli spostamenti; i valori iniziali
+              sono solo segnaposto.
+            climate_impact_estimator: stimatore dell'impatto climatico
+            climate_total_html: "~%{tons} t CO2 · ~%{cars} auto"
+            co2_per_car_mile: CO2 per miglio percorso dall'auto
+            co2_per_car_per_year: CO2 per auto all'anno
+            compare_to_prior_year: Rispetto all'anno precedente
+            connect_ascend: Connettiti Ascendi
+            connect_lightspeed: Connetti Lightspeed
+            connect_pos_body: Collega il tuo sistema di punto vendita e Bike Index
+              registrerà ogni bicicletta venduta al suo nuovo proprietario. I tuoi
+              clienti saranno avvantaggiati in caso di furto della bicicletta, grazie
+              a questa scheda che inserirà automaticamente i tuoi dati.
+            count: Conteggio
+            count_in_month_html: "%{number} in %{month}"
+            counts_only_own_sales: Vengono conteggiate solo le vendite di %{org_name},
+              indipendentemente dall'impostazione della distanza sopra indicata.
+            e_vehicle_courses: Corsi sui veicoli elettrici
+            e_vehicle_education_courses: Corsi di formazione sui veicoli elettrici
+            e_vehicle_vs_pedal: Veicoli elettrici contro biciclette a pedali
+            e_vehicles_registered: Veicoli elettrici registrati
+            e_vehicles_registered_count:
+              one: veicolo elettrico registrato
+              other: veicoli elettrici registrati
+            epa: "(EPA)"
+            epa_typical_car: "(EPA, autovettura tipica)"
+            ever_registered: Tutti registrati, inclusi cancellati e laureati
+            ever_registered_in_area: Registrato in quest'area, esclusi i casi eliminati
+            explore_models_in_bike_book: Esplora i modelli in Bike Book
+            export_data: Dati di esportazione
+            exports: Esportazioni
+            hours: Ore
+            hours_html: "%{number} ore"
+            impact: impatto
+            impound_not_set_up: Il deposito non è stato predisposto
+            impounded: Sequestrato
+            kilograms: "%{number} kg"
+            last_sale_received: Ultima vendita ricevuta
+            marked_stolen: Contrassegnato come rubato
+            miles: miglia
+            miles_of: miglia di
+            miles_per_bike_per_year: Chilometri percorsi per bicicletta all'anno
+            minutes_each: Min ciascuno
+            minutes_for: Minuti per ciascuno di %{action}
+            nearby: "(nelle vicinanze)"
+            no_registrations_in_period: Nulla è stato registrato in questo periodo.
+            not_available: N / A
+            number_all_time_html: "%{number} sempre"
+            number_recovered_html: "%{number} recuperato"
+            number_still_missing_html: "%{number} ancora mancante"
+            owner_entered_value_count_html:
+              one: Valore inserito dal proprietario, bicicletta %{number}
+              other: Valore inserito dal proprietario, biciclette %{number}
+            parking_notifications: Notifiche di parcheggio
+            percent_claimed: "%{percent}% richiesto"
+            percent_e_vehicles: "%{percent}% veicoli elettrici"
+            percent_of_bikes_sold: "%{percent}% di biciclette vendute"
+            percent_of_registrations: "%{percent}% di tutte le registrazioni"
+            percent_of_stolen: "%{percent}% delle biciclette contrassegnate come rubate"
+            percent_pedal_bikes_html: "%{percent}% biciclette a pedali (%{number})"
+            pos_connected: POS collegato
+            prior_year: Anno precedente
+            quietest_month: Il mese più tranquillo
+            recovered: Riparato
+            recoveries_keep_growing: Spesso i recuperi avvengono mesi o anni dopo
+              la denuncia di furto, quindi questa cifra continua a crescere per i
+              periodi passati.
+            recovery_value: Guadagno di recupero
+            register_every_bike_you_sell: Registra automaticamente ogni bicicletta
+              che vendi.
+            registered_at_sale: Registrato alla vendita
+            registered_with_each_organization: Registrato presso ciascuna organizzazione
+              in questo periodo.
+            registered_within_html: Registrato entro %{distance} miglia
+            registrations: Iscrizioni
+            registrations_by_month: Iscrizioni mensili
+            registrations_claimed_count_html:
+              one: "%{number} registrazione rivendicata dal suo proprietario"
+              other: "%{number} registrazioni rivendicate dai rispettivi proprietari"
+            related_organizations: Organizzazioni correlate
+            resolved_by_owner_html: "%{number} risolto dal proprietario (%{percent}%)"
+            returned_to_owners_count_html:
+              one: restituito al proprietario %{number}
+              other: restituito ai proprietari di %{number}
+            scope_area_html: Biciclette e veicoli elettrici immatricolati entro %{distance}
+              miglia da %{location}.
+            scope_area_without_location_html: Biciclette e veicoli elettrici immatricolati
+              entro un raggio di %{distance} miglia.
+            scope_organization: Sono ammesse solo biciclette e veicoli elettrici registrati
+              a nome della vostra organizzazione.
+            share_replacing_car_trip: Percentuale di chilometri percorsi in sostituzione
+              di un viaggio in auto (%)
+            show_only_organization: Mostra solo le biciclette %{org_name}
+            sold_without_registering_html: "%{number} venduto senza registrazione"
+            staff_time_explanation: Minuti risparmiati per azione, moltiplicati per
+              la frequenza con cui si è verificata. Modifica i minuti in base al tuo
+              processo.
+            staff_time_saved_estimator: Stimatore del tempo risparmiato dal personale
+            stickers_assigned: Adesivi assegnati
+            still_missing_html: "%{number} di %{stolen} contrassegnato come rubato"
+            stolen_reports: Rapporti rubati
+            theft_and_recovery_impact: Impatto del furto e del recupero
+            this_year: Quest'anno
+            title: Pannello di controllo
+            title_bike_shop: Pannello di controllo del negozio di biciclette
+            title_city: Pannello di controllo della città
+            title_police: Pannello di controllo della polizia
+            title_university: Pannello di controllo universitario
+            to_registrations_in_period: alle registrazioni in questo periodo
+            tons: "%{number} t"
+            top_brands: Marchi principali
+            total_registered: Totale registrato
+            users_completed_course_count:
+              one: utente che ha completato il corso di formazione
+              other: utenti che hanno completato il corso di formazione
+            users_completed_the_course_count:
+              one: utente che ha completato il corso
+              other: utenti che hanno completato il corso
+            value_recovered: Valore recuperato
+            within: entro
+          prior_year:
+            new: Nuovo
+            no_prior_year_data: nessun dato dell'anno precedente
+            versus_prior_year_html: vs %{number} anno precedente
       registrations:
         show:
           bike_details:
