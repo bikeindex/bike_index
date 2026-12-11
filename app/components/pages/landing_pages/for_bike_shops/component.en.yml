@@ -48,9 +48,9 @@ en:
             About 10 minutes. Once your POS is connected, bikes register automatically
             with every transaction.
           faq_setup_question: How long does setup take?
-          faq_stickers_answer: >-
+          faq_stickers_price_answer: >-
             Stickers are sold by the dozen through our online store, with a suggested
-            retail price of $7.99. Wholesale pricing is shown in the cart.
+            retail price of %{price}. Wholesale pricing is shown in the cart.
           faq_stickers_question: How do I order registration stickers?
           for_you_and_your_customers: for you and your customers
           for_your_customers: For your customers
@@ -116,7 +116,6 @@ en:
             POS.
           sticker_sheet_alt: Bike Index registration sticker sheet
           suggested_retail: Suggested retail
-          suggested_retail_price: "$7.99"
           ten_minutes_now: Ten minutes now. Protected bikes for good.
           to_set_up: to set up
           used_only_for_bikes: Used only for bikes

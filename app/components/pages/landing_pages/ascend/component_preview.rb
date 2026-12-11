@@ -5,11 +5,11 @@ module Pages
     module Ascend
       class ComponentPreview < ApplicationComponentPreview
         def default
-          render(Pages::LandingPages::Ascend::Component.new)
+          render(SharedBlocks::Marketing::Wrapper::Component.new(page: Pages::LandingPages::Ascend::Component.new))
         end
 
         def with_shop
-          render(Pages::LandingPages::Ascend::Component.new(has_shop: true))
+          render(SharedBlocks::Marketing::Wrapper::Component.new(page: Pages::LandingPages::Ascend::Component.new(has_shop: true)))
         end
       end
     end

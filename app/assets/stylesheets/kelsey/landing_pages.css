@@ -309,13 +309,6 @@
   flex: 1;
 }
 
-.kelsey_styles .le-tab-text p {
-  font-size: 1.05rem;
-  line-height: 1.8;
-  color: var(--redesign-gray-800);
-  margin-bottom: 1rem;
-}
-
 .kelsey_styles .le-tab-text ul {
   list-style: none;
   padding: 0;

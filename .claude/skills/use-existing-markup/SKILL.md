@@ -63,7 +63,7 @@ A marketing page is a `for_*` landing page, or the donate, recovery stories, e-b
 | Bikes registered, recoveries, value returned, partners | `SharedBlocks::Marketing::RegistryStats`. It reads `Counts` itself, so the controller passes nothing |
 | Other figure/label blocks | `SharedBlocks::Marketing::NumberBlocks` |
 | A colored band with a heading and a button | `SharedBlocks::Marketing::CallToActionBanner` |
-| A gradient two-column band | `SharedBlocks::Marketing::InvertedBlock` |
+| A two-column band, dark on a light page and light on a dark one | `SharedBlocks::Marketing::InvertedBlock` |
 | A strip of recovery stories | `SharedBlocks::Marketing::RecoveryStories` |
 | Any donation or membership form | `Pages::Donate::Form` in a `UI::Card`, the way `Pages::RecoveryStories::Index` embeds it, with its own `referral_source:` |
 | An FAQ | `UI::Accordion` |

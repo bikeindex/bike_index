@@ -91,7 +91,7 @@ module Pages
         end
 
         def sticker_prices
-          [[translation(".suggested_retail_price"), translation(".suggested_retail")],
+          [[Pages::Shop::Index::Component::PRICES[:sticker], translation(".suggested_retail")],
             [translation(".wholesale"), translation(".pricing_shown_in_cart")]]
         end
 
@@ -101,7 +101,7 @@ module Pages
             [translation(".faq_setup_question"), translation(".faq_setup_answer")],
             [translation(".faq_data_question"), translation(".faq_data_answer")],
             [translation(".faq_customer_question"), translation(".faq_customer_answer")],
-            [translation(".faq_stickers_question"), translation(".faq_stickers_answer")]]
+            [translation(".faq_stickers_question"), translation(".faq_stickers_price_answer", price: Pages::Shop::Index::Component::PRICES[:sticker])]]
         end
       end
     end

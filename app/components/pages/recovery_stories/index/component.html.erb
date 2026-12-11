@@ -88,15 +88,7 @@
       <%= container %>
     "
   >
-    <div class="tw:flex tw:flex-col tw:gap-1">
-      <h2 class="tw:text-[22px] <%= h2_classes %>">
-        <%= translation(".started_with_a_registration") %>
-      </h2>
-
-      <p class="tw:m-0 tw:text-base <%= muted %>">
-        <%= translation(".takes_two_minutes") %>
-      </p>
-    </div>
+    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".started_with_a_registration"), intro: translation(".takes_two_minutes"))) %>
 
     <div class="tw:flex tw:flex-wrap tw:gap-3">
       <%= render(UI::ButtonLink::Component.new(href: new_register_path,

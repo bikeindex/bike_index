@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class InfoController < ApplicationController
+  before_action :force_html_response, only: %i[donate donate_year_end]
+
   DONT_BUY_STOLEN_URL = "https://files.bikeindex.org/stored/dont_buy_stolen.pdf"
 
   def show

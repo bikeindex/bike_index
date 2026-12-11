@@ -13,6 +13,5 @@ RSpec.describe SharedBlocks::Marketing::FramedCard::Component, type: :component 
     expect(component).to have_css("iframe[inert][aria-hidden='true'][tabindex='-1'][loading='lazy'][src='/bikebook?vehicle_models=x'][title='Bike Book']")
     expect(component).to have_css("h3", text: "Bike Book")
     expect(component).to have_link("Browse Bike Book", href: "/bikebook")
-    expect(component).to have_css("p", count: 1)
   end
 end

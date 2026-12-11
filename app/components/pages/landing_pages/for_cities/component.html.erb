@@ -176,30 +176,28 @@
   <ol class="tw:grid tw:gap-8 tw:sm:grid-cols-2 tw:lg:grid-cols-4">
     <% registration_steps.each_with_index do |(title, body), index| %>
       <li>
-        <div>
-          <div
-            class="
-              tw:mb-3 tw:font-header tw:text-[15px] tw:font-black
-              tw:text-blue-600 tw:dark:text-blue-400
-            "
-            aria-hidden="true"
-          >
-            0<%= index + 1 %>
-          </div>
-
-          <h3 class="tw:mb-1.5 tw:font-header tw:text-lg tw:font-bold">
-            <%= title %>
-          </h3>
-
-          <p
-            class="
-              tw:text-[15px] tw:leading-relaxed tw:text-gray-600
-              tw:dark:text-gray-300
-            "
-          >
-            <%= body %>
-          </p>
+        <div
+          class="
+            tw:mb-3 tw:font-header tw:text-[15px] tw:font-black
+            tw:text-blue-600 tw:dark:text-blue-400
+          "
+          aria-hidden="true"
+        >
+          0<%= index + 1 %>
         </div>
+
+        <h3 class="tw:mb-1.5 tw:font-header tw:text-lg tw:font-bold">
+          <%= title %>
+        </h3>
+
+        <p
+          class="
+            tw:text-[15px] tw:leading-relaxed tw:text-gray-600
+            tw:dark:text-gray-300
+          "
+        >
+          <%= body %>
+        </p>
       </li>
     <% end %>
   </ol>
