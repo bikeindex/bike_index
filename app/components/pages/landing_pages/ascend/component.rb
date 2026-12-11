@@ -28,8 +28,7 @@ module Pages
         end
 
         def privacy_points
-          [["icons/ban.svg", translation(".never_sold_or_shared"), translation(".never_sold_or_shared_body")],
-            ["icons/envelope.svg", translation(".one_email_to_claim_their_bike"), translation(".one_email_to_claim_their_bike_body"), true],
+          [["icons/envelope.svg", translation(".one_email_to_claim_their_bike"), translation(".one_email_to_claim_their_bike_body"), true],
             ["icons/megaphone-off.svg", translation(".no_marketing_lists"), translation(".no_marketing_lists_body")],
             ["icons/user-check.svg", translation(".customers_stay_in_control"), translation(".customers_stay_in_control_body")]]
         end

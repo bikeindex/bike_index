@@ -12,7 +12,7 @@
       </h1>
 
       <p class="tw:m-0 tw:mb-7 tw:max-w-120 tw:text-[19px] tw:leading-[1.55] tw:text-pretty <%= MUTED %>">
-        <%= translation(".lede") %>
+        <%= translation(".lede_spread_the_word") %>
       </p>
 
       <div class="tw:flex tw:flex-col tw:gap-4 tw:sm:flex-row tw:sm:flex-wrap">
@@ -229,7 +229,7 @@
   </ul>
 </section>
 
-<%= render(SharedBlocks::Marketing::CallToActionBanner::Component.new(heading: translation(".join_us"),
+<%= render(SharedBlocks::Marketing::CallToActionBanner::Component.new(heading: translation(".join_us_heading"),
   subheading: translation(".create_an_organization_account"))) do %>
   <%= render(UI::ButtonLink::Component.new(href: @sign_up_path, text: translation(".sign_up_for_free"),
     color: :yellow, size: :callout)) %>

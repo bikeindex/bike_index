@@ -48,8 +48,8 @@ module Pages
           [
             {
               image: "kelsey/universities/assets-uni_1.png",
-              title: "Shared Database",
-              text: "Registration, tracking, and impound management, with workflows for lost and stolen bike cases, shared across campus departments."
+              title: "Registration & Impound",
+              text: "Registration, tracking, and impound management, with workflows for lost and stolen bike cases."
             },
             {
               image: "kelsey/universities/assets-uni_2.png",

@@ -39,9 +39,7 @@ en:
             Six steps, in order. The first two matter most: register on Bike Index
             so anyone who finds your bike can contact you, then file a police report.
           more_resources: More resources
-          no_account_yet: >-
-            No account yet? Registering a stolen bike creates one. Registration is
-            free, always.
+          no_account_needed: No account yet? Registering a stolen bike creates one.
           partner_organizations: partner shops, police departments, and cities
           pillar_alerts_promoted_body: >-
             Your listing gets shared to our social channels and promoted into feeds
@@ -126,8 +124,8 @@ en:
             Bike Index are how a large share of stolen bikes get recovered.
           step_shops_title: Tell the shops near you
           stolen_bikes_recovered: stolen bikes recovered
+          takes_three_minutes: It takes three minutes.
           the_first_24_hours: The first 24 hours
-          three_minutes_and_no_cost: Three minutes and no cost.
           to_register_always: to register, always
           value_returned_to_owners: value returned to owners
           where_is_this_happening: Where is this happening? A URL, an address, any

@@ -84,17 +84,14 @@ en:
           transfer_ownership_body: Once you’re paid, transfer the bike to the buyer’s
             email on Bike Index.
           trust_not_guarantee: A sign of trust, not a guarantee
-          trust_not_guarantee_body: >-
-            Every bike here is registered, and a bike reported stolen can’t be listed,
-            which says a lot about the bike. It doesn’t guarantee the honesty of the
-            person buying or selling it. Ask questions, keep your messages, and trust
-            your instincts.
+          trust_the_person_body: >-
+            A registration says a lot about the bike. It doesn’t guarantee the honesty
+            of the person buying or selling it. Ask questions, keep your messages,
+            and trust your instincts.
           what_we_check: What we check
           why_heading: Buying used shouldn’t mean taking a chance on a stolen bike.
           why_registry: >-
             Bike Index is a free, nonprofit bike registry. For years we’ve helped
             riders register their bikes and get them back when they’re stolen.
-          why_we_know: >-
-            Most used-bike sites don’t know anything about the bikes on them. We do.
-            Because every listing here is a registered bike, one reported stolen can’t
-            be listed, and the registration follows the bike to its new owner.
+          why_we_know_the_bikes: Most used-bike sites don’t know anything about the
+            bikes on them. We do.

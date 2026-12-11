@@ -37,7 +37,7 @@
       </div>
 
       <p class="tw:m-0 tw:text-[14.5px] tw:text-gray-500 tw:dark:text-gray-400">
-        <%= translation(".no_account_yet") %>
+        <%= translation(".no_account_needed") %>
       </p>
     </div>
 
@@ -258,7 +258,7 @@
 </section>
 
 <%= render(SharedBlocks::Marketing::CallToActionBanner::Component.new(heading: translation(".every_hour_it_sits_unregistered"),
-    subheading: translation(".three_minutes_and_no_cost"), illustration: false)) do %>
+    subheading: translation(".takes_three_minutes"), illustration: false)) do %>
   <%= render(UI::ButtonLink::Component.new(href: register_stolen_path,
       text: translation(".register_your_stolen_bike"), color: :yellow, size: :callout)) %>
 <% end %>

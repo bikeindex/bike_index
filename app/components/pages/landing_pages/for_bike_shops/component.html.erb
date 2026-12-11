@@ -28,7 +28,7 @@
         </h2>
 
         <p class="tw:m-0 tw:mb-4.5 tw:text-sm <%= MUTED %>">
-          <%= translation(".free_forever") %>
+          <%= translation(".help_connecting_your_pos") %>
         </p>
 
         <%= form_with(url: organization_signup_path, scope: :organization_signup, data: form_data) do |f| %>
@@ -198,16 +198,7 @@
 
     <div>
       <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".we_never_sell_or_share"),
-        intro: translation(".privacy_body"), html_class: "tw:mb-4.5 tw:max-w-190")) %>
-
-      <ul class="tw:m-0 tw:flex tw:list-none tw:flex-wrap tw:gap-6 tw:p-0">
-        <% privacy_points.each do |icon, title| %>
-          <li class="tw:flex tw:items-center tw:gap-2 tw:text-[15px] tw:font-semibold">
-            <%= helpers.inline_svg_tag(icon, class: "tw:size-4.5 #{PRIVACY_ICON}", aria_hidden: true) %>
-            <%= title %>
-          </li>
-        <% end %>
-      </ul>
+        intro: translation(".privacy_body"), html_class: "tw:max-w-190")) %>
     </div>
   </div>
 <% end %>
@@ -244,8 +235,7 @@
   </div>
 </section>
 
-<%= render(SharedBlocks::Marketing::CallToActionBanner::Component.new(heading: translation(".ten_minutes_now"),
-  subheading: translation(".free_for_shops_and_customers"))) do %>
+<%= render(SharedBlocks::Marketing::CallToActionBanner::Component.new(heading: translation(".free_for_shops_and_customers"))) do %>
   <%= render(UI::ButtonLink::Component.new(href: "#shop-signup", text: translation(".sign_up_your_shop"),
     color: :yellow, size: :callout)) %>
 <% end %>

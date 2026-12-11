@@ -31,16 +31,15 @@ en:
           get_started: Get started
           help_your_riders: Help your riders get their bikes back.
           host_a_registration_drive: Host a registration drive
-          join_us: Join us. It's free, forever.
+          join_us_heading: Join us.
           know_where_to_ride: Know where to ride.
           know_where_to_ride_detail: Local rules for paths, trails, and roads.
           know_your_class: Know your class.
           know_your_class_detail: Motor class and top assisted speed.
-          lede: >-
-            Bike Index is the free, nonprofit bike registry used by riders, shops,
-            and police worldwide. When your members register, a stolen bike has a
-            real path home. We don't charge community groups anything. We just ask
-            you to spread the word.
+          lede_spread_the_word: >-
+            Bike Index is the nonprofit bike registry used by riders, shops, and police
+            worldwide. When your members register, a stolen bike has a real path home.
+            We just ask you to spread the word.
           most_stolen_bikes_are_never_returned: >-
             Most stolen bikes are never returned because nobody can prove who owns
             them. A Bike Index registration puts the serial, photos, and owner on

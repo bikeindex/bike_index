@@ -18,8 +18,6 @@ en:
           contact_us: Contact us
           contact_us_for_bulk_orders_html: "%{contact_link} for bulk orders."
           customer_records_sold_or_shared: customer records sold or shared
-          data_stays_private: Their data stays private.
-          data_stays_private_body: Never sold, never shared.
           ebike_legality_checker: E-bike legality checker
           ebike_legality_checker_body: >-
             State-by-state guidance on e-bike classes, where they can ride, and age
@@ -56,26 +54,23 @@ en:
           for_your_customers: For your customers
           for_your_shop: For your shop
           free_for_shops_and_customers: Free for shops and customers, forever.
-          free_forever: Free, forever. We'll help you connect your POS.
           free_registration: Free registration.
           free_registration_body: Their bike is on record before they ride away.
           free_tools: Free tools for you and your customers
           free_tools_choose_body: to help customers choose.
           free_tools_fun_body: to make bike ownership more fun.
           free_tools_title: Free tools
+          help_connecting_your_pos: We'll help you connect your POS.
           help_if_stolen: Help if it's stolen.
           help_if_stolen_body: One click sends an alert to shops, police, and riders.
           hero_lede: >-
             Bike Index connects to your POS and registers every bike you sell, automatically.
             Your customers get free theft protection.
           min: min
-          never_shared: Never shared
-          never_sold: Never sold
           no_extra_forms: >-
             No extra forms at the counter and no staff training. Once your POS is
             connected, every bike sale becomes a Bike Index registration.
           nothing_to_manage: Nothing to manage.
-          nothing_to_manage_body: 10 minutes to connect, then it runs on every sale.
           order_stickers: Order stickers
           pos_ascend: Ascend
           pos_lightspeed: Lightspeed
@@ -87,6 +82,7 @@ en:
             information from your shop is used to register and recover bikes. It is
             never sold, shared, or used for advertising.
           ring_up_the_sale: Ring up the sale. We handle the rest.
+          runs_on_every_sale: Once it's connected, it runs on every sale.
           safer_used_bike_sales: Safer used-bike sales.
           safer_used_bike_sales_body: Check serials against the registry.
           see_the_tools: See the tools
@@ -99,8 +95,7 @@ en:
           signed_in_as_admin_html: You're signed in as %{email}, which will be the
             shop's administrator.
           something_else_html: Something else? %{email_link}.
-          step_connect_body: Link Lightspeed or Ascend to your free shop account.
-            It takes about 10 minutes.
+          step_connect_link_body: Link Lightspeed or Ascend to your free shop account.
           step_connect_title: Connect your POS
           step_covered_body: >-
             They get an email to claim their registration, with serial and details
@@ -116,9 +111,7 @@ en:
             POS.
           sticker_sheet_alt: Bike Index registration sticker sheet
           suggested_retail: Suggested retail
-          ten_minutes_now: Ten minutes now. Protected bikes for good.
           to_set_up: to set up
-          used_only_for_bikes: Used only for bikes
           we_never_sell_or_share: We never sell or share customer data.
           what_your_customers_get: What your customers get. What your shop gets.
           wholesale: Wholesale

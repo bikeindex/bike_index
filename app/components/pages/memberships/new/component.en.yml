@@ -7,11 +7,9 @@ en:
           become_a_member: Become a member
           bikes_registered_keep_it_free: "%{bikes} bikes are registered. Members keep
             it free for the next million."
+          cancel_any_time: Change tiers or cancel any time from your account.
           choose_your_membership: Choose your membership
           cycling_cap: Cycling cap
-          every_tier_keeps_it_free: >-
-            Every tier keeps the registry free and funds new features. Higher tiers
-            come with more thank-yous.
           faq_cancel_answer: >-
             Any time, from your account page. Switching between monthly and yearly
             works the same way.
@@ -43,6 +41,8 @@ en:
             Registering, searching, and checking a used bike cost nothing, for riders,
             shops, and police. We don't sell rider data.
           free_registration_title: Registration and search
+          higher_tiers_thank_yous: Every tier funds new features. Higher tiers come
+            with more thank-yous.
           join_monthly: Join as %{level} — %{price}/mo
           join_yearly: Join as %{level} — %{price}/yr
           keep_bike_index_free: Keep Bike Index free for every rider
@@ -95,9 +95,6 @@ en:
           summary_monthly: "%{level} membership, %{price} a month"
           summary_yearly: "%{level} membership, %{price} a year"
           sun_shirt: Sun shirt
-          tax_deductible_cancel_any_time: >-
-            Memberships and one-time donations are tax-deductible in the US. Change
-            tiers or cancel any time from your account.
           tax_deductible_ein: >-
             Memberships and one-time donations are tax-deductible in the US. Bike
             Index is a 501(c)(3) nonprofit, EIN 81-4296194.

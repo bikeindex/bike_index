@@ -26,9 +26,8 @@ en:
               Volunteers, local recovery teams, and more than %{partners} police departments,
               universities, cities, and shops watch for stolen bikes and flag them.
             benefit_network_title: People looking out for it
-            benefit_private_body: >-
-              Your contact info stays hidden. We're a nonprofit, so we don't sell
-              data or run ads.
+            benefit_private_no_ads_body: Your contact info stays hidden, and we don't
+              run ads.
             benefit_private_title: Private by default
             benefit_proof_body: >-
               Your serial, photos, and receipt live in one permanent record. Useful

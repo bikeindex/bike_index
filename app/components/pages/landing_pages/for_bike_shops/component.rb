@@ -47,7 +47,7 @@ module Pages
         end
 
         def steps
-          [[translation(".step_connect_title"), translation(".step_connect_body")],
+          [[translation(".step_connect_title"), translation(".step_connect_link_body")],
             [translation(".step_sell_title"), translation(".step_sell_body")],
             [translation(".step_covered_title"), translation(".step_covered_body")]]
         end
@@ -56,10 +56,9 @@ module Pages
           [{title: translation(".for_your_customers"), circle: "tw:bg-blue-600",
             rows: [["icons/gift.svg", translation(".free_registration"), translation(".free_registration_body")],
               ["icons/siren.svg", translation(".help_if_stolen"), translation(".help_if_stolen_body")],
-              ["icons/shield-check.svg", translation(".data_stays_private"), translation(".data_stays_private_body")],
               ["icons/wrench.svg", translation(".free_tools_title"), with_tools_link(translation(".free_tools_fun_body"))]]},
             {title: translation(".for_your_shop"), circle: "tw:bg-purple-500",
-             rows: [["icons/timer.svg", translation(".nothing_to_manage"), translation(".nothing_to_manage_body")],
+             rows: [["icons/timer.svg", translation(".nothing_to_manage"), translation(".runs_on_every_sale")],
                ["icons/heart-handshake.svg", translation(".a_reason_to_trust_you"), translation(".a_reason_to_trust_you_body")],
                ["icons/lucide-search.svg", translation(".safer_used_bike_sales"), translation(".safer_used_bike_sales_body")],
                ["icons/wrench.svg", translation(".free_tools_title"), with_tools_link(translation(".free_tools_choose_body"))]]}]
@@ -70,11 +69,6 @@ module Pages
             safe_join([translation(".see_the_tools"), tag.span("↓", aria: {hidden: true})], " ")
           end
           safe_join([body, link], " ")
-        end
-
-        def privacy_points
-          [["icons/ban.svg", translation(".never_sold")], ["kelsey/registration_show/lock.svg", translation(".never_shared")],
-            ["icons/bike.svg", translation(".used_only_for_bikes")]]
         end
 
         # The checker lays out at a fixed 900px, where its box's top doesn't move; tan(atan2()) divides two lengths

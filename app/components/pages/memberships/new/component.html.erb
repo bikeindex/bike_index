@@ -68,7 +68,7 @@
         "
       >
         <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".choose_your_membership"),
-          intro: translation(".every_tier_keeps_it_free"), id: "membership-plans-heading")) %>
+          intro: translation(".higher_tiers_thank_yous"), id: "membership-plans-heading")) %>
 
         <%= render(UI::Forms::RadioButtonGroup::Component.new(name: "membership[set_interval]",
           entries: interval_entries, selected: @interval, kind: :toggle)) %>
@@ -190,7 +190,7 @@
           </p>
 
           <p class="tw:m-0 tw:mt-1 tw:text-sm tw:text-gray-500">
-            <%= translation(".tax_deductible_cancel_any_time") %>
+            <%= translation(".cancel_any_time") %>
           </p>
         </div>
 

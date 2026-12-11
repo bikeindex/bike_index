@@ -33,7 +33,7 @@ module Pages
 
         FEATURES = [
           {image: "assets-law_1.png", title: "Law Enforcement Dashboard",
-           description: "Track registrations and regional metrics, filter by time period, and export data to share results up the chain of command."},
+           description: "Track registrations and regional metrics, and filter by time period."},
           {image: "assets-law_2.png", title: "Investigative Resources",
            description: "QR stickers, LeadsOnline integration, daily stolen bike hot sheets, and credibility badges help you identify bad actors and verify ownership."},
           {image: "assets-law_3.png", title: "Community Recovery",

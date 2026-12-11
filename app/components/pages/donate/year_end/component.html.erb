@@ -18,7 +18,7 @@
     >
       <div class="tw:flex tw:flex-col tw:gap-4.5">
         <%= render(Pages::Donate::Hero::Component.new(headline: @recovered ? translation(".headline_recovered") : translation(".headline"))) do %>
-          <%= @recovered ? translation(".ten_percent_statement") : translation(".lede_recovered_count", recovered: helpers.number_with_delimiter(RECOVERED)) %>
+          <%= @recovered ? translation(".ten_percent_statement") : translation(".lede_recovered_this_year", recovered: helpers.number_with_delimiter(RECOVERED)) %>
         <% end %>
       </div>
 
@@ -109,18 +109,11 @@
         class="
           tw:grid
           tw:grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))]
-          tw:gap-px tw:overflow-hidden tw:rounded-lg tw:border
-          tw:border-gray-200 tw:bg-gray-200 tw:dark:border-white/20
-          tw:dark:bg-white/20
+          tw:gap-x-10 tw:gap-y-6
         "
       >
         <% network.each do |title, body| %>
-          <div
-            class="
-              tw:flex tw:flex-col tw:gap-1.5 tw:bg-white tw:px-6 tw:py-5.5
-              tw:dark:bg-[#2c3e50]
-            "
-          >
+          <div class="tw:flex tw:flex-col tw:gap-1.5">
             <span
               class="
                 tw:text-base tw:font-extrabold tw:text-yellow-800
@@ -144,38 +137,40 @@
     </div>
   <% end %>
 
-  <section class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-10 tw:gap-y-6 tw:py-12 tw:lg:py-18 <%= container %>">
-    <div class="tw:flex tw:flex-1 tw:basis-105 tw:flex-col tw:gap-3.5">
-      <span
-        class="
-          tw:font-header tw:text-[clamp(72px,10vw,120px)] tw:leading-[.9]
-          tw:font-black tw:tracking-[-.03em] tw:text-blue-600
-          tw:dark:text-blue-400
-        "
-      >
-        10%
-      </span>
+  <% unless @recovered %>
+    <section class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-10 tw:gap-y-6 tw:py-12 tw:lg:py-18 <%= container %>">
+      <div class="tw:flex tw:flex-1 tw:basis-105 tw:flex-col tw:gap-3.5">
+        <span
+          class="
+            tw:font-header tw:text-[clamp(72px,10vw,120px)] tw:leading-[.9]
+            tw:font-black tw:tracking-[-.03em] tw:text-blue-600
+            tw:dark:text-blue-400
+          "
+        >
+          10%
+        </span>
 
-      <p
-        class="
-          tw:m-0 tw:max-w-155 tw:font-header
-          tw:text-[clamp(20px,2.2vw,26px)] tw:leading-snug tw:font-bold
-          tw:text-pretty
-        "
-      >
-        <%= translation(".ten_percent_statement") %>
-      </p>
-    </div>
+        <p
+          class="
+            tw:m-0 tw:max-w-155 tw:font-header
+            tw:text-[clamp(20px,2.2vw,26px)] tw:leading-snug tw:font-bold
+            tw:text-pretty
+          "
+        >
+          <%= translation(".ten_percent_statement") %>
+        </p>
+      </div>
 
-    <div class="tw:flex tw:basis-90 tw:flex-col tw:items-start tw:gap-3.5">
-      <p class="tw:m-0 tw:text-base <%= muted %>">
-        <%= translation(".ten_percent_prompt") %>
-      </p>
+      <div class="tw:flex tw:basis-90 tw:flex-col tw:items-start tw:gap-3.5">
+        <p class="tw:m-0 tw:text-base <%= muted %>">
+          <%= translation(".ten_percent_prompt") %>
+        </p>
 
-      <%= render UI::Button::Component.new(text: translation(".ten_percent_button"), color: :primary, size: :callout_sm,
+        <%= render UI::Button::Component.new(text: translation(".ten_percent_button"), color: :primary, size: :callout_sm,
         data: {action: "donate--page#openTenPercent"}) %>
-    </div>
-  </section>
+      </div>
+    </section>
+  <% end %>
 
   <section class="tw:border-y tw:py-12 <%= band %>">
     <div class="twwiderow twwiderow-3 tw:gap-y-8 <%= container %>">

@@ -21,10 +21,9 @@ en:
             Every one of these came back because someone checked a serial number against
             a registry that costs nothing to use.
           impact_title: Bikes that made it home
-          lede_recovered_count: >-
-            Bike Index has been free since day one, and it stays free for good. This
-            year that free registry helped %{recovered} stolen bikes get home. Your
-            year-end gift keeps it running and pays for what we build next.
+          lede_recovered_this_year: >-
+            This year Bike Index helped %{recovered} stolen bikes get home. Your year-end
+            gift keeps the registry running and pays for what we build next.
           major_title: Larger gifts move whole cities onto the registry
           marketplace_body: Continuing to build out the most trusted place to sell
             a used bicycle.

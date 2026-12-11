@@ -72,16 +72,7 @@
   id="setup"
   class="tw:scroll-mt-8 tw:pt-10 tw:pb-14 tw:wrap-anywhere <%= SECTION_CLASSES %>"
 >
-  <div
-    class="
-      tw:mb-6 tw:flex tw:flex-wrap tw:items-baseline tw:justify-between
-      tw:gap-4
-    "
-  >
-    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".set_up_in_three_steps"))) %>
-
-    <span class="tw:text-sm tw:font-semibold <%= MUTED %>"><%= translation(".about_10_minutes") %></span>
-  </div>
+  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".set_up_in_three_steps"), html_class: "tw:mb-6")) %>
 
   <ol class="tw:m-0 tw:grid tw:list-none tw:gap-4 tw:p-0">
     <% steps.each_with_index do |step, index| %>

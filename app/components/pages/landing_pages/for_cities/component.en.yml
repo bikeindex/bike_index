@@ -119,7 +119,7 @@ en:
           hierarchy_city_body: >-
             Local ordinances, age limits, helmet rules, and where e-bikes can ride.
             Every rider in the city sees them.
-          hierarchy_city_title: The city sets the baseline
+          hierarchy_city_rules_title: City rules
           hierarchy_dashboard_body: >-
             City staff see registrations across every program. Staff at each program
             manage only their own rules and riders.
@@ -130,10 +130,10 @@ en:
             city, and an apartment complex may have its own charging and storage rules.
             Bike Index sets up your city as the parent organization, with each program
             as a child account.
+          hierarchy_program_rules_title: Program rules
           hierarchy_programs_body: >-
             A school, apartment complex, or neighborhood program can rewrite any step
             or add its own, in its own words.
-          hierarchy_programs_title: Programs add their own
           hot_sheet_daily_body: >-
             A printable list of stolen bikes in your area with owner phone numbers,
             emailed to your police department every day.
@@ -176,11 +176,9 @@ en:
             and volunteers, search the registry.
           program_recovery_link: How recovery works
           program_recovery_title: Stolen bike recovery
-          program_registration_body: >-
-            Every bike gets a record with serial, photos, and owner. Registrations
-            from shops, schools, city departments, and community programs land in
-            one searchable registry.
           program_registration_link: How registration works
+          program_registration_record_body: Every bike gets a record with serial,
+            photos, and owner.
           program_registration_title: Registration
           recovery_heading: When a bike is stolen, the whole network knows.
           recovery_intro: >-
