@@ -47,19 +47,7 @@
   <%= render UI::Card::Component.new(additional_classes: "tw:mt-10 tw:flex tw:flex-col tw:gap-4 tw:p-7!") do %>
     <%= render UI::Header::Component.new(text: translation(".your_public_registration_link"), tag: :h2, html_class: "uncap tw:mt-0! tw:mb-0!") %>
 
-    <%= render Atoms::CopyableCode::Component.new(value: registration_url, label: translation(".copy_registration_link"), large: true) %>
-
-    <%= render UI::Card::Component.new(additional_classes: "tw:flex tw:flex-wrap tw:items-center tw:gap-5") do %>
-      <%= qr_code_svg %>
-
-      <div class="tw:flex tw:max-w-sm tw:flex-col tw:gap-2">
-        <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">
-          <%= translation(".qr_code_description") %>
-        </p>
-
-        <%= link_to translation(".download_qr_code"), qr_code_path, class: "twlink tw:font-semibold" %>
-      </div>
-    <% end %>
+    <%= render Atoms::Org::RegistrationLink::Component.new(organization: @organization) %>
 
     <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">
       <%= translation(".associated_with_org_html", org_name: @organization.name) %>

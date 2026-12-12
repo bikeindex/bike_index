@@ -9,8 +9,6 @@ en:
             associated_with_org_html: Registrations from this link are associated
               with <strong>%{org_name}</strong>.
             continue_where_you_were: Continue where you were
-            copy_registration_link: Copy registration link
-            download_qr_code: Download QR code
             has_paid_functionality: Your organization has paid functionality.
             invite_your_team: Invite your team
             next_invoice_due_html: Next invoice due %{time}.
@@ -18,9 +16,5 @@ en:
             no_password_yet: You sign in with emailed links for now.
             org_bike_index_account_is_active: "%{name} Bike Index account is Active"
             organization_set_up_next_steps: Organization set up next steps
-            qr_code_alt: QR code for registration link
-            qr_code_description: >-
-              Scanning this code opens the registration link. Print it on flyers or
-              post it at bike parking.
             set_a_password: Set a password
             your_public_registration_link: Your public registration link

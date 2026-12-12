@@ -21,26 +21,10 @@ module Organized
         return
       end
 
-      if current_organization.official_manufacturer?
-        render_manufacturer
-      else
-        render_organization
-      end
+      render_organization
     end
 
     private
-
-    def render_manufacturer
-      manufacturer_id = current_organization.manufacturer_id
-      @child_organizations = current_organization.organization_view_counts
-      @manufacturer_bikes = Bike.unscoped.where(manufacturer_id: manufacturer_id).where(created_at: @time_range)
-      stolen_records = StolenRecord.unscoped.left_joins(:bike).where(bikes: {manufacturer_id: manufacturer_id})
-        .where(date_stolen: @time_range)
-      @stolen_records = stolen_records.where(current: true)
-      @recovered_records = stolen_records.where(current: false)
-      set_claimed_ownerships
-      render "manufacturer"
-    end
 
     def render_organization
       dashboard = Pages::Org::Dashboard::Index::Component
@@ -48,7 +32,14 @@ module Organized
       distance = dashboard.permitted_distance(params[:search_distance], current_organization)
       only_organization = !area || Binxtils::InputNormalizer.boolean(params[:search_only_organization])
       compare = params[:search_compare] != "0"
-      bikes = only_organization ? OrgServices::DashboardCounts.organization_bikes(current_organization) : current_organization.nearby_bikes(distance)
+      manufacturer = dashboard.manufacturer?(current_organization)
+      bikes = if manufacturer
+        Bike.unscoped.current.where(manufacturer_id: current_organization.manufacturer_id)
+      elsif only_organization
+        OrgServices::DashboardCounts.organization_bikes(current_organization)
+      else
+        current_organization.nearby_bikes(distance)
+      end
       blocks = dashboard.blocks(current_organization)
 
       render dashboard.new(organization: current_organization, current_user:, period: @period, start_time: @start_time,
@@ -56,21 +47,8 @@ module Organized
         stats: OrgServices::DashboardCounts.stats(organization: current_organization, bikes:, time_range: @time_range,
           compare: dashboard.comparing?(compare, @period), blocks:),
         details: OrgServices::DashboardCounts.details(organization: current_organization, bikes:, time_range: @time_range,
-          blocks:, area: !only_organization),
+          blocks:, area: manufacturer || !only_organization),
         months: OrgServices::DashboardCounts.months(bikes:, end_time: @time_range.last))
-    end
-
-    def set_claimed_ownerships
-      return unless current_organization.enabled?("claimed_ownerships")
-
-      non_org_ownerships = Ownership.unscoped.joins(:bike).where(bikes: {creation_organization_id: current_organization.id})
-        .where.not(owner_email: current_organization.users.pluck(:email))
-      # In general, we're not using Bike#creation_organization_id - mostly, it should be accessed through ownerships
-      # but this requires creation_organization_id for ease of joining
-      @claimed_ownerships = non_org_ownerships.where(claimed_at: @time_range)
-      # We added this - but it isn't a relevant metric for most organizations.
-      # It's only relevant to organizations that register to themselves first (e.g. Pro's Closet)
-      @ownerships_to_new_owner = non_org_ownerships.where(created_at: @time_range)
     end
 
     def set_fallback_period
