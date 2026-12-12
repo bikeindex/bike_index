@@ -29,7 +29,6 @@ module Pages
 
           class << self
             def version(organization)
-              # A verified brand, counted across every bike of its manufacturer
               return :manufacturer if manufacturer?(organization)
 
               case organization.kind
@@ -79,7 +78,6 @@ module Pages
 
           def block?(key) = @blocks.include?(key)
 
-          # Courses are about the organization's own users, which a brand-wide count isn't
           def brand_wide? = @version == :manufacturer
 
           def counting_area? = @area && !@only_organization
@@ -149,6 +147,7 @@ module Pages
                  tile(label: translation(".e_vehicles_registered"), value: number_display(count(:motorized)),
                    description: translation(".percent_of_registrations", percent: motorized_percent), stat: @stats[:motorized])
                end),
+              # Courses are about the organization's own users, which a brand-wide count isn't
               (unless brand_wide?
                  tile(label: translation(".e_vehicle_courses"), value: number_display(@details[:course_completions]),
                    description: translation(".users_completed_course_count", count: @details[:course_completions]),

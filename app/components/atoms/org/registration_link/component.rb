@@ -3,7 +3,6 @@
 module Atoms
   module Org
     module RegistrationLink
-      # The organization's public registration link, to copy, and its QR code
       class Component < ApplicationComponent
         # qr_code_description: where to print the code, in place of the default's flyers and bike parking
         def initialize(organization:, qr_code_description: nil)

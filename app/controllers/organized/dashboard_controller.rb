@@ -32,7 +32,6 @@ module Organized
       distance = dashboard.permitted_distance(params[:search_distance], current_organization)
       only_organization = !area || Binxtils::InputNormalizer.boolean(params[:search_only_organization])
       compare = params[:search_compare] != "0"
-      # A verified brand counts every bike of its manufacturer, whoever registered it
       manufacturer = dashboard.manufacturer?(current_organization)
       bikes = if manufacturer
         Bike.unscoped.current.where(manufacturer_id: current_organization.manufacturer_id)

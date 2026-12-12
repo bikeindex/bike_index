@@ -123,7 +123,6 @@ module OrgServices
       counts.map { |manufacturer_id, count| {name: names[manufacturer_id], count:} }
     end
 
-    # Only bikes registered as a Bike Book model
     def top_models(bikes, time_range)
       counts = bikes.where(created_at: time_range).joins(:vehicle_specification)
         .where.not(vehicle_specifications: {bikebook_model_id: nil})
