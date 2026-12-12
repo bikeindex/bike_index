@@ -145,7 +145,6 @@ en:
             share_replacing_car_trip: Share of those miles that replace a car trip
               (%)
             show_only_organization: Show only %{org_name} bikes
-            sold_in_years_e_vehicles_html: sold in %{years}, %{number} of them e-vehicles
             sold_without_registering_html: "%{number} sold without registering"
             staff_time_explanation: >-
               Minutes saved per action, multiplied by how often it happened. Change
@@ -174,6 +173,8 @@ en:
               one: user who has completed the course
               other: users who have completed the course
             value_recovered: Value recovered
+            with_model_years_e_vehicles_html: with a %{years} model year, %{number}
+              of them e-vehicles
             within: within
             without_geometry: No geometry
             without_us_price: No US price (MSRP)

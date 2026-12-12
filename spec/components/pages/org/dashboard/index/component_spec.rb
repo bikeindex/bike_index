@@ -141,7 +141,7 @@ RSpec.describe Pages::Org::Dashboard::Index::Component, type: :component do
       expect(text).to_not include("Climate impact estimator", "Top brands", "Registered at sale", "claimed", "course",
         "E-vehicle vs Pedal")
 
-      expect(text).to include("Your models in Bike Book", "1,833 models, 2009–2027", "140 sold in 2025–2027, 35 of them e-vehicles",
+      expect(text).to include("Your models in Bike Book", "1,833 models, 2009–2027", "140 with a 2025–2027 model year, 35 of them e-vehicles",
         "Gaps in 2025–2027 models")
       expect(component.css("tr").map { it.css("th, td").map { it.text.squish } })
         .to include(["No US price (MSRP)", "33"], ["No geometry", "13"], ["E-bikes with no US class", "3"])
