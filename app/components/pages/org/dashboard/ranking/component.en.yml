@@ -1,0 +1,8 @@
+---
+en:
+  components:
+    pages:
+      org:
+        dashboard:
+          ranking:
+            fewer_than: Fewer than %{count}

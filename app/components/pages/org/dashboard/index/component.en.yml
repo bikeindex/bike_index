@@ -6,6 +6,7 @@ en:
         dashboard:
           index:
             action: Action
+            api_documentation: Read the API documentation
             average_recovered_value_count_html:
               one: Average recovered value, %{number} bike
               other: Average recovered value, %{number} bikes
@@ -43,6 +44,8 @@ en:
             count_in_month_html: "%{number} in %{month}"
             counts_only_own_sales: Counts only %{org_name}’s own sales, whatever the
               distance setting above.
+            current: current
+            e_bikes_without_us_class: E-bikes with no US class
             e_vehicle_courses: E-vehicle courses
             e_vehicle_education_courses: E-vehicle education courses
             e_vehicle_vs_pedal: E-vehicle vs Pedal Bikes
@@ -54,10 +57,13 @@ en:
             epa_typical_car: "(EPA, typical passenger car)"
             ever_registered: Ever registered, including deleted and graduated
             ever_registered_in_area: Ever registered in this area, not including deleted
-            ever_registered_manufacturer: "%{manufacturer} bikes ever registered, not including deleted"
+            ever_registered_manufacturer: "%{manufacturer} bikes ever registered,
+              not including deleted"
+            explore_in_bike_book: Explore in Bike Book
             explore_models_in_bike_book: Explore models in Bike Book
             export_data: Export data
             exports: Exports
+            gaps_in_models: Gaps in %{years} models
             hours: Hours
             hours_html: "%{number} hours"
             impact: Impact
@@ -66,12 +72,19 @@ en:
             kilograms: "%{number} kg"
             last_sale_received: Last sale received
             marked_stolen: Marked stolen
+            matched_to_bike_book_models: Matched to Bike Book models, in this period.
             miles: miles
             miles_of: miles of
             miles_per_bike_per_year: Miles ridden per bike per year
             minutes_each: Min each
             minutes_for: Minutes for each of %{action}
+            models_in_years:
+              one: model, %{years}
+              other: models, %{years}
             nearby: "(nearby)"
+            no_matched_registrations_in_period: No registrations in this period were
+              matched to a Bike Book model.
+            no_models_in_bike_book: Bike Book has no %{manufacturer} models yet.
             no_registrations_in_period: Nothing registered in this period.
             not_available: N/A
             number_all_time_html: "%{number} all time"
@@ -89,6 +102,9 @@ en:
             percent_pedal_bikes_html: "%{percent}% pedal bikes (%{number})"
             pos_connected: POS connected
             prior_year: Prior year
+            qr_code_on_the_box: >-
+              Scanning this code opens the registration link. Print it on the box
+              or in the manual.
             quietest_month: Quietest month
             recovered: Recovered
             recoveries_keep_growing: >-
@@ -96,6 +112,8 @@ en:
               figure keeps growing for past periods.
             recovery_value: Recovery value
             register_every_bike_you_sell: Register every bike you sell, automatically.
+            register_from_your_order_system: Registering from your order system?
+            register_your_customers_bikes: Register your customers' bikes
             registered_at_sale: Registered at sale
             registered_with_each_organization: Registered with each organization in
               this period.
@@ -114,12 +132,20 @@ en:
               of %{location}.
             scope_area_without_location_html: Bikes and e-vehicles registered within
               %{distance} miles.
-            scope_manufacturer: "Every %{manufacturer} bike and e-vehicle registered on Bike Index, by anyone. Totals only: no owner details."
+            scope_manufacturer: >-
+              Every %{manufacturer} bike and e-vehicle registered on Bike Index, by
+              anyone. Totals only: no owner details.
             scope_organization: Bikes and e-vehicles registered with your organization
               only.
+            sell_direct: >-
+              Sell direct? Register each bike to its buyer at the time of sale. Your
+              riders get theft protection from day one, and the bike is already identified
+              from Bike Book.
+            send_corrections: Send corrections
             share_replacing_car_trip: Share of those miles that replace a car trip
               (%)
             show_only_organization: Show only %{org_name} bikes
+            sold_in_years_e_vehicles_html: sold in %{years}, %{number} of them e-vehicles
             sold_without_registering_html: "%{number} sold without registering"
             staff_time_explanation: >-
               Minutes saved per action, multiplied by how often it happened. Change
@@ -139,6 +165,7 @@ en:
             to_registrations_in_period: to registrations in this period
             tons: "%{number} t"
             top_brands: Top brands
+            top_models_registered: Top models registered
             total_registered: Total registered
             users_completed_course_count:
               one: user who completed the education course
@@ -148,3 +175,6 @@ en:
               other: users who have completed the course
             value_recovered: Value recovered
             within: within
+            without_geometry: No geometry
+            without_us_price: No US price (MSRP)
+            your_models_in_bike_book: Your models in Bike Book

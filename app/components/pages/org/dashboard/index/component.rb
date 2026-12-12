@@ -4,19 +4,20 @@ module Pages
   module Org
     module Dashboard
       module Index
-        # One page in four versions, picked by the organization's kind. Registrations, courses,
-        # theft and recovery, and the month chart are on every version; BLOCKS adds the rest
+        # One page in five versions, picked by the organization's kind, or :manufacturer for a verified
+        # brand, which counts every bike of its manufacturer. Registrations, theft and recovery, and the
+        # month chart are on every version; BLOCKS adds the rest
         class Component < ApplicationComponent
           # Template Dependency: UI::Chart::Component
           FORM_ID = "dashboard_filters"
           LABEL_CLASSES = "tw:text-[13px] tw:font-bold tw:tracking-[0.06em] tw:text-gray-600 tw:uppercase tw:dark:text-gray-400"
 
           BLOCKS = {
-            university: %i[motorized stickers parking_notifications impounded staff_time climate],
-            police: %i[impounded],
-            city: %i[motorized climate],
-            bike_shop: %i[motorized registered_at_sale top_brands],
-            manufacturer: %i[motorized]
+            university: %i[motorized claimed stickers parking_notifications impounded staff_time climate],
+            police: %i[claimed impounded],
+            city: %i[motorized claimed climate],
+            bike_shop: %i[motorized claimed registered_at_sale top_brands],
+            manufacturer: %i[motorized bikebook top_models]
           }.freeze
 
           STAFF_MINUTES = {registrations: 4, stickers: 1, parking_notifications: 6, stolen: 15, exports: 30}.freeze
@@ -78,6 +79,9 @@ module Pages
 
           def block?(key) = @blocks.include?(key)
 
+          # Courses are about the organization's own users, which a brand-wide count isn't
+          def brand_wide? = @version == :manufacturer
+
           def counting_area? = @area && !@only_organization
 
           def comparing? = self.class.comparing?(@compare, @period)
@@ -96,7 +100,7 @@ module Pages
           end
 
           def scope_line
-            return translation(".scope_manufacturer", manufacturer: @organization.manufacturer.name) if @version == :manufacturer
+            return translation(".scope_manufacturer", manufacturer: manufacturer_name) if brand_wide?
             return translation(".scope_organization") unless counting_area?
 
             if organization_location.present?
@@ -107,8 +111,8 @@ module Pages
           end
 
           def ever_registered_label
-            if @version == :manufacturer
-              translation(".ever_registered_manufacturer", manufacturer: @organization.manufacturer.name)
+            if brand_wide?
+              translation(".ever_registered_manufacturer", manufacturer: manufacturer_name)
             elsif counting_area?
               translation(".ever_registered_in_area")
             else
@@ -145,9 +149,11 @@ module Pages
                  tile(label: translation(".e_vehicles_registered"), value: number_display(count(:motorized)),
                    description: translation(".percent_of_registrations", percent: motorized_percent), stat: @stats[:motorized])
                end),
-              tile(label: translation(".e_vehicle_courses"), value: number_display(@details[:course_completions]),
-                description: translation(".users_completed_course_count", count: @details[:course_completions]),
-                stat: course_stat, impact: true),
+              (unless brand_wide?
+                 tile(label: translation(".e_vehicle_courses"), value: number_display(@details[:course_completions]),
+                   description: translation(".users_completed_course_count", count: @details[:course_completions]),
+                   stat: course_stat, impact: true)
+               end),
               tile(label: translation(".marked_stolen"), value: number_display(count(:stolen)),
                 description: translation(".bikes_reported_stolen_count", count: count(:stolen)), stat: @stats[:stolen]),
               tile(label: translation(".recovered"), value: number_display(count(:recovered)),
@@ -246,7 +252,29 @@ module Pages
 
           def top_brands = @details[:top_brands]
 
-          def top_brand_width(brand) = "#{percent(brand[:count], top_brands.first[:count])}%"
+          def manufacturer_name = @organization.manufacturer.name
+
+          def top_models = @details[:top_models].map { {name: it[:model].name, detail: model_years(it[:model]), count: it[:count]} }
+
+          def model_years(model) = year_range(model.first_year, model.final_year || translation(".current"))
+
+          def year_range(first, last) = (first == last) ? first.to_s : "#{first}–#{last}"
+
+          def bikebook = @details[:bikebook]
+
+          def bikebook_years = year_range(bikebook[:years].first, bikebook[:years].last)
+
+          def bikebook_gaps
+            {translation(".without_us_price") => bikebook[:without_us_price],
+             translation(".without_geometry") => bikebook[:without_geometry],
+             translation(".e_bikes_without_us_class") => bikebook[:e_vehicles_without_us_class]}
+          end
+
+          def explore_bikebook_path
+            bikebook_path(manufacturer: @organization.manufacturer.slug, year_min: bikebook[:years].first, year_max: bikebook[:years].last)
+          end
+
+          def bikebook_correction_path = bikebook_path("modal_#{Pages::Bikebook::Correction::Component::MODAL_ID}": 1)
 
           def exports? = @organization.enabled?("csv_exports")
 

@@ -2,12 +2,27 @@
 
 module OrgServices
   # The figures on an organization's dashboard. `bikes` is what the page counts: the
-  # organization's own registrations, or every registration in its area. Stickers, parking,
-  # impound, courses, POS sales and top brands are always the organization's own.
+  # organization's own registrations, every registration in its area, or every bike of a verified
+  # manufacturer. Stickers, parking, impound, courses, POS sales and top brands are always the
+  # organization's own.
   module DashboardCounts
     extend Functionable
 
-    TOP_BRANDS_COUNT = 6
+    TOP_COUNT = 6
+    # A breakdown of fewer bikes than this could point to one owner, so its count isn't shown
+    MINIMUM_SHOWN_COUNT = 10
+    # A BikebookModel's data is the records of the model and of its market variants. A model whose
+    # block hasn't synced has no data, so it matches neither a condition nor its NOT
+    BIKEBOOK_E_VEHICLE = "data @? '$.*.motors[*]'"
+    BIKEBOOK_CURRENT_COUNTS = {
+      current: "TRUE",
+      current_e_vehicles: BIKEBOOK_E_VEHICLE,
+      without_us_price: "'US' = ANY(markets) AND NOT data @? '$.*.years.* ? (@.original_msrp.type() == \"number\" && " \
+        "(!(exists(@.original_msrp_currency)) || @.original_msrp_currency == \"USD\"))'",
+      without_geometry: "NOT data @? '$.*.sizes[*].geometry.*'",
+      e_vehicles_without_us_class: "'US' = ANY(markets) AND #{BIKEBOOK_E_VEHICLE} AND NOT data @? " \
+        "'$.*.motors[*].operating_modes[*].e_vehicle_classifications[*] ? (@ starts with \"evc/us/class-\")'"
+    }.freeze
 
     # blocks: the optional dashboard blocks to count, so a police dashboard skips stickers
     def stats(organization:, bikes:, time_range:, compare:, blocks:)
@@ -20,20 +35,22 @@ module OrgServices
 
     # What only the selected period shows, with no prior-year comparison
     def details(organization:, bikes:, time_range:, blocks:, area:)
-      registered = bikes.where(created_at: time_range)
-
       {course_completions: EducationCourseAcknowledgment.acknowledged.for_organization(organization)
         .where(acknowledged_at: time_range).count,
        recovery_values: recovery_values(recoveries(bikes, time_range)),
        # An organization that registers to its own staff first would otherwise read as all claimed
-       claimed: Ownership.current.claimed.where(bike_id: registered.select(:id))
-         .where.not(owner_email: organization.users.select(:email)).count,
+       claimed: (if blocks.include?(:claimed)
+                   Ownership.current.claimed.where(bike_id: bikes.where(created_at: time_range).select(:id))
+                     .where.not(owner_email: organization.users.select(:email)).count
+                 end),
        ever_registered: area ? bikes.count : organization.bikes_ever_registered.count,
        parking_resolved: (organization.parking_notifications.where(created_at: time_range).retrieved.count if blocks.include?(:parking_notifications)),
        impound_claimed: (organization.impound_records.where(created_at: time_range).retrieved_by_owner.count if blocks.include?(:impounded)),
        exports: (Export.where(organization_id: organization.id, created_at: time_range).count if blocks.include?(:staff_time)),
        pos: (pos_details(organization, time_range) if blocks.include?(:registered_at_sale)),
        top_brands: (top_brands(organization, time_range) if blocks.include?(:top_brands)),
+       top_models: (top_models(bikes, time_range) if blocks.include?(:top_models)),
+       bikebook: (bikebook(organization.manufacturer_id) if blocks.include?(:bikebook)),
        related_organizations: related_organizations(organization, time_range)}
     end
 
@@ -100,10 +117,32 @@ module OrgServices
 
     # Never the area's registrations: a shop sees only what it registered itself
     def top_brands(organization, time_range)
-      counts = organization_bikes(organization).where(created_at: time_range).group(:manufacturer_id).count.max_by(TOP_BRANDS_COUNT, &:last)
+      counts = organization_bikes(organization).where(created_at: time_range).group(:manufacturer_id).count.max_by(TOP_COUNT, &:last)
       names = Manufacturer.where(id: counts.map(&:first)).pluck(:id, :name).to_h
 
       counts.map { |manufacturer_id, count| {name: names[manufacturer_id], count:} }
+    end
+
+    # Only bikes registered as a Bike Book model
+    def top_models(bikes, time_range)
+      counts = bikes.where(created_at: time_range).joins(:vehicle_specification)
+        .where.not(vehicle_specifications: {bikebook_model_id: nil})
+        .group("vehicle_specifications.bikebook_model_id").count.max_by(TOP_COUNT, &:last)
+      models = BikebookModel.with_deleted.where(id: counts.map(&:first)).index_by(&:id)
+
+      counts.map { |id, count| {model: models[id], count: (count if count >= MINIMUM_SHOWN_COUNT)} }
+    end
+
+    # The manufacturer's models, and the gaps in those sold in the years around now
+    def bikebook(manufacturer_id)
+      models = BikebookModel.where(manufacturer_id:)
+      years = (Time.current.year - 1)..(Time.current.year + 1)
+      count, first_year, final_year = models.pick(Arel.sql("COUNT(*)"), Arel.sql("MIN(first_year)"),
+        Arel.sql("MAX(COALESCE(final_year, first_year))"))
+      current = models.where(first_year: ..years.last, final_year: [nil, years.first..])
+        .pick(*BIKEBOOK_CURRENT_COUNTS.values.map { Arel.sql("COUNT(*) FILTER (WHERE #{it})") })
+
+      {count:, first_year:, final_year:, years:, **BIKEBOOK_CURRENT_COUNTS.keys.zip(current).to_h}
     end
 
     def related_organizations(organization, time_range)
@@ -123,6 +162,6 @@ module OrgServices
     end
 
     conceal :counts, :recoveries, :recovery_values, :pos_ownerships, :registered_at_sale, :pos_details,
-      :top_brands, :related_organizations, :month_counts
+      :top_brands, :top_models, :bikebook, :related_organizations, :month_counts
   end
 end

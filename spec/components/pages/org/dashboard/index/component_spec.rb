@@ -120,21 +120,66 @@ RSpec.describe Pages::Org::Dashboard::Index::Component, type: :component do
     end
     let(:area) { false }
     let(:only_organization) { true }
+    let(:bikebook) do
+      {count: 1_833, first_year: 2009, final_year: 2027, years: 2025..2027, current: 140, current_e_vehicles: 35,
+       without_us_price: 33, without_geometry: 13, e_vehicles_without_us_class: 3}
+    end
+    let(:top_models) do
+      [{model: BikebookModel.new(name: "Synapse", first_year: 2023), count: 120},
+        {model: BikebookModel.new(name: "Synapse", first_year: 2018, final_year: 2022), count: nil}]
+    end
+    let(:details) { super().merge(bikebook:, top_models:) }
+    let(:links) { component.css("a").to_h { [it.text.squish, it["href"]] } }
 
     it "renders the manufacturer version, counting every bike of the brand" do
       expect(described_class.version(organization)).to eq :manufacturer
       expect(component.at_css("h1").text.squish).to eq "Manufacturer Dashboard"
       expect(text).to include("Every Cannondale bike and e-vehicle registered on Bike Index, by anyone. Totals only: no owner details.",
-        "Cannondale bikes ever registered, not including deleted")
-      # A brand never sees whether owners claimed their registrations
-      expect(text).to_not include("Climate impact estimator", "Top brands", "Registered at sale", "claimed")
+        "Cannondale bikes ever registered, not including deleted", "Total registered", "E-vehicles registered", "Marked stolen",
+        "Recovery value", "Theft and recovery impact", "Registrations by month")
+      # A brand never sees whether owners claimed their registrations, nor its own users' courses
+      expect(text).to_not include("Climate impact estimator", "Top brands", "Registered at sale", "claimed", "course",
+        "E-vehicle vs Pedal")
+
+      expect(text).to include("Your models in Bike Book", "1,833 models, 2009–2027", "140 sold in 2025–2027, 35 of them e-vehicles",
+        "Gaps in 2025–2027 models")
+      expect(component.css("tr").map { it.css("th, td").map { it.text.squish } })
+        .to include(["No US price (MSRP)", "33"], ["No geometry", "13"], ["E-bikes with no US class", "3"])
+      expect(links).to include("Explore in Bike Book →" => "/bikebook?manufacturer=#{manufacturer.slug}&year_max=2027&year_min=2025",
+        "Send corrections" => "/bikebook?modal_bikebook-correction=1")
+
+      expect(text).to include("Top models registered", "Matched to Bike Book models, in this period.")
+      expect(component.css("ol li").map { it.text.squish }).to eq ["1 Synapse 2023–current 120", "2 Synapse 2018–2022 Fewer than 10"]
+      # The bar would show the hidden count beside the shown one
+      expect(component.css("ol li .tw\\:bg-blue-600").count).to eq 1
+
+      expect(text).to include("Register your customers' bikes", "Sell direct? Register each bike to its buyer at the time of sale.",
+        "Print it on the box or in the manual.")
+      expect(component).to have_css "code", text: "http://test.host/register/#{organization.slug}"
+      expect(component).to have_css "svg[role=img][aria-label='QR code for registration link'] path"
+      expect(links).to include("Download QR code" => "/register/#{organization.slug}.png",
+        "Read the API documentation" => "/documentation")
+    end
+
+    context "with no Bike Book models or matched registrations" do
+      let(:bikebook) { super().merge(count: 0, first_year: nil, final_year: nil, current: 0) }
+      let(:top_models) { [] }
+
+      it "says so, still offering corrections" do
+        expect(text).to include("Bike Book has no Cannondale models yet.", "No registrations in this period were matched to a Bike Book model.")
+        expect(text).to_not include("Gaps in")
+        expect(links).to include("Send corrections" => "/bikebook?modal_bikebook-correction=1")
+      end
     end
 
     context "without official_manufacturer" do
       let(:organization) { FactoryBot.create(:organization, kind: "bike_manufacturer", manufacturer_id: manufacturer.id) }
 
-      it "is not the manufacturer version" do
+      it "is the city version, with nothing brand-wide" do
         expect(described_class.version(organization)).to eq :city
+        expect(component.at_css("h1").text.squish).to eq "Dashboard"
+        expect(text).to include("Bikes and e-vehicles registered with your organization only.", "claimed")
+        expect(text).to_not include("Your models in Bike Book", "Top models registered", "Register your customers' bikes")
       end
     end
   end

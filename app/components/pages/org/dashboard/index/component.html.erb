@@ -199,48 +199,138 @@
       <% end %>
     <% end %>
 
-    <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
-      <%= render(UI::Header::Component.new(text: translation(".e_vehicle_vs_pedal"), tag: :h2, html_class: "uncap tw:mt-0! tw:mb-4!")) %>
+    <% if block?(:bikebook) %>
+      <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
+        <div
+          class="
+            tw:mb-4 tw:flex tw:flex-wrap tw:items-baseline
+            tw:justify-between tw:gap-x-4 tw:gap-y-2
+          "
+        >
+          <%= render(UI::Header::Component.new(text: translation(".your_models_in_bike_book"), tag: :h2, html_class: "uncap tw:m-0!")) %>
 
-      <div class="tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-2.5">
-        <span class="tw:font-header tw:text-[40px] tw:leading-tight tw:font-extrabold"><%= number_display(count(:motorized)) %></span>
-        <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".e_vehicles_registered_count", count: count(:motorized)) %></span>
-
-        <%= render(Pages::Org::Dashboard::PriorYear::Component.new(stat: @stats[:motorized])) %>
-      </div>
-
-      <div
-        class="tw:mt-3 tw:flex tw:h-7 tw:gap-0.5 tw:overflow-hidden tw:rounded-md"
-        aria-hidden="true"
-      >
-        <div class="tw:bg-purple-600" style="width: <%= motorized_percent %>%"></div>
-        <div class="tw:flex-1 tw:bg-blue-300"></div>
-      </div>
-
-      <div class="tw:mt-2 tw:flex tw:justify-between tw:gap-3 tw:text-sm">
-        <strong class="tw:text-purple-700 tw:dark:text-purple-300"><%= translation(".percent_e_vehicles", percent: motorized_percent) %></strong>
-
-        <span>
-          <%= translation(".percent_pedal_bikes_html", percent: 100 - motorized_percent,
-            number: number_display(count(:registrations) - count(:motorized))) %>
-        </span>
-      </div>
-
-      <div
-        class="
-          tw:mt-5 tw:border-t tw:border-gray-200 tw:pt-4
-          tw:dark:border-gray-700
-        "
-      >
-        <span class="<%= LABEL_CLASSES %>">
-          <%= translation(".e_vehicle_education_courses") %>
-        </span>
-
-        <div class="tw:mt-1.5 tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-2.5">
-          <span class="tw:font-header tw:text-[28px] tw:leading-tight tw:font-extrabold"><%= number_display(@details[:course_completions]) %></span>
-          <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".users_completed_the_course_count", count: @details[:course_completions]) %></span>
+          <%= link_to explore_bikebook_path, class: "twlink tw:text-sm tw:font-semibold" do %>
+            <%= translation(".explore_in_bike_book") %>
+            <span aria-hidden="true">→</span>
+          <% end %>
         </div>
-      </div>
+
+        <% if bikebook[:count].positive? %>
+          <div class="tw:flex tw:flex-wrap tw:gap-x-8 tw:gap-y-3">
+            <div>
+              <div
+                class="
+                  tw:font-header tw:text-[32px] tw:leading-tight
+                  tw:font-extrabold
+                "
+              >
+                <%= number_display(bikebook[:count]) %>
+              </div>
+
+              <div class="tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+                <%= translation(".models_in_years", count: bikebook[:count], years: year_range(bikebook[:first_year], bikebook[:final_year])) %>
+              </div>
+            </div>
+
+            <div>
+              <div
+                class="
+                  tw:font-header tw:text-[32px] tw:leading-tight
+                  tw:font-extrabold
+                "
+              >
+                <%= number_display(bikebook[:current]) %>
+              </div>
+
+              <div class="tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+                <%= translation(".sold_in_years_e_vehicles_html", years: bikebook_years, number: number_display(bikebook[:current_e_vehicles])) %>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="
+              tw:mt-5 tw:border-t tw:border-gray-200 tw:pt-4
+              tw:dark:border-gray-700
+            "
+          >
+            <span class="<%= LABEL_CLASSES %>"><%= translation(".gaps_in_models", years: bikebook_years) %></span>
+
+            <%= render(UI::Table::List::Component.new(wide_definition: true, classes: "tw:mt-2 tw:mb-0!")) do |list| %>
+              <% bikebook_gaps.each do |gap, gap_count| %>
+                <% list.with_row(label: gap, value: number_display(gap_count)) %>
+              <% end %>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-400">
+            <%= translation(".no_models_in_bike_book", manufacturer: manufacturer_name) %>
+          </p>
+        <% end %>
+
+        <div class="tw:mt-5">
+          <%= render(UI::ButtonLink::Component.new(href: bikebook_correction_path, text: translation(".send_corrections"), color: :primary, size: :sm)) %>
+        </div>
+      <% end %>
+    <% else %>
+      <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
+        <%= render(UI::Header::Component.new(text: translation(".e_vehicle_vs_pedal"), tag: :h2, html_class: "uncap tw:mt-0! tw:mb-4!")) %>
+
+        <div class="tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-2.5">
+          <span class="tw:font-header tw:text-[40px] tw:leading-tight tw:font-extrabold"><%= number_display(count(:motorized)) %></span>
+          <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".e_vehicles_registered_count", count: count(:motorized)) %></span>
+
+          <%= render(Pages::Org::Dashboard::PriorYear::Component.new(stat: @stats[:motorized])) %>
+        </div>
+
+        <div
+          class="
+            tw:mt-3 tw:flex tw:h-7 tw:gap-0.5 tw:overflow-hidden
+            tw:rounded-md
+          "
+          aria-hidden="true"
+        >
+          <div
+            class="tw:bg-purple-600"
+            style="width: <%= motorized_percent %>%"
+          ></div>
+
+          <div class="tw:flex-1 tw:bg-blue-300"></div>
+        </div>
+
+        <div class="tw:mt-2 tw:flex tw:justify-between tw:gap-3 tw:text-sm">
+          <strong class="tw:text-purple-700 tw:dark:text-purple-300"><%= translation(".percent_e_vehicles", percent: motorized_percent) %></strong>
+
+          <span>
+            <%= translation(".percent_pedal_bikes_html", percent: 100 - motorized_percent,
+              number: number_display(count(:registrations) - count(:motorized))) %>
+          </span>
+        </div>
+
+        <div
+          class="
+            tw:mt-5 tw:border-t tw:border-gray-200 tw:pt-4
+            tw:dark:border-gray-700
+          "
+        >
+          <span class="<%= LABEL_CLASSES %>">
+            <%= translation(".e_vehicle_education_courses") %>
+          </span>
+
+          <div class="tw:mt-1.5 tw:flex tw:flex-wrap tw:items-baseline tw:gap-x-2.5">
+            <span
+              class="
+                tw:font-header tw:text-[28px] tw:leading-tight
+                tw:font-extrabold
+              "
+            >
+              <%= number_display(@details[:course_completions]) %>
+            </span>
+
+            <span class="tw:text-gray-600 tw:dark:text-gray-400"><%= translation(".users_completed_the_course_count", count: @details[:course_completions]) %></span>
+          </div>
+        </div>
+      <% end %>
     <% end %>
 
     <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
@@ -322,7 +412,7 @@
         </div>
       </div>
 
-      <% unless @version == :manufacturer %>
+      <% if block?(:claimed) %>
         <div>
           <div class="tw:font-header tw:text-2xl tw:font-extrabold">
             <%= translation(".percent_claimed", percent: claimed_percent) %>
@@ -343,6 +433,40 @@
           <%= ever_registered_label %>
         </div>
       </div>
+    </div>
+  <% end %>
+
+  <% if block?(:top_models) %>
+    <div class="twwiderow tw:items-start">
+      <%= render(UI::Card::Component.new(additional_classes: "tw:p-6!")) do %>
+        <%= render(UI::Header::Component.new(text: translation(".top_models_registered"), tag: :h2, html_class: "uncap tw:mt-0! tw:mb-1.5!")) %>
+
+        <p class="tw:mb-4 tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+          <%= translation(".matched_to_bike_book_models") %>
+        </p>
+
+        <% if top_models.any? %>
+          <%= render(Pages::Org::Dashboard::Ranking::Component.new(rows: top_models)) %>
+        <% else %>
+          <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-400">
+            <%= translation(".no_matched_registrations_in_period") %>
+          </p>
+        <% end %>
+      <% end %>
+
+      <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-4 tw:p-6!")) do %>
+        <%= render(UI::Header::Component.new(text: translation(".register_your_customers_bikes"), tag: :h2, html_class: "uncap tw:m-0!")) %>
+
+        <p class="tw:mb-0"><%= translation(".sell_direct") %></p>
+
+        <%= render(Atoms::Org::RegistrationLink::Component.new(organization: @organization,
+          qr_code_description: translation(".qr_code_on_the_box"))) %>
+
+        <p class="tw:mb-0 tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+          <%= translation(".register_from_your_order_system") %>
+          <%= link_to translation(".api_documentation"), documentation_index_path, class: "twlink tw:font-semibold" %>
+        </p>
+      <% end %>
     </div>
   <% end %>
 
@@ -539,46 +663,7 @@
       </p>
 
       <% if top_brands.any? %>
-        <ol class="tw:m-0 tw:list-none tw:columns-[2_320px] tw:gap-x-10 tw:p-0">
-          <% top_brands.each.with_index(1) do |brand, rank| %>
-            <li
-              class="
-                tw:grid tw:break-inside-avoid
-                tw:grid-cols-[22px_minmax(0,1fr)_64px] tw:items-center
-                tw:gap-2.5 tw:border-t tw:border-gray-200 tw:py-2.5
-                tw:dark:border-gray-700
-              "
-            >
-              <span
-                class="
-                  tw:text-[13px] tw:font-bold tw:text-gray-600
-                  tw:dark:text-gray-400
-                "
-              >
-                <%= rank %>
-              </span>
-
-              <div class="tw:min-w-0">
-                <div class="tw:font-semibold"><%= brand[:name] %></div>
-
-                <div
-                  class="
-                    tw:mt-1 tw:h-1.5 tw:rounded-sm tw:bg-gray-100
-                    tw:dark:bg-gray-700
-                  "
-                  aria-hidden="true"
-                >
-                  <div
-                    class="tw:h-full tw:rounded-sm tw:bg-blue-600"
-                    style="width: <%= top_brand_width(brand) %>"
-                  ></div>
-                </div>
-              </div>
-
-              <strong class="tw:text-right"><%= number_display(brand[:count]) %></strong>
-            </li>
-          <% end %>
-        </ol>
+        <%= render(Pages::Org::Dashboard::Ranking::Component.new(rows: top_brands, two_columns: true)) %>
       <% else %>
         <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-400">
           <%= translation(".no_registrations_in_period") %>

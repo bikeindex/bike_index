@@ -103,6 +103,72 @@ RSpec.describe OrgServices::DashboardCounts do
     end
   end
 
+  context "verified manufacturer" do
+    let(:organization) do
+      FactoryBot.create(:organization_with_organization_features, kind: "bike_manufacturer", manufacturer_id: manufacturer.id,
+        enabled_feature_slugs: ["official_manufacturer"])
+    end
+    let(:manufacturer_bikes) { Bike.unscoped.current.where(manufacturer_id: manufacturer.id) }
+    let(:year) { Time.current.year }
+    let(:details) { described_class.details(organization:, bikes: manufacturer_bikes, time_range:, blocks:, area: true) }
+
+    def bikebook_model(name, first_year:, final_year: nil, markets: ["US"], data: nil, manufacturer: self.manufacturer)
+      catalog_id = "m/#{manufacturer.slug}/#{first_year}/#{name.parameterize}"
+      BikebookModel.create!(catalog_id:, manufacturer:, name:, model_slug: name.parameterize, first_year:, final_year:,
+        markets:, data: data&.then { {catalog_id => it} })
+    end
+
+    describe "bikebook" do
+      let(:complete) do
+        {"years" => {year.to_s => {"original_msrp" => 150_000}}, "sizes" => [{"name" => "M", "geometry" => {"reach" => 400}}]}
+      end
+      before do
+        bikebook_model("Complete", first_year: year - 3, data: complete)
+        bikebook_model("Complete e-bike", first_year: year, data: complete.merge("motors" =>
+          [{"operating_modes" => [{"mode" => "assist", "e_vehicle_classifications" => ["evc/us/class-1"]}]}]))
+        # Priced in Canada, sized with no geometry, and a motor with no US class
+        bikebook_model("Gaps", first_year: year - 1, final_year: year - 1, data: {
+          "years" => {(year - 1).to_s => {"original_msrp" => 200_000, "original_msrp_currency" => "CAD"}},
+          "sizes" => [{"name" => "M", "geometry" => {}}],
+          "motors" => [{"operating_modes" => [{"mode" => "assist", "e_vehicle_classifications" => ["evc/ca/power-assisted-bicycle"]}]}]
+        })
+        # Not sold in the US, so it has no US gaps
+        bikebook_model("Swiss", first_year: year, markets: ["CH"], data: {"motors" => [{}]})
+        bikebook_model("Unsynced", first_year: year)
+        bikebook_model("Old", first_year: 2009, final_year: year - 2)
+        bikebook_model("Deleted", first_year: 2001).destroy
+        bikebook_model("Other brand", first_year: 2000, manufacturer: FactoryBot.create(:manufacturer))
+      end
+
+      it "counts the manufacturer's models, and the gaps in those sold in the years around now" do
+        expect(details[:bikebook]).to eq(count: 6, first_year: 2009, final_year: year, years: (year - 1)..(year + 1),
+          current: 5, current_e_vehicles: 3, without_us_price: 1, without_geometry: 2, e_vehicles_without_us_class: 1)
+      end
+    end
+
+    describe "top_models" do
+      let(:model_popular) { bikebook_model("Synapse", first_year: year - 2) }
+      let(:model_rare) { bikebook_model("Synapse", first_year: year - 6, final_year: year - 3) }
+      before do
+        FactoryBot.create_list(:bike, 10, manufacturer:, created_at: Time.current - 1.month)
+          .each { VehicleSpecification.create!(bike_obj: it, bikebook_model: model_popular) }
+        FactoryBot.create_list(:bike, 2, manufacturer:, created_at: Time.current - 1.month)
+          .each { VehicleSpecification.create!(bike_obj: it, bikebook_model: model_rare) }
+        # Registered before the period, and with no model picked
+        VehicleSpecification.create!(bike_obj: FactoryBot.create(:bike, manufacturer:, created_at: Time.current - 2.years),
+          bikebook_model: model_rare)
+        VehicleSpecification.create!(bike_obj: FactoryBot.create(:bike, manufacturer:), bikebook_market: "US")
+      end
+
+      it "ranks the period's bikes by Bike Book model, hiding a count under 10" do
+        expect(details[:top_models]).to eq([{model: model_popular, count: 10}, {model: model_rare, count: nil}])
+        expect(details[:ever_registered]).to eq 15
+        # A brand never sees whether owners claimed their registrations
+        expect(details[:claimed]).to be_nil
+      end
+    end
+  end
+
   describe "months" do
     it "returns the twelve months ending with the period, beside the year before" do
       months = described_class.months(bikes: organization_bikes, end_time: time_range.last)
