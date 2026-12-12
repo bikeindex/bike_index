@@ -322,15 +322,17 @@
         </div>
       </div>
 
-      <div>
-        <div class="tw:font-header tw:text-2xl tw:font-extrabold">
-          <%= translation(".percent_claimed", percent: claimed_percent) %>
-        </div>
+      <% unless @version == :manufacturer %>
+        <div>
+          <div class="tw:font-header tw:text-2xl tw:font-extrabold">
+            <%= translation(".percent_claimed", percent: claimed_percent) %>
+          </div>
 
-        <div class="tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
-          <%= translation(".registrations_claimed_count_html", number: number_display(@details[:claimed]), count: @details[:claimed]) %>
+          <div class="tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+            <%= translation(".registrations_claimed_count_html", number: number_display(@details[:claimed]), count: @details[:claimed]) %>
+          </div>
         </div>
-      </div>
+      <% end %>
 
       <div>
         <div class="tw:font-header tw:text-2xl tw:font-extrabold">

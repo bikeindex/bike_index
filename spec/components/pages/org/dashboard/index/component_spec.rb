@@ -126,7 +126,8 @@ RSpec.describe Pages::Org::Dashboard::Index::Component, type: :component do
       expect(component.at_css("h1").text.squish).to eq "Manufacturer Dashboard"
       expect(text).to include("Every Cannondale bike and e-vehicle registered on Bike Index, by anyone. Totals only: no owner details.",
         "Cannondale bikes ever registered, not including deleted")
-      expect(text).to_not include("Climate impact estimator", "Top brands", "Registered at sale")
+      # A brand never sees whether owners claimed their registrations
+      expect(text).to_not include("Climate impact estimator", "Top brands", "Registered at sale", "claimed")
     end
 
     context "without official_manufacturer" do
