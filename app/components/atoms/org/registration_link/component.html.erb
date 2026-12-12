@@ -1,0 +1,15 @@
+<div class="tw:flex tw:flex-col tw:gap-4">
+  <%= render Atoms::CopyableCode::Component.new(value: registration_url, label: translation(".copy_registration_link"), large: true) %>
+
+  <%= render UI::Card::Component.new(additional_classes: "tw:flex tw:flex-wrap tw:items-center tw:gap-5") do %>
+    <%= qr_code_svg %>
+
+    <div class="tw:flex tw:max-w-sm tw:flex-col tw:gap-2">
+      <p class="tw:mb-0 tw:text-gray-600 tw:dark:text-gray-300">
+        <%= @qr_code_description || translation(".qr_code_description") %>
+      </p>
+
+      <%= link_to translation(".download_qr_code"), qr_code_path, class: "twlink tw:font-semibold" %>
+    </div>
+  <% end %>
+</div>

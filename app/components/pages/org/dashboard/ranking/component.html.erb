@@ -1,0 +1,67 @@
+<ol class="<%= class_names("tw:m-0 tw:list-none tw:p-0", "tw:columns-[2_320px] tw:gap-x-10": @two_columns) %>">
+  <% ranked_rows.each do |row, rank| %>
+    <li
+      class="
+        tw:grid tw:break-inside-avoid tw:grid-cols-[22px_minmax(0,1fr)_auto]
+        tw:items-center tw:gap-2.5 tw:border-t tw:border-gray-200 tw:py-2.5
+        tw:dark:border-gray-700
+      "
+    >
+      <span class="tw:text-[13px] tw:font-bold tw:text-gray-600 tw:dark:text-gray-400">
+        <%= rank %>
+      </span>
+
+      <div class="tw:min-w-0">
+        <div class="tw:font-semibold">
+          <%= row[:name] %>
+
+          <% if row[:detail].present? %>
+            <span
+              class="
+                tw:text-sm tw:font-normal tw:text-gray-600
+                tw:dark:text-gray-400
+              "
+            >
+              <%= row[:detail] %>
+            </span>
+          <% end %>
+        </div>
+
+        <% if row[:count] %>
+          <div
+            class="
+              tw:mt-1 tw:h-1.5 tw:rounded-sm tw:bg-gray-100
+              tw:dark:bg-gray-700
+            "
+            aria-hidden="true"
+          >
+            <div
+              class="tw:h-full tw:rounded-sm tw:bg-blue-600"
+              style="width: <%= width(row[:count]) %>"
+            ></div>
+          </div>
+        <% end %>
+      </div>
+
+      <% if row[:count] %>
+        <strong class="tw:min-w-16 tw:text-right"><%= number_display(row[:count]) %></strong>
+      <% else %>
+        <abbr
+          class="
+            tw:min-w-16 tw:text-right tw:text-sm tw:text-gray-600
+            tw:no-underline tw:dark:text-gray-400
+          "
+          title="<%= translation(".fewer_than", count: minimum) %>"
+        >
+          <%= translation(".under_count", count: minimum) %>
+        </abbr>
+      <% end %>
+    </li>
+  <% end %>
+</ol>
+
+<% if hidden? %>
+  <p class="tw:mt-3 tw:mb-0 tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+    <%= translation(".hidden_counts_note", count: minimum) %>
+  </p>
+<% end %>
