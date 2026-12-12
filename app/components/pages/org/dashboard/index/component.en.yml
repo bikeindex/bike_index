@@ -54,6 +54,7 @@ en:
             epa_typical_car: "(EPA, typical passenger car)"
             ever_registered: Ever registered, including deleted and graduated
             ever_registered_in_area: Ever registered in this area, not including deleted
+            ever_registered_manufacturer: "%{manufacturer} bikes ever registered, not including deleted"
             explore_models_in_bike_book: Explore models in Bike Book
             export_data: Export data
             exports: Exports
@@ -113,6 +114,7 @@ en:
               of %{location}.
             scope_area_without_location_html: Bikes and e-vehicles registered within
               %{distance} miles.
+            scope_manufacturer: "Every %{manufacturer} bike and e-vehicle registered on Bike Index, by anyone. Totals only: no owner details."
             scope_organization: Bikes and e-vehicles registered with your organization
               only.
             share_replacing_car_trip: Share of those miles that replace a car trip
@@ -131,6 +133,7 @@ en:
             title: Dashboard
             title_bike_shop: Bike Shop Dashboard
             title_city: City Dashboard
+            title_manufacturer: Manufacturer Dashboard
             title_police: Police Dashboard
             title_university: University Dashboard
             to_registrations_in_period: to registrations in this period

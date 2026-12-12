@@ -15,7 +15,8 @@ module Pages
             university: %i[motorized stickers parking_notifications impounded staff_time climate],
             police: %i[impounded],
             city: %i[motorized climate],
-            bike_shop: %i[motorized registered_at_sale top_brands]
+            bike_shop: %i[motorized registered_at_sale top_brands],
+            manufacturer: %i[motorized]
           }.freeze
 
           STAFF_MINUTES = {registrations: 4, stickers: 1, parking_notifications: 6, stolen: 15, exports: 30}.freeze
@@ -27,6 +28,9 @@ module Pages
 
           class << self
             def version(organization)
+              # A verified brand, counted across every bike of its manufacturer
+              return :manufacturer if manufacturer?(organization)
+
               case organization.kind
               when "school" then :university
               when "law_enforcement" then :police
@@ -37,9 +41,11 @@ module Pages
 
             def blocks(organization) = BLOCKS.fetch(version(organization))
 
+            def manufacturer?(organization) = organization.official_manufacturer? && organization.manufacturer_id.present?
+
             # A university always sees its own registrations; the area is what regional_bike_counts pays for
             def area?(organization)
-              version(organization) != :university && organization.regional? && organization.search_coordinates_set?
+              !%i[university manufacturer].include?(version(organization)) && organization.regional? && organization.search_coordinates_set?
             end
 
             def permitted_distance(distance, organization)
@@ -83,18 +89,30 @@ module Pages
             when :university then translation(".title_university")
             when :police then translation(".title_police")
             when :bike_shop then translation(".title_bike_shop")
+            when :manufacturer then translation(".title_manufacturer")
             else
               %w[municipality bike_advocacy].include?(@organization.kind) ? translation(".title_city") : translation(".title")
             end
           end
 
           def scope_line
+            return translation(".scope_manufacturer", manufacturer: @organization.manufacturer.name) if @version == :manufacturer
             return translation(".scope_organization") unless counting_area?
 
             if organization_location.present?
               translation(".scope_area_html", distance: number_display(@distance), location: organization_location)
             else
               translation(".scope_area_without_location_html", distance: number_display(@distance))
+            end
+          end
+
+          def ever_registered_label
+            if @version == :manufacturer
+              translation(".ever_registered_manufacturer", manufacturer: @organization.manufacturer.name)
+            elsif counting_area?
+              translation(".ever_registered_in_area")
+            else
+              translation(".ever_registered")
             end
           end
 

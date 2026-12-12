@@ -112,6 +112,32 @@ RSpec.describe Pages::Org::Dashboard::Index::Component, type: :component do
     end
   end
 
+  context "verified manufacturer" do
+    let(:manufacturer) { FactoryBot.create(:manufacturer, name: "Cannondale") }
+    let(:organization) do
+      FactoryBot.create(:organization_with_organization_features, kind: "bike_manufacturer", name: "Cannondale",
+        manufacturer_id: manufacturer.id, enabled_feature_slugs: ["official_manufacturer"])
+    end
+    let(:area) { false }
+    let(:only_organization) { true }
+
+    it "renders the manufacturer version, counting every bike of the brand" do
+      expect(described_class.version(organization)).to eq :manufacturer
+      expect(component.at_css("h1").text.squish).to eq "Manufacturer Dashboard"
+      expect(text).to include("Every Cannondale bike and e-vehicle registered on Bike Index, by anyone. Totals only: no owner details.",
+        "Cannondale bikes ever registered, not including deleted")
+      expect(text).to_not include("Climate impact estimator", "Top brands", "Registered at sale")
+    end
+
+    context "without official_manufacturer" do
+      let(:organization) { FactoryBot.create(:organization, kind: "bike_manufacturer", manufacturer_id: manufacturer.id) }
+
+      it "is not the manufacturer version" do
+        expect(described_class.version(organization)).to eq :city
+      end
+    end
+  end
+
   context "bike shop" do
     let(:kind) { "bike_shop" }
 

@@ -137,8 +137,12 @@ RSpec.describe Organized::BaseController, type: :request do
           expect(current_organization.official_manufacturer?).to be_truthy
           expect(current_organization.overview_dashboard?).to be_truthy
           expect(OrgServices::Displayer.bike_shop_display_integration_alert?(current_organization)).to be_falsey
+          # A bike of the brand registered by someone else, which the brand's dashboard counts
+          FactoryBot.create(:bike, manufacturer:)
           get "/o/#{current_organization.to_param}/dashboard"
-          expect(response).to render_template(:manufacturer)
+          expect(response.status).to eq 200
+          expect(response_text).to include("Manufacturer Dashboard", "Every #{manufacturer.name} bike and e-vehicle registered on Bike Index")
+          expect(response_text).to_not include("Climate impact estimator")
           expect(assigns(:period)).to eq "year"
           get "/o/#{current_organization.to_param}/dashboard?period=all"
           # Official manufacturers start at 2017
