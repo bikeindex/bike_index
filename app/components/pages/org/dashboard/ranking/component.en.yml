@@ -6,3 +6,7 @@ en:
         dashboard:
           ranking:
             fewer_than: Fewer than %{count}
+            hidden_counts_note: >-
+              A model with fewer than %{count} registrations shows <%{count}, so its
+              count can't point to one owner.
+            under_count: "<%{count}"

@@ -144,7 +144,7 @@ RSpec.describe Organized::BaseController, type: :request do
           get "/o/#{current_organization.to_param}/dashboard"
           expect(response.status).to eq 200
           expect(response_text).to include("Manufacturer Dashboard", "Every #{manufacturer.name} bike and e-vehicle registered on Bike Index",
-            "Your models in Bike Book", "1 model, 2024", "Top models registered", "Roadster 2024–current Fewer than 10",
+            "Your models in Bike Book", "1 model, 2024", "Top models registered", "Roadster 2024–current <10",
             "Register your customers' bikes")
           expect(response_text).to_not include("Climate impact estimator", "claimed")
           expect(assigns(:period)).to eq "year"

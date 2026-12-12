@@ -270,8 +270,10 @@ module Pages
              translation(".e_bikes_without_us_class") => bikebook[:e_vehicles_without_us_class]}
           end
 
+          # Any market, as Bike Book otherwise narrows to the visitor's, which the card's counts aren't
           def bikebook_filters
-            {manufacturer: @organization.manufacturer.slug, year_min: bikebook[:years].first, year_max: bikebook[:years].last}
+            {manufacturer: @organization.manufacturer.slug, year_min: bikebook[:years].first, year_max: bikebook[:years].last,
+             market_scope: "any"}
           end
 
           def explore_bikebook_path = bikebook_path(bikebook_filters)

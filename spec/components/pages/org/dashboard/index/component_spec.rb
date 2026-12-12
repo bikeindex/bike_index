@@ -126,7 +126,8 @@ RSpec.describe Pages::Org::Dashboard::Index::Component, type: :component do
     end
     let(:top_models) do
       [{model: BikebookModel.new(name: "Synapse", first_year: 2023), count: 120},
-        {model: BikebookModel.new(name: "Synapse", first_year: 2018, final_year: 2022), count: nil}]
+        {model: BikebookModel.new(name: "Synapse", first_year: 2018, final_year: 2022), count: nil},
+        {model: BikebookModel.new(name: "CAAD13", first_year: 2020, final_year: 2020), count: nil}]
     end
     let(:details) { super().merge(bikebook:, top_models:) }
     let(:links) { component.css("a").to_h { [it.text.squish, it["href"]] } }
@@ -145,13 +146,15 @@ RSpec.describe Pages::Org::Dashboard::Index::Component, type: :component do
         "Gaps in 2025–2027 models")
       expect(component.css("tr").map { it.css("th, td").map { it.text.squish } })
         .to include(["No US price (MSRP)", "33"], ["No geometry", "13"], ["E-bikes with no US class", "3"])
-      expect(links).to include("Explore in Bike Book →" => "/bikebook?manufacturer=#{manufacturer.slug}&year_max=2027&year_min=2025",
-        "Send corrections" => "/bikebook?manufacturer=#{manufacturer.slug}&modal_bikebook-correction=1&year_max=2027&year_min=2025")
+      expect(links).to include("Explore in Bike Book →" => "/bikebook?manufacturer=#{manufacturer.slug}&market_scope=any&year_max=2027&year_min=2025",
+        "Send corrections" => "/bikebook?manufacturer=#{manufacturer.slug}&market_scope=any&modal_bikebook-correction=1&year_max=2027&year_min=2025")
 
       expect(text).to include("Top models registered", "Matched to Bike Book models, in this period.")
-      expect(component.css("ol li").map { it.text.squish }).to eq ["1 Synapse 2023–current 120", "2 Synapse 2018–2022 Fewer than 10"]
-      # The bar would show the hidden count beside the shown one
+      # A hidden count gets no rank or bar, which would show it beside the shown one
+      expect(component.css("ol li").map { it.text.squish }).to eq ["1 Synapse 2023–current 120", "CAAD13 2020 <10", "Synapse 2018–2022 <10"]
       expect(component.css("ol li .tw\\:bg-blue-600").count).to eq 1
+      expect(component.css("ol li abbr").map { it["title"] }.uniq).to eq ["Fewer than 10"]
+      expect(text).to include("A model with fewer than 10 registrations shows <10, so its count can't point to one owner.")
 
       expect(text).to include("Register your customers' bikes", "Sell direct? Register each bike to its buyer at the time of sale.",
         "Print it on the box or in the manual.")
@@ -168,7 +171,7 @@ RSpec.describe Pages::Org::Dashboard::Index::Component, type: :component do
       it "says so, still offering corrections" do
         expect(text).to include("Bike Book has no Cannondale models yet.", "No registrations in this period were matched to a Bike Book model.")
         expect(text).to_not include("Gaps in")
-        expect(links).to include("Send corrections" => "/bikebook?manufacturer=#{manufacturer.slug}&modal_bikebook-correction=1&year_max=2027&year_min=2025")
+        expect(links).to include("Send corrections" => "/bikebook?manufacturer=#{manufacturer.slug}&market_scope=any&modal_bikebook-correction=1&year_max=2027&year_min=2025")
       end
     end
 
@@ -194,6 +197,7 @@ RSpec.describe Pages::Org::Dashboard::Index::Component, type: :component do
       expect(component.css("a").to_h { [it.text.squish, it["href"]] })
         .to include("Connect Lightspeed" => "/lightspeed", "Connect Ascend" => "/ascend")
       expect(component.css("ol li").map { it.text.squish }).to eq ["1 Trek 9", "2 Giant 3"]
+      expect(text).to_not include("can't point to one owner")
       expect(component.css(".twwiderow-3")).to be_present
     end
 

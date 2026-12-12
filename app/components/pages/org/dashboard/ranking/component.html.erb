@@ -1,5 +1,5 @@
 <ol class="<%= class_names("tw:m-0 tw:list-none tw:p-0", "tw:columns-[2_320px] tw:gap-x-10": @two_columns) %>">
-  <% @rows.each.with_index(1) do |row, rank| %>
+  <% ranked_rows.each do |row, rank| %>
     <li
       class="
         tw:grid tw:break-inside-avoid tw:grid-cols-[22px_minmax(0,1fr)_auto]
@@ -46,8 +46,22 @@
       <% if row[:count] %>
         <strong class="tw:min-w-16 tw:text-right"><%= number_display(row[:count]) %></strong>
       <% else %>
-        <span class="tw:text-right tw:text-sm tw:text-gray-600 tw:dark:text-gray-400"><%= fewer_than %></span>
+        <abbr
+          class="
+            tw:min-w-16 tw:text-right tw:text-sm tw:text-gray-600
+            tw:no-underline tw:dark:text-gray-400
+          "
+          title="<%= translation(".fewer_than", count: minimum) %>"
+        >
+          <%= translation(".under_count", count: minimum) %>
+        </abbr>
       <% end %>
     </li>
   <% end %>
 </ol>
+
+<% if hidden? %>
+  <p class="tw:mt-3 tw:mb-0 tw:text-sm tw:text-gray-600 tw:dark:text-gray-400">
+    <%= translation(".hidden_counts_note", count: minimum) %>
+  </p>
+<% end %>
