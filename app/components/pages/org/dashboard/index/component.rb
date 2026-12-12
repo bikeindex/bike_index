@@ -270,7 +270,6 @@ module Pages
              translation(".e_bikes_without_us_class") => bikebook[:e_vehicles_without_us_class]}
           end
 
-          # The brand's current models, so a correction sent from over them carries their ids
           def bikebook_filters
             {manufacturer: @organization.manufacturer.slug, year_min: bikebook[:years].first, year_max: bikebook[:years].last}
           end
