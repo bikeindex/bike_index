@@ -146,7 +146,7 @@ RSpec.describe Pages::Org::Dashboard::Index::Component, type: :component do
       expect(component.css("tr").map { it.css("th, td").map { it.text.squish } })
         .to include(["No US price (MSRP)", "33"], ["No geometry", "13"], ["E-bikes with no US class", "3"])
       expect(links).to include("Explore in Bike Book →" => "/bikebook?manufacturer=#{manufacturer.slug}&year_max=2027&year_min=2025",
-        "Send corrections" => "/bikebook?modal_bikebook-correction=1")
+        "Send corrections" => "/bikebook?manufacturer=#{manufacturer.slug}&modal_bikebook-correction=1&year_max=2027&year_min=2025")
 
       expect(text).to include("Top models registered", "Matched to Bike Book models, in this period.")
       expect(component.css("ol li").map { it.text.squish }).to eq ["1 Synapse 2023–current 120", "2 Synapse 2018–2022 Fewer than 10"]
@@ -168,7 +168,7 @@ RSpec.describe Pages::Org::Dashboard::Index::Component, type: :component do
       it "says so, still offering corrections" do
         expect(text).to include("Bike Book has no Cannondale models yet.", "No registrations in this period were matched to a Bike Book model.")
         expect(text).to_not include("Gaps in")
-        expect(links).to include("Send corrections" => "/bikebook?modal_bikebook-correction=1")
+        expect(links).to include("Send corrections" => "/bikebook?manufacturer=#{manufacturer.slug}&modal_bikebook-correction=1&year_max=2027&year_min=2025")
       end
     end
 

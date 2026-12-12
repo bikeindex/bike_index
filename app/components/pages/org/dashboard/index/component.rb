@@ -270,11 +270,14 @@ module Pages
              translation(".e_bikes_without_us_class") => bikebook[:e_vehicles_without_us_class]}
           end
 
-          def explore_bikebook_path
-            bikebook_path(manufacturer: @organization.manufacturer.slug, year_min: bikebook[:years].first, year_max: bikebook[:years].last)
+          # The brand's current models, so a correction sent from over them carries their ids
+          def bikebook_filters
+            {manufacturer: @organization.manufacturer.slug, year_min: bikebook[:years].first, year_max: bikebook[:years].last}
           end
 
-          def bikebook_correction_path = bikebook_path("modal_#{Pages::Bikebook::Correction::Component::MODAL_ID}": 1)
+          def explore_bikebook_path = bikebook_path(bikebook_filters)
+
+          def bikebook_correction_path = bikebook_path(**bikebook_filters, "modal_#{Pages::Bikebook::Correction::Component::MODAL_ID}": 1)
 
           def exports? = @organization.enabled?("csv_exports")
 
