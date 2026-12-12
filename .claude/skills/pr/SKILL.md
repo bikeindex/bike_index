@@ -187,4 +187,6 @@ Only the Claude Code web sandbox (`/home/user/bike_index`, where `$CLAUDE_CODE_R
 
 Three traps in that column: `head` takes `owner:branch` when listing but a bare branch name when creating; the body is a string parameter, so `--body-file` has no equivalent; and `list_pull_requests` reports `merged: false` even for merged PRs — which is why the branch-state query asks for open PRs rather than filtering `all` on that field.
 
+**No MCP tools either? `gh api`'s REST routes work** — the 403 names them. `gh api "repos/bikeindex/bike_index/pulls?head=bikeindex:<branch>&state=open"` lists; `gh api repos/bikeindex/bike_index/pulls -f title=… -f head=<branch> -f base=main -F draft=true -F body=@<file>` creates; `gh api -X PATCH repos/bikeindex/bike_index/pulls/<n> -F body=@<file>` edits. In some sessions (#5031) the update appends the footer too, and nothing here strips it — say so in your reply rather than retrying.
+
 **Screenshots do run here**: `github-pr-images`' preflight decides how they upload.
