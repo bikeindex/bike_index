@@ -15,11 +15,7 @@ module Organized
     end
 
     def index
-      # Only render this page if the organization has overview_dashboard (or it's a superuser)
-      if !current_organization.overview_dashboard? && !current_user.superuser?
-        redirect_to organization_registrations_path
-        return
-      end
+      return redirect_to(organization_registrations_path) unless feature_enabled_or_superuser?(current_organization.overview_dashboard?)
 
       if current_organization.official_manufacturer?
         render_manufacturer

@@ -88,7 +88,7 @@ module Organized
     end
 
     def ensure_access_to_model_audits!
-      return true if current_organization.enabled?("model_audits") || current_user.superuser?
+      return true if feature_enabled_or_superuser?(current_organization.enabled?("model_audits"))
 
       raise_do_not_have_access!
     end

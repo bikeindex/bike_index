@@ -90,7 +90,7 @@
                       - if stolen_record.police_report_number.present?
                         %small.less-strong
                           = stolen_record.police_report_department
-                    - list.with_row(label: "Phone", if: bike.phoneable_by?(current_user)) do
+                    - list.with_row(label: "Phone", if: bike.phoneable_by?(current_user, current_organization)) do
                       = render(Atoms::Phone::Component.new(phone: stolen_record.phone))
               .bike-image{ class: thumbclass }
                 %a{ href:  bike_link }
