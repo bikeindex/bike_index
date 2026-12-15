@@ -37,13 +37,15 @@ module MyAccounts
       # Nothing was recorded, e.g. no answer was given
       return redirect_to(my_account_pos_registration_match_path(match)) if match.confirmable?
 
+      # Until it's merged, the POS registration may still be the shop's email's, which can be another inbox of theirs
+      combining = match.merging? && match.mergeable?
       # A really deleted POS registration (BikeDeleterJob) leaves no @pos_bike
-      combined = (match.merging? || match.merged?) && @pos_bike&.user_id == current_user.id
+      combined = (combining || match.merged?) && @pos_bike&.user_id == current_user.id
       flash[answered ? :success : :notice] = if answered
         match.declined? ? translation(:kept_separate) : translation(:combining_thanks, bike_type: @pos_bike&.type)
       elsif match.merged?
         translation(:already_combined)
-      elsif combined
+      elsif combining
         translation(:combining)
       elsif match.declined?
         translation(:already_kept_separate)

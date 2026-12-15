@@ -78,6 +78,19 @@ RSpec.describe CustomerMailer, type: :mailer do
     end
   end
 
+  describe "pos_registration_merged_email" do
+    let(:match) { FactoryBot.create(:pos_registration_match, :different_email, status: :merged) }
+
+    it "renders email" do
+      mail = CustomerMailer.pos_registration_merged_email(match, "shop-customer@example.com")
+      expect(mail.subject).to eq "We combined two registrations for a bike"
+      expect(mail.to).to eq ["shop-customer@example.com"]
+      expect(mail.tag).to eq "pos_registration_merged_email"
+      expect(mail.body.encoded).to include("from another", "reply to this email")
+      expect(mail.body.encoded).not_to include(match.bike.user.email)
+    end
+  end
+
   describe "donation ask" do
     let(:html) { CustomerMailer.welcome_email(user).deliver_now.html_part.body.to_s }
     let(:organization) { FactoryBot.create(:invoice_with_payment).organization }
