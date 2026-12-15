@@ -28,10 +28,8 @@ class PublicImage < ApplicationRecord
     photo_of_serial: 5,
     photo_of_receipt: 6
   }.freeze
-
   # Every model with `has_many :public_images, as: :imageable`
   IMAGEABLE_TYPES = %w[Bike BikeVersion Blog ImpoundClaim MailSnippet Organization SocialPost].freeze
-
   # Sized for display rather than for the source: `large` covers the show page hero at 2x, `small`
   # the search result cards. `small` stays jpeg because `thumb_path` feeds emails, and Outlook
   # desktop (still the Word rendering engine) won't render webp.
@@ -40,7 +38,6 @@ class PublicImage < ApplicationRecord
     medium: {resize_to_fit: [1000, 750], format: :webp},
     large: {resize_to_fit: [2000, 1600], format: :webp}
   }.freeze
-
   # No browser renders TIFF and only Safari HEIC, so the job rewrites these as webp
   WEBP_SOURCE_TYPES = %w[image/heic image/heif image/tiff].freeze
 
@@ -87,6 +84,9 @@ class PublicImage < ApplicationRecord
   def self.kinds = KIND_ENUM.keys.map(&:to_s)
 
   # Imageables label themselves differently, and some (ImpoundClaim, MailSnippet, SocialPost) not at all
+  # A suspicious duplicate's photos are evidence
+  def evidence? = imageable_type == "Bike" && SuspiciousDuplicate.where(bike_id: imageable_id).exists?
+
   def imageable_name
     imageable.try(:display_name) || imageable.try(:name) || imageable.try(:title)
   end

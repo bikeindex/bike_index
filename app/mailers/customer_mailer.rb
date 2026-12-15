@@ -205,6 +205,18 @@ class CustomerMailer < ApplicationMailer
     end
   end
 
+  # The owner may have no account
+  def suspicious_duplicate_email(bike, email, user = nil)
+    @user = user
+    component = Emails::SuspiciousDuplicate::Component.new(bike:)
+
+    I18n.with_locale(@user&.preferred_language) do
+      mail(to: email, subject: default_i18n_subject(bike_type: bike.type), tag: __callee__) do |format|
+        format.html { render component }
+      end
+    end
+  end
+
   def recovered_from_link(stolen_record)
     @stolen_record = stolen_record
     @bike = stolen_record.bike
