@@ -24,6 +24,33 @@ RSpec.describe API::V1::UsersController, type: :request do
   end
 
   describe "send_request" do
+    context "merged into its shop's POS registration" do
+      let(:user) { FactoryBot.create(:user_confirmed) }
+      let(:pos_registration_match) { FactoryBot.create(:pos_registration_match, status: :merged, user:) }
+      let(:bike) { pos_registration_match.bike }
+      before { bike.destroy! }
+
+      it "updates the POS registration's manufacturer, from a page opened before the merge" do
+        manufacturer = FactoryBot.create(:manufacturer)
+        log_in(user)
+        post "#{base_url}/send_request", params: {request_type: "manufacturer_update_request", request_bike_id: bike.id,
+                                                  request_reason: "Need to update manufacturer", manufacturer_update_manufacturer: manufacturer.slug}
+        expect(response.code).to eq("200")
+        expect(pos_registration_match.pos_bike.reload.manufacturer).to eq manufacturer
+        expect(Bike.unscoped.find(bike.id).manufacturer).not_to eq manufacturer
+        expect(Feedback.last).to have_attributes(kind: "manufacturer_update_request",
+          feedback_hash: hash_including("bike_id" => pos_registration_match.pos_bike_id.to_s, "new_manufacturer" => manufacturer.name))
+      end
+
+      it "doesn't delete the POS registration, which a delete from before the merge wasn't meant for" do
+        log_in(user)
+        post "#{base_url}/send_request", params: {request_type: "bike_delete_request", request_bike_id: bike.id,
+                                                  request_reason: "Duplicate"}
+        expect(response.code).to eq("404")
+        expect(pos_registration_match.pos_bike.reload.deleted?).to be_falsey
+      end
+    end
+
     context "delete request" do
       let(:ownership) { FactoryBot.create(:ownership) }
       let(:user) { ownership.creator }

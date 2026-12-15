@@ -124,6 +124,18 @@ RSpec.describe BikeVersionsController, type: :request do
       expect(new_bike_version.owner_id).to eq current_user.id
       expect(new_bike_version.bike_id).to eq bike.id
     end
+    context "merged into its shop's POS registration" do
+      let(:pos_registration_match) { FactoryBot.create(:pos_registration_match, status: :merged, user: current_user) }
+      let!(:bike) { pos_registration_match.bike }
+      before { bike.destroy! }
+
+      it "creates a version of the POS registration, from a page opened before the merge" do
+        expect do
+          post base_url, params: {bike_id: bike.id}
+        end.to change(BikeVersion, :count).by 1
+        expect(BikeVersion.last.bike_id).to eq pos_registration_match.pos_bike_id
+      end
+    end
     context "not users bike" do
       let!(:bike) { FactoryBot.create(:bike, :with_ownership_claimed) }
       it "does not create" do
