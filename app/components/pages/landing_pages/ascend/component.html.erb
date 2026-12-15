@@ -1,10 +1,6 @@
 <section class="tw:border-b tw:border-gray-200 tw:wrap-anywhere tw:dark:border-gray-700">
   <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-8 tw:py-8 <%= SECTION_CLASSES %>">
     <div class="tw:min-w-0 tw:flex-[1_1_420px]">
-      <span class="tw:mb-2 tw:block <%= SharedBlocks::Marketing::SectionHeading::Component.eyebrow_classes(:purple) %>">
-        <%= translation(".ascend_pos_integration") %>
-      </span>
-
       <h1
         class="
           tw:m-0 tw:mb-2.5 tw:font-header tw:text-4xl tw:leading-[1.1]
@@ -47,14 +43,6 @@
   <%= render(UI::Card::Component.new(shadow: :black, additional_classes: "tw:p-5! tw:sm:p-8!")) do %>
     <div class="twwiderow tw:gap-y-8">
       <div>
-        <div class="tw:mb-3 tw:flex tw:items-center tw:gap-2.5">
-          <%= helpers.inline_svg_tag("icons/shield-check.svg", class: "tw:size-7 tw:text-purple-500 tw:dark:text-purple-300", aria_hidden: true) %>
-
-          <span class="<%= SharedBlocks::Marketing::SectionHeading::Component.eyebrow_classes(:purple) %>">
-            <%= translation(".your_customers_privacy") %>
-          </span>
-        </div>
-
         <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".we_will_never_give_out_customer_data"),
           intro: translation(".privacy_intro"), html_class: "tw:mb-4")) %>
 
@@ -69,12 +57,7 @@
           <%= render(SharedBlocks::Marketing::IconFeature::Component.new(icon:, circle: "tw:bg-purple-500", title:, body:)) %>
 
           <% if note %>
-            <p
-              class="
-                tw:m-0 tw:rounded-sm tw:bg-gray-50 tw:px-3 tw:py-2.5
-                tw:text-sm tw:leading-[1.55] tw:sm:ml-14 tw:dark:bg-gray-700
-              "
-            >
+            <p class="tw:m-0 tw:ml-14 tw:text-sm tw:leading-[1.55]">
               <strong><%= translation(".rather_they_didnt_get_an_email") %></strong>
               <%= translation(".email_notifications_off_body") %>
             </p>
@@ -89,16 +72,7 @@
   id="setup"
   class="tw:scroll-mt-8 tw:pt-10 tw:pb-14 tw:wrap-anywhere <%= SECTION_CLASSES %>"
 >
-  <div
-    class="
-      tw:mb-6 tw:flex tw:flex-wrap tw:items-baseline tw:justify-between
-      tw:gap-4
-    "
-  >
-    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".set_up_in_three_steps"))) %>
-
-    <span class="tw:text-sm tw:font-semibold <%= MUTED %>"><%= translation(".about_10_minutes") %></span>
-  </div>
+  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".set_up_in_three_steps"), html_class: "tw:mb-6")) %>
 
   <ol class="tw:m-0 tw:grid tw:list-none tw:gap-4 tw:p-0">
     <% steps.each_with_index do |step, index| %>
@@ -138,9 +112,8 @@
 <section class="tw:border-t tw:border-gray-200 tw:wrap-anywhere tw:dark:border-gray-700">
   <div class="tw:grid tw:items-center tw:gap-10 tw:py-14 tw:lg:grid-cols-2 <%= SECTION_CLASSES %>">
     <div>
-      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".what_your_customers_get"),
-        eyebrow_color: :purple, heading: translation(".a_free_benefit_for_every_customer"),
-        intro: translation(".we_hope_their_bike_is_never_stolen"), html_class: "tw:mb-6")) %>
+      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".a_free_benefit_for_every_customer"),
+        html_class: "tw:mb-6")) %>
 
       <div class="tw:grid tw:gap-5">
         <% customer_benefits.each do |icon, title, body| %>
