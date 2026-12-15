@@ -6330,6 +6330,8 @@ it:
           admin: Amministratore
           eyebrow_html: "%{org_name} %{group}"
           tab_title: "%{org_name} %{group} · %{title}"
+          superuser_feature_override: 'Funzionalità non abilitata: visibile solo come
+            superutente.'
         dashboard:
           index:
             action: Azione

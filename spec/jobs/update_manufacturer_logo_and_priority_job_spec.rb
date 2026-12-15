@@ -30,8 +30,14 @@ RSpec.describe UpdateManufacturerLogoAndPriorityJob, type: :job do
     end
   end
 
-  it "Doesn't break when logo.dev returns 200 with a non-image body" do
-    VCR.use_cassette("get_manufacturer_logo_worker-non-image", vcr_config) do
+  context "when logo.dev returns 200 with a non-image body" do
+    before do
+      WebMock.stub_request(:get, /img\.logo\.dev/)
+        .to_return(status: 200, body: "not an image!", headers: {"Content-Type" => "text/plain; charset=utf-8"})
+    end
+    after { WebMock.reset! }
+
+    it "doesn't add a logo" do
       manufacturer = FactoryBot.create(:manufacturer, name: "Ibera", website: "http://www.ibera.info/")
       described_class.new.perform(manufacturer.id)
       manufacturer.reload

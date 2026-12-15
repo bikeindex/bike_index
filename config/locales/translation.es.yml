@@ -6315,6 +6315,7 @@ es:
           admin: Administración
           eyebrow_html: "%{org_name} %{group}"
           tab_title: "%{org_name} %{group} · %{title}"
+          superuser_feature_override: 'Función no habilitada: solo visible para superusuarios.'
         dashboard:
           index:
             action: Acción
