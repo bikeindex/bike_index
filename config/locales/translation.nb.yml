@@ -6041,6 +6041,8 @@ nb:
           admin: Admin
           eyebrow_html: "%{org_name} %{group}"
           tab_title: "%{org_name} %{group} · %{title}"
+          superuser_feature_override: Funksjonen er ikke aktivert – kun synlig som
+            superbruker
         dashboard:
           index:
             action: Handling

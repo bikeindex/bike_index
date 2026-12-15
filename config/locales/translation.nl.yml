@@ -6240,6 +6240,8 @@ nl:
           admin: Beheerder
           eyebrow_html: "%{org_name} %{group}"
           tab_title: "%{org_name} %{group} · %{title}"
+          superuser_feature_override: Functie niet ingeschakeld — alleen zichtbaar
+            voor supergebruikers
         dashboard:
           index:
             action: Actie
