@@ -28,7 +28,7 @@ module Pages
         end
 
         def label_entries
-          (1..3).map { {value: "class_#{it}", label: translation(".yes_class", n: it)} } +
+          (1..3).map { {value: "class_#{it}", label: translation(".class_n", n: it)} } +
             [{value: "none", label: translation(".no_label")}, {value: "unreadable", label: translation(".cant_read")}]
         end
 

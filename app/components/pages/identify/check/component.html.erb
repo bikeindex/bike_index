@@ -84,10 +84,14 @@
     <div class="tw:flex tw:flex-col tw:gap-2">
       <span id="identify-label-label" class="tw:text-[17px] tw:font-bold"><%= translation(".class_label") %></span>
 
+      <%# Wider minimums wrap the five labels three and two on a phone, rather than each onto three lines %>
       <div
         role="radiogroup"
         aria-labelledby="identify-label-label"
-        class="tw:[&_label]:min-h-11 tw:[&_label]:text-[15px]"
+        class="
+          tw:[&_label]:min-h-11 tw:[&_label]:text-[15px]
+          tw:[&>div]:grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))]
+        "
       >
         <%= render(UI::Forms::RadioButtonGroup::Component.new(name: :label, entries: label_entries, full_width: true, selected: selected(:label))) %>
       </div>

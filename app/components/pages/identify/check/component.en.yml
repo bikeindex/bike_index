@@ -10,6 +10,7 @@ en:
           back: Back
           cant_read: Can't read
           class_label: Class label on the bike?
+          class_n: Class %{n}
           heading: Quick check
           intro: Answer what you can see. Skip anything you're unsure of.
           intro_with_model: Pre-filled for the %{model}. Change anything that doesn't
@@ -28,4 +29,3 @@ en:
           watts: "%{watts} W"
           watts_help: Can't be seen on the bike
           watts_placeholder: e.g. 750
-          yes_class: Yes · Class %{n}
