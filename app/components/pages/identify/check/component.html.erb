@@ -1,0 +1,99 @@
+<%= render(Pages::Identify::Wrapper::Component.new(back_href: identify_path(@flow.slice(:state, :entry, :qr_host)), back_text: translation(".back"))) do %>
+  <div>
+    <h1 class="tw:font-header tw:text-[32px] tw:leading-tight tw:font-black">
+      <%= translation(".heading") %>
+    </h1>
+
+    <p class="tw:mt-1 tw:text-[17px] tw:text-gray-700 tw:dark:text-gray-300">
+      <%= model ? translation(".intro_with_model", model: model_name) : translation(".intro") %>
+    </p>
+  </div>
+
+  <%= form_with url: identify_result_path, method: :get, class: "tw:group/check tw:flex tw:flex-col tw:gap-5",
+      data: {controller: "identify--check", action: "change->identify--check#update input->identify--check#update"} do %>
+    <% @flow.each do |name, value| %>
+      <%= hidden_field_tag name, value, id: nil %>
+    <% end %>
+
+    <% questions.each do |question| %>
+      <%# A throttle's speed is only asked once it has one %>
+      <% display = (question[:key] == :throttle_speed) ? "tw:hidden tw:group-has-[[name=throttle][value='yes']:checked]/check:flex" : "tw:flex" %>
+
+      <%= tag.div(**question_attributes(question[:key], "#{display} tw:flex-col tw:gap-2")) do %>
+        <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
+          <span
+            id="identify-<%= question[:key] %>-label"
+            class="tw:text-[17px] tw:font-bold"
+          >
+            <%= question[:label] %>
+          </span>
+
+          <%= render(Pages::Identify::Check::Tags::Component.new) if spec(question[:key]) %>
+        </div>
+
+        <div
+          role="radiogroup"
+          aria-labelledby="identify-<%= question[:key] %>-label"
+          class="tw:[&_label]:min-h-11 tw:[&_label]:text-[15px]"
+        >
+          <%= render(UI::Forms::RadioButtonGroup::Component.new(name: question[:key], entries: question[:entries], full_width: true,
+            selected: selected(question[:key]))) %>
+        </div>
+
+        <% if spec(question[:key]) %>
+          <p
+            class="
+              tw:hidden tw:text-[13px] tw:text-gray-700
+              tw:group-data-changed/question:block tw:dark:text-gray-300
+            "
+          >
+            <%= translation(".spec_lists", value: spec_display(question[:key])) %>
+          </p>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= tag.div(**question_attributes(:watts, "tw:flex tw:flex-col tw:gap-2")) do %>
+      <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
+        <label for="watts" class="tw:text-[17px] tw:font-bold"><%= translation(".motor_wattage") %></label>
+        <%= render(Pages::Identify::Check::Tags::Component.new) if spec(:watts) %>
+      </div>
+
+      <%= number_field_tag :watts, selected(:watts), min: 1, inputmode: "numeric", autocomplete: "off",
+        placeholder: translation(".watts_placeholder"), class: "twinput tw:min-h-12 tw:text-base!", aria: {describedby: "identify-watts-help"} %>
+
+      <p
+        id="identify-watts-help"
+        class="tw:text-[13px] tw:text-gray-700 tw:dark:text-gray-300"
+      >
+        <%= translation(".watts_help") %>
+      </p>
+
+      <% if spec(:watts) %>
+        <p
+          class="
+            tw:hidden tw:text-[13px] tw:text-gray-700
+            tw:group-data-changed/question:block tw:dark:text-gray-300
+          "
+        >
+          <%= translation(".spec_lists", value: spec_display(:watts)) %>
+        </p>
+      <% end %>
+    <% end %>
+
+    <div class="tw:flex tw:flex-col tw:gap-2">
+      <span id="identify-label-label" class="tw:text-[17px] tw:font-bold"><%= translation(".class_label") %></span>
+
+      <div
+        role="radiogroup"
+        aria-labelledby="identify-label-label"
+        class="tw:[&_label]:min-h-11 tw:[&_label]:text-[15px]"
+      >
+        <%= render(UI::Forms::RadioButtonGroup::Component.new(name: :label, entries: label_entries, full_width: true, selected: selected(:label))) %>
+      </div>
+    </div>
+
+    <%= render(UI::Button::Component.new(text: translation(".see_result"), color: :primary, size: :lg, type: "submit",
+      html_class: "tw:min-h-12 tw:w-full tw:justify-center")) %>
+  <% end %>
+<% end %>

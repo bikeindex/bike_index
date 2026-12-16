@@ -1,0 +1,26 @@
+<% helpers.content_for(:header) do %>
+  <%= tag.meta(name: "apple-mobile-web-app-title", content: translation(".home_screen_title")) %>
+  <%= tag.meta(name: "application-name", content: translation(".home_screen_title")) %>
+<% end %>
+
+<div
+  class="
+    tw:mx-auto tw:flex tw:max-w-md tw:flex-col tw:gap-5 tw:px-4 tw:pt-4
+    tw:pb-12
+  "
+>
+  <div class="tw:flex tw:min-h-7 tw:items-center tw:justify-between tw:gap-3">
+    <% if @back_href %>
+      <%= link_to @back_href, class: "twlink tw:inline-flex tw:items-center tw:gap-1 tw:text-[15px] tw:font-semibold" do %>
+        <%= render(UI::IconChevron::Component.new(direction: :left)) %>
+        <%= @back_text %>
+      <% end %>
+    <% else %>
+      <span></span>
+    <% end %>
+
+    <%= render(UI::Badge::Component.new(text: translation(".officer"), color: :gray, size: :md)) %>
+  </div>
+
+  <%= content %>
+</div>

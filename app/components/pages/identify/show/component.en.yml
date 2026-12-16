@@ -1,0 +1,40 @@
+---
+en:
+  components:
+    pages:
+      identify:
+        show:
+          bike_book_didnt_load: Bike Book didn't load. Answer the quick questions
+            instead.
+          bike_book_loading: Loading Bike Book…
+          camera_unavailable: >-
+            We can't use the camera. Check the browser's camera permission, or identify
+            by make and model instead.
+          cant_tell: Can't tell? Answer 6 quick questions
+          change: Change
+          check_address: Check the address before opening. A sticker on a bike can
+            point anywhere.
+          choose_state: Choose state
+          choose_state_for_rules: Choose your state to see its rules.
+          detected: "· detected"
+          dictate_hint: Tap the mic on your keyboard to dictate.
+          heading: Identify a bike
+          identify_by_make_and_model: Identify by make and model instead
+          intro: Type or say the make and model. We pull the specs from Bike Book.
+          make_and_model: Make and model
+          make_and_model_placeholder: e.g. Aventon Level.2
+          not_a_sticker: This QR code isn't a Bike Index sticker. It points to another
+            website.
+          not_listed: Not in the list? Answer 6 quick questions
+          open_link: Open link
+          open_this_link: Open this link?
+          or: Or
+          point_camera: Point the camera at the QR code.
+          scan_again: Scan again
+          scan_note: Bike Index stickers open the bike's record. Other codes show
+            you the link first.
+          scan_qr_code: Scan a QR code
+          select_state: Select a state
+          state: State
+          us_only: Identify covers US states for now. Choose a state to see its rules.
+          website: Website

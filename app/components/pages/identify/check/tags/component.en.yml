@@ -1,0 +1,9 @@
+---
+en:
+  components:
+    pages:
+      identify:
+        check:
+          tags:
+            bike_book: Bike Book
+            you_changed_this: You changed this
