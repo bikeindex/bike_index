@@ -60,6 +60,14 @@ RSpec.describe "API V3 Authorization specs", type: :request do
         end
       end
     end
+    context "token without a user" do
+      it "responds with 403" do
+        token.update(resource_owner_id: nil)
+        get "/api/v3/me", params: {access_token: token.token}, headers: {format: :json}
+        expect(json_result["error"]).to match(/user required/i)
+        expect(response.response_code).to eq(403)
+      end
+    end
     context "token in header" do
       it "responds" do
         get "/api/v3/me", headers: {
