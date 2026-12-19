@@ -10,6 +10,7 @@ gem "csv"
 gem "observer"
 gem "prime"
 gem "openssl" # stuff breaks without this, 2025-10
+gem "ostruct"
 
 gem "rails"
 
@@ -33,7 +34,6 @@ gem "secure_headers", "~> 7.3"
 gem "fast_blank"
 gem "active_model_serializers", "~> 0.8.3" # NOTE: more recent versions are slower, see discourse Gemfile
 gem "oj" # optimized json
-gem "ostruct" # not a default gem in Ruby 4, used by APIAuthorization
 gem "multi_json" # TODO: use this more
 gem "flamegraph", require: false
 gem "memory_profiler", require: false
