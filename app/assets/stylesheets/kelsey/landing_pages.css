@@ -529,7 +529,7 @@
 
 /* Final CTA Section */
 .kelsey_styles .le-cta-section {
-  background-color: var(--redesign-blue-500);
+  background-color: var(--redesign-blue-800);
   color: white;
   padding: 4rem 0;
   text-align: center;
@@ -565,14 +565,14 @@
 
 .kelsey_styles .le-cta-section .le-btn-primary {
   background: white;
-  color: var(--redesign-blue-500);
+  color: var(--redesign-blue-800);
   border: 2px solid white;
 }
 
 .kelsey_styles .le-cta-section .le-btn-primary:hover {
   background: #f0f0f0;
   border-color: #f0f0f0;
-  color: var(--redesign-blue-500);
+  color: var(--redesign-blue-800);
 }
 
 /* Landing Page Responsive */

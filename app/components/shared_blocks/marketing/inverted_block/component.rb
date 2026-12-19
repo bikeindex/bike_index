@@ -8,7 +8,7 @@ module SharedBlocks
       class Component < ApplicationComponent
         # Template Dependency: SharedBlocks::Marketing::Wrapper::Component
 
-        BAND_CLASSES = "inverted tw:bg-gray-50 tw:text-slate-900 tw:dark:bg-slate-800 tw:dark:text-white"
+        BAND_CLASSES = "inverted tw:bg-gray-50 tw:text-slate-900 tw:dark:bg-slate-950 tw:dark:text-white"
 
         LAYOUTS = {columns: "tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] tw:items-center tw:gap-12",
                    stacked: "tw:flex tw:flex-col tw:gap-9"}.freeze
