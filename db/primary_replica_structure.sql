@@ -3549,7 +3549,8 @@ CREATE TABLE public.pos_registration_matches (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     merger_id bigint,
-    merged_at timestamp(6) without time zone
+    merged_at timestamp(6) without time zone,
+    merge_record jsonb
 );
 
 
@@ -8419,6 +8420,7 @@ SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261204162214'),
+('20261202120000'),
 ('20261201170000'),
 ('20261128170000'),
 ('20261127201240'),

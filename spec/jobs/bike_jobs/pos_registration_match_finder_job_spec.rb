@@ -188,10 +188,66 @@ RSpec.describe BikeJobs::PosRegistrationMatchFinderJob, type: :job do
     include_examples "records a review candidate", ["stolen_history"]
   end
 
-  context "pos bike owned by someone else" do
+  context "pos bike registered to another email" do
     let(:pos_owner_email) { "shop-customer@example.com" }
 
-    include_examples "records no match"
+    it "records a match and merges it without asking" do
+      perform_for(bike)
+      match = PosRegistrationMatch.sole
+      expect(match).to have_attributes(pos_bike_id: pos_bike.id, bucket: "merge_candidate", status: "confirmed", different_email?: true)
+      expect(BikeJobs::MergePosRegistrationJob.jobs.map { it["args"] }).to eq([[match.id]])
+      expect(EmailJobs::PosRegistrationMatchJob.jobs).to be_empty
+    end
+
+    context "that another account has claimed" do
+      before { pos_bike.current_ownership.update!(user: FactoryBot.create(:user_confirmed), claimed: true) }
+
+      include_examples "records no match"
+    end
+
+    context "that has an account, which may be another person's" do
+      before { pos_bike.current_ownership.update_column(:user_id, FactoryBot.create(:user_confirmed).id) }
+
+      include_examples "records no match"
+    end
+
+    context "with no email, as a phone registration" do
+      before { pos_bike.current_ownership.update_column(:owner_email, nil) }
+
+      include_examples "records no match"
+    end
+
+    context "that's a phone number" do
+      before { pos_bike.current_ownership.update_columns(owner_email: "7183839292", is_phone: true) }
+
+      include_examples "records no match"
+    end
+  end
+
+  context "pos bike registered to the owner, and another to another email" do
+    let!(:other_pos_bike) do
+      FactoryBot.create(pos_bike_factory, owner_email: "typo@example.com", manufacturer:, serial_number:, created_at: pos_created_at)
+    end
+
+    # The other registration would stop the merge after they said yes
+    it "matches only the owner's, for review rather than asking them" do
+      perform_for(bike)
+      expect(PosRegistrationMatch.sole).to have_attributes(pos_bike_id: pos_bike.id, status: "pending",
+        review_reasons: ["multiple_registrations"])
+      expect(EmailJobs::PosRegistrationMatchJob.jobs).to be_empty
+    end
+  end
+
+  context "pos bike registered to an address that delivers to the owner's" do
+    let(:user) { FactoryBot.create(:user_confirmed, email: "john.smith@gmail.com") }
+    let(:pos_owner_email) { "johnsmith+shop@gmail.com" }
+
+    it "records a match the owner answers" do
+      expect(pos_bike.user_id).to be_nil
+      perform_for(bike)
+      expect(PosRegistrationMatch.sole).to have_attributes(pos_bike_id: pos_bike.id, status: "pending", different_email?: false)
+      expect(EmailJobs::PosRegistrationMatchJob.jobs.count).to eq 1
+    end
   end
 
   context "new bike credited to the POS bike's shop, as the register flow does by default" do
@@ -268,6 +324,12 @@ RSpec.describe BikeJobs::PosRegistrationMatchFinderJob, type: :job do
 
   context "serial is a part number" do
     let(:serial_number) { "SM-BBR60" }
+
+    include_examples "records a review candidate", ["not_a_serial"]
+  end
+
+  context "serial is a standards marking" do
+    let(:serial_number) { "ISO 4210" }
 
     include_examples "records a review candidate", ["not_a_serial"]
   end
