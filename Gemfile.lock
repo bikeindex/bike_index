@@ -440,7 +440,7 @@ GEM
       reline (>= 0.4.2)
     jmespath (1.6.2)
     json (2.21.2)
-    jwt (3.2.0)
+    jwt (3.5.0)
       base64
     knapsack_pro (11.1.0)
       rake
