@@ -7039,7 +7039,6 @@ it:
           sync_running_in_background: La sincronizzazione è in corso in background.
             Questa pagina si aggiornerà automaticamente.
           syncing_activities: Sincronizzazione delle attività in corso...
-          connected: Collegato
           disconnect: Disconnettersi
           link_bikes: Link bikes
           syncing: Sincronizzazione
@@ -7066,9 +7065,6 @@ it:
           bikes: Biciclette
           combination: Combinazione
           donate: Donare
-          donations_keep_the_registry_running: Siamo un'organizzazione senza scopo
-            di lucro. Le donazioni ci permettono di mantenere attivo il registro e
-            di far sì che le biciclette rubate tornino a casa.
           edit: Modifica
           header_title: "%{current_user_name} su Bike Index"
           helps_shops_and_police: Consente ai negozi e alla polizia di contattarti
@@ -7087,6 +7083,8 @@ it:
           update_profile: Aggiorna il profilo
           updated: Fatto
           your_registrations: Le vostre registrazioni
+          donations_help_get_stolen_bikes_home: Le donazioni aiutano a riportare a
+            casa le biciclette rubate.
         memberships:
           show:
             complimentary: Bike Index ti ha regalato questo abbonamento, quindi non
