@@ -6942,7 +6942,6 @@ nl:
           sync_running_in_background: De synchronisatie is op de achtergrond bezig.
             Deze pagina wordt automatisch bijgewerkt.
           syncing_activities: Activiteiten synchroniseren...
-          connected: Aangesloten
           disconnect: Verbinding verbreken
           link_bikes: Link-fietsen
           syncing: Synchroniseren
@@ -6970,9 +6969,6 @@ nl:
           bikes: Bikes
           combination: Combinatie
           donate: Schenken
-          donations_keep_the_registry_running: Wij zijn een non-profitorganisatie.
-            Donaties zorgen ervoor dat het register blijft bestaan en gestolen fietsen
-            weer bij hun eigenaar terechtkomen.
           edit: Bewerken
           header_title: "%{current_user_name} op Fietsindex"
           helps_shops_and_police: Helpt winkels en de politie contact met u op te
@@ -6991,6 +6987,8 @@ nl:
           update_profile: Profiel bijwerken
           updated: Bijgewerkt
           your_registrations: Uw registraties
+          donations_help_get_stolen_bikes_home: Donaties helpen gestolen fietsen terug
+            te brengen naar hun baasje.
         memberships:
           show:
             complimentary: Bike Index heeft je dit lidmaatschap aangeboden, dus je
