@@ -50,6 +50,12 @@ module Bikes
       @bike = Bike.unscoped.find_id(params[:bike_id] || params[:id])
       return @bike if @bike.visible_by?(current_user)
 
+      merged_into = PosRegistrationMatch.merged_into(@bike) unless request.get? || request.head?
+      if merged_into&.visible_by?(current_user)
+        @from_before_merge = true
+        return @bike = merged_into
+      end
+
       redirect_merged_bike_or_not_found(@bike)
     end
 

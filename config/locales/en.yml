@@ -1716,6 +1716,10 @@ en:
           incorrect_token: Incorrect Token, check your email again
         update:
           bike_recovered: Bike marked recovered! Thank you!
+      remove_params_replacing:
+        not_changed: >-
+          This registration was combined with the one its shop made, so its groups,
+          Strava gear and address weren't changed. Please check them here.
       resolve_token:
         bike_type_marked_retrieved: "%{bike_type} marked retrieved!"
         marked_remaining: "%{bike_type} marked remaining!"
