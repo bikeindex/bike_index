@@ -10,7 +10,6 @@ module Pages
           red: {classes: "tw:bg-[#fdecec] tw:border-[#cc0000] tw:dark:border-red-500/50 tw:dark:bg-red-500/25", icon: :fail},
           gray: {classes: "tw:bg-gray-50 tw:border-gray-300 tw:dark:border-gray-600 tw:dark:bg-gray-800", icon: :unknown}
         }.freeze
-        EYEBROW_CLASSES = "tw:text-xs tw:font-bold tw:tracking-[.08em] tw:text-gray-600 tw:uppercase tw:dark:text-gray-400"
         OUT_OF_CLASS_NOTES = %i[not_classified class_3_speed_with_throttle throttle_with_class_3_assist].freeze
         NAME_CLASSES = "tw:mt-1 tw:font-header tw:text-[clamp(22px,3vw,26px)] tw:leading-tight tw:font-extrabold"
 
@@ -185,10 +184,10 @@ module Pages
         # The copy that names a state, and Canada's in its place
         def copy
           @copy ||= if @us
-            {your_state: translation(".your_state"), still_reviewing_body: translation(".still_reviewing_body"),
+            {still_reviewing_body: translation(".still_reviewing_body"),
              may_be_moped: translation(".may_be_moped")}
           else
-            {your_state: translation(".your_province"), still_reviewing_body: translation(".still_reviewing_province_body"),
+            {still_reviewing_body: translation(".still_reviewing_province_body"),
              may_be_moped: translation(".may_be_moped_canada")}
           end
         end

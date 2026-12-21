@@ -23,19 +23,18 @@ module Pages
 
         def shop_benefits
           [["icons/repeat.svg", translation(".nothing_to_do_at_checkout"), translation(".nothing_to_do_at_checkout_body")],
-            ["icons/mail-check.svg", translation(".bikes_waiting_for_customers"), translation(".bikes_waiting_for_customers_body")],
+            ["icons/mail-check.svg", translation(".bikes_waiting_for_customers"), translation(".bikes_waiting_for_customers_account_body")],
             ["icons/lucide-layout-dashboard.svg", translation(".a_dashboard_for_your_shop"), translation(".a_dashboard_for_your_shop_body")]]
         end
 
         def privacy_points
-          [["icons/ban.svg", translation(".never_sold_or_shared"), translation(".never_sold_or_shared_body")],
-            ["icons/envelope.svg", translation(".one_email_to_claim_their_bike"), translation(".one_email_to_claim_their_bike_body"), true],
+          [["icons/envelope.svg", translation(".one_email_to_claim_their_bike"), translation(".one_email_to_claim_their_bike_body"), true],
             ["icons/megaphone-off.svg", translation(".no_marketing_lists"), translation(".no_marketing_lists_body")],
             ["icons/user-check.svg", translation(".customers_stay_in_control"), translation(".customers_stay_in_control_body")]]
         end
 
         def customer_benefits
-          [["icons/file-check.svg", translation(".peace_of_mind"), translation(".peace_of_mind_body")],
+          [["icons/file-check.svg", translation(".details_on_file"), translation(".peace_of_mind_body")],
             ["icons/siren.svg", translation(".a_full_suite_of_recovery_tools"), translation(".a_full_suite_of_recovery_tools_body")],
             ["icons/users.svg", translation(".a_network_on_their_side"), translation(".a_network_on_their_side_body")]]
         end

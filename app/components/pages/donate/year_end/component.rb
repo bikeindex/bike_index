@@ -39,10 +39,10 @@ module Pages
         end
 
         def shipped
-          [{icon: "icons/clipboard.svg", circle: "tw:bg-blue-600", title: translation(".shipped_registration_title"), body: translation(".shipped_registration")},
+          [{icon: "icons/clipboard.svg", circle: "tw:bg-blue-600", title: translation(".shipped_registration_faster_title"), body: translation(".shipped_registration")},
             {icon: "icons/bolt.svg", circle: "tw:bg-purple-500", title: translation(".shipped_ebike_title"), body: translation(".shipped_ebike")},
             {icon: "icons/map-pin.svg", circle: "tw:bg-slate-900 tw:dark:bg-slate-600", title: translation(".shipped_legality_title"), body: translation(".shipped_legality")},
-            {icon: "icons/chat.svg", circle: "tw:bg-blue-500", title: translation(".shipped_messaging_title"), body: translation(".shipped_messaging")},
+            {icon: "icons/chat.svg", circle: "tw:bg-blue-500", title: translation(".shipped_messaging_title"), body: translation(".shipped_messaging_partners")},
             {icon: "icons/lucide-layout-dashboard.svg", circle: "tw:bg-blue-600", title: translation(".shipped_dashboard_title"), body: translation(".shipped_dashboard")},
             {icon: "icons/lucide-handshake.svg", circle: "tw:bg-purple-500", title: translation(".shipped_partners_title"), body: translation(".shipped_partners")}]
         end
@@ -51,11 +51,11 @@ module Pages
           [{href: bikebook_path, icon: "icons/book-open.svg", circle: "tw:bg-purple-500",
             frame: bikebook_path(vehicle_models: Pages::LandingPages::ForBikeShops::Component::BIKE_BOOK_MODELS.join(",")),
             frame_class: Pages::LandingPages::ForBikeShops::Component::BIKE_BOOK_FRAME_CLASS,
-            eyebrow: translation(".bikebook_eyebrow"), title: translation(".bikebook_title"),
+            title: translation(".bikebook_title"),
             body: translation(".bikebook_body"), action: translation(".bikebook_link")},
             {href: search_marketplace_path, icon: "icons/lucide-store.svg", circle: "tw:bg-blue-600",
              frame: search_marketplace_path, frame_class: MARKETPLACE_FRAME_CLASS,
-             eyebrow: translation(".marketplace_eyebrow"), title: translation(".marketplace_title"),
+             title: translation(".marketplace_title"),
              body: translation(".marketplace_body"), action: translation(".marketplace_link")}]
         end
 

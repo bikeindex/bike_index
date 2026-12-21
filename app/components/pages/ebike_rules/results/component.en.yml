@@ -146,5 +146,3 @@ en:
           yes_over_mph_html: Yes, over %{mph} mph
           yes_to_html: Yes, to %{mph}
           yes_to_kmh_html: Yes, to %{kmh} km/h
-          your_province: Your province or territory
-          your_state: Your state

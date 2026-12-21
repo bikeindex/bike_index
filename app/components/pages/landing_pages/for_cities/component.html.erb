@@ -18,9 +18,6 @@
         </a>
       <% end %>
     </div>
-
-    <%= render(UI::Button::Component.new(text: translation(".schedule_a_demo"), color: :primary,
-        html_class: "tw:flex-none tw:md:ml-auto", commandfor: MODAL_ID, command: "show-modal")) %>
   </div>
 </nav>
 
@@ -128,32 +125,19 @@
 </section>
 
 <section class="tw:pt-18 <%= SECTION_CLASSES %>">
-  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".program_eyebrow"), heading: translation(".program_heading"), intro: translation(".program_intro"), html_class: "tw:mb-8 tw:max-w-[720px]")) %>
+  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".program_heading"), intro: translation(".program_intro"), html_class: "tw:mb-8 tw:max-w-[720px]")) %>
 
   <div
     class="
       tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))]
-      tw:gap-5
+      tw:gap-x-10 tw:gap-y-8
     "
   >
     <% program_cards.each do |card| %>
-      <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-2.5 tw:rounded-lg! tw:p-6!")) do %>
-        <div class="tw:flex tw:items-center tw:justify-between">
-          <span class="<%= ICON_DISC_CLASSES %> <%= card[:color] %>">
-            <%= helpers.inline_svg_tag(card[:icon], class: "tw:size-5.5", aria_hidden: true) %>
-          </span>
-
-          <% if card[:new] %>
-            <%= render(UI::Badge::Component.new(text: translation(".new"), color: :yellow)) %>
-          <% else %>
-            <span
-              class="tw:font-header tw:text-[15px] tw:font-black tw:text-gray-300"
-              aria-hidden="true"
-            >
-              <%= card[:number] %>
-            </span>
-          <% end %>
-        </div>
+      <div class="tw:flex tw:flex-col tw:gap-2.5">
+        <span class="<%= ICON_DISC_CLASSES %> <%= card[:color] %>">
+          <%= helpers.inline_svg_tag(card[:icon], class: "tw:size-5.5", aria_hidden: true) %>
+        </span>
 
         <h3 class="tw:font-header tw:text-xl tw:font-bold">
           <%= card[:title] %>
@@ -175,7 +159,7 @@
           <%= card[:link] %>
           <span aria-hidden="true">→</span>
         </a>
-      <% end %>
+      </div>
     <% end %>
   </div>
 </section>
@@ -184,40 +168,33 @@
   id="registration"
   class="tw:scroll-mt-16 tw:py-20 <%= SECTION_CLASSES %>"
 >
-  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".registration_eyebrow"), heading: translation(".registration_heading"), intro: translation(".registration_intro"), html_class: "tw:mb-10 tw:max-w-[720px]")) %>
+  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".registration_heading"), intro: translation(".registration_intro"), html_class: "tw:mb-10 tw:max-w-[720px]")) %>
 
-  <ol
-    class="
-      tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]
-      tw:gap-5
-    "
-  >
+  <ol class="tw:grid tw:gap-8 tw:sm:grid-cols-2 tw:lg:grid-cols-4">
     <% registration_steps.each_with_index do |(title, body), index| %>
       <li>
-        <%= render(UI::Card::Component.new(additional_classes: "tw:h-full tw:rounded-lg! tw:p-6!")) do %>
-          <div
-            class="
-              tw:mb-3 tw:font-header tw:text-[15px] tw:font-black
-              tw:text-blue-600 tw:dark:text-blue-400
-            "
-            aria-hidden="true"
-          >
-            0<%= index + 1 %>
-          </div>
+        <div
+          class="
+            tw:mb-3 tw:font-header tw:text-[15px] tw:font-black
+            tw:text-blue-600 tw:dark:text-blue-400
+          "
+          aria-hidden="true"
+        >
+          0<%= index + 1 %>
+        </div>
 
-          <h3 class="tw:mb-1.5 tw:font-header tw:text-lg tw:font-bold">
-            <%= title %>
-          </h3>
+        <h3 class="tw:mb-1.5 tw:font-header tw:text-lg tw:font-bold">
+          <%= title %>
+        </h3>
 
-          <p
-            class="
-              tw:text-[15px] tw:leading-relaxed tw:text-gray-600
-              tw:dark:text-gray-300
-            "
-          >
-            <%= body %>
-          </p>
-        <% end %>
+        <p
+          class="
+            tw:text-[15px] tw:leading-relaxed tw:text-gray-600
+            tw:dark:text-gray-300
+          "
+        >
+          <%= body %>
+        </p>
       </li>
     <% end %>
   </ol>
@@ -240,7 +217,7 @@
 >
   <div class="tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] tw:items-start tw:gap-12 tw:py-20 <%= SECTION_CLASSES %>">
     <div>
-      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".recovery_eyebrow"), eyebrow_color: :red, heading: translation(".recovery_heading"), intro: translation(".recovery_intro"), html_class: "tw:mb-7")) %>
+      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".recovery_heading"), intro: translation(".recovery_intro"), html_class: "tw:mb-7")) %>
 
       <ol class="tw:flex tw:flex-col tw:gap-5">
         <% recovery_steps.each_with_index do |(color, title, body), index| %>
@@ -302,7 +279,7 @@
           </h3>
 
           <p class="tw:text-[15px] tw:text-gray-600 tw:dark:text-gray-300">
-            <%= translation(".hot_sheet_body") %>
+            <%= translation(".hot_sheet_daily_body") %>
           </p>
         </div>
       <% end %>
@@ -320,7 +297,7 @@
 </section>
 
 <section class="tw:py-20 <%= SECTION_CLASSES %>">
-  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".hierarchy_eyebrow"), heading: translation(".hierarchy_heading"), intro: translation(".hierarchy_intro"), html_class: "tw:mb-12 tw:max-w-[720px]")) %>
+  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".hierarchy_heading"), intro: translation(".hierarchy_program_intro"), html_class: "tw:mb-12 tw:max-w-[720px]")) %>
 
   <div class="tw:mb-14 tw:flex tw:flex-col tw:items-center">
     <div
@@ -401,7 +378,7 @@
   class="tw:scroll-mt-16 tw:border-y <%= SharedBlocks::Marketing::Wrapper::Component::BAND_CLASSES %>"
 >
   <div class="tw:py-20 <%= SECTION_CLASSES %>">
-    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".education_eyebrow"), heading: translation(".education_heading"), intro: translation(".education_intro"), html_class: "tw:mb-8 tw:max-w-[720px]")) %>
+    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".education_heading"), intro: translation(".education_flow_intro"), html_class: "tw:mb-8 tw:max-w-[720px]")) %>
 
     <%= render(Pages::LandingPages::ForCitiesEducation::Component.new) %>
   </div>
@@ -415,12 +392,6 @@
     "
   >
     <div>
-      <div class="tw:mb-2.5 tw:flex tw:items-center tw:gap-2.5">
-        <span class="<%= SharedBlocks::Marketing::SectionHeading::Component.eyebrow_classes(:blue) %>"><%= translation(".checker_eyebrow") %></span>
-
-        <%= render(UI::Badge::Component.new(text: translation(".new"), color: :yellow)) %>
-      </div>
-
       <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: unbroken_hyphen(translation(".checker_heading")), intro: translation(".checker_intro"), html_class: "tw:mb-5")) %>
 
       <ul class="tw:mb-7 tw:flex tw:flex-col tw:gap-3 tw:text-[15px]">
@@ -477,16 +448,11 @@
 
 <section class="tw:border-y <%= SharedBlocks::Marketing::Wrapper::Component::BAND_CLASSES %>">
   <div class="tw:py-20 <%= SECTION_CLASSES %>">
-    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".field_eyebrow"), heading: translation(".field_heading"), intro: translation(".field_intro"), html_class: "tw:mb-10 tw:max-w-[720px]")) %>
+    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".field_heading"), intro: translation(".field_staff_intro"), html_class: "tw:mb-10 tw:max-w-[720px]")) %>
 
-    <div
-      class="
-        tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))]
-        tw:gap-5
-      "
-    >
+    <div class="tw:grid tw:gap-8 tw:sm:grid-cols-2 tw:lg:grid-cols-4">
       <% field_tools.each do |tool| %>
-        <%= render(UI::Card::Component.new(additional_classes: "tw:rounded-lg! tw:p-6!")) do %>
+        <div>
           <span class="tw:mb-3.5 <%= ICON_DISC_CLASSES %> <%= tool[:color] %>">
             <%= helpers.inline_svg_tag(tool[:icon], class: "tw:size-5.5", aria_hidden: true) %>
           </span>
@@ -503,7 +469,7 @@
           >
             <%= tool[:body] %>
           </p>
-        <% end %>
+        </div>
       <% end %>
     </div>
   </div>
@@ -511,19 +477,19 @@
 
 <%= render(SharedBlocks::Marketing::InvertedBlock::Component.new) do %>
   <div>
-    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".partnership_eyebrow"), eyebrow_color: :yellow, heading: translation(".partnership_heading"), intro: translation(".partnership_intro"), html_class: "tw:mb-6")) %>
+    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".partnership_heading"), intro: translation(".partnership_intro"), html_class: "tw:mb-6")) %>
 
     <%= image_tag "kelsey/illustrations/comic-assets_logo-cape.png", alt: translation(".cape_logo_alt"), loading: "lazy", width: 200, height: 120, class: "tw:h-30 tw:w-auto" %>
   </div>
 
-  <div
-    class="
-      tw:flex tw:flex-col tw:gap-px tw:overflow-hidden tw:rounded-lg
-      tw:bg-gray-200 tw:dark:bg-white/12
-    "
-  >
+  <div>
     <% partnership_points.each do |title, body| %>
-      <div class="tw:bg-white tw:px-6 tw:py-5 tw:dark:bg-slate-900">
+      <div
+        class="
+          tw:border-t tw:border-gray-200 tw:py-5 tw:first:border-t-0
+          tw:first:pt-0 tw:dark:border-white/12
+        "
+      >
         <div class="tw:font-header tw:text-lg tw:font-extrabold">
           <%= title %>
         </div>

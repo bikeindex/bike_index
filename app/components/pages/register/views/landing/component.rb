@@ -41,7 +41,7 @@ module Pages
               {icon: "icons/repeat.svg", circle: "tw:bg-slate-900 tw:dark:bg-slate-600",
                title: translation(".benefit_transfer_title"), body: translation(".benefit_transfer_body")},
               {icon: "icons/shield-check.svg", circle: "tw:bg-[#ffd660] tw:text-slate-900!",
-               title: translation(".benefit_private_title"), body: translation(".benefit_private_body")},
+               title: translation(".benefit_private_title"), body: translation(".benefit_private_no_ads_body")},
               {icon: "icons/lucide-store.svg", circle: "tw:bg-purple-500",
                title: translation(".benefit_marketplace_title"), body: translation(".benefit_marketplace_body")},
               {icon: "icons/users.svg", circle: "tw:bg-slate-900 tw:dark:bg-slate-600",

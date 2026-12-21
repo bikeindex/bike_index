@@ -1,10 +1,6 @@
 <section class="tw:border-b tw:border-gray-200 tw:dark:border-gray-700">
   <div class="tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] tw:items-center tw:gap-10 tw:pt-10 tw:pb-15 tw:sm:pt-16 <%= SECTION_CLASSES %>">
     <div>
-      <span class="tw:mb-4.5 tw:inline-block tw:tracking-wider tw:uppercase">
-        <%= render(UI::Badge::Component.new(text: translation(".eyebrow"), color: :notice, size: :lg)) %>
-      </span>
-
       <h1
         class="
           tw:m-0 tw:mb-4 tw:font-header tw:text-[clamp(38px,5vw,54px)]
@@ -16,7 +12,7 @@
       </h1>
 
       <p class="tw:m-0 tw:mb-7 tw:max-w-120 tw:text-[19px] tw:leading-[1.55] tw:text-pretty <%= MUTED %>">
-        <%= translation(".lede") %>
+        <%= translation(".lede_spread_the_word") %>
       </p>
 
       <div class="tw:flex tw:flex-col tw:gap-4 tw:sm:flex-row tw:sm:flex-wrap">
@@ -63,33 +59,30 @@
       tw:items-center tw:gap-12
     "
   >
-    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".why_it_matters"), eyebrow_color: :red,
-      heading: translation(".a_registered_bike_can_come_home"), intro: translation(".most_stolen_bikes_are_never_returned"))) %>
+    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".a_registered_bike_can_come_home"), intro: translation(".most_stolen_bikes_are_never_returned"))) %>
 
     <%= render(SharedBlocks::Marketing::RegistryStats::Component.new) %>
   </div>
 
   <ol
     class="
-      tw:m-0 tw:grid tw:list-none tw:grid-cols-1 tw:gap-5 tw:p-0
+      tw:m-0 tw:grid tw:list-none tw:grid-cols-1 tw:gap-8 tw:p-0
       tw:@lg:grid-cols-2 tw:@4xl:grid-cols-4
     "
   >
     <% steps.each_with_index do |(color, title, body), index| %>
-      <li class="tw:flex">
-        <%= render(UI::Card::Component.new(additional_classes: "tw:w-full tw:p-6!")) do %>
-          <span class="tw:mb-2.5 tw:block tw:font-header tw:text-[34px] tw:leading-none tw:font-black <%= color %>">
-            <%= index + 1 %>
-          </span>
+      <li>
+        <span class="tw:mb-2.5 tw:block tw:font-header tw:text-[34px] tw:leading-none tw:font-black <%= color %>">
+          <%= index + 1 %>
+        </span>
 
-          <h3 class="tw:m-0 tw:mb-1.5 tw:font-header tw:text-lg tw:font-bold">
-            <%= title %>
-          </h3>
+        <h3 class="tw:m-0 tw:mb-1.5 tw:font-header tw:text-lg tw:font-bold">
+          <%= title %>
+        </h3>
 
-          <p class="tw:m-0 tw:text-[15px] tw:leading-[1.6] <%= MUTED %>">
-            <%= body %>
-          </p>
-        <% end %>
+        <p class="tw:m-0 tw:text-[15px] tw:leading-[1.6] <%= MUTED %>">
+          <%= body %>
+        </p>
       </li>
     <% end %>
   </ol>
@@ -106,8 +99,7 @@
 >
   <div class="tw:grid tw:grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] tw:items-center tw:gap-12 tw:py-18 <%= SECTION_CLASSES %>">
     <div>
-      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".new_for_ebike_riders"), eyebrow_color: :purple,
-        heading: translation(".we_love_ebikes"), intro: translation(".ebikes_bring_new_riders"))) %>
+      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".we_love_ebikes"), intro: translation(".ebikes_bring_new_riders"))) %>
 
       <p
         class="
@@ -160,8 +152,7 @@
 </section>
 
 <section class="tw:pt-18 tw:pb-16 <%= SECTION_CLASSES %>">
-  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".free_tools_for_your_group"),
-    heading: translation(".everything_you_need"), html_class: "tw:mb-8 tw:max-w-[720px]")) %>
+  <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".everything_you_need"), html_class: "tw:mb-8 tw:max-w-[720px]")) %>
 
   <div
     class="
@@ -238,7 +229,7 @@
   </ul>
 </section>
 
-<%= render(SharedBlocks::Marketing::CallToActionBanner::Component.new(heading: translation(".join_us"),
+<%= render(SharedBlocks::Marketing::CallToActionBanner::Component.new(heading: translation(".join_us_heading"),
   subheading: translation(".create_an_organization_account"))) do %>
   <%= render(UI::ButtonLink::Component.new(href: @sign_up_path, text: translation(".sign_up_for_free"),
     color: :yellow, size: :callout)) %>

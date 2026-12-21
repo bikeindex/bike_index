@@ -60,6 +60,7 @@ RSpec.describe Pages::Donate::YearEnd::Component, type: :component do
     it "greets the recovered audience, with the 10% helper open and the source kept" do
       expect(component).to have_css("h1", text: "Your bike made it home. Help the next one get there.")
       expect(component).to have_no_text("helped 1,358 stolen bikes get home")
+      expect(component).to have_text("donated 10% of its value", count: 1)
       expect(component).to have_css("#donate-form input[name='payment[referral_source]'][value='eoy-2026-recovered']", visible: :all)
       expect(component).to have_no_css("[data-ui--collapse-target='content'].tw\\:hidden")
       expect(component).to have_css("[data-controller~='donate--ten-percent'] [aria-live='polite'] [data-donate--ten-percent-target='result']")

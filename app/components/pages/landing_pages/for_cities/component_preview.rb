@@ -5,7 +5,7 @@ module Pages
     module ForCities
       class ComponentPreview < ApplicationComponentPreview
         def default
-          render(Pages::LandingPages::ForCities::Component.new)
+          render(SharedBlocks::Marketing::Wrapper::Component.new(page: Pages::LandingPages::ForCities::Component.new))
         end
       end
     end
