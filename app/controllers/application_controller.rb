@@ -1,6 +1,5 @@
 class ApplicationController < ActionController::Base
   include ControllerHelpers
-  include Binxtils::SetPeriod
   include Turbo::Redirection
   include Pagy::Method
 

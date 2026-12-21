@@ -1,7 +1,6 @@
 module Oauth
   class ApplicationsController < Doorkeeper::ApplicationsController
     include ControllerHelpers
-    include Binxtils::SetPeriod
     include Binxtils::SortableTable
     include Pagy::Method
 

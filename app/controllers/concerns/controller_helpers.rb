@@ -4,6 +4,7 @@
 module ControllerHelpers
   extend ActiveSupport::Concern
   include Binxtils::ControllerNamespace
+  include Binxtils::SetPeriod
 
   # Include port in auth cookie key to prevent collisions across dev workspaces,
   # matching the session store key pattern in config/initializers/session_store.rb
@@ -546,6 +547,14 @@ module ControllerHelpers
     page = params[:page].to_s.to_i
     page = 1 if page < 1
     max.present? ? page.clamp(1, max) : page
+  end
+
+  # binxtils has no year to date, and falls back to the default period for one it doesn't know
+  def set_time_range_from_period
+    return super unless @period == "ytd"
+
+    @start_time = Time.current.beginning_of_year
+    @end_time = latest_period_date
   end
 
   def user_subject

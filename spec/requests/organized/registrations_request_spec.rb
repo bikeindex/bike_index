@@ -28,7 +28,7 @@ RSpec.describe Organized::RegistrationsController, type: :request do
     it "computes the period chips' ranges, sends all the params, renders the result views and formats, and shows hidden bikes only when they're impounded" do
       # UI::PeriodSelect's chips fill the custom panel from their own ranges, so they have to
       # be the ranges the controller computes for the same period
-      %w[hour day week month year].each do |period|
+      %w[hour day week month ytd year].each do |period|
         # Bracketed, since a cold request can take seconds
         range_before = UI::PeriodSelect::Component.period_range(period)
         get base_url, params: {search_no_js: true, period:}
