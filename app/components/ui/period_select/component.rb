@@ -14,14 +14,15 @@ module UI
         {key: "day", prefix: "past", label: "day"},
         {key: "week", prefix: "past", label: "seven_days"},
         {key: "month", prefix: "past", label: "thirty_days"},
+        {key: "ytd", prefix: nil, label: "ytd"},
         {key: "year", prefix: "past", label: "year"}
       ].freeze
 
       # What a datetime_local_field reads
       INPUT_TIME_FORMAT = "%Y-%m-%dT%H:%M"
 
-      # Binxtils::SetPeriod's ranges, mirrored: a controller computes only the period it was
-      # asked for. `all` is nil - it starts at the controller's own earliest_period_date.
+      # ControllerHelpers#set_time_range_from_period's ranges, mirrored: a controller computes only
+      # the period it was asked for. `all` is nil - it starts at its own earliest_period_date.
       # ::Time, not the UI::Time component this namespace resolves first
       def self.period_range(period)
         now = ::Time.current
@@ -30,6 +31,7 @@ module UI
         when "day" then (now.beginning_of_day - 1.day)..now
         when "week" then (now.beginning_of_day - 1.week)..now
         when "month" then (now.beginning_of_day - 30.days)..now
+        when "ytd" then now.beginning_of_year..now
         when "year" then (now.beginning_of_day - 1.year)..now
         when "next_week" then now..(now.beginning_of_day + 1.week)
         when "next_month" then now..(now.beginning_of_day + 30.days)

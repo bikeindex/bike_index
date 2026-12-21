@@ -13,6 +13,7 @@ RSpec.describe UI::TimeRange::Component, type: :component do
     it "names a named period in prose, and renders nothing otherwise" do
       expect(render_component(period: "week").to_html.strip).to eq "in the past week"
       expect(render_component(period: "next_week").to_html.strip).to eq "in the next week"
+      expect(render_component(period: "ytd").to_html.strip).to eq "this year"
       expect(render_component(period: "all").to_html).to be_blank
       expect(render_component(period: nil).to_html).to be_blank
     end

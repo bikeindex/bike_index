@@ -32,6 +32,7 @@ module UI
         when "day" then translation(".in_the_past_day")
         when "week" then translation(".in_the_past_week")
         when "month" then translation(".in_the_past_month")
+        when "ytd" then translation(".this_year")
         when "year" then translation(".in_the_past_year")
         when "next_week" then translation(".in_the_next_week")
         when "next_month" then translation(".in_the_next_month")
