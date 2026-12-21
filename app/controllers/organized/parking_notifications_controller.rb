@@ -228,8 +228,8 @@ module Organized
     end
 
     def ensure_access_to_parking_notifications!
-      return true if current_organization.enabled?("parking_notifications") || current_user.superuser?
-      return true if creating_impound_notification? && current_organization.enabled?("impound_bikes")
+      return true if feature_enabled_or_superuser?(current_organization.enabled?("parking_notifications") ||
+        creating_impound_notification? && current_organization.enabled?("impound_bikes"))
 
       raise_do_not_have_access!
     end

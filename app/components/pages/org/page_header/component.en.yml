@@ -6,4 +6,5 @@ en:
         page_header:
           admin: Admin
           eyebrow_html: "%{org_name} %{group}"
+          superuser_feature_override: Feature not enabled — only visible as a superuser
           tab_title: "%{org_name} %{group} · %{title}"

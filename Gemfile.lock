@@ -33,7 +33,7 @@ GIT
 GEM
   remote: https://rubygems.org/
   specs:
-    action_text-trix (2.1.19)
+    action_text-trix (2.1.21)
       railties
     actioncable (8.1.4.1)
       actionpack (= 8.1.4.1)
@@ -205,7 +205,7 @@ GEM
     crack (1.0.1)
       bigdecimal
       rexml
-    crass (1.0.8)
+    crass (1.0.10)
     cruise (0.3.0)
     cruise (0.3.0-arm64-darwin)
     cruise (0.3.0-x86_64-linux-gnu)
@@ -262,7 +262,7 @@ GEM
     equalizer (0.0.11)
     erb (6.0.7)
     erubi (1.13.1)
-    excon (0.76.0)
+    excon (1.13.0)
     execjs (2.7.0)
     factory_bot (6.6.0)
       activesupport (>= 6.1.0)
@@ -304,9 +304,9 @@ GEM
       fog-core (~> 2.1)
       fog-json (~> 1.1)
       fog-xml (~> 0.1)
-    fog-core (2.5.0)
+    fog-core (2.7.0)
       builder
-      excon (~> 0.71)
+      excon (~> 1.10)
       formatador (>= 0.2, < 2.0)
       mime-types
     fog-json (1.2.0)
@@ -440,7 +440,7 @@ GEM
       reline (>= 0.4.2)
     jmespath (1.6.2)
     json (2.21.2)
-    jwt (3.2.0)
+    jwt (3.5.0)
       base64
     knapsack_pro (11.1.0)
       rake
@@ -549,9 +549,8 @@ GEM
       nenv (~> 0.1)
       shellany (~> 0.0)
     observer (0.1.2)
-    oj (3.17.3)
+    oj (3.17.8)
       bigdecimal (>= 3.0)
-      ostruct (>= 0.2)
     openssl (4.0.2)
     ostruct (0.6.3)
     pagy (43.6.1)
@@ -591,10 +590,9 @@ GEM
       postmark (>= 1.21.3, < 2.0)
     pp (0.6.4)
       prettyprint
-    premailer (1.29.0)
+    premailer (1.35.0)
       addressable
-      css_parser (>= 1.19.0)
-      htmlentities (>= 4.0.0)
+      css_parser (>= 3.1.0)
     premailer-rails (1.12.0)
       actionmailer (>= 3)
       net-smtp
@@ -777,8 +775,8 @@ GEM
       ffi (~> 1.12)
       logger
     rubyzip (3.7.0)
-    sanitize (7.0.2)
-      crass (~> 1.0.8)
+    sanitize (7.0.4)
+      crass (~> 1.0.9)
       nokogiri (>= 1.19.7)
     sass-embedded (1.85.0)
       google-protobuf (~> 4.29)
@@ -984,6 +982,7 @@ DEPENDENCIES
   observer
   oj
   openssl
+  ostruct
   pagy
   paper_trail
   paranoia

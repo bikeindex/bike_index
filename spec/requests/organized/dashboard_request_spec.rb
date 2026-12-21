@@ -97,6 +97,7 @@ RSpec.describe Organized::BaseController, type: :request do
         get "/o/#{current_organization.to_param}/dashboard"
         expect(response.status).to eq 200
         expect(response.body).to match("Police Dashboard")
+        expect(response.body).to include("Feature not enabled — only visible as a superuser")
       end
     end
     context "organization with claimed_ownerships" do
@@ -143,6 +144,18 @@ RSpec.describe Organized::BaseController, type: :request do
           get "/o/#{current_organization.to_param}/dashboard?period=all"
           # Official manufacturers start at 2017
           expect(assigns(:start_time)).to be_within(1.day).of Time.parse("2017-1-1")
+        end
+
+        context "with an organization granting visibility" do
+          let(:organization_granting) { FactoryBot.create(:organization) }
+          before { FactoryBot.create(:organization_manufacturer, organization: organization_granting, manufacturer:, can_view_counts: true) }
+
+          it "names the organization without linking it" do
+            get "/o/#{current_organization.to_param}/dashboard"
+            body = Capybara.string(response.body)
+            expect(body).to have_text(organization_granting.name)
+            expect(body).not_to have_link(organization_granting.name)
+          end
         end
       end
     end

@@ -6041,6 +6041,8 @@ nb:
           admin: Admin
           eyebrow_html: "%{org_name} %{group}"
           tab_title: "%{org_name} %{group} · %{title}"
+          superuser_feature_override: Funksjonen er ikke aktivert – kun synlig som
+            superbruker
         dashboard:
           index:
             action: Handling
@@ -6728,7 +6730,6 @@ nb:
           sync_running_in_background: Synkroniseringen kjører i bakgrunnen. Denne
             siden oppdateres automatisk.
           syncing_activities: Synkroniserer aktiviteter ...
-          connected: Tilkoblet
           disconnect: Frakople
           link_bikes: Link-sykler
           syncing: Synkronisering
@@ -6754,8 +6755,6 @@ nb:
           bikes: Sykler
           combination: Kombinasjon
           donate: Donere
-          donations_keep_the_registry_running: Vi er en ideell organisasjon. Donasjoner
-            holder registeret i gang og stjålne sykler kommer hjem.
           edit: Endre
           header_title: "%{current_user_name} på Bike Index"
           helps_shops_and_police: Hjelper butikker og politiet med å nå deg hvis en
@@ -6774,6 +6773,8 @@ nb:
           update_profile: Oppdater profil
           updated: Oppdatert
           your_registrations: Dine registreringer
+          donations_help_get_stolen_bikes_home: Donasjoner hjelper med å få stjålne
+            sykler hjem.
         memberships:
           show:
             complimentary: Bike Index ga deg dette medlemskapet, så du betaler ikke
