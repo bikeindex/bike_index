@@ -21,9 +21,8 @@ module UI
       # What a datetime_local_field reads
       INPUT_TIME_FORMAT = "%Y-%m-%dT%H:%M"
 
-      # Binxtils::SetPeriod's ranges and ControllerHelpers' ytd, mirrored: a controller computes
-      # only the period it was asked for. `all` is nil - it starts at the controller's own
-      # earliest_period_date.
+      # ControllerHelpers#set_time_range_from_period's ranges, mirrored: a controller computes only
+      # the period it was asked for. `all` is nil - it starts at its own earliest_period_date.
       # ::Time, not the UI::Time component this namespace resolves first
       def self.period_range(period)
         now = ::Time.current

@@ -48,7 +48,7 @@ module Pages
               url_for(search_params.merge(search_origin: (origin unless @origin_search_type == origin)))
             end
 
-            # A year, year-to-date or all-time period gives graphs with no detail in them
+            # The longer periods give graphs with no detail in them
             def graphs_path
               search_period = %w[all year ytd].include?(@period) ? "month" : @period
               admin_graphs_path(search_params.merge(search_kind: "bikes", period: search_period))
