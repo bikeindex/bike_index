@@ -1,4 +1,4 @@
-<%= render(Pages::Admin::Users::Header::Component.new(user: @user, active: :edit)) %>
+<%= render(Pages::Admin::Users::Summary::Component.new(user: @user, active: :edit)) %>
 
 <%= render(Pages::Admin::Users::Edit::Component.new(user: @user, display_dev_info: display_dev_info?)) %>
 
