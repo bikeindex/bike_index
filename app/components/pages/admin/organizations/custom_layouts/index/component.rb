@@ -5,8 +5,8 @@ module Pages
     module Organizations
       module CustomLayouts
         module Index
-          # The custom layouts tab's listing: every template the organization can customize,
-          # and where the ones that aren't landing pages are edited from.
+          # Every custom layout an organization can have — its landing page, its stolen message,
+          # and each mail snippet — with where to edit and preview each.
           class Component < ApplicationComponent
             def initialize(organization:)
               @organization = organization
