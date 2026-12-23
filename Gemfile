@@ -10,6 +10,7 @@ gem "csv"
 gem "observer"
 gem "prime"
 gem "openssl" # stuff breaks without this, 2025-10
+gem "ostruct"
 
 gem "rails"
 

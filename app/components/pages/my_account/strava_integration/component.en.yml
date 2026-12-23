@@ -8,7 +8,6 @@ en:
             one: activity synced
             other: activities synced
           connect_with_strava: Connect with Strava
-          connected: Connected
           disconnect: Disconnect
           disconnect_confirm: >-
             Are you sure you want to disconnect Strava? This will remove all synced
