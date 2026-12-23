@@ -1,0 +1,8 @@
+---
+en:
+  components:
+    pages:
+      identify:
+        wrapper:
+          home_screen_title: Identify
+          officer: Officer

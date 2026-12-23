@@ -1,0 +1,220 @@
+<%= render(Pages::Identify::Wrapper::Component.new(back_href: edit_href, back_text: translation(".edit_answers"), wide: true)) do %>
+  <div class="twwiderow tw:items-start">
+    <div class="tw:flex tw:flex-col tw:gap-5">
+      <% unless model %>
+        <%= render(UI::Alerts::Base::Component.new(kind: :notice, margin_classes: nil,
+          text: @search ? translation(".not_in_bike_book_html", search: tag.strong(@search)) : translation(".from_your_answers"))) %>
+      <% end %>
+
+      <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-4")) do %>
+        <div>
+          <span class="<%= Pages::EbikeRules::Results::Component::EYEBROW_CLASSES %>">
+            <%= model ? translation(".manufacturer_spec") : translation(".as_described") %>
+          </span>
+
+          <h1 class="tw:font-header tw:text-[30px] tw:leading-tight tw:font-black">
+            <%= class_heading %>
+          </h1>
+
+          <p class="tw:text-[15px] tw:text-gray-700 tw:dark:text-gray-300">
+            <%= model ? model_line : translation(".not_checked_against_spec") %>
+          </p>
+        </div>
+
+        <dl class="tw:grid tw:grid-cols-2 tw:gap-2">
+          <% tiles.each do |term, value| %>
+            <div class="<%= TILE_CLASSES %>">
+              <dt class="tw:text-[13px] tw:text-gray-700 tw:dark:text-gray-300">
+                <%= term %>
+              </dt>
+
+              <dd class="tw:text-[17px] tw:font-bold"><%= value %></dd>
+            </div>
+          <% end %>
+        </dl>
+
+        <% if !model && place %>
+          <a
+            href="#identify-rules"
+            class="twlink tw:text-[15px] tw:font-semibold"
+          >
+            <%= rules_class ? translation(".see_class_rules_for", n: rules_class, state:) : translation(".see_rules_for", state:) %>
+          </a>
+        <% end %>
+      <% end %>
+
+      <% if @field_check.mismatch? %>
+        <div
+          role="status"
+          class="tw:flex tw:flex-col tw:gap-2 tw:rounded-lg tw:border-2 tw:p-4 tw:text-[15px] <%= Pages::EbikeRules::Results::Component::VERDICTS[:yellow][:classes] %>"
+        >
+          <h2 class="tw:flex tw:items-center tw:gap-2 tw:text-[17px] tw:font-bold">
+            <%= render(Pages::EbikeRules::StatusIcon::Component.new(status: :check)) %>
+            <%= translation(".doesnt_match") %>
+          </h2>
+
+          <% mismatches.each do |mismatch| %>
+            <p><%= mismatch %></p>
+          <% end %>
+
+          <% if @field_check.lost_classes.any? %>
+            <p>
+              <strong><%= wouldnt_qualify %></strong>
+              <%= translation(".may_have_been_modified") %>
+            </p>
+          <% end %>
+
+          <p class="tw:text-[13px] tw:text-gray-700 tw:dark:text-gray-300">
+            <%= translation(".cant_confirm") %>
+          </p>
+        </div>
+      <% end %>
+
+      <% unless model %>
+        <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-3")) do %>
+          <h2 class="tw:font-header tw:text-xl tw:font-extrabold">
+            <%= translation(".help_add") %>
+          </h2>
+
+          <p class="tw:text-[15px] tw:text-gray-700 tw:dark:text-gray-300">
+            <%= translation(".help_add_intro") %>
+          </p>
+
+          <div class="tw:gap-2! <%= TILE_CLASSES %>">
+            <span class="<%= Pages::EbikeRules::Results::Component::EYEBROW_CLASSES %>"><%= translation(".what_gets_sent") %></span>
+
+            <%= render(UI::DefinitionList::Container::Component.new) do %>
+              <% sent_rows.each do |term, value| %>
+                <%= render(UI::DefinitionList::Row::Component.new(label: term, value:)) %>
+              <% end %>
+            <% end %>
+          </div>
+
+          <% if @signed_in %>
+            <%= form_with url: identify_bikebook_path, method: :post do %>
+              <% @flow.merge(@answers).each do |name, value| %>
+                <%= hidden_field_tag name, value, id: nil %>
+              <% end %>
+
+              <%= render(UI::Button::Component.new(text: translation(".send_to_bike_book"), color: :primary, size: :lg, type: "submit",
+                html_class: "tw:min-h-12 tw:w-full tw:justify-center")) %>
+            <% end %>
+          <% else %>
+            <%= render(UI::ButtonLink::Component.new(href: new_session_path(return_to: request.fullpath), text: translation(".sign_in_to_send"),
+              color: :primary, size: :lg, html_class: "tw:min-h-12 tw:w-full tw:justify-center")) %>
+          <% end %>
+
+          <p class="tw:text-[13px] tw:text-gray-700 tw:dark:text-gray-300">
+            <%= translation(".nothing_about_rider") %>
+          </p>
+        <% end %>
+      <% end %>
+    </div>
+
+    <div class="tw:flex tw:flex-col tw:gap-5">
+      <%= render(UI::Card::Component.new(shadow: :black, additional_classes: "tw:flex tw:flex-col tw:gap-3 tw:p-5!")) do %>
+        <h2
+          class="
+            tw:flex tw:items-center tw:gap-2.5 tw:font-header tw:text-xl
+            tw:font-extrabold
+          "
+        >
+          <span
+            class="
+              tw:flex tw:size-8 tw:items-center tw:justify-center
+              tw:rounded-full tw:bg-red-50 tw:text-red-700
+              tw:dark:bg-red-400/15 tw:dark:text-red-300
+            "
+          >
+            <%= helpers.inline_svg_tag("icons/lucide-search.svg", class: "tw:size-4", aria_hidden: true) %>
+          </span>
+
+          <%= translation(".could_it_be_stolen") %>
+        </h2>
+
+        <p class="tw:text-[15px] tw:text-gray-700 tw:dark:text-gray-300">
+          <%= stolen_intro %>
+        </p>
+
+        <%= form_with url: identify_registry_path, method: :post, class: "tw:flex tw:flex-col tw:gap-3" do |f| %>
+          <%= hidden_field_tag :lookup, @flow[:lookup], id: nil %>
+
+          <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :serial, label_text: translation(".serial_number"), optional_badge: false,
+            html_options: {placeholder: translation(".serial_placeholder"), autocomplete: "off", required: true, class: "tw:min-h-12 tw:text-base!"})) do |group| %>
+            <% group.with_helper_text { translation(".serial_help") } %>
+          <% end %>
+
+          <%= render(UI::Button::Component.new(text: translation(".check_the_registry"), color: :error, size: :lg, type: "submit",
+            html_class: "tw:min-h-12 tw:w-full tw:justify-center")) %>
+        <% end %>
+      <% end %>
+
+      <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-3")) do %>
+        <div
+          id="identify-rules"
+          class="
+            tw:flex tw:scroll-mt-4 tw:flex-wrap tw:items-baseline
+            tw:justify-between tw:gap-x-3
+          "
+        >
+          <h2 class="tw:font-header tw:text-xl tw:font-extrabold">
+            <%= rules_heading %>
+          </h2>
+
+          <% if state %>
+            <span class="tw:text-[15px] tw:text-gray-700 tw:dark:text-gray-300"><%= state %></span>
+          <% end %>
+        </div>
+
+        <% if place %>
+          <% notes = failed_rule_notes %>
+
+          <% if notes.any? && !@field_check.qualifies? %>
+            <div class="tw:flex tw:flex-col tw:gap-1 tw:text-[15px]">
+              <strong><%= translation(".as_described_here", state:) %></strong>
+
+              <ul class="tw:list-disc tw:space-y-1 tw:pl-5">
+                <% notes.each do |note| %>
+                  <li><%= note %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <% if rules.any? %>
+            <ul class="tw:list-disc tw:space-y-1 tw:pl-5 tw:text-[15px]">
+              <% rules.each do |restriction| %>
+                <li><%= restriction[:rule] %></li>
+              <% end %>
+            </ul>
+          <% end %>
+
+          <%= link_to translation(".see_all_rules", state:), state_rules_href, class: "twlink tw:text-[15px] tw:font-semibold" %>
+        <% else %>
+          <p class="tw:text-[15px]">
+            <%= link_to translation(".choose_state_for_rules"), identify_path, class: "twlink tw:font-semibold" %>
+          </p>
+        <% end %>
+      <% end %>
+
+      <div class="tw:flex tw:flex-col tw:gap-2">
+        <%= render(UI::Button::Component.new(color: :primary, size: :lg, html_class: "tw:group tw:min-h-12 tw:w-full tw:justify-center",
+          data: UI::CopyButton::Component.data(report_text))) do %>
+          <span class="tw:group-data-copied:hidden"><%= translation(".copy_details") %></span>
+          <span class="tw:hidden tw:group-data-copied:inline"><%= translation(".copied") %></span>
+        <% end %>
+
+        <p
+          class="
+            tw:text-center tw:text-[13px] tw:text-gray-700
+            tw:dark:text-gray-300
+          "
+        >
+          <%= translation(".copy_details_note") %>
+        </p>
+      </div>
+
+      <%= link_to translation(".identify_another"), identify_path(state: place&.dig(:code)), class: "twlink tw:self-center tw:text-[15px] tw:font-semibold" %>
+    </div>
+  </div>
+<% end %>

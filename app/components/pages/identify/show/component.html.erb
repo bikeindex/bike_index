@@ -1,0 +1,231 @@
+<%= render(Pages::Identify::Wrapper::Component.new) do %>
+  <div
+    class="tw:flex tw:flex-col tw:gap-5"
+    data-controller="identify--scan"
+    data-identify--scan-hosts-value="<%= hosts.to_json %>"
+    data-identify--scan-scanned-url-value="<%= identify_scanned_path("SCANNED_ID", state:) %>"
+    data-identify--scan-make-and-model-url-value="<%= identify_path(state:, entry: "qr_other", qr_host: "QR_HOST") %>"
+  >
+    <section
+      class="tw:flex tw:flex-col tw:gap-5"
+      data-identify--scan-target="identify"
+    >
+      <p
+        class="
+          tw:flex tw:flex-wrap tw:items-center tw:gap-x-1.5 tw:text-[15px]
+          tw:text-gray-700 tw:dark:text-gray-300
+        "
+      >
+        <% if @place %>
+          <%= helpers.inline_svg_tag("icons/map-pin.svg", class: "tw:size-4 tw:text-gray-600 tw:dark:text-gray-400", aria_hidden: true) %>
+          <strong class="tw:text-gray-900 tw:dark:text-gray-100"><%= @place[:name] %></strong>
+
+          <% if @detected %>
+            <span><%= translation(".detected") %></span>
+          <% end %>
+
+          <%= change_state_button(translation(".change")) %>
+        <% else %>
+          <span><%= @outside_us ? translation(".us_only") : translation(".choose_state_for_rules") %></span>
+          <%= change_state_button(translation(".choose_state")) %>
+        <% end %>
+      </p>
+
+      <div>
+        <h1 class="tw:font-header tw:text-[32px] tw:leading-tight tw:font-black">
+          <%= translation(".heading") %>
+        </h1>
+
+        <p class="tw:mt-1 tw:text-[17px] tw:text-gray-700 tw:dark:text-gray-300">
+          <%= translation(".intro") %>
+        </p>
+      </div>
+
+      <%= form_with url: identify_check_path, method: :get, class: "tw:flex tw:flex-col tw:gap-2",
+          data: {controller: "identify--search auto-submit", action: "hw-combobox:selection->auto-submit#submit input->identify--search#typed",
+                 "identify--search-manifest-url-value": @manifest_url,
+                 "identify--search-failed-text-value": translation(".bike_book_didnt_load"),
+                 "identify--search-questions-url-value": identify_check_path(@flow.merge(search: "SEARCH"))} do |f| %>
+        <% @flow.each do |name, value| %>
+          <%= hidden_field_tag name, value, id: nil %>
+        <% end %>
+
+        <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :vehicle_models, label_text: translation(".make_and_model"),
+          optional_badge: false, wrapper_class: nil)) do %>
+          <%# Stamped once the catalog loads, so the combobox searches it from its first keystroke %>
+          <template data-identify--search-target="combobox">
+            <%= render(UI::Forms::Combobox::Component.new(name: "vehicle_models", src: bikebook_path(electric: 1, market: "US"),
+              dialog_label: translation(".make_and_model"), html_options: {placeholder: translation(".make_and_model_placeholder")})) %>
+          </template>
+
+          <div data-identify--search-target="slot">
+            <input
+              id="vehicle_models"
+              type="text"
+              class="twinput tw:min-h-12 tw:text-base!"
+              placeholder="<%= translation(".bike_book_loading") %>"
+              autocomplete="off"
+              disabled
+            >
+          </div>
+        <% end %>
+
+        <p
+          class="
+            tw:flex tw:items-center tw:gap-1.5 tw:text-[13px]
+            tw:text-gray-700 tw:dark:text-gray-300
+          "
+        >
+          <%= helpers.inline_svg_tag("icons/info.svg", class: "tw:size-3.5 tw:shrink-0", aria_hidden: true) %>
+          <%= translation(".dictate_hint") %>
+        </p>
+
+        <%# Shown once something's typed, for a model Bike Book doesn't list %>
+        <p
+          class="tw:hidden tw:text-[15px]"
+          data-identify--search-target="notListed"
+        >
+          <%= link_to translation(".not_listed"), identify_check_path(@flow), class: "twlink tw:font-semibold", data: {"identify--search-target": "notListedLink"} %>
+        </p>
+      <% end %>
+
+      <div class="tw:flex tw:items-center tw:gap-3 <%= Pages::EbikeRules::Results::Component::EYEBROW_CLASSES %>">
+        <span class="tw:h-px tw:flex-1 tw:bg-gray-200 tw:dark:bg-gray-700"></span>
+        <%= translation(".or") %>
+        <span class="tw:h-px tw:flex-1 tw:bg-gray-200 tw:dark:bg-gray-700"></span>
+      </div>
+
+      <div class="tw:flex tw:flex-col tw:gap-2">
+        <%= render(UI::Button::Component.new(color: :secondary, size: :lg, html_class: "tw:min-h-12 tw:w-full tw:justify-center tw:gap-2",
+          data: {action: "identify--scan#start"})) do %>
+          <%= helpers.inline_svg_tag("icons/qr-code.svg", class: "tw:size-5", aria_hidden: true) %>
+          <%= translation(".scan_qr_code") %>
+        <% end %>
+
+        <p
+          class="
+            tw:text-center tw:text-[13px] tw:text-gray-700
+            tw:dark:text-gray-300
+          "
+        >
+          <%= translation(".scan_note") %>
+        </p>
+      </div>
+
+      <%= link_to identify_check_path(@flow), class: "twlink tw:inline-flex tw:items-center tw:gap-1.5 tw:self-center tw:text-[15px] tw:font-semibold" do %>
+        <%= translation(".cant_tell") %>
+        <span aria-hidden="true">→</span>
+      <% end %>
+    </section>
+
+    <section
+      class="tw:hidden! tw:flex tw:flex-col tw:gap-4"
+      data-identify--scan-target="scanner"
+    >
+      <h1 class="tw:font-header tw:text-[28px] tw:leading-tight tw:font-black">
+        <%= translation(".scan_qr_code") %>
+      </h1>
+
+      <p
+        class="tw:text-[15px] tw:text-gray-700 tw:dark:text-gray-300"
+        data-identify--scan-target="scanning"
+      >
+        <%= translation(".point_camera") %>
+      </p>
+
+      <div class="tw:hidden" data-identify--scan-target="cameraError">
+        <%= render(UI::Alerts::Base::Component.new(kind: :warning, margin_classes: nil, text: translation(".camera_unavailable"))) %>
+      </div>
+
+      <video
+        class="
+          tw:aspect-square tw:w-full tw:rounded-lg tw:bg-black
+          tw:object-cover
+        "
+        data-identify--scan-target="video"
+        muted
+        playsinline
+      ></video>
+
+      <%= render(UI::Button::Component.new(text: translation(".identify_by_make_and_model"), color: :link, html_class: "tw:self-center",
+        data: {action: "identify--scan#stop"})) %>
+    </section>
+
+    <section
+      class="tw:hidden! tw:flex tw:flex-col tw:gap-4"
+      data-identify--scan-target="openLink"
+    >
+      <h1 class="tw:font-header tw:text-[28px] tw:leading-tight tw:font-black">
+        <%= translation(".open_this_link") %>
+      </h1>
+
+      <p class="tw:text-[15px] tw:text-gray-700 tw:dark:text-gray-300">
+        <%= translation(".not_a_sticker") %>
+      </p>
+
+      <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-3")) do %>
+        <div class="tw:flex tw:items-center tw:gap-3">
+          <%= helpers.inline_svg_tag("icons/globe.svg", class: "tw:size-6 tw:shrink-0", aria_hidden: true) %>
+
+          <div class="tw:min-w-0">
+            <span class="<%= Pages::EbikeRules::Results::Component::EYEBROW_CLASSES %>"><%= translation(".website") %></span>
+
+            <p
+              class="tw:font-header tw:text-xl tw:font-extrabold tw:break-words"
+              data-identify--scan-target="host"
+            ></p>
+          </div>
+        </div>
+
+        <code
+          class="
+            tw:block tw:rounded-sm tw:bg-gray-50 tw:p-2.5 tw:text-sm
+            tw:break-all tw:dark:bg-gray-900
+          "
+          data-identify--scan-target="url"
+        ></code>
+
+        <p
+          class="
+            tw:flex tw:gap-2 tw:text-[13px] tw:text-gray-700
+            tw:dark:text-gray-300
+          "
+        >
+          <%= helpers.inline_svg_tag("icons/shield-check.svg", class: "tw:mt-0.5 tw:size-4 tw:shrink-0", aria_hidden: true) %>
+          <%= translation(".check_address") %>
+        </p>
+      <% end %>
+
+      <%= render(UI::ButtonLink::Component.new(href: "#", text: translation(".open_link"), color: :primary, size: :lg,
+        html_class: "tw:min-h-12 tw:w-full tw:justify-center", rel: "noopener noreferrer nofollow",
+        data: {"identify--scan-target": "openLinkButton"})) %>
+
+      <%= render(UI::Button::Component.new(text: translation(".scan_again"), color: :link, html_class: "tw:self-center",
+        data: {action: "identify--scan#start"})) %>
+
+      <%= link_to translation(".identify_by_make_and_model"), identify_path(state:), class: "twlink tw:self-center tw:text-[15px] tw:font-semibold",
+        data: {"identify--scan-target": "makeAndModel"} %>
+    </section>
+  </div>
+
+  <%= render(UI::Modal::Component.new(id: STATE_MODAL_ID, title: translation(".choose_state"))) do |modal| %>
+    <% modal.with_body do %>
+      <%= form_with url: identify_path, method: :get, class: "tw:flex tw:flex-col tw:gap-3 tw:pb-2",
+          data: {controller: "auto-submit", action: "hw-combobox:selection->auto-submit#submit"} do |f| %>
+        <% @flow.except(:state).each do |name, value| %>
+          <%= hidden_field_tag name, value, id: nil %>
+        <% end %>
+
+        <%= render(UI::Forms::Group::Component.new(form_builder: f, attribute: :state, label_text: translation(".state"),
+            optional_badge: false, wrapper_class: "tw:contents")) do %>
+          <%= render(UI::Forms::ComboboxState::Component.new(states: state_options,
+              html_options: {value: state, placeholder: translation(".select_state")})) %>
+        <% end %>
+
+        <noscript>
+          <%= render(UI::Button::Component.new(text: translation(".choose_state"), color: :primary, type: "submit")) %>
+        </noscript>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
