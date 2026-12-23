@@ -1,25 +1,14 @@
 <%= render(Pages::Identify::Wrapper::Component.new(back_href: edit_href, back_text: translation(".edit_answers"), wide: true)) do %>
-  <div class="tw:grid tw:gap-5 tw:lg:grid-cols-2 tw:lg:items-start">
+  <div class="twwiderow tw:items-start">
     <div class="tw:flex tw:flex-col tw:gap-5">
       <% unless model %>
-        <p
-          class="
-            tw:flex tw:gap-2.5 tw:rounded-lg tw:border tw:border-blue-200
-            tw:bg-blue-50 tw:p-3 tw:text-[15px] tw:dark:border-blue-400/30
-            tw:dark:bg-blue-400/15
-          "
-        >
-          <%= helpers.inline_svg_tag("icons/info.svg", class: "tw:mt-0.5 tw:size-4 tw:shrink-0", aria_hidden: true) %>
-
-          <span>
-            <%= @search ? translation(".not_in_bike_book_html", search: tag.strong(@search)) : translation(".from_your_answers") %>
-          </span>
-        </p>
+        <%= render(UI::Alerts::Base::Component.new(kind: :notice, margin_classes: nil,
+          text: @search ? translation(".not_in_bike_book_html", search: tag.strong(@search)) : translation(".from_your_answers"))) %>
       <% end %>
 
-      <%= render(UI::Card::Component.new(shadow: :small, additional_classes: "tw:flex tw:flex-col tw:gap-4")) do %>
+      <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-4")) do %>
         <div>
-          <span class="<%= EYEBROW_CLASSES %>">
+          <span class="<%= Pages::EbikeRules::Results::Component::EYEBROW_CLASSES %>">
             <%= model ? translation(".manufacturer_spec") : translation(".as_described") %>
           </span>
 
@@ -57,11 +46,7 @@
       <% if @field_check.mismatch? %>
         <div
           role="status"
-          class="
-            tw:flex tw:flex-col tw:gap-2 tw:rounded-lg tw:border-2
-            tw:border-yellow-400 tw:bg-yellow-50 tw:p-4 tw:text-[15px]
-            tw:dark:border-yellow-300/50 tw:dark:bg-yellow-300/25
-          "
+          class="tw:flex tw:flex-col tw:gap-2 tw:rounded-lg tw:border-2 tw:p-4 tw:text-[15px] <%= Pages::EbikeRules::Results::Component::VERDICTS[:yellow][:classes] %>"
         >
           <h2 class="tw:flex tw:items-center tw:gap-2 tw:text-[17px] tw:font-bold">
             <%= render(Pages::EbikeRules::StatusIcon::Component.new(status: :check)) %>
@@ -86,7 +71,7 @@
       <% end %>
 
       <% unless model %>
-        <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-3 tw:border-2! tw:border-blue-600! tw:dark:border-blue-400!")) do %>
+        <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-3")) do %>
           <h2 class="tw:font-header tw:text-xl tw:font-extrabold">
             <%= translation(".help_add") %>
           </h2>
@@ -96,7 +81,7 @@
           </p>
 
           <div class="tw:gap-2! <%= TILE_CLASSES %>">
-            <span class="<%= EYEBROW_CLASSES %>"><%= translation(".what_gets_sent") %></span>
+            <span class="<%= Pages::EbikeRules::Results::Component::EYEBROW_CLASSES %>"><%= translation(".what_gets_sent") %></span>
 
             <%= render(UI::DefinitionList::Container::Component.new) do %>
               <% sent_rows.each do |term, value| %>
@@ -160,16 +145,16 @@
           <% end %>
 
           <%= render(UI::Button::Component.new(text: translation(".check_the_registry"), color: :error, size: :lg, type: "submit",
-            html_class: "tw:min-h-12 tw:w-full tw:justify-center tw:border-2!")) %>
+            html_class: "tw:min-h-12 tw:w-full tw:justify-center")) %>
         <% end %>
       <% end %>
 
-      <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:scroll-mt-4 tw:flex-col tw:gap-3")) do %>
+      <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-3")) do %>
         <div
           id="identify-rules"
           class="
-            tw:flex tw:flex-wrap tw:items-baseline tw:justify-between
-            tw:gap-x-3
+            tw:flex tw:scroll-mt-4 tw:flex-wrap tw:items-baseline
+            tw:justify-between tw:gap-x-3
           "
         >
           <h2 class="tw:font-header tw:text-xl tw:font-extrabold">

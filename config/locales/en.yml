@@ -1794,8 +1794,8 @@ en:
       scanned:
         sticker_not_found: We couldn't find a Bike Index sticker matching %{scanned_id}.
         sticker_unlinked: >-
-          This Bike Index sticker isn't linked to a bike yet. Identify it by make
-          and model instead.
+          This Bike Index sticker isn't linked to a registration yet. Identify it
+          by make and model instead.
       show:
         page_title: Identify a bike
     integrations:

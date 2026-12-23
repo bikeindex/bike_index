@@ -3,9 +3,7 @@
 module Pages
   module Identify
     module Check
-      # Six questions about what the officer sees, pre-filled from the picked model's Bike Book spec. Each pre-filled
-      # answer is tagged as Bike Book's until it's changed, and then shows the spec's answer under it. `flow` is the
-      # lookup's place in the steps, which the result carries on
+      # `flow` is the lookup's place in the steps, which the result carries on
       class Component < ApplicationComponent
         def initialize(field_check:, flow:)
           @field_check = field_check
@@ -42,6 +40,15 @@ module Pages
         def selected(key) = @field_check.reported[key] || @field_check.spec_answers[key]
 
         def spec(key) = @field_check.spec_answers[key]
+
+        # Bike Book's until the question is changed
+        def spec_tags
+          safe_join([
+            tag.span(render(UI::Badge::Component.new(text: translation(".bike_book"), color: :notice)), class: "tw:group-data-changed/question:hidden"),
+            tag.span(render(UI::Badge::Component.new(text: translation(".you_changed_this"), color: :warning)),
+              class: "tw:hidden tw:group-data-changed/question:inline")
+          ])
+        end
 
         # Bike Book's answer, shown once the question is changed from it
         def spec_note(key)

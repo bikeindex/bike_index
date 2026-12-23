@@ -31,8 +31,9 @@ en:
           or: Or
           point_camera: Point the camera at the QR code.
           scan_again: Scan again
-          scan_note: Bike Index stickers open the bike's record. Other codes show
-            you the link first.
+          scan_note: >-
+            Bike Index stickers open their registration. Other codes show you the
+            link first.
           scan_qr_code: Scan a QR code
           select_state: Select a state
           state: State

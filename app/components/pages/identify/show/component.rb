@@ -3,8 +3,7 @@
 module Pages
   module Identify
     module Show
-      # Picking a Bike Book model goes to its quick check, as scanning a Bike Index sticker goes to the bike. Any other
-      # QR code shows its link before it's opened. `flow` is how the lookup came here, kept for the steps after it
+      # `flow` is how the lookup came here, kept for the steps after it
       class Component < ApplicationComponent
         STATE_MODAL_ID = "identify-state"
         BIKE_INDEX_HOSTS = %w[bikeindex.org www.bikeindex.org].freeze

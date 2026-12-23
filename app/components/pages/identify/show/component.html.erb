@@ -42,7 +42,7 @@
       </div>
 
       <%= form_with url: identify_check_path, method: :get, class: "tw:flex tw:flex-col tw:gap-2",
-          data: {controller: "identify--search", action: "hw-combobox:selection->identify--search#choose input->identify--search#typed",
+          data: {controller: "identify--search auto-submit", action: "hw-combobox:selection->auto-submit#submit input->identify--search#typed",
                  "identify--search-manifest-url-value": @manifest_url,
                  "identify--search-failed-text-value": translation(".bike_book_didnt_load"),
                  "identify--search-questions-url-value": identify_check_path(@flow.merge(search: "SEARCH"))} do |f| %>
@@ -89,13 +89,7 @@
         </p>
       <% end %>
 
-      <div
-        class="
-          tw:flex tw:items-center tw:gap-3 tw:text-xs tw:font-bold
-          tw:tracking-[.08em] tw:text-gray-600 tw:uppercase
-          tw:dark:text-gray-400
-        "
-      >
+      <div class="tw:flex tw:items-center tw:gap-3 <%= Pages::EbikeRules::Results::Component::EYEBROW_CLASSES %>">
         <span class="tw:h-px tw:flex-1 tw:bg-gray-200 tw:dark:bg-gray-700"></span>
         <%= translation(".or") %>
         <span class="tw:h-px tw:flex-1 tw:bg-gray-200 tw:dark:bg-gray-700"></span>
@@ -139,17 +133,9 @@
         <%= translation(".point_camera") %>
       </p>
 
-      <p
-        role="alert"
-        class="
-          tw:hidden tw:rounded-lg tw:border tw:border-yellow-400
-          tw:bg-yellow-50 tw:p-3 tw:text-[15px] tw:dark:border-yellow-300/50
-          tw:dark:bg-yellow-300/25
-        "
-        data-identify--scan-target="cameraError"
-      >
-        <%= translation(".camera_unavailable") %>
-      </p>
+      <div class="tw:hidden" data-identify--scan-target="cameraError">
+        <%= render(UI::Alerts::Base::Component.new(kind: :warning, margin_classes: nil, text: translation(".camera_unavailable"))) %>
+      </div>
 
       <video
         class="
@@ -177,19 +163,12 @@
         <%= translation(".not_a_sticker") %>
       </p>
 
-      <%= render(UI::Card::Component.new(shadow: :small, additional_classes: "tw:flex tw:flex-col tw:gap-3")) do %>
+      <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-3")) do %>
         <div class="tw:flex tw:items-center tw:gap-3">
           <%= helpers.inline_svg_tag("icons/globe.svg", class: "tw:size-6 tw:shrink-0", aria_hidden: true) %>
 
           <div class="tw:min-w-0">
-            <span
-              class="
-                tw:text-xs tw:font-bold tw:tracking-[.08em] tw:text-gray-600
-                tw:uppercase tw:dark:text-gray-400
-              "
-            >
-              <%= translation(".website") %>
-            </span>
+            <span class="<%= Pages::EbikeRules::Results::Component::EYEBROW_CLASSES %>"><%= translation(".website") %></span>
 
             <p
               class="tw:font-header tw:text-xl tw:font-extrabold tw:break-words"

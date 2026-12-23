@@ -3,13 +3,11 @@
 module Pages
   module Identify
     module Result
-      # A picked model's Bike Book spec beside what the officer reported, or without one, the bike as described.
       # It says what doesn't match and what the bike would be as described, but never that it's illegal: a phone
-      # can't confirm a modification. The registry check and Send to Bike Book post back with the lookup's uuid, the
-      # one row they update
+      # can't confirm a modification. The registry check and Send to Bike Book post the lookup's uuid, so they update
+      # its one row
       class Component < ApplicationComponent
         TILE_CLASSES = "tw:flex tw:flex-col tw:gap-0.5 tw:rounded-md tw:bg-gray-50 tw:p-3 tw:dark:bg-gray-900"
-        EYEBROW_CLASSES = "tw:text-xs tw:font-bold tw:tracking-[.08em] tw:text-gray-600 tw:uppercase tw:dark:text-gray-400"
 
         def initialize(field_check:, search:, flow:, answers:, signed_in:)
           @field_check = field_check
@@ -141,7 +139,6 @@ module Pages
           end
         end
 
-        # What, as described, keeps it from being an e-bike here
         def failed_rule_notes
           @field_check.rules.select { it[:status] == :fail }.map do |row|
             render(Pages::EbikeRules::RuleNote::Component.new(row:, law: @field_check.law, bike: @field_check.as_described, state: place))

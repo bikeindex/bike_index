@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe IdentifyController, type: :request do
   def page = Capybara.string(response.body)
 
-  # the attributes of each RecordOfficerLookupJob enqueued, by its lookup's uuid
+  # [uuid, attributes] of each RecordOfficerLookupJob enqueued
   def recorded = RecordOfficerLookupJob.jobs.map { it["args"] }
 
   let(:california) { {"HTTP_CF_IPCOUNTRY" => "US", "HTTP_CF_REGION" => "California", "HTTP_CF_IPCITY" => "Mill Valley"} }
@@ -187,7 +187,7 @@ RSpec.describe IdentifyController, type: :request do
       unlinked = FactoryBot.create(:bike_sticker)
       get "/identify/scanned/#{unlinked.code}", params: {state: "US-CA"}
       expect(response).to redirect_to("/identify?state=US-CA")
-      expect(flash[:error]).to match(/isn't linked to a bike yet/)
+      expect(flash[:error]).to match(/isn't linked to a registration yet/)
     end
   end
 end

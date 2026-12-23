@@ -3,8 +3,7 @@
 module Pages
   module Identify
     module Wrapper
-      # A phone-width column under an "Officer" tag, with a link back a step. Named for a home screen, which officers
-      # save it to. wide: room on a desktop for two columns
+      # Named for a home screen, which officers save it to. wide: room on a desktop for two columns
       class Component < ApplicationComponent
         def initialize(back_href: nil, back_text: nil, wide: false)
           @back_href = back_href

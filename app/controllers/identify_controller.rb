@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-# /identify: a phone page for field staff to identify an e-bike from Bike Book, compare it with what they see, check
-# the registry for its serial and see the state's rules. Its steps are GETs carrying the lookup in the query, so a
-# result is a link, and anyone can use it signed out. Each lookup is recorded as one OfficerLookup row
+# Its steps are GETs carrying the lookup in the query, so a result is a link anyone can open signed out
 class IdentifyController < ApplicationController
   FLOW_PARAMS = %i[state vehicle_models search entry qr_host lookup].freeze
   ANSWER_PARAMS = %i[pedals_work throttle throttle_speed assist_speed watts label].freeze
@@ -10,7 +8,7 @@ class IdentifyController < ApplicationController
   PARTNER_KINDS = %w[law_enforcement school municipality].freeze
 
   before_action :authenticate_user, only: :bikebook
-  # Each is redirected to from a Turbo form's submission
+  # Each is redirected to
   before_action :force_html_response, only: %i[show result]
   before_action :assign_place, except: %i[registry scanned]
   before_action { @page_title = translation(:page_title, controller_method: :show) }
@@ -32,7 +30,6 @@ class IdentifyController < ApplicationController
       flow: flow_params, answers: answer_params, signed_in: current_user.present?)
   end
 
-  # A Bike Index sticker scanned on /identify: a stolen bike's page, or the result for its Bike Book model
   def scanned
     bike_sticker = BikeSticker.lookup_with_fallback(params[:scanned_id], user: current_user)
     record_user_event(:sticker_scan, organization: passive_organization, bike_id: bike_sticker.bike_id) if bike_sticker.present?
@@ -48,8 +45,7 @@ class IdentifyController < ApplicationController
     end
   end
 
-  # The serial isn't kept: the lookup records only that it was checked, and whether a stolen bike matched. A single
-  # match opens its page, which shows its owner's details to whoever may see them
+  # The serial is never recorded, only that one was checked and whether a stolen bike matched
   def registry
     serial = params[:serial].to_s.strip
     if serial.blank?
@@ -63,7 +59,7 @@ class IdentifyController < ApplicationController
     redirect_to(matches.one? ? RegistrationView.path(matches.first, user: current_user, session:) : search_registrations_path(serial:, stolenness: "all"))
   end
 
-  # A model Bike Book lacks, for its team to review as they do a correction
+  # A missing model goes to the Bike Book team as a correction does
   def bikebook
     check = field_check
     feedback = Feedback.new(user: current_user, kind: :bikebook_correction, title: "Bike Book missing model: #{search_text}".truncate(255),
@@ -79,7 +75,7 @@ class IdentifyController < ApplicationController
 
   private
 
-  # The state picked, else the visitor's where it's a US state. Only US states have rules here for now
+  # Only US states have rules here for now
   def assign_place
     detected = EbikeRuleServices::Places.from_location(request_location_hash)
     chosen = EbikeRuleServices::Places.find(params[:state])
@@ -122,6 +118,5 @@ class IdentifyController < ApplicationController
     ["Searched: #{search_text}", "Answers: #{answers}", "State: #{@place&.dig(:name)}"].join("\n")
   end
 
-  # Recording a lookup never holds up or breaks the page
   def record_lookup(uuid, attributes) = Rails.error.handle { RecordOfficerLookupJob.perform_async(uuid, attributes.as_json) }
 end

@@ -25,7 +25,7 @@
             <%= question[:label] %>
           </span>
 
-          <%= render(Pages::Identify::Check::Tags::Component.new) if spec(question[:key]) %>
+          <%= spec_tags if spec(question[:key]) %>
         </div>
 
         <div
@@ -44,7 +44,7 @@
     <%= tag.div(**question_attributes(:watts)) do %>
       <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
         <label for="watts" class="tw:text-[17px] tw:font-bold"><%= translation(".motor_wattage") %></label>
-        <%= render(Pages::Identify::Check::Tags::Component.new) if spec(:watts) %>
+        <%= spec_tags if spec(:watts) %>
       </div>
 
       <%= number_field_tag :watts, selected(:watts), min: 1, inputmode: "numeric", autocomplete: "off",

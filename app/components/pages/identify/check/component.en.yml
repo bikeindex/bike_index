@@ -8,6 +8,7 @@ en:
           answer_yes: 'Yes'
           assist_speed: Top speed with pedal assist
           back: Back
+          bike_book: Bike Book
           cant_read: Can't read
           class_label: Class label on the bike?
           class_n: Class %{n}
@@ -29,3 +30,4 @@ en:
           watts: "%{watts} W"
           watts_help: Can't be seen on the bike
           watts_placeholder: e.g. 750
+          you_changed_this: You changed this
