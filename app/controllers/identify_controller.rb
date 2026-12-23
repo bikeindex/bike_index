@@ -21,7 +21,7 @@ class IdentifyController < ApplicationController
   end
 
   def check
-    render Pages::Identify::Check::Component.new(field_check:, flow: flow_params.merge(lookup: lookup_uuid))
+    render Pages::Identify::Check::Component.new(field_check:, flow: flow_params)
   end
 
   def result
@@ -29,7 +29,7 @@ class IdentifyController < ApplicationController
     record_lookup(lookup_uuid, check.lookup_attributes.merge(entry_method: entry_method(check), organization_id: partner_organization_id,
       user_id: current_user&.id, search_text: (search_text if check.spec.nil?), qr_host:, city: (request_location_hash[:city] if @detected)))
     render Pages::Identify::Result::Component.new(field_check: check, search: search_text,
-      flow: flow_params.merge(lookup: lookup_uuid), answers: answer_params, signed_in: current_user.present?)
+      flow: flow_params, answers: answer_params, signed_in: current_user.present?)
   end
 
   # A Bike Index sticker scanned on /identify: a stolen bike's page, or the result for its Bike Book model
@@ -67,7 +67,7 @@ class IdentifyController < ApplicationController
   def bikebook
     check = field_check
     feedback = Feedback.new(user: current_user, kind: :bikebook_correction, title: "Bike Book missing model: #{search_text}".truncate(255),
-      body: bikebook_body(check), feedback_hash: {searched: search_text, answers: check.lookup_attributes[:answers], region: @place&.dig(:code)}.compact)
+      body: bikebook_body(check), feedback_hash: {searched: search_text, answers: check.recorded_answers, region: @place&.dig(:code)}.compact)
     if feedback.save
       record_lookup(lookup_uuid, sent_to_bikebook: true) if valid_lookup?
       flash[:success] = translation(:sent_to_bikebook)
@@ -90,7 +90,7 @@ class IdentifyController < ApplicationController
 
   def field_check = EbikeRuleServices::FieldCheck.from_params(params.permit(:vehicle_models, *ANSWER_PARAMS), place: @place)
 
-  def flow_params = params.permit(*FLOW_PARAMS).to_h.symbolize_keys.merge(state: @place&.dig(:code)).compact_blank
+  def flow_params = params.permit(*FLOW_PARAMS).to_h.symbolize_keys.merge(state: @place&.dig(:code), lookup: lookup_uuid).compact_blank
 
   def answer_params = params.permit(*ANSWER_PARAMS).to_h.symbolize_keys.compact_blank
 
@@ -112,12 +112,13 @@ class IdentifyController < ApplicationController
   # A partner's member, whose staff the partner's report counts
   def partner_organization_id
     return if current_user.blank?
+    return passive_organization.id if PARTNER_KINDS.include?(passive_organization&.kind)
 
-    [passive_organization, *current_user.organizations].compact.find { PARTNER_KINDS.include?(it.kind) }&.id
+    current_user.organizations.where(kind: PARTNER_KINDS).pick(:id)
   end
 
   def bikebook_body(check)
-    answers = check.lookup_attributes[:answers].map { |key, value| "#{key}: #{value}" }.join(", ")
+    answers = check.recorded_answers.map { |key, value| "#{key}: #{value}" }.join(", ")
     ["Searched: #{search_text}", "Answers: #{answers}", "State: #{@place&.dig(:name)}"].join("\n")
   end
 

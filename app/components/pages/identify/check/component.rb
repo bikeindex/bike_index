@@ -19,7 +19,7 @@ module Pages
         def model_name = [model.make_and_model, model.first_year].join(" ")
 
         def questions
-          [
+          @questions ||= [
             {key: :pedals_work, label: translation(".pedals_work"), entries: yes_no},
             {key: :throttle, label: translation(".throttle"), entries: yes_no},
             {key: :throttle_speed, label: translation(".throttle_speed"), entries: [mph(20), {value: 21, label: translation(".over_mph", mph: 20)}]},
@@ -43,16 +43,22 @@ module Pages
 
         def spec(key) = @field_check.spec_answers[key]
 
-        def spec_display(question)
-          return translation(".watts", watts: number_with_delimiter(spec(:watts))) if question == :watts
+        # Bike Book's answer, shown once the question is changed from it
+        def spec_note(key)
+          return if spec(key).nil?
 
-          questions.find { it[:key] == question }[:entries].find { it[:value] == spec(question) }&.dig(:label)
+          value = (key == :watts) ? translation(".watts", watts: number_with_delimiter(spec(:watts))) :
+            questions.find { it[:key] == key }[:entries].find { it[:value] == spec(key) }&.dig(:label)
+          tag.p(translation(".spec_lists", value:),
+            class: "tw:hidden tw:text-[13px] tw:text-gray-700 tw:group-data-changed/question:block tw:dark:text-gray-300")
         end
 
-        def question_attributes(key, html_class)
-          {class: "tw:group/question tw:rounded-lg tw:border tw:border-transparent tw:data-changed:border-yellow-400 " \
+        # A throttle's speed is only asked once it has one
+        def question_attributes(key)
+          display = (key == :throttle_speed) ? "tw:hidden tw:group-has-[[name=throttle][value='yes']:checked]/check:flex" : "tw:flex"
+          {class: "tw:group/question tw:flex-col tw:gap-2 tw:rounded-lg tw:border tw:border-transparent tw:data-changed:border-yellow-400 " \
             "tw:data-changed:bg-yellow-50 tw:data-changed:p-3 tw:dark:data-changed:border-yellow-300/50 " \
-            "tw:dark:data-changed:bg-yellow-300/25 #{html_class}",
+            "tw:dark:data-changed:bg-yellow-300/25 #{display}",
            data: {"identify--check-target": "question", spec: spec(key), changed: (true if @field_check.changed?(key))}}
         end
       end

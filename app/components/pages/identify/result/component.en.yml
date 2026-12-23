@@ -17,19 +17,14 @@ en:
           class_rules_here: Class %{n} rules here
           class_unknown: Class not known
           copied: Copied
-          copy_as_described: As described
           copy_bike_book_class: Bike Book class
           copy_details: Copy details for report
           copy_details_note: Make, model, class, top speed and wattage, ready to paste
             into your own report.
           copy_label: Class label
           copy_make: Make
-          copy_mismatch: Doesn't match the spec
           copy_model: Model
-          copy_motor: Motor
-          copy_searched: Searched
           copy_state: State
-          copy_throttle: Throttle
           copy_top_assist: Top assisted speed
           copy_year: Year
           could_it_be_stolen: Could it be stolen?

@@ -16,10 +16,7 @@
     <% end %>
 
     <% questions.each do |question| %>
-      <%# A throttle's speed is only asked once it has one %>
-      <% display = (question[:key] == :throttle_speed) ? "tw:hidden tw:group-has-[[name=throttle][value='yes']:checked]/check:flex" : "tw:flex" %>
-
-      <%= tag.div(**question_attributes(question[:key], "#{display} tw:flex-col tw:gap-2")) do %>
+      <%= tag.div(**question_attributes(question[:key])) do %>
         <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
           <span
             id="identify-<%= question[:key] %>-label"
@@ -40,20 +37,11 @@
             selected: selected(question[:key]))) %>
         </div>
 
-        <% if spec(question[:key]) %>
-          <p
-            class="
-              tw:hidden tw:text-[13px] tw:text-gray-700
-              tw:group-data-changed/question:block tw:dark:text-gray-300
-            "
-          >
-            <%= translation(".spec_lists", value: spec_display(question[:key])) %>
-          </p>
-        <% end %>
+        <%= spec_note(question[:key]) %>
       <% end %>
     <% end %>
 
-    <%= tag.div(**question_attributes(:watts, "tw:flex tw:flex-col tw:gap-2")) do %>
+    <%= tag.div(**question_attributes(:watts)) do %>
       <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
         <label for="watts" class="tw:text-[17px] tw:font-bold"><%= translation(".motor_wattage") %></label>
         <%= render(Pages::Identify::Check::Tags::Component.new) if spec(:watts) %>
@@ -69,16 +57,7 @@
         <%= translation(".watts_help") %>
       </p>
 
-      <% if spec(:watts) %>
-        <p
-          class="
-            tw:hidden tw:text-[13px] tw:text-gray-700
-            tw:group-data-changed/question:block tw:dark:text-gray-300
-          "
-        >
-          <%= translation(".spec_lists", value: spec_display(:watts)) %>
-        </p>
-      <% end %>
+      <%= spec_note(:watts) %>
     <% end %>
 
     <div class="tw:flex tw:flex-col tw:gap-2">

@@ -32,10 +32,12 @@ module Pages
         def model_line = [model.make_and_model, model.first_year].join(" · ")
 
         def class_heading
-          classes = model ? model.stock_e_bike_classes.compact : (@field_check.as_described.e_bike_classes if @field_check.qualifies?)
+          return described_display unless model
+
+          classes = model.stock_e_bike_classes.compact
           if classes.present?
             translation(".class_ebike", n: classes.to_sentence)
-          elsif model ? model.class_unknown : @field_check.result_class == "unknown"
+          elsif model.class_unknown
             translation(".class_unknown")
           else
             translation(".not_an_ebike")
@@ -44,17 +46,16 @@ module Pages
 
         # [label, value] pairs: the model's own specs, or the answers
         def tiles
-          if model
-            [[translation(".motor"), watts_display(model.motor_watts)],
-              [translation(".throttle"), throttle_display(model.throttle ? "yes" : "no", model.throttle_mph)],
-              [translation(".pedal_assist"), assist_display(model.top_assist_mph)],
-              [translation(".pedals"), pedals_display(model.e_bike_class && "yes")]]
-          else
-            answers = @field_check.answers
-            [[translation(".motor"), watts_display(answers[:watts])],
-              [translation(".throttle"), throttle_display(answers[:throttle], answers[:throttle_speed])],
-              [translation(".pedal_assist"), assist_display(answers[:assist_speed])],
-              [translation(".pedals"), pedals_display(answers[:pedals_work])]]
+          @tiles ||= (if model
+                        {watts: model.motor_watts, throttle: model.throttle ? "yes" : "no", throttle_speed: model.throttle_mph,
+                         assist_speed: model.top_assist_mph, pedals_work: ("yes" if model.e_bike_class)}
+                      else
+                        @field_check.answers
+          end).then do |values|
+            [[translation(".motor"), watts_display(values[:watts])],
+              [translation(".throttle"), throttle_display(values[:throttle], values[:throttle_speed])],
+              [translation(".pedal_assist"), assist_display(values[:assist_speed])],
+              [translation(".pedals"), pedals_display(values[:pedals_work])]]
           end
         end
 
@@ -116,8 +117,7 @@ module Pages
           state ? translation(".wouldnt_qualify_in", n:, state:) : translation(".wouldnt_qualify", n:)
         end
 
-        # The model's class, or the class as described where there's no model
-        def rules_class = model ? model.e_bike_class : (@field_check.as_described&.e_bike_class if @field_check.qualifies?)
+        def rules_class = model ? model.e_bike_class : (@field_check.as_described.e_bike_class if @field_check.qualifies?)
 
         def rules_heading
           if rules_class
@@ -143,8 +143,6 @@ module Pages
 
         # What, as described, keeps it from being an e-bike here
         def failed_rule_notes
-          return [] if @field_check.law.nil?
-
           @field_check.rules.select { it[:status] == :fail }.map do |row|
             render(Pages::EbikeRules::RuleNote::Component.new(row:, law: @field_check.law, bike: @field_check.as_described, state: place))
           end
@@ -173,11 +171,12 @@ module Pages
 
         # Plain text for an officer's own report; nothing here is kept
         def report_text
+          motor, throttle, assist = tiles.map(&:last)
           lines = model ? [[translation(".copy_make"), model.manufacturer_name], [translation(".copy_model"), model.model], [translation(".copy_year"), model.first_year],
-            [translation(".copy_bike_book_class"), class_heading]] : [[translation(".copy_searched"), @search]]
-          lines += [[translation(".copy_as_described"), described_display], [translation(".copy_top_assist"), tiles[2].last],
-            [translation(".copy_motor"), tiles[0].last], [translation(".copy_throttle"), tiles[1].last], [translation(".copy_label"), label_display],
-            [translation(".copy_mismatch"), mismatches.join(" ").presence], [translation(".copy_state"), state]]
+            [translation(".copy_bike_book_class"), class_heading]] : [[translation(".searched"), @search]]
+          lines += [[translation(".as_described"), described_display], [translation(".copy_top_assist"), assist], [translation(".motor"), motor],
+            [translation(".throttle"), throttle], [translation(".copy_label"), label_display], [translation(".doesnt_match"), mismatches.join(" ").presence],
+            [translation(".copy_state"), state]]
           lines.filter_map { |label, value| "#{label}: #{value}" if value.present? }.join("\n")
         end
 
@@ -190,7 +189,8 @@ module Pages
         end
 
         def sent_rows
-          answers = [tiles[1].last, translation(".pedals_answer", pedals: tiles[3].last.downcase), tiles[2].last, tiles[0].last]
+          motor, throttle, assist, pedals = tiles.map(&:last)
+          answers = [throttle, translation(".pedals_answer", pedals: pedals.downcase), assist, motor]
           [[translation(".searched"), @search], [translation(".label"), label_display], [translation(".answers"), answers.join(" · ")],
             [translation(".location"), state]].select(&:last)
         end

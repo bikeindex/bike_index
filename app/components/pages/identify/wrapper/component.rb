@@ -14,7 +14,7 @@ module Pages
 
         private
 
-        def width_classes = @wide ? "tw:max-w-md tw:md:max-w-xl tw:lg:max-w-5xl" : "tw:max-w-md tw:md:max-w-xl"
+        def width_classes = "tw:max-w-md tw:md:max-w-xl#{" tw:lg:max-w-5xl" if @wide}"
       end
     end
   end
