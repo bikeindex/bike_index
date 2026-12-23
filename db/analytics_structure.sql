@@ -526,7 +526,7 @@ CREATE INDEX index_versions_on_item_type_and_item_id ON public.versions USING bt
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
-('20261216170000'),
+('20261223162709'),
 ('20261130120000'),
 ('20261017210000'),
 ('20261017200000'),
