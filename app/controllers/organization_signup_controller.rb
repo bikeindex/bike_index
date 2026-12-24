@@ -9,6 +9,8 @@ class OrganizationSignupController < ApplicationController
   before_action { response.set_header("Cache-Control", "no-store") }
   # Every step is a page, but a Turbo submission asks for a turbo_stream
   before_action :force_html_response
+  # Hides the current organization's sidebar, without dropping it from the session
+  before_action { @passive_organization = nil }
 
   # Picks up where the session (or a confirmed address) left off - every "sign up your
   # organization" link lands here, including mid-way through
