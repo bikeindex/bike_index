@@ -2,8 +2,8 @@ name: CI
 
 on:
   push:
-  # For forks, whose pushes don't reach this repo - the jobs' `if:`s skip every other PR.
-  # They get no secrets and a read-only token.
+    # bin/check_translations has to run on the sync branch itself, not a PR's merge commit
+    branches: [main, 'translations-sync-*']
   pull_request:
 
 permissions:
@@ -23,10 +23,11 @@ jobs:
   # workflow_dispatch API calls are allowed (`actions: write` above).
   dispatch:
     name: "Dispatch - review app conditional triggering"
-    if: github.event_name == 'push'
+    if: ${{ !github.event.pull_request.head.repo.fork }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ github.head_ref || github.ref_name }}
     steps:
       # retry: gh has no built-in retry, and a sporadic API failure shouldn't
       # fail the job. Progress goes to stderr — stdout would be captured by
@@ -34,14 +35,14 @@ jobs:
       - name: Dispatch review-app deploy (labeled PRs only)
         run: |
           retry() { local n=1; until "$@"; do [ $n -ge 3 ] && return 1; echo "attempt $n failed; retrying in 15s..." >&2; n=$((n+1)); sleep 15; done; }
-          pr=$(retry gh pr list --repo "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" \
+          pr=$(retry gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" \
             --state open --label review-app --json number --jq '.[0].number')
           if [ -n "$pr" ]; then
             echo "PR #$pr is open with the 'review-app' label -> dispatching review-app deploy"
             retry gh workflow run review-app.yml --repo "$GITHUB_REPOSITORY" \
-              --ref "$GITHUB_REF_NAME" -f pr_number="$pr" -f action=deploy
+              --ref "$BRANCH" -f pr_number="$pr" -f action=deploy
           else
-            echo "No open PR with the 'review-app' label for branch '$GITHUB_REF_NAME' -> NOT dispatching review-app deploy"
+            echo "No open PR with the 'review-app' label for branch '$BRANCH' -> NOT dispatching review-app deploy"
           fi
 
       # Sandbox tracks main: redeploy the persistent sandbox app on every push to
@@ -57,9 +58,6 @@ jobs:
           retry gh workflow run sandbox.yml --repo "$GITHUB_REPOSITORY" --ref main
 
   lint_and_scan:
-    # A skipped job reports success, so the non-fork PR run can't share the required check's name
-    name: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.fork) && 'lint_and_scan' || 'lint_and_scan (forks only)' }}
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -106,8 +104,9 @@ jobs:
   # runs in — see .github/ci/Dockerfile for what it bakes in and why.
   build_ci_image:
     name: "Build CI image"
-    # `test` needs this job, so it's skipped along with it
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    # Skips `test` too: a sync PR's translation check only runs on push, and a green
+    # shard 1 from the PR run would hide its failure
+    if: ${{ !startsWith(github.head_ref, 'translations-sync-') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -156,9 +155,9 @@ jobs:
             echo "found=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Stop if a fork needs a new image
-        if: github.event_name == 'pull_request' && steps.existing.outputs.found != 'true'
+        if: github.event.pull_request.head.repo.fork && steps.existing.outputs.found != 'true'
         run: |
-          echo "::error::No CI image for this PR's lockfiles, and a fork's token can't push one. If main's CI is still building it, re-run this. Otherwise a maintainer has to push the branch to $GITHUB_REPOSITORY."
+          echo "::error::No CI image for this PR's lockfiles, and a fork's token can't push one. If main's CI is still building it, re-run this. Otherwise a maintainer has to push the branch to $GITHUB_REPOSITORY and open a PR from it."
           exit 1
       - name: Set up Docker Buildx
         if: steps.existing.outputs.found != 'true'
