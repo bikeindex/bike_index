@@ -362,7 +362,7 @@ RSpec.describe OrganizationSignupController, type: :request do
       include_context :request_spec_logged_in_as_organization_admin
       let(:org_sidebar) { %(data-controller="shared-blocks--org-sidebar") }
 
-      it "shows the regular navbar, and the organization's sidebar again after" do
+      it "shows the regular navbar, then the new organization's sidebar once it exists" do
         get "/my_account"
         expect(response.body).to include org_sidebar
 
@@ -376,6 +376,18 @@ RSpec.describe OrganizationSignupController, type: :request do
 
         get "/my_account"
         expect(response.body).to include org_sidebar
+        expect(session[:passive_organization_id]).to eq current_organization.id
+
+        current_user.update(accepted_vendor_terms_of_service: true)
+        patch base_url, params: {organization_signup: details_params}
+        organization = Organization.last
+        expect(response).to redirect_to info_path(organization)
+        get response.location
+        expect(response.body).to include org_sidebar
+        get "/my_account"
+        expect(session[:passive_organization_id]).to eq organization.id
+        expect(response.body).to include organization_registrations_path(organization_id: organization.to_param)
+        expect(response.body).to_not include organization_registrations_path(organization_id: current_organization.to_param)
       end
     end
 
