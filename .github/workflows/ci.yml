@@ -2,6 +2,9 @@ name: CI
 
 on:
   push:
+  # For forks, whose pushes don't reach this repo. GitHub can't filter the trigger to
+  # them, so the jobs' `if:`s do. They get no secrets and a read-only token.
+  pull_request:
 
 permissions:
   actions: write
@@ -22,6 +25,7 @@ jobs:
   # workflow_dispatch API calls are allowed (`actions: write` above).
   dispatch:
     name: "Dispatch - review app conditional triggering"
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -55,6 +59,9 @@ jobs:
           retry gh workflow run sandbox.yml --repo "$GITHUB_REPOSITORY" --ref main
 
   lint_and_scan:
+    # A skipped job reports success, so the non-fork PR run can't share the required check's name
+    name: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.fork) && 'lint_and_scan' || 'lint_and_scan (forks only)' }}
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -101,6 +108,8 @@ jobs:
   # runs in — see .github/ci/Dockerfile for what it bakes in and why.
   build_ci_image:
     name: "Build CI image"
+    # `test` needs this job, so it's skipped along with it
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -143,11 +152,16 @@ jobs:
         env:
           DOCKER_CLI_EXPERIMENTAL: enabled
         run: |
-          if docker manifest inspect ${{ steps.image.outputs.image }} > /dev/null 2>&1; then
+          if docker manifest inspect ${{ steps.image.outputs.image }} > /dev/null; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Stop if a fork needs a new image
+        if: github.event_name == 'pull_request' && steps.existing.outputs.found != 'true'
+        run: |
+          echo "::error::No CI image for this PR's lockfiles, and a fork's token can't push one. If main's CI is still building it, re-run this. Otherwise a maintainer has to push the branch to $GITHUB_REPOSITORY."
+          exit 1
       - name: Set up Docker Buildx
         if: steps.existing.outputs.found != 'true'
         uses: docker/setup-buildx-action@v4
