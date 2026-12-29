@@ -358,6 +358,27 @@ RSpec.describe OrganizationSignupController, type: :request do
       expect(organization.organization_roles.first.user_id).to eq current_user.id
     end
 
+    context "as an admin of another organization" do
+      include_context :request_spec_logged_in_as_organization_admin
+      let(:org_sidebar) { %(data-controller="shared-blocks--org-sidebar") }
+
+      it "shows the regular navbar, and the organization's sidebar again after" do
+        get "/my_account"
+        expect(response.body).to include org_sidebar
+
+        get "#{base_url}/new"
+        expect(response.status).to eq 200
+        expect(response.body).to_not include org_sidebar
+        post base_url, params: {organization_signup: start_params}
+        get "#{base_url}?step=2"
+        expect(response.status).to eq 200
+        expect(response.body).to_not include org_sidebar
+
+        get "/my_account"
+        expect(response.body).to include org_sidebar
+      end
+    end
+
     context "arriving from lightspeed_interface" do
       it "offers the way back there once the organization exists" do
         get "/lightspeed_interface"
