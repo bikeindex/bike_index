@@ -57,7 +57,7 @@ The workflow adds the `review-app` label whenever a deploy is attempted — up f
 
 Once labeled:
 - **Push → auto-redeploys**: ci.yml's `dispatch` job dispatches this workflow. (No `pull_request: synchronize` trigger — it would leave a skipped review-app check on every push to every unlabeled PR.)
-  - A fork's push fires `on: push` in the fork, not here, so this repo's `dispatch` job never sees it — fork PRs only deploy via manual `workflow_dispatch`.
+  - A fork's push fires `on: push` in the fork, not here, and `dispatch` skips the `pull_request` runs ci.yml gives forks — fork PRs only deploy via manual `workflow_dispatch`.
 - **Destroy without closing**: re-run with `destroy` (also removes the label).
 - **Reset the data**: re-run with `reload_database` ([below](#reloading-the-database)) — the label is left alone.
 

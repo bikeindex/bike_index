@@ -2,8 +2,8 @@ name: CI
 
 on:
   push:
-  # For forks, whose pushes don't reach this repo. GitHub can't filter the trigger to
-  # them, so the jobs' `if:`s do. They get no secrets and a read-only token.
+  # For forks, whose pushes don't reach this repo - the jobs' `if:`s skip every other PR.
+  # They get no secrets and a read-only token.
   pull_request:
 
 permissions:
@@ -18,9 +18,7 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # Dispatches review-app deploys from CI's single `on: push` run — a
-  # `pull_request: synchronize` trigger + label gate in review-app.yml would
-  # leave skipped check runs on every push to every unlabeled PR.
+  # Dispatches review-app deploys — review-app.yml says why it has no trigger of its own.
   # GITHUB_TOKEN can't fire event-driven triggers, but explicit
   # workflow_dispatch API calls are allowed (`actions: write` above).
   dispatch:
