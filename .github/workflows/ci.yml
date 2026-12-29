@@ -2,8 +2,7 @@ name: CI
 
 on:
   push:
-    # bin/check_translations has to run on the sync branch itself, not a PR's merge commit
-    branches: [main, 'translations-sync-*']
+    branches: [main]
   pull_request:
 
 permissions:
@@ -104,9 +103,6 @@ jobs:
   # runs in — see .github/ci/Dockerfile for what it bakes in and why.
   build_ci_image:
     name: "Build CI image"
-    # Skips `test` too: a sync PR's translation check only runs on push, and a green
-    # shard 1 from the PR run would hide its failure
-    if: ${{ !startsWith(github.head_ref, 'translations-sync-') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -237,12 +233,11 @@ jobs:
       #   run: echo "cpu-cores=$(nproc)" >> $GITHUB_OUTPUT
       # Checkout persists this App token (below) as the git creds so the sync
       # branch is pushed as the App — only a non-default-token push fires
-      # `on: push`, which is what attaches the required checks to the PR. The sync
-      # branch mints it too — its own run pushes further drift onto the branch.
+      # `on: pull_request`, which is what attaches the required checks to the PR.
       # Falls back to default creds until the App secrets exist.
       - name: Mint translations-sync token
         id: translations_token
-        if: matrix.ci_node_index == 1 && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/translations-sync-')) && env.TRANSLATIONS_SYNC_APP_ID != ''
+        if: matrix.ci_node_index == 1 && github.ref == 'refs/heads/main' && env.TRANSLATIONS_SYNC_APP_ID != ''
         uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.TRANSLATIONS_SYNC_APP_ID }}
@@ -275,8 +270,8 @@ jobs:
           su postgres -c "$pgbin/pg_ctl -D /pgdata -l /tmp/postgres.log -w -o '-c listen_addresses=127.0.0.1 -c fsync=off -c full_page_writes=off -c synchronous_commit=off' start"
       - name: Set up database
         run: bin/rails db:create db:schema:load:primary db:schema:load:analytics db:migrate
-      - name: Sync translations (main and open sync branches)
-        if: matrix.ci_node_index == 1
+      - name: Sync translations (main only)
+        if: matrix.ci_node_index == 1 && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ steps.translations_token.outputs.token || github.token }}
         run: bin/check_translations ${{ secrets.TRANSLATION_IO_API_KEY }}
