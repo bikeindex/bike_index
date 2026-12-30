@@ -59,6 +59,12 @@ Rails.application.routes.draw do
   get "ebike-rules", to: "ebike_rules#show", as: :ebike_rules
   get "ebike-rules/:country(/:region)", to: "ebike_rules#show", as: :ebike_rules_place, constraints: {country: /[a-z]{2}/i, region: /[a-z0-9]{1,3}/i}
   get "e-bike-rules(/*rest)", to: redirect { |_, request| request.fullpath.sub("/e-bike-rules", "/ebike-rules") }
+  get "identify", to: "identify#show", as: :identify
+  get "identify/check", to: "identify#check", as: :identify_check
+  get "identify/result", to: "identify#result", as: :identify_result
+  get "identify/scanned/:scanned_id", to: "identify#scanned", as: :identify_scanned
+  post "identify/registry", to: "identify#registry", as: :identify_registry
+  post "identify/bikebook", to: "identify#bikebook", as: :identify_bikebook
   get "marketplace/how-it-works", to: "marketplace#how_it_works", as: :marketplace_how_it_works
   get "ascend/setup", to: "landing_pages#ascend_setup", as: :ascend_setup
   get "theft-rings", to: "stolen_bike_listings#index" # Temporary, may switch to being an info post

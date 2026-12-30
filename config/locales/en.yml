@@ -1785,6 +1785,19 @@ en:
       create:
         thanks_for_your_message: Thanks for your message!
         we_will_contact_you: Thank you! We'll contact you soon.
+    identify:
+      bikebook:
+        not_sent_to_bikebook: That wasn't sent. Please try again.
+        sent_to_bikebook: Thanks. We'll review it and add it to Bike Book.
+      registry:
+        serial_blank: Enter a serial number to check the registry.
+      scanned:
+        sticker_not_found: We couldn't find a Bike Index sticker matching %{scanned_id}.
+        sticker_unlinked: >-
+          This Bike Index sticker isn't linked to a registration yet. Identify it
+          by make and model instead.
+      show:
+        page_title: Identify a bike
     integrations:
       integrations_controller_creation_error:
         problem_authenticating_with_provider: >-

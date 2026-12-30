@@ -176,13 +176,13 @@ Then return the PR URL.
 
 ## Appendix: the sandbox where `gh` doesn't work
 
-Only the Claude Code web sandbox (`/home/user/bike_index`, where `$CLAUDE_CODE_REMOTE` is `true`) lacks a working GitHub CLI; everywhere else the sections above run as written, and you shouldn't check. If a `gh` command comes back "command not found" — or, since a `gh` binary can be present there, `HTTP 403: GitHub GraphQL is not available from Claude Code sessions` — swap in the GitHub MCP equivalents — the rest of the workflow is unchanged, including `git push`.
+Only the Claude Code web sandbox (`/home/user/bike_index`, where `$CLAUDE_CODE_REMOTE` is `true`) lacks a working GitHub CLI; everywhere else the sections above run as written, and you shouldn't check. If a `gh` command comes back "command not found" — or, since a `gh` binary can be present there, `HTTP 403: GitHub GraphQL is not available from Claude Code sessions` — swap in the GitHub MCP equivalents, or, where the session has none, `gh api` REST (`repos/bikeindex/bike_index/pulls`, which the GraphQL refusal doesn't cover) — the rest of the workflow is unchanged, including `git push`.
 
 | Where | `gh` | MCP |
 | --- | --- | --- |
 | Publish | `gh pr view --json …,state` | `list_pull_requests`, `state: "open"`, `head: "bikeindex:<branch>"` |
 | Publish | `gh pr list --state merged` | `list_pull_requests`, `state: "closed"` |
-| Publish | `gh pr create --draft` | `create_pull_request`, `draft: true`, `head: "<branch>"`, **then `update_pull_request` with the same body** — create appends a Claude Code footer server-side (the tell is the session id in its link) and only an update drops it; `add_issue_comment` does the same |
+| Publish | `gh pr create --draft` | `create_pull_request`, `draft: true`, `head: "<branch>"`, **then `update_pull_request` with the same body** — create appends a Claude Code footer server-side (the tell is the session id in its link) and only an update drops it, though in some sessions the update appends it again and nothing strips it (#5038); `add_issue_comment` does the same |
 | Publish | `gh pr edit <n> --body-file` | `update_pull_request` |
 
 Three traps in that column: `head` takes `owner:branch` when listing but a bare branch name when creating; the body is a string parameter, so `--body-file` has no equivalent; and `list_pull_requests` reports `merged: false` even for merged PRs — which is why the branch-state query asks for open PRs rather than filtering `all` on that field.

@@ -80,6 +80,54 @@ ALTER SEQUENCE public.logged_searches_id_seq OWNED BY public.logged_searches.id;
 
 
 --
+-- Name: officer_lookups; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.officer_lookups (
+    id bigint NOT NULL,
+    uuid uuid NOT NULL,
+    organization_id bigint,
+    user_id bigint,
+    entry_method integer,
+    bikebook_model_id character varying,
+    search_text character varying,
+    qr_host character varying,
+    manufacturer_class character varying,
+    answers jsonb,
+    result_class character varying,
+    mismatch boolean DEFAULT false NOT NULL,
+    mismatch_reasons character varying[] DEFAULT '{}'::character varying[] NOT NULL,
+    no_label boolean DEFAULT false NOT NULL,
+    region character varying,
+    city character varying,
+    serial_checked boolean DEFAULT false NOT NULL,
+    stolen_match boolean DEFAULT false NOT NULL,
+    sent_to_bikebook boolean DEFAULT false NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: officer_lookups_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.officer_lookups_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: officer_lookups_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.officer_lookups_id_seq OWNED BY public.officer_lookups.id;
+
+
+--
 -- Name: organization_statuses; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -240,6 +288,13 @@ ALTER TABLE ONLY public.logged_searches ALTER COLUMN id SET DEFAULT nextval('pub
 
 
 --
+-- Name: officer_lookups id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.officer_lookups ALTER COLUMN id SET DEFAULT nextval('public.officer_lookups_id_seq'::regclass);
+
+
+--
 -- Name: organization_statuses id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -281,6 +336,14 @@ ALTER TABLE ONLY public.ar_internal_metadata
 
 ALTER TABLE ONLY public.logged_searches
     ADD CONSTRAINT logged_searches_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: officer_lookups officer_lookups_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.officer_lookups
+    ADD CONSTRAINT officer_lookups_pkey PRIMARY KEY (id);
 
 
 --
@@ -349,6 +412,41 @@ CREATE INDEX index_logged_searches_on_request_id ON public.logged_searches USING
 --
 
 CREATE INDEX index_logged_searches_on_user_id ON public.logged_searches USING btree (user_id);
+
+
+--
+-- Name: index_officer_lookups_on_bikebook_model_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_officer_lookups_on_bikebook_model_id ON public.officer_lookups USING btree (bikebook_model_id);
+
+
+--
+-- Name: index_officer_lookups_on_created_at; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_officer_lookups_on_created_at ON public.officer_lookups USING btree (created_at);
+
+
+--
+-- Name: index_officer_lookups_on_organization_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_officer_lookups_on_organization_id ON public.officer_lookups USING btree (organization_id);
+
+
+--
+-- Name: index_officer_lookups_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_officer_lookups_on_user_id ON public.officer_lookups USING btree (user_id);
+
+
+--
+-- Name: index_officer_lookups_on_uuid; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_officer_lookups_on_uuid ON public.officer_lookups USING btree (uuid);
 
 
 --
@@ -428,6 +526,7 @@ CREATE INDEX index_versions_on_item_type_and_item_id ON public.versions USING bt
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261223162709'),
 ('20261130120000'),
 ('20261017210000'),
 ('20261017200000'),

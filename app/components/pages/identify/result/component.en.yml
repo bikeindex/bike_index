@@ -1,0 +1,99 @@
+---
+en:
+  components:
+    pages:
+      identify:
+        result:
+          answer_yes: 'Yes'
+          answers: Answers
+          as_described: As described
+          as_described_here: 'As described, it doesn''t meet %{state}''s e-bike rules:'
+          cant_confirm: A phone can't confirm a modification. Verify before acting.
+          cant_read: Can't read
+          check_the_registry: Check the registry
+          choose_state_for_rules: Choose a state to see its rules
+          class_ebike: Class %{n} e-bike
+          class_n: Class %{n}
+          class_rules_here: Class %{n} rules here
+          class_unknown: Class not known
+          copied: Copied
+          copy_bike_book_class: Bike Book class
+          copy_details: Copy details for report
+          copy_details_note: Make, model, class, top speed and wattage, ready to paste
+            into your own report.
+          copy_label: Class label
+          copy_make: Make
+          copy_model: Model
+          copy_state: State
+          copy_top_assist: Top assisted speed
+          copy_year: Year
+          could_it_be_stolen: Could it be stolen?
+          doesnt_match: Doesn't match the spec
+          edit_answers: Edit answers
+          from_your_answers: This result comes from your answers and the label.
+          help_add: Help us add this bike
+          help_add_intro: >-
+            Send what you entered to the Bike Index team. We review it before it goes
+            into Bike Book.
+          identify_another: Identify another bike
+          label: Label
+          location: Location
+          manufacturer_spec: Manufacturer spec
+          may_have_been_modified: It may have been modified.
+          motor: Motor
+          mph: "%{mph} mph"
+          no_label: No label
+          non_ebike_rules_here: Rules here if it isn't an e-bike
+          none: None
+          not_an_ebike: Not an e-bike
+          not_checked_against_spec: Not checked against a manufacturer spec
+          not_in_bike_book_html: >-
+            “%{search}” isn't in Bike Book yet. This result comes from your answers
+            and the label.
+          not_known: Not known
+          not_working: Not working
+          nothing_about_rider: Nothing about the rider is sent.
+          or: " or "
+          over_mph: Over %{mph} mph
+          pedal_assist: Pedal assist
+          pedals: Pedals
+          pedals_answer: pedals %{pedals}
+          reported_assist_speed: >-
+            You reported a pedal-assist top speed of %{reported}. Bike Book lists
+            %{spec} for this model.
+          reported_label: You reported a Class %{n} label. Bike Book lists Class %{spec}
+            for this model.
+          reported_pedals: >-
+            You reported pedals that don't work. Bike Book lists working pedals for
+            this model.
+          reported_throttle_added: You reported a throttle. Bike Book lists no throttle
+            for this model.
+          reported_throttle_speed: >-
+            You reported a throttle top speed over %{mph} mph. Bike Book lists %{spec}
+            mph for this model.
+          rules_here: Rules here
+          searched: Searched
+          see_all_rules: See all %{state} rules
+          see_class_rules_for: See Class %{n} rules for %{state}
+          see_rules_for: See the rules for %{state}
+          send_to_bike_book: Send to Bike Book
+          serial_help: Usually stamped under the bottom bracket
+          serial_number: Serial number
+          serial_placeholder: e.g. WTU123456
+          sign_in_to_send: Sign in to send to Bike Book
+          stolen_intro: >-
+            Run the serial number against the Bike Index registry. Verified officers
+            see owner details on a match.
+          stolen_intro_no_model: >-
+            The registry still works without a Bike Book match. Run the serial number
+            to check.
+          throttle: Throttle
+          to_mph: To %{mph} mph
+          watts: "%{watts} W"
+          what_gets_sent: What gets sent
+          working: Working
+          wouldnt_qualify: As described, it wouldn't qualify as a Class %{n} e-bike.
+          wouldnt_qualify_in: As described, it wouldn't qualify as a Class %{n} e-bike
+            in %{state}.
+          yes_over_mph: Yes, over %{mph} mph
+          yes_to_mph: Yes, to %{mph} mph

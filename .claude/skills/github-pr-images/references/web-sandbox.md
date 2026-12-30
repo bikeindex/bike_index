@@ -82,6 +82,8 @@ aren't archival.
 
 ## Posting, without `gh`
 
+Where the session has no GitHub MCP tools but `gh api` answers REST, post with SKILL.md step 3's `gh api` commands instead of the table below — the GraphQL refusal doesn't reach them, and #5038's probe and post went through that way.
+
 Same rules as SKILL.md step 3 — one `## Screenshots` comment per PR, edited in place.
 Find it the same way, by a body starting `## Screenshots` whoever posted it, paging
 through `get_comments` since on a busy PR it won't be on the first page.
