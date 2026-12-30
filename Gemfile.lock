@@ -145,7 +145,7 @@ GEM
       loofah
       rails
       rails-html-sanitizer
-    bootsnap (1.25.0)
+    bootsnap (1.27.1)
       msgpack (~> 1.5)
     brakeman (8.1.1)
       racc
@@ -173,7 +173,7 @@ GEM
       addressable
       capybara
       playwright-ruby-client (>= 1.16.0)
-    carrierwave (3.1.4)
+    carrierwave (3.1.5)
       activemodel (>= 6.0.0)
       activesupport (>= 6.0.0)
       addressable (~> 2.6)
@@ -209,7 +209,7 @@ GEM
     cruise (0.3.0)
     cruise (0.3.0-arm64-darwin)
     cruise (0.3.0-x86_64-linux-gnu)
-    css_parser (3.4.0)
+    css_parser (3.10.0)
       addressable
       base64
       ssrf_filter (~> 1.5)
@@ -374,9 +374,8 @@ GEM
       thor
       tilt
     hashdiff (1.2.1)
-    herb (0.11.1)
-    herb (0.11.1-arm64-darwin)
-    herb (0.11.1-x86_64-linux-gnu)
+    herb (0.11.3-arm64-darwin)
+    herb (0.11.3-x86_64-linux-gnu)
     highline (3.1.2)
       reline
     honeybadger (6.9.1)
@@ -541,9 +540,9 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.7.5)
-    nokogiri (1.19.7-arm64-darwin)
+    nokogiri (1.19.8-arm64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.7-x86_64-linux-gnu)
+    nokogiri (1.19.8-x86_64-linux-gnu)
       racc (~> 1.4)
     notiffany (0.1.3)
       nenv (~> 0.1)
@@ -553,7 +552,7 @@ GEM
       bigdecimal (>= 3.0)
     openssl (4.0.2)
     ostruct (0.6.3)
-    pagy (43.6.1)
+    pagy (43.9.0)
       json
       uri
       yaml
@@ -612,14 +611,14 @@ GEM
     pry-rails (0.3.11)
       pry (>= 0.13.0)
     public_suffix (7.0.5)
-    puma (8.1.2)
+    puma (8.1.5)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.9)
     rack-attack (6.8.0)
       rack (>= 1.0, < 4)
-    rack-mini-profiler (5.0.0)
-      rack (>= 1.2.0)
+    rack-mini-profiler (5.0.2)
+      rack (>= 2.1.0)
     rack-protection (4.2.2)
       base64 (>= 0.1.0)
       logger (>= 1.6.0)
@@ -680,7 +679,7 @@ GEM
       logger
       prism (>= 1.6.0)
       tsort
-    rdoc (8.1.0)
+    rdoc (8.2.0)
       erb
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
@@ -774,7 +773,7 @@ GEM
     ruby-vips (2.3.0)
       ffi (~> 1.12)
       logger
-    rubyzip (3.7.0)
+    rubyzip (3.10.1)
     sanitize (7.0.4)
       crass (~> 1.0.9)
       nokogiri (>= 1.19.7)
@@ -801,7 +800,7 @@ GEM
       logstash-event (~> 1.2)
       sidekiq (~> 8.0)
     simple_oauth (0.3.1)
-    simplecov (1.3.2)
+    simplecov (1.3.3)
     simplecov_json_formatter (0.1.4)
     singleton (0.3.0)
     sitemap_generator (7.1.0)
