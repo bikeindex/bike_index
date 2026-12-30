@@ -1,0 +1,15 @@
+---
+en:
+  components:
+    shared_blocks:
+      main_content:
+        organized_donation_ask:
+          body_html: >-
+            We're a nonprofit, and shops like yours keep the registry running. The
+            recommended tax-deductible donation is <strong>$10 a month, or $120 a
+            year</strong>, for each shop location.
+          donate_120: Donate $120
+          give_a_different_amount: Give a different amount
+          heading: Bike Index has always been free.
+          hide_for_30_days: Hide for 30 days
+          suggested_donation: Suggested donation
