@@ -360,22 +360,31 @@ RSpec.describe OrganizationSignupController, type: :request do
 
     context "as an admin of another organization" do
       include_context :request_spec_logged_in_as_organization_admin
-      let(:org_sidebar) { %(data-controller="shared-blocks--org-sidebar") }
 
-      it "shows the regular navbar, and the organization's sidebar again after" do
+      def sidebar_name = Nokogiri::HTML(response.body).at_css("#org_sidebar_nav")&.[]("aria-label")
+
+      it "shows the regular navbar, then the new organization's sidebar once it exists" do
         get "/my_account"
-        expect(response.body).to include org_sidebar
+        expect(sidebar_name).to eq current_organization.short_name
 
         get "#{base_url}/new"
         expect(response.status).to eq 200
-        expect(response.body).to_not include org_sidebar
+        expect(sidebar_name).to be_nil
         post base_url, params: {organization_signup: start_params}
         get "#{base_url}?step=2"
         expect(response.status).to eq 200
-        expect(response.body).to_not include org_sidebar
+        expect(sidebar_name).to be_nil
 
         get "/my_account"
-        expect(response.body).to include org_sidebar
+        expect(sidebar_name).to eq current_organization.short_name
+
+        patch base_url, params: {organization_signup: details_params}
+        organization = Organization.last
+        expect(response).to redirect_to info_path(organization)
+        get response.location
+        expect(sidebar_name).to eq organization.short_name
+        get "/my_account"
+        expect(sidebar_name).to eq organization.short_name
       end
     end
 
