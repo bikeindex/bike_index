@@ -47,7 +47,7 @@ module Pages
           end
 
           def cached_everywhere_counts(year)
-            Rails.cache.fetch("admin_graphs_year_counts_#{year}", expires_in: 1.hour) do
+            Rails.cache.fetch(["admin_graphs_year_counts", year, Time.zone.name], expires_in: 1.hour) do
               registered = with_projection(year, bikes, :created_at)
               stolen_counts(year, before_column: :date_stolen).merge(
                 REGISTRATION_LABELS.zip([registered,
@@ -64,20 +64,20 @@ module Pages
           end
 
           def stolen_counts(year, before_column:)
-            date = Date.new(year)
+            year_start = Time.zone.local(year)
             stolen = with_projection(year, stolen_records, DATE_STOLEN_YEARS.include?(year) ? :date_stolen : "stolen_records.created_at")
             recovered_in_year = with_projection(year, recovered_records, :recovered_at)
             {
               "Stolen in year" => stolen,
-              "Total stolen by eoy" => through_year(stolen_records.where(before_column => ...date).count, stolen),
+              "Total stolen by eoy" => through_year(stolen_records.where(before_column => ...year_start).count, stolen),
               "Recovered in year" => recovered_in_year,
-              "Recovered by eoy" => through_year(recovered_records.where(recovered_at: ...date).count, recovered_in_year)
+              "Recovered by eoy" => through_year(recovered_records.where(recovered_at: ...year_start).count, recovered_in_year)
             }
           end
 
           # [count, projected end-of-year count] - only the current year is projected, without seasonality
           def with_projection(year, scope, column)
-            count = scope.where(column => Date.new(year).all_year).count
+            count = scope.where(column => Time.zone.local(year).all_year).count
             return [count, nil] unless year == Time.current.year
 
             [count, count + (BigDecimal(scope.where(column => past_year).count) / 365 * days_left).to_i]
