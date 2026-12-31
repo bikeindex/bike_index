@@ -40,5 +40,16 @@ RSpec.describe Pages::Admin::Graphs::YearCounts::Component, type: :component do
       expect(current_year_counts["Recovered in year"]).to eq "1"
       expect(current_year_counts["Users in year"]).to be_nil
     end
+
+    context "on the last evening of the year" do
+      include ActiveSupport::Testing::TimeHelpers
+
+      around { |example| travel_to(Time.zone.local(2025, 12, 31, 20)) { example.run } }
+
+      it "counts the records from that day" do
+        expect(current_year_counts["Stolen in year"]).to eq "1"
+        expect(current_year_counts["Recovered in year"]).to eq "1"
+      end
+    end
   end
 end
