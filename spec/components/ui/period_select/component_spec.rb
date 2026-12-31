@@ -19,6 +19,7 @@ RSpec.describe UI::PeriodSelect::Component, type: :component do
     it "reads what the period's button does" do
       expect(described_class.period_label("month")).to eq "past 30 days"
       expect(described_class.period_label(:next_week)).to eq "next 7 days"
+      expect(described_class.period_label("ytd")).to eq "YTD"
       expect(described_class.period_label("all")).to eq "All"
       # Not a PERIODS key, so it falls back rather than raising
       expect(described_class.period_label("custom")).to eq "custom"
@@ -38,6 +39,7 @@ RSpec.describe UI::PeriodSelect::Component, type: :component do
 
     it "navigates, each period its own link, sized small" do
       expect(component).to have_css("a[data-period='week'][data-active='true']", class: small.split)
+      expect(component).to have_css("a[data-period='ytd'][href*='period=ytd']", text: "YTD")
       expect(component).to have_button("custom", class: small.split)
       expect(component).not_to have_css("input[type=radio]", visible: :all)
     end
