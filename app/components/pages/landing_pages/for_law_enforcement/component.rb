@@ -18,7 +18,7 @@ module Pages
           {key: "direct-contact", image: "features_0009_direct-communication.png", title: "Direct Contact with Owners",
            description: "Message bike owners directly via phone or email for abandoned bikes and recovered property with logged communications."},
           {key: "export", image: "features_0007_data-export.png", title: "Data Export",
-           description: "Export and share registration and recovery data with leadership to demonstrate program impact and success."},
+           description: "Export registration and recovery data to share with leadership."},
           {key: "impound", image: "features_0002_impound-lot.png", title: "Impound Lot Management",
            description: "Upload and search impound lot bikes, automatically notify owners, and manage ownership claims through the platform."},
           {key: "credibility", image: "features_0004_credibility-badges.png", title: "Credibility Badges",
@@ -33,11 +33,11 @@ module Pages
 
         FEATURES = [
           {image: "assets-law_1.png", title: "Law Enforcement Dashboard",
-           description: "See registration efforts in real-time. Track regional metrics, filter by time period, and export data to share results up the chain of command."},
+           description: "Track registrations and regional metrics, and filter by time period."},
           {image: "assets-law_2.png", title: "Investigative Resources",
            description: "QR stickers, LeadsOnline integration, daily stolen bike hot sheets, and credibility badges help you identify bad actors and verify ownership."},
           {image: "assets-law_3.png", title: "Community Recovery",
-           description: "Our network of ambassadors and social media tools turn your community into allies. Automatic theft alerts on Twitter, Facebook, and Instagram."}
+           description: "A network of ambassadors, plus automatic theft alerts on Twitter, Facebook, and Instagram."}
         ].freeze
 
         TESTIMONIALS = [

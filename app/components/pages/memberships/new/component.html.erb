@@ -2,10 +2,6 @@
   <section class="tw:border-b tw:border-gray-200 tw:dark:border-gray-700">
     <div class="tw:flex tw:flex-col tw:gap-10 tw:pt-8 tw:pb-8 tw:lg:flex-row tw:lg:items-center tw:lg:gap-16 tw:lg:pt-16 tw:lg:pb-14 <%= SharedBlocks::Marketing::Wrapper::Component::CONTAINER_CLASSES %>">
       <div class="tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:gap-5">
-        <p class="tw:m-0 <%= SharedBlocks::Marketing::SectionHeading::Component.eyebrow_classes(:purple) %>">
-          <%= translation(".bike_index_membership") %>
-        </p>
-
         <h1
           class="
             tw:m-0 tw:font-header tw:text-[36px] tw:leading-[1.04]
@@ -72,7 +68,7 @@
         "
       >
         <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".choose_your_membership"),
-          intro: translation(".every_tier_keeps_it_free"), id: "membership-plans-heading")) %>
+          intro: translation(".higher_tiers_thank_yous"), id: "membership-plans-heading")) %>
 
         <%= render(UI::Forms::RadioButtonGroup::Component.new(name: "membership[set_interval]",
           entries: interval_entries, selected: @interval, kind: :toggle)) %>
@@ -90,8 +86,7 @@
             class="
               tw:group/tier tw:mb-0 tw:flex tw:cursor-pointer tw:flex-col
               tw:gap-4 tw:rounded-lg tw:border tw:border-gray-200
-              tw:bg-white tw:p-6.5 tw:font-normal tw:transition-all
-              tw:duration-300 tw:hover:-translate-y-1.25
+              tw:bg-white tw:p-6.5 tw:font-normal
               tw:hover:shadow-[0_10px_30px_rgba(44,62,80,.16)]
               tw:has-checked:border-2 tw:has-checked:border-blue-600
               tw:has-checked:p-6.25
@@ -182,10 +177,8 @@
 
       <div
         class="
-          tw:flex tw:flex-col tw:gap-4 tw:rounded-lg tw:border
-          tw:border-gray-200 tw:bg-white tw:px-6.5 tw:py-5.5 tw:md:flex-row
-          tw:md:items-center tw:md:gap-7 tw:dark:border-gray-700
-          tw:dark:bg-gray-900
+          tw:flex tw:flex-col tw:gap-4 tw:md:flex-row tw:md:items-center
+          tw:md:gap-7
         "
       >
         <div class="tw:flex-1">
@@ -197,7 +190,7 @@
           </p>
 
           <p class="tw:m-0 tw:mt-1 tw:text-sm tw:text-gray-500">
-            <%= translation(".tax_deductible_cancel_any_time") %>
+            <%= translation(".cancel_any_time") %>
           </p>
         </div>
 
@@ -221,8 +214,7 @@
   <section class="tw:border-b tw:border-gray-200 tw:dark:border-gray-700">
     <div class="tw:grid tw:gap-12 tw:lg:grid-cols-2 <%= section_inner %>">
       <div class="tw:flex tw:flex-col tw:gap-4.5">
-        <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".keeps_free"),
-          heading: translation(".the_registry_open_to_everyone"))) %>
+        <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".the_registry_open_to_everyone"))) %>
 
         <% keeps_free.each do |row| %>
           <%= render(SharedBlocks::Marketing::IconFeature::Component.new(**row)) %>
@@ -230,8 +222,7 @@
       </div>
 
       <div class="tw:flex tw:flex-col tw:gap-4.5">
-        <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".builds_next"), eyebrow_color: :purple,
-          heading: translation(".new_tools_for_bike_owners"))) %>
+        <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".new_tools_for_bike_owners"))) %>
 
         <ul
           class="
@@ -299,8 +290,7 @@
   <section class="tw:border-b <%= SharedBlocks::Marketing::Wrapper::Component::BAND_CLASSES %>">
     <div class="tw:flex tw:flex-col tw:gap-8 tw:lg:flex-row tw:lg:gap-12 <%= section_inner %>">
       <div class="tw:lg:w-85 tw:lg:shrink-0">
-        <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".member_gear"), eyebrow_color: :purple,
-          heading: translation(".wear_the_shield"), intro: translation(".member_gear_body"))) %>
+        <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".wear_the_shield"), intro: translation(".member_gear_body"))) %>
       </div>
 
       <ul

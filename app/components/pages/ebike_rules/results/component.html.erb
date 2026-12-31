@@ -123,7 +123,6 @@
 
     <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-4 tw:p-[clamp(18px,3vw,28px)]!")) do %>
       <div>
-        <span class="<%= EYEBROW_CLASSES %>"><%= copy[:your_state] %></span>
         <h2 class="<%= NAME_CLASSES %>"><%= @state[:name] %></h2>
 
         <p class="tw:mt-1.5 tw:text-[15px] tw:text-gray-700 tw:dark:text-gray-300">

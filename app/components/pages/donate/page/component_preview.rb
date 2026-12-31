@@ -5,13 +5,13 @@ module Pages
     module Page
       class ComponentPreview < ApplicationComponentPreview
         def default
-          render(Pages::Donate::Page::Component.new(stripe_prices:,
-            recovery_displays: RecoveryDisplay.with_photo.limit(4)))
+          render(SharedBlocks::Marketing::Wrapper::Component.new(page: Pages::Donate::Page::Component.new(stripe_prices:,
+            recovery_displays: RecoveryDisplay.with_photo.limit(4))))
         end
 
         # From a major gift link, or a newsletter's "donate $500"
         def initial_amount
-          render(Pages::Donate::Page::Component.new(stripe_prices:, recovery_displays: [], initial_amount: "500"))
+          render(SharedBlocks::Marketing::Wrapper::Component.new(page: Pages::Donate::Page::Component.new(stripe_prices:, recovery_displays: [], initial_amount: "500")))
         end
 
         private

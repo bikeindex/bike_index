@@ -12,10 +12,6 @@
         tw:lg:self-end
       "
     >
-      <%= render(UI::Badge::Component.new(text: translation(".free_nonprofit_worldwide"), color: :empty, size: :lg)) do %>
-        <span class="tw:uppercase"><%= translation(".free_nonprofit_worldwide") %></span>
-      <% end %>
-
       <h1
         class="
           tw:m-0 tw:font-header tw:text-[36px] tw:leading-[1.05]
@@ -172,8 +168,7 @@
       <%= image_tag("kelsey/illustrations/comic-assets_bike-love-1.png", alt: "",
         class: "tw:block tw:h-auto tw:w-22 tw:lg:w-30", loading: "lazy") %>
 
-      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".keep_it_free"),
-        eyebrow_color: :purple, heading: bikes_registered, intro: translation(".donations_keep_it_free"))) %>
+      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: bikes_registered, intro: translation(".donations_keep_it_free"))) %>
     </div>
 
     <%= render(UI::Card::Component.new(additional_classes: "tw:flex tw:flex-col tw:gap-4 tw:p-7!")) do %>

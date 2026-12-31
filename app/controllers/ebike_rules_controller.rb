@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class EbikeRulesController < ApplicationController
+  before_action :force_html_response
+
   LOOKUP_PARAMS = %i[vehicle_models manual top_speed watts throttle throttle_speed].freeze
 
   def show

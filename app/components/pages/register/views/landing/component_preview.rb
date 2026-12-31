@@ -10,8 +10,8 @@ module Pages
             return production_notice("registration") if Rails.env.production?
 
             b_param = ::BParam.new(origin: "register_flow")
-            render(Pages::Register::Views::Landing::Component.new(b_param:, current_user: lookbook_user,
-              flow: ::BikeServices::Register.flow(b_param, course: nil), stripe_prices: ::StripePrice.active_for(::Currency.default)))
+            render(SharedBlocks::Marketing::Wrapper::Component.new(page: Pages::Register::Views::Landing::Component.new(b_param:, current_user: lookbook_user,
+              flow: ::BikeServices::Register.flow(b_param, course: nil), stripe_prices: ::StripePrice.active_for(::Currency.default))))
           end
         end
       end

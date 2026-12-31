@@ -57,13 +57,7 @@
       tw:group-has-[#donate-cadence-one-time:checked]/donate:hidden
     "
   >
-    <div
-      class="
-        tw:rounded-lg tw:border tw:border-[#a9d2f0] tw:bg-[#e8f3fc]
-        tw:px-3.75 tw:py-3.25 tw:text-[14.5px] tw:text-[#444]
-        tw:dark:border-blue-900 tw:dark:bg-blue-950 tw:dark:text-gray-200
-      "
-    >
+    <div class="tw:text-[14.5px] tw:text-[#444] tw:dark:text-gray-200">
       <% if @member %>
         <p class="tw:mb-1"><%= translation(".already_member") %></p>
         <%= link_to translation(".manage_membership"),

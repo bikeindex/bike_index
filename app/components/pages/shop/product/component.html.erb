@@ -8,10 +8,6 @@
     <%= tag.div(media, class: media_classes) %>
 
     <div>
-      <div class="tw:mb-3.5">
-        <%= render(UI::Badge::Component.new(text: @category, color: :notice, solid: true)) %>
-      </div>
-
       <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: @name, intro: @description,
         html_class: "tw:mb-6 tw:max-w-125")) %>
 

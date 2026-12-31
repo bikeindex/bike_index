@@ -1,10 +1,6 @@
 <section class="tw:border-b tw:border-gray-200 tw:wrap-anywhere tw:dark:border-gray-700">
   <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-8 tw:py-8 <%= SECTION_CLASSES %>">
     <div class="tw:min-w-0 tw:flex-[1_1_420px]">
-      <span class="tw:mb-2 tw:block <%= SharedBlocks::Marketing::SectionHeading::Component.eyebrow_classes(:purple) %>">
-        <%= translation(".ascend_setup_guide") %>
-      </span>
-
       <h1
         class="
           tw:m-0 tw:mb-2.5 tw:font-header tw:text-4xl tw:leading-[1.1]
@@ -229,7 +225,7 @@
 
 <section id="opt-out" class="tw:pb-14 tw:wrap-anywhere <%= SECTION_CLASSES %>">
   <%= render(UI::Card::Component.new(shadow: :black, additional_classes: "tw:p-5! tw:sm:p-8!")) do %>
-    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".optional"), eyebrow_color: :purple,
+    <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(
       heading: translation(".let_customers_opt_out"), intro: translation(".opt_out_intro"), html_class: "tw:mb-4")) %>
 
     <div data-controller="ui--collapse">

@@ -10,9 +10,8 @@
   <section class="tw:pt-6.5 tw:md:pb-10 tw:lg:pt-11.5 <%= container %>">
     <div class="tw:flex tw:flex-col tw:gap-6 tw:lg:flex-row tw:lg:gap-14">
       <div class="tw:flex tw:flex-1 tw:flex-col tw:gap-4.5">
-        <%= render(Pages::Donate::Hero::Component.new(eyebrow: translation(".eyebrow"), headline: translation(".headline"))) do %>
-          <span class="tw:lg:hidden"><%= translation(".lede_short") %></span>
-          <span class="tw:hidden tw:lg:inline"><%= translation(".lede_millions_registered", millions: bikes_millions) %></span>
+        <%= render(Pages::Donate::Hero::Component.new(headline: translation(".headline"))) do %>
+          <%= translation(".lede_short") %>
         <% end %>
 
         <%= render(SharedBlocks::Marketing::RegistryStats::Component.new(html_class: "tw:max-w-150 tw:lg:my-auto")) %>
@@ -27,8 +26,7 @@
 
   <section class="tw:border-y tw:py-5.5 tw:lg:border-b-0 tw:lg:py-11 <%= band %>">
     <div class="<%= container %>">
-      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(eyebrow: translation(".major_eyebrow"), eyebrow_color: :purple,
-        heading: translation(".major_title"), intro: translation(".major_body"), html_class: "tw:mb-6 tw:max-w-180")) %>
+      <%= render(SharedBlocks::Marketing::SectionHeading::Component.new(heading: translation(".major_title"), intro: translation(".major_body"), html_class: "tw:mb-6 tw:max-w-180")) %>
 
       <div
         class="
@@ -41,14 +39,7 @@
             href: donate_path(initial_amount: amount, source: @referral_source, currency: @form.currency_param, anchor: "donate-form"))) %>
         <% end %>
 
-        <div
-          class="
-            tw:py-1 tw:md:basis-full tw:md:rounded-lg tw:md:border
-            tw:md:border-[#e0e0e0] tw:md:bg-white tw:md:p-5.5 tw:lg:flex-1
-            tw:lg:basis-auto tw:dark:md:border-gray-700
-            tw:dark:md:bg-gray-800
-          "
-        >
+        <div class="tw:py-1 tw:md:basis-full tw:lg:flex-1 tw:lg:basis-auto tw:lg:pl-4">
           <h3 class="tw:mb-2 tw:hidden tw:text-[17px] tw:font-extrabold tw:md:block">
             <%= translation(".other_ways_title") %>
           </h3>

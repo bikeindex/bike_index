@@ -11,10 +11,9 @@ module Pages
         renders_one :pricing
         renders_one :note
 
-        def initialize(name:, category:, description:, url:, price: nil, flip: false, band: false, id: nil)
+        def initialize(name:, description:, url:, price: nil, flip: false, band: false, id: nil)
           @name = name
           @price = price
-          @category = category
           @description = description
           @url = url
           @flip = flip

@@ -61,8 +61,6 @@
                 data-ui--collapse-target="content"
               >
                 <%= render(UI::Card::Component.new(additional_classes: "tw:p-[clamp(18px,3vw,28px)]!")) do %>
-                  <span class="tw:mb-1 tw:block <%= Pages::EbikeRules::Results::Component::EYEBROW_CLASSES %>"><%= translation(".rules_that_apply", state: @place[:name]) %></span>
-
                   <h3 class="tw:mb-3 tw:font-header tw:text-xl tw:font-extrabold">
                     <%= state_law[:name] %>
                   </h3>
@@ -94,8 +92,6 @@
                     data-ebike-rules--classification-toggle-param-value="non_e_bike_type"
                     data-action="click@window->ebike-rules--classification-toggle#reveal"
                   >
-                    <span class="tw:mb-1 tw:block <%= Pages::EbikeRules::Results::Component::EYEBROW_CLASSES %>"><%= translation(".rules_that_apply", state: @place[:name]) %></span>
-
                     <% if non_e_bike_classifications.many? %>
                       <div
                         class="tw:my-3"

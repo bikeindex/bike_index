@@ -1,4 +1,4 @@
-<%= render(UI::Card::Component.new(additional_classes: "tw:relative tw:flex tw:flex-col tw:gap-3 tw:overflow-hidden tw:p-7! tw:pt-0! tw:transition-all tw:duration-300 tw:hover:-translate-y-1.25 tw:hover:shadow-[0_10px_30px_rgba(44,62,80,.16)]")) do %>
+<%= render(UI::Card::Component.new(additional_classes: "tw:relative tw:flex tw:flex-col tw:gap-3 tw:overflow-hidden tw:p-7! tw:pt-0! tw:hover:shadow-[0_10px_30px_rgba(44,62,80,.16)]")) do %>
   <div
     class="
       tw:@container tw:relative tw:-mx-7 tw:aspect-[1040/630]
@@ -21,12 +21,6 @@
   <span class="tw:relative tw:-mt-9 tw:flex tw:size-12 tw:items-center tw:justify-center tw:rounded-full tw:text-white tw:ring-4 tw:ring-white tw:dark:ring-gray-800 <%= @circle %>">
     <%= helpers.inline_svg_tag(@icon, class: "tw:size-5.5", aria_hidden: true) %>
   </span>
-
-  <% if @eyebrow.present? %>
-    <p class="tw:m-0 <%= SharedBlocks::Marketing::SectionHeading::Component.eyebrow_classes(:purple) %>">
-      <%= @eyebrow %>
-    </p>
-  <% end %>
 
   <h3 class="tw:m-0 tw:font-header tw:text-[22px] tw:font-extrabold">
     <%= @title %>
