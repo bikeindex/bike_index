@@ -47,7 +47,7 @@ module Pages
           end
 
           def cached_everywhere_counts(year)
-            Rails.cache.fetch("admin_graphs_year_counts_#{year}", expires_in: 1.hour) do
+            Rails.cache.fetch(["admin_graphs_year_counts", year, Time.zone.name], expires_in: 1.hour) do
               registered = with_projection(year, bikes, :created_at)
               stolen_counts(year, before_column: :date_stolen).merge(
                 REGISTRATION_LABELS.zip([registered,
