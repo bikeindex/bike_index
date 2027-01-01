@@ -96,7 +96,7 @@ RSpec.describe "Organized education courses", :js, type: :system do
 
     loop do
       all("input[type=checkbox]").each { |box| box.click unless box.checked? }
-      break unless page.has_button?("Continue", wait: 2)
+      break if find(:button, text: /\A(Continue|Finish preview)\z/).text == "Finish preview"
       click_button "Continue"
     end
 

@@ -10,9 +10,7 @@ en:
           bikes: Bikes
           combination: Combination
           donate: Donate
-          donations_keep_the_registry_running: >-
-            We're a nonprofit. Donations keep the registry running and stolen bikes
-            getting home.
+          donations_help_get_stolen_bikes_home: Donations help get stolen bikes home.
           edit: Edit
           header_title: "%{current_user_name} on Bike Index"
           helps_shops_and_police: Helps shops and police reach you if a bike is found.

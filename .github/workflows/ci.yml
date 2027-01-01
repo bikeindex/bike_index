@@ -2,6 +2,8 @@ name: CI
 
 on:
   push:
+    branches: [main]
+  pull_request:
 
 permissions:
   actions: write
@@ -15,16 +17,16 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # Dispatches review-app deploys from CI's single `on: push` run — a
-  # `pull_request: synchronize` trigger + label gate in review-app.yml would
-  # leave skipped check runs on every push to every unlabeled PR.
+  # Dispatches review-app deploys — review-app.yml says why it has no trigger of its own.
   # GITHUB_TOKEN can't fire event-driven triggers, but explicit
   # workflow_dispatch API calls are allowed (`actions: write` above).
   dispatch:
     name: "Dispatch - review app conditional triggering"
+    if: ${{ !github.event.pull_request.head.repo.fork }}
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ github.head_ref || github.ref_name }}
     steps:
       # retry: gh has no built-in retry, and a sporadic API failure shouldn't
       # fail the job. Progress goes to stderr — stdout would be captured by
@@ -32,14 +34,14 @@ jobs:
       - name: Dispatch review-app deploy (labeled PRs only)
         run: |
           retry() { local n=1; until "$@"; do [ $n -ge 3 ] && return 1; echo "attempt $n failed; retrying in 15s..." >&2; n=$((n+1)); sleep 15; done; }
-          pr=$(retry gh pr list --repo "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" \
+          pr=$(retry gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" \
             --state open --label review-app --json number --jq '.[0].number')
           if [ -n "$pr" ]; then
             echo "PR #$pr is open with the 'review-app' label -> dispatching review-app deploy"
             retry gh workflow run review-app.yml --repo "$GITHUB_REPOSITORY" \
-              --ref "$GITHUB_REF_NAME" -f pr_number="$pr" -f action=deploy
+              --ref "$BRANCH" -f pr_number="$pr" -f action=deploy
           else
-            echo "No open PR with the 'review-app' label for branch '$GITHUB_REF_NAME' -> NOT dispatching review-app deploy"
+            echo "No open PR with the 'review-app' label for branch '$BRANCH' -> NOT dispatching review-app deploy"
           fi
 
       # Sandbox tracks main: redeploy the persistent sandbox app on every push to
@@ -143,11 +145,16 @@ jobs:
         env:
           DOCKER_CLI_EXPERIMENTAL: enabled
         run: |
-          if docker manifest inspect ${{ steps.image.outputs.image }} > /dev/null 2>&1; then
+          if docker manifest inspect ${{ steps.image.outputs.image }} > /dev/null; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           else
             echo "found=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Stop if a fork needs a new image
+        if: github.event.pull_request.head.repo.fork && steps.existing.outputs.found != 'true'
+        run: |
+          echo "::error::No CI image for this PR's lockfiles, and a fork's token can't push one. If main's CI is still building it, re-run this. Otherwise a maintainer has to push the branch to $GITHUB_REPOSITORY and open a PR from it."
+          exit 1
       - name: Set up Docker Buildx
         if: steps.existing.outputs.found != 'true'
         uses: docker/setup-buildx-action@v4
@@ -226,12 +233,11 @@ jobs:
       #   run: echo "cpu-cores=$(nproc)" >> $GITHUB_OUTPUT
       # Checkout persists this App token (below) as the git creds so the sync
       # branch is pushed as the App — only a non-default-token push fires
-      # `on: push`, which is what attaches the required checks to the PR. The sync
-      # branch mints it too — its own run pushes further drift onto the branch.
+      # `on: pull_request`, which is what attaches the required checks to the PR.
       # Falls back to default creds until the App secrets exist.
       - name: Mint translations-sync token
         id: translations_token
-        if: matrix.ci_node_index == 1 && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/translations-sync-')) && env.TRANSLATIONS_SYNC_APP_ID != ''
+        if: matrix.ci_node_index == 1 && github.ref == 'refs/heads/main' && env.TRANSLATIONS_SYNC_APP_ID != ''
         uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.TRANSLATIONS_SYNC_APP_ID }}
@@ -264,8 +270,8 @@ jobs:
           su postgres -c "$pgbin/pg_ctl -D /pgdata -l /tmp/postgres.log -w -o '-c listen_addresses=127.0.0.1 -c fsync=off -c full_page_writes=off -c synchronous_commit=off' start"
       - name: Set up database
         run: bin/rails db:create db:schema:load:primary db:schema:load:analytics db:migrate
-      - name: Sync translations (main and open sync branches)
-        if: matrix.ci_node_index == 1
+      - name: Sync translations (main only)
+        if: matrix.ci_node_index == 1 && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ steps.translations_token.outputs.token || github.token }}
         run: bin/check_translations ${{ secrets.TRANSLATION_IO_API_KEY }}

@@ -20,6 +20,7 @@ RSpec.describe Pages::MyAccount::Show::BikeBox::Component, type: :component do
     expect(component).to have_link(href: "/bikes/#{bike.id}")
     expect(component).to have_css("strong", text: "Surly")
     expect(component).to have_text("SUR-77120934")
+    expect(component).not_to have_css("h3", text: /registered/i)
     expect(component).to have_link("List for sale")
     expect(component).to have_link("Mark stolen")
     expect(component).to have_link("Add a photo", href: "/bikes/#{bike.id}/edit/photos")
@@ -130,8 +131,9 @@ RSpec.describe Pages::MyAccount::Show::BikeBox::Component, type: :component do
       bike.update(updated_at: Time.current)
     end
 
-    it "shows where" do
+    it "shows where, with the status beside the title" do
       expect(component).to have_text("Chicago")
+      expect(component).to have_css("h3", text: /stolen/i)
     end
   end
 

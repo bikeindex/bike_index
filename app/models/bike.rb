@@ -664,9 +664,10 @@ class Bike < ApplicationRecord
     @phone
   end
 
+  # Passed an organization, a superuser sees what that organization's admin sees
   def phoneable_by?(passed_user = nil, organization = nil)
     return false unless phone.present?
-    return true if passed_user&.superuser?(controller_name: "bikes", action_name: "show")
+    return true if organization.blank? && passed_user&.superuser?(controller_name: "bikes", action_name: "show")
 
     if current_stolen_record.blank?
       return false unless contact_owner?(passed_user, organization) # This return false if user isn't present
@@ -675,8 +676,8 @@ class Bike < ApplicationRecord
     end
     return true if current_stolen_record.phone_for_everyone
     return false if passed_user.blank?
-    return true if current_stolen_record.phone_for_shops && passed_user.has_shop_organization_role?
-    return true if current_stolen_record.phone_for_police && passed_user.has_police_organization_role?
+    return true if current_stolen_record.phone_for_shops && (organization&.bike_shop? || passed_user.has_shop_organization_role?)
+    return true if current_stolen_record.phone_for_police && (organization&.law_enforcement? || passed_user.has_police_organization_role?)
 
     current_stolen_record.phone_for_users
   end

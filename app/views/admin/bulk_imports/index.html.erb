@@ -1,6 +1,6 @@
 <% rendered_chart = capture do %>
-  <% chart_data = UI::Chart::Component.time_range_counts(collection: matching_bulk_imports, time_range: @time_range) %>
-  <%= render(UI::Chart::Component.new(series: [{name: "Bulk imports", data: chart_data}], time_range: @time_range)) %>
+  <% series = {"Success" => matching_bulk_imports.where.not(id: BulkImport.blocking_errors), "Failed" => matching_bulk_imports.blocking_errors}.map { |name, collection| {name:, data: UI::Chart::Component.time_range_counts(collection:, time_range: @time_range)} } %>
+  <%= render(UI::Chart::Component.new(series:, time_range: @time_range, stacked: true)) %>
 <% end %>
 
 <% table_view = capture do %>
@@ -49,6 +49,7 @@
       <% dropdown.with_entry_item { render UI::ActiveLink::Component.new(text: "With and without errors", path: url_for(sortable_search_params.merge(search_errors: nil)), match_params: {search_errors: nil}) } %>
       <% dropdown.with_entry_item { render UI::ActiveLink::Component.new(text: "Without errors", path: url_for(sortable_search_params.merge(search_errors: "no_error")), match_params: {search_errors: "no_error"}) } %>
       <% dropdown.with_entry_divider %>
+      <% dropdown.with_entry_item { render UI::ActiveLink::Component.new(text: "Failed (blocking error)", path: url_for(sortable_search_params.merge(search_errors: "failed")), match_params: {search_errors: "failed"}) } %>
       <% dropdown.with_entry_item { render UI::ActiveLink::Component.new(text: "File Error (fully blocks import)", path: url_for(sortable_search_params.merge(search_errors: "file_error")), match_params: {search_errors: "file_error"}) } %>
       <% dropdown.with_entry_item { render UI::ActiveLink::Component.new(text: "Line Error", path: url_for(sortable_search_params.merge(search_errors: "line_error")), match_params: {search_errors: "line_error"}) } %>
       <% dropdown.with_entry_item { render UI::ActiveLink::Component.new(text: "Ascend error", path: url_for(sortable_search_params.merge(search_errors: "ascend_error")), match_params: {search_errors: "ascend_error"}) } %>
