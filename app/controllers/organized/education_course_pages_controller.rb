@@ -50,7 +50,7 @@ module Organized
     # Every action here changes the draft, so the edit feature gates the whole controller
     def ensure_access_to_edit_education_courses!
       return unless ensure_current_organization!
-      return true if current_organization.enabled?("education_courses_edit") || current_user.superuser?
+      return true if feature_enabled_or_superuser?(current_organization.enabled?("education_courses_edit"))
 
       raise_do_not_have_access!
     end

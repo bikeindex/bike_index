@@ -17,7 +17,7 @@ name: Review App
 # leaves skipped check runs on every push to every unlabeled PR. ci.yml's
 # `dispatch` job gates on the label instead.
 #
-# Fork PRs never auto-deploy (their pushes don't run ci.yml in this repo); a
+# Fork PRs never auto-deploy (ci.yml skips `dispatch` on their runs); a
 # maintainer reviews the diff, then deploys via workflow_dispatch.
 #
 # `pr_number: sandbox` targets the persistent sandbox app instead of a PR, and is

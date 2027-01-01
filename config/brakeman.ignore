@@ -868,13 +868,13 @@
     {
       "warning_type": "Cross-Site Scripting",
       "warning_code": 4,
-      "fingerprint": "cf67c4d450644db6dfa8503bda560a24ce891ca5c55cd10c1cb60ec2e463ba24",
+      "fingerprint": "38aee96ce728fda87cc0c7a2f1f67a54ac6b80686949327c4c08213b2f71864e",
       "check_name": "LinkToHref",
       "message": "Potentially unsafe model attribute in `link_to` href",
       "file": "app/views/admin/bulk_imports/show.html.haml",
       "line": 16,
       "link": "https://brakemanscanner.org/docs/warning_types/link_to_href",
-      "code": "link_to(BulkImport.find(params[:id]).file_url, BulkImport.find(params[:id]).file_url, :class => \"twlink\")",
+      "code": "link_to(BulkImport.find(params[:id]).file_filename, BulkImport.find(params[:id]).file_url, :class => \"twlink\")",
       "render_path": [
         {
           "type": "controller",
@@ -1449,25 +1449,25 @@
     {
       "warning_type": "SQL Injection",
       "warning_code": 0,
-      "fingerprint": "639c539cc6e4ed486cbd5f9844b8600bcba5a5dc4ae2195a215ac87a37f0127d",
+      "fingerprint": "b013f6f257d613b5475a829bd0542595a5adc4bf4e57dd15ace5cab2ac5a19f1",
       "check_name": "SQL",
       "message": "Possible SQL injection",
-      "file": "app/controllers/organized/recoveries_controller.rb",
-      "line": 51,
+      "file": "app/models/concerns/search_radius_metricable.rb",
+      "line": 21,
       "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
-      "code": "StolenRecord.recovered.within_bounding_box(GeocodeHelper.bounding_box(current_organization.search_coordinates, @distance)).where(\"#{Geocoder::Sql.full_distance(*current_organization.search_coordinates, \"stolen_records.latitude\", \"stolen_records.longitude\", :units => :mi)} <= ?\", @distance)",
+      "code": "scope.within_bounding_box(bounding_box(distance)).where(\"#{Geocoder::Sql.full_distance(*search_coordinates, \"#{scope.table_name}.latitude\", \"#{scope.table_name}.longitude\", :units => :mi)} <= ?\", distance)",
       "render_path": null,
       "location": {
         "type": "method",
-        "class": "Organized::RecoveriesController",
-        "method": "nearby_recoveries"
+        "class": "SearchRadiusMetricable",
+        "method": "within_distance"
       },
-      "user_input": "Geocoder::Sql.full_distance(*current_organization.search_coordinates, \"stolen_records.latitude\", \"stolen_records.longitude\", :units => :mi)",
-      "confidence": "Medium",
+      "user_input": "Geocoder::Sql.full_distance(*search_coordinates, \"#{scope.table_name}.latitude\", \"#{scope.table_name}.longitude\", :units => :mi)",
+      "confidence": "Weak",
       "cwe_id": [
         89
       ],
-      "note": "Geocoder::Sql.full_distance interpolates the organization's stored coordinates; the distance is a bound parameter"
+      "note": "Geocoder::Sql.full_distance interpolates the stored coordinates and the scope model's table name; the distance is a bound parameter"
     }
   ],
   "brakeman_version": "8.1.0"

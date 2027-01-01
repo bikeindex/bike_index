@@ -36,7 +36,7 @@ RSpec.describe ImageJobs::ProcessPublicImageJob, type: :job do
     PublicImage.create!(imageable: bike, file: blob.signed_id)
   end
 
-  it "strips exif, generates the variants and marks the blob" do
+  it "strips exif, generates the variants and marks the blob, leaves it be once stripped, and finishes the variants on a retry without re-encoding it" do
     expect(exif_fields(File.binread(Rails.root.join(image_path)))).to be_present
     expect(public_image.file_needs_processing?).to be_truthy
     original_key, original_checksum = blob.key, blob.checksum
@@ -59,6 +59,22 @@ RSpec.describe ImageJobs::ProcessPublicImageJob, type: :job do
     PublicImage::VARIANTS.each_key do |size|
       expect(blob.service.exist?(public_image.file.variant(size).key)).to be_truthy
     end
+
+    # Already stripped, or no file at all
+    expect { instance.perform(public_image.id) }.to_not change { blob.reload.checksum }
+    expect { instance.perform(FactoryBot.create(:public_image, imageable: bike).id) }.to_not raise_error
+
+    variant_key = public_image.file.variant(:small).key
+    # Stand in for dying between the strip and the variants
+    blob.service.delete(variant_key)
+    blob.update!(binx_data: blob.binx_data.except("processed"))
+    expect(public_image.reload.file_needs_processing?).to be_truthy
+
+    expect { instance.perform(public_image.id) }.to_not change { blob.reload.checksum }
+
+    expect(blob.service.exist?(variant_key)).to be_truthy
+    expect(blob.binx_data).to eq target_binx_data.merge("b_param_id" => 42)
+    expect(public_image.reload.file_needs_processing?).to be_falsey
   end
 
   # Rails protects only analyzed/identified/composed, so the rest is the client's to set
@@ -71,13 +87,6 @@ RSpec.describe ImageJobs::ProcessPublicImageJob, type: :job do
     instance.perform(public_image.id)
 
     expect(exif_fields(public_image.reload.file.blob.download)).to be_empty
-  end
-
-  it "does not rewrite an already stripped blob, or a record without a file" do
-    instance.perform(public_image.id)
-
-    expect { instance.perform(public_image.id) }.to_not change { blob.reload.checksum }
-    expect { instance.perform(FactoryBot.create(:public_image, imageable: bike).id) }.to_not raise_error
   end
 
   context "animated gif" do
@@ -138,21 +147,6 @@ RSpec.describe ImageJobs::ProcessPublicImageJob, type: :job do
 
     expect(Honeybadger).to have_received(:notify).once
     expect(public_image.reload.file_needs_processing?).to be_truthy
-  end
-
-  it "finishes the variants on a retry, without re-encoding the original" do
-    instance.perform(public_image.id)
-    variant_key = public_image.file.variant(:small).key
-    # Stand in for dying between the strip and the variants
-    blob.service.delete(variant_key)
-    blob.update!(binx_data: blob.binx_data.except("processed"))
-    expect(public_image.reload.file_needs_processing?).to be_truthy
-
-    expect { instance.perform(public_image.id) }.to_not change { blob.reload.checksum }
-
-    expect(blob.service.exist?(variant_key)).to be_truthy
-    expect(blob.binx_data).to eq target_binx_data
-    expect(public_image.reload.file_needs_processing?).to be_falsey
   end
 
   # Recorded against the real bikeindex-test bucket; re-record with R2_TEST_* from .env.test

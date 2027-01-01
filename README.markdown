@@ -55,7 +55,7 @@ Sent emails are captured by [letter_opener_web][] and viewable at [localhost:304
 
 ## Localization
 
-See the [localization docs](docs/localization.markdown) for details (we use [translation.io](https://translation.io/) for localization).
+See the [localization docs](docs/translation.markdown) for details (we use [translation.io](https://translation.io/) for localization).
 
 ## Testing
 

@@ -7,6 +7,8 @@ RSpec.describe UI::Table::ColumnSettings::Component, :js, type: :system do
 
   it "moves a column dragged by its handle or by its arrow keys, keeps the order after a reload, and returns it to default" do
     visit "/rails/view_components/ui/table/column_settings/component/default"
+    # Every column shows until ui--table-column-settings connects, and column_order doesn't retry
+    wait_for_stimulus("ui--table-column-order")
 
     expect(column_order).to eq %w[color_cell size_cell]
     click_button "Column settings"
