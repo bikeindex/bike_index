@@ -109,13 +109,54 @@ RSpec.describe Bikes::EditsController, type: :request do
   context "merged into its shop's POS registration" do
     let(:pos_registration_match) { FactoryBot.create(:pos_registration_match, status: :merged, user: bike_creator) }
     let(:bike) { pos_registration_match.bike }
+    let(:pos_bike) { pos_registration_match.pos_bike }
     before { bike.destroy! }
 
-    it "redirects to the POS registration's page, but not a form submission" do
+    it "redirects to the POS registration's page, and saves a form from a page opened before the merge to it" do
       get edit_bike_path(bike.id, edit_template: "photos")
-      expect(response).to redirect_to(edit_bike_path(pos_registration_match.pos_bike_id, edit_template: "photos"))
+      expect(response).to redirect_to(edit_bike_path(pos_bike.id, edit_template: "photos"))
+      patch bike_path(bike.id), params: {bike: {description: "Lost"}, edit_template: "bike_details"}
+      expect(response).to redirect_to(edit_bike_url(pos_bike, edit_template: "bike_details"))
+      expect(flash[:notice]).to be_blank
+      expect(pos_bike.reload.description).to eq "Lost"
+      expect(Bike.unscoped.find(bike.id).description).not_to eq "Lost"
+    end
+
+    it "keeps the POS registration's organizations and their permissions, which a Groups page from before lists in full" do
+      organization_id = pos_bike.creation_organization_id
+      expect(pos_bike.bike_organizations.pluck(:organization_id, :can_not_edit_claimed)).to eq([[organization_id, false]])
+      patch bike_path(bike.id), params: {bike: {bike_organization_ids: ""}, organization_ids_can_edit_claimed_present: true,
+                                         edit_template: "groups"}
+      expect(response).to redirect_to(edit_bike_url(pos_bike, edit_template: "groups"))
+      expect(flash[:notice]).to match(/groups, Strava gear and address weren't changed/)
+      expect(pos_bike.reload.bike_organizations.pluck(:organization_id, :can_not_edit_claimed)).to eq([[organization_id, false]])
+    end
+
+    it "keeps the POS registration's address, from a Bike Details page with its default one" do
+      address_record = FactoryBot.create(:address_record, kind: :bike, bike_id: pos_bike.id)
+      pos_bike.update!(address_record:, address_set_manually: true)
+      address_record_attributes = {country_id: Country.united_states.id, city: "Sacramento", postal_code: ""}
+      patch bike_path(bike.id), params: {bike: {description: "Lost", address_record_attributes:}, edit_template: "bike_details"}
+      expect(pos_bike.reload.description).to eq "Lost"
+      expect(pos_bike.address_record).to have_attributes(id: address_record.id, city: "Davis", postal_code: "95616")
+    end
+
+    it "doesn't save once the POS registration is deleted too" do
+      pos_bike.destroy!
       patch bike_path(bike.id), params: {bike: {description: "Lost"}}
       expect(response.status).to eq 404
+    end
+
+    context "someone else" do
+      let(:current_user) { FactoryBot.create(:user_confirmed) }
+
+      it "doesn't save, or say what it didn't change" do
+        patch bike_path(bike.id), params: {bike: {description: "Lost"}, organization_ids_can_edit_claimed_present: true,
+                                           edit_template: "groups"}
+        expect(flash[:error]).to be_present
+        expect(flash[:notice]).to be_blank
+        expect(pos_bike.reload.description).not_to eq "Lost"
+      end
     end
   end
 

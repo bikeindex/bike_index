@@ -74,10 +74,13 @@ RSpec.describe PosRegistrationMatch, type: :model do
   describe "merged_into" do
     let(:match) { FactoryBot.create(:pos_registration_match, status: :merged) }
 
-    it "is the POS registration, once the owner's is deleted" do
+    it "is the POS registration, once the owner's is deleted, until it's deleted too" do
       expect(described_class.merged_into(match.bike)).to be_nil
       match.bike.destroy!
-      expect(described_class.merged_into(Bike.unscoped.find(match.bike_id))).to eq match.pos_bike
+      bike = Bike.unscoped.find(match.bike_id)
+      expect(described_class.merged_into(bike)).to eq match.pos_bike
+      match.pos_bike.destroy!
+      expect(described_class.merged_into(bike)).to be_nil
     end
   end
 end
