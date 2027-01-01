@@ -3,10 +3,10 @@
 module Pages
   module Admin
     module Users
-      module Header
+      module Summary
         class ComponentPreview < ApplicationComponentPreview
           def default
-            render(Pages::Admin::Users::Header::Component.new(user: lookbook_user, active: :edit))
+            render(Pages::Admin::Users::Summary::Component.new(user: lookbook_user, active: :edit))
           end
         end
       end

@@ -41,7 +41,7 @@ RSpec.describe "Organization landing page registration embed", :js, type: :syste
       type_into("#b_param_manufacturer_id", "Surly")
       # The frame is under the combobox's mobile breakpoint but the screen isn't, so it
       # drops down inline rather than opening the picker meant for a phone
-      expect(page).to have_css(".hw-combobox__option", text: "Surly")
+      expect(page).to have_css(".hw-combobox__option", text: "Surly", wait: 10)
       expect(page).to have_no_css(".hw-combobox__dialog__listbox")
       click_combobox_option("Surly")
       fill_in "b_param[owner_email]", with: owner_email

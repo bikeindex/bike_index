@@ -266,6 +266,8 @@ RSpec.describe "Organized parking notifications", :js, type: :system do
       playwright_page.context.route("https://maps.bikeindex.org/**", proc { |route, _request|
         route.fulfill(status: 200, json: {version: 8, sources: {}, layers: []})
       })
+      # MapLibre jumps rather than flies, skipping the seconds-long New York to Chicago flight
+      playwright_page.emulate_media(reducedMotion: "reduce")
     end
     # An area around both New York and Chicago
     visit "#{base_url}?search_southwest_coords=40,-88&search_northeast_coords=42.5,-73"
@@ -315,8 +317,7 @@ RSpec.describe "Organized parking notifications", :js, type: :system do
     # The resolve reloads the page, and the map waits on MapLibre from the CDN again
     expect(page).to have_content("0 visible", wait: 15)
     click_button "Fit map to notifications"
-    # The count updates when the fly from New York to Chicago lands, a few seconds out
-    expect(page).to have_content("1 visible", wait: 10)
+    expect(page).to have_content("1 visible")
     expect(page).not_to have_current_path(/map_location/)
     # The ungeocoded row has no pin to bring into view
     expect(page).not_to have_button("Fit map to notifications")
