@@ -58,8 +58,8 @@ RSpec.describe Pages::MyAccount::StravaIntegration::Component, type: :component 
   context "connected - synced" do
     let!(:strava_integration) { FactoryBot.create(:strava_integration, :synced, user: user) }
 
-    it "renders connected status and activity count" do
-      expect(component).to have_text("Connected")
+    it "renders the activity count, with no status badge" do
+      expect(component).not_to have_text("Connected")
       expect(component).to have_text(/150\s+activities synced/)
     end
 
@@ -75,7 +75,7 @@ RSpec.describe Pages::MyAccount::StravaIntegration::Component, type: :component 
     end
 
     it "does not render gear section without gear" do
-      expect(component).to have_text("Connected")
+      expect(component).to have_text("activities synced")
       expect(component).not_to have_text("Strava bikes connected")
     end
 

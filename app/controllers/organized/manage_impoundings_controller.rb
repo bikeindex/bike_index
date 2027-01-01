@@ -32,7 +32,7 @@ module Organized
     def assign_organization
       @organization = current_organization
       @impound_configuration = @organization&.fetch_impound_configuration
-      return true if @organization.enabled?("impound_bikes") || current_user.superuser?
+      return true if feature_enabled_or_superuser?(@organization.enabled?("impound_bikes"))
 
       raise_do_not_have_access!
     end

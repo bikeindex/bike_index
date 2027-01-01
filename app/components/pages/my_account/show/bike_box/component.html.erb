@@ -18,7 +18,7 @@
       <div class="tw:flex tw:min-w-0 tw:flex-col tw:gap-2.5">
         <h3 class="tw:m-0 tw:font-sans tw:text-base tw:leading-snug tw:normal-case">
           <%# Pulled left and sized to the title so it lines up %>
-          <span class="tw:has-[*]:-ml-[calc(0.5rem+1px)]"><%= render(Atoms::RegistrationStatusBadge::Component.new(bike: @bike, size: :inherit, time: Atoms::RegistrationStatusBadge::Component.event_time(@bike))) %></span>
+          <span class="tw:has-[*]:-ml-[calc(0.5rem+1px)]"><%= render(Atoms::RegistrationStatusBadge::Component.new(bike: @bike, skip_with_owner: true, size: :inherit, time: Atoms::RegistrationStatusBadge::Component.event_time(@bike))) %></span>
 
           <%= link_to bike_path(@bike), class: "tw:twtext-color tw:hover:underline" do %>
             <strong><%= [@bike.year, @bike.mnfg_name].compact.join(" ") %></strong>
@@ -84,8 +84,8 @@
           tw:col-span-2 tw:flex tw:flex-wrap tw:items-center tw:divide-x
           tw:divide-gray-300 tw:text-[15px] tw:font-semibold
           tw:@xl:col-span-1 tw:@xl:col-start-3 tw:@xl:row-span-2
-          tw:@xl:row-start-1 tw:@xl:flex-col tw:@xl:items-start tw:@xl:gap-2
-          tw:@xl:divide-x-0 tw:@xl:px-2 tw:dark:divide-gray-600
+          tw:@xl:row-start-1 tw:@xl:flex-col tw:@xl:items-end tw:@xl:gap-2
+          tw:@xl:divide-x-0 tw:@xl:pr-1 tw:@xl:pl-2 tw:dark:divide-gray-600
           tw:[&>a]:px-3 tw:[&>a]:py-1 tw:[&>a]:leading-tight
           tw:@xl:[&>a]:px-0 tw:[&>a:first-child]:pl-0
         "

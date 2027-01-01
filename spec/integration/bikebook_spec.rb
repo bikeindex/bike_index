@@ -373,7 +373,7 @@ RSpec.describe "Bike Book", :js, type: :system do
     within("[aria-label='Geometry overlay']") do
       expect(first("ul").all("li").map(&:text)).to eq(["Aventón Level 4 REC Step-Through Regular", "Aventón Level 2 Step-Through S/M"])
       frames = all("svg[role='img'] > g", visible: :all)
-      expect(frames.map { it.has_css?("path", visible: :all) }).to eq([true, false])
+      expect(frames.map { it.has_css?("path", visible: :all, wait: false) }).to eq([true, false])
       wheels = frames.last.all("circle", visible: :all).map { it[:cx].to_f }
       expect(wheels.first).to eq 0
       # the drawn frame's rear wheel on the same spot
