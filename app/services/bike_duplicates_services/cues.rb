@@ -67,6 +67,11 @@ module BikeDuplicatesServices
 
     # Markings match the serial as entered, since normalizing turns ISO designations into digits
     # that ordinary serials contain ("ISO 4210" becomes 1504210)
+    def standard_marking(serials)
+      simple = Array(serials).map { simple_serial(it) }
+      STANDARD_DESIGNATIONS.find { |_designation, marking| simple.any? { it.include?(marking) } }&.first
+    end
+
     def simple_serial(serial) = serial.to_s.upcase.gsub(/[^A-Z0-9]/, "")
 
     def cues(serials:, entered_serials:, record_count:, contact_count:, test_count:, review_contact_count:, single_contact:, model_match_count: 0, manufacturer_names: {}, shop_default_propulsion: false)
@@ -140,11 +145,6 @@ module BikeDuplicatesServices
     # private below here
     #
 
-    def standard_marking(serials)
-      simple = Array(serials).map { simple_serial(it) }
-      STANDARD_DESIGNATIONS.find { |_designation, marking| simple.any? { it.include?(marking) } }&.first
-    end
-
     def calculated_manufacturer_name_serials
       Manufacturer.pluck(:name).filter_map do |name|
         normalized = SerialNormalizer.no_space(SerialNormalizer.normalized_and_corrected(name))
@@ -157,6 +157,6 @@ module BikeDuplicatesServices
       (filter == "none") ? (keys - ["single_contact"]).none? : keys.include?(filter)
     end
 
-    conceal :calculated_manufacturer_name_serials, :matches_filter?, :simple_serial, :standard_marking
+    conceal :calculated_manufacturer_name_serials, :matches_filter?, :simple_serial
   end
 end

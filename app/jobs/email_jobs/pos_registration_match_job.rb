@@ -9,10 +9,11 @@ module EmailJobs
 
       with_redlock(pos_registration_match_id) do
         match = PosRegistrationMatch.find_by_id(pos_registration_match_id)
-        # Rechecked, since a theft or a transfer can come after the match
+        # Rechecked, since a theft, a transfer or another registration can come after the match
         next unless match&.confirmable?
 
-        match.add_review_reasons!(PosRegistrationMatch.review_reasons_for(match.bike, match.pos_bike))
+        match.add_review_reasons!(PosRegistrationMatch.review_reasons_for(match.bike, match.pos_bike).presence ||
+          (PosRegistrationMatch.other_registrations?(match.bike, match.pos_bike) ? ["multiple_registrations"] : []))
         next unless match.merge_candidate?
 
         user = match.bike.user
