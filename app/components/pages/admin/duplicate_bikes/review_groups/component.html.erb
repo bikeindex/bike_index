@@ -38,6 +38,10 @@
       <% cues.each do |cue| %>
         <%= render UI::Badge::Component.new(text: cue.label, title: cue.reason, color: cue.color, size: :sm) %>
       <% end %>
+
+      <% group["pos_registration_matches"].each do |match| %>
+        <%= render UI::Badge::Component.new(text: "Shop match #{match.status.humanize.downcase}", color: :cyan, size: :sm) %>
+      <% end %>
     </div>
   <% end %>
 

@@ -326,7 +326,7 @@ Rails.application.routes.draw do
       end
     end
     resources :duplicate_bikes, only: %i[index show]
-    resources :pos_registration_matches, only: %i[index]
+    resources :pos_registration_matches, only: %i[index create]
     get "credibility_badges", to: "dashboard#credibility_badges"
     get "maintenance", to: "dashboard#maintenance"
     get "scheduled_jobs", to: "dashboard#scheduled_jobs"
