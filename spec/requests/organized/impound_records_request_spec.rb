@@ -139,7 +139,7 @@ RSpec.describe Organized::ImpoundRecordsController, type: :request do
   end
 
   describe "show" do
-    it "renders, by display_id and by pkey" do
+    it "renders, by display_id and by pkey, and 404s for an unknown id" do
       impound_record.reload
       expect(impound_record.display_id).to eq "1111"
       get "#{base_url}/1111"
@@ -153,6 +153,9 @@ RSpec.describe Organized::ImpoundRecordsController, type: :request do
       expect(assigns(:impound_record)).to eq impound_record
       expect(response.body).not_to include("created from a parking notification")
       expect(response.body).not_to include("Current location")
+
+      get "#{base_url}/2812912"
+      expect(response.status).to eq 404
     end
     context "held at a location" do
       let(:location) { FactoryBot.create(:location, :with_address_record, address_in: :new_york, organization: current_organization, name: "Back lot") }
@@ -206,12 +209,6 @@ RSpec.describe Organized::ImpoundRecordsController, type: :request do
         expect(response.status).to eq(200)
         expect(response).to render_template(:show)
         expect(assigns(:impound_record)).to eq impound_record
-      end
-    end
-    context "not found" do
-      it "raises" do
-        get "#{base_url}/2812912"
-        expect(response.status).to eq 404
       end
     end
   end
@@ -298,7 +295,16 @@ RSpec.describe Organized::ImpoundRecordsController, type: :request do
     context "transferred_to_new_owner" do
       let(:kind) { "transferred_to_new_owner" }
       let(:update_params_with_email) { update_params.merge(transfer_email: "a@b.c") }
-      it "sends to a new owner" do
+      it "returns with a flash error without a transfer_email, and sends to a new owner with one" do
+        expect {
+          put "#{base_url}/#{impound_record.display_id}", params: {impound_record_update: update_params}
+        }.to_not change(ImpoundRecordUpdate, :count)
+        expect(flash[:error]).to be_present
+        expect(response).to render_template(:show)
+        expect(ActionMailer::Base.deliveries.count).to eq 0
+        impound_record.reload
+        expect(impound_record.current?).to be_truthy
+
         bike.reload
         expect(bike.status_impounded?).to be_truthy
         expect {
@@ -328,18 +334,6 @@ RSpec.describe Organized::ImpoundRecordsController, type: :request do
         expect(bike.current_ownership.owner_email).to eq "a@b.c"
         expect(bike.current_ownership.initial?).to be_falsey
         expect(bike.current_ownership.new_registration?).to be_falsey
-      end
-      context "without a transfer_email" do
-        it "returns with a flash error" do
-          expect {
-            put "#{base_url}/#{impound_record.display_id}", params: {impound_record_update: update_params}
-          }.to_not change(ImpoundRecordUpdate, :count)
-          expect(flash[:error]).to be_present
-          expect(response).to render_template(:show)
-          expect(ActionMailer::Base.deliveries.count).to eq 0
-          impound_record.reload
-          expect(impound_record.current?).to be_truthy
-        end
       end
     end
     context "with locations" do
@@ -521,7 +515,16 @@ RSpec.describe Organized::ImpoundRecordsController, type: :request do
     describe "update - multi_update" do
       let(:bike2) { FactoryBot.create(:bike, created_at: Time.current - 3.weeks) }
       let(:impound_record2) { FactoryBot.create(:impound_record_with_organization, organization: current_organization, bike: bike2) }
-      it "updates two records" do
+      it "flash errors when no records match, and updates two records" do
+        expect {
+          patch "#{base_url}/multi_update", params: {
+            impound_record_update: {kind: "retrieved_by_owner"},
+            ids: "fasdf"
+          }
+        }.to change(ImpoundRecordUpdate, :count).by 0
+        expect(flash[:error]).to be_present
+        expect(response).to redirect_to base_url
+
         expect(impound_record.reload.status).to eq "current"
         expect(impound_record2.reload.status).to eq "current"
         expect(impound_record2.update_multi_kinds).to include("retrieved_by_owner")
@@ -557,18 +560,6 @@ RSpec.describe Organized::ImpoundRecordsController, type: :request do
           expect(ImpoundRecordUpdate.count).to eq 2
           user_note = [current_user.id, "some note here"]
           expect(ImpoundRecordUpdate.pluck(:user_id, :notes)).to eq([user_note, user_note])
-        end
-      end
-      context "no records updated" do
-        it "flash error" do
-          expect {
-            patch "#{base_url}/multi_update", params: {
-              impound_record_update: {kind: "retrieved_by_owner"},
-              ids: "fasdf"
-            }
-          }.to change(ImpoundRecordUpdate, :count).by 0
-          expect(flash[:error]).to be_present
-          expect(response).to redirect_to base_url
         end
       end
     end

@@ -70,7 +70,7 @@ module Organized
     end
 
     def ensure_access_to_bike_stickers!
-      return true if current_organization.enabled?("bike_stickers") || current_user.superuser?
+      return true if feature_enabled_or_superuser?(current_organization.enabled?("bike_stickers"))
 
       raise_do_not_have_access!
     end

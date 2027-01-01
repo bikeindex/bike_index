@@ -42,8 +42,7 @@ module Organized
     def ensure_access_to_hot_sheet!
       return unless ensure_current_organization!
 
-      # ensure_admin! passes with superuser - this allow superuser to see even if org not enabled
-      return true if current_organization.enabled?("hot_sheet") || current_user.superuser?
+      return true if feature_enabled_or_superuser?(current_organization.enabled?("hot_sheet"))
 
       raise_do_not_have_access!
     end

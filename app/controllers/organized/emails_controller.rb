@@ -65,8 +65,7 @@ module Organized
       else
         viewable_email_kinds.first
       end
-      # Allow superusers to view any email kind
-      @kind = viewable_email_kinds.first unless viewable_email_kinds.include?(@kind) || current_user.superuser?
+      @kind = viewable_email_kinds.first unless feature_enabled_or_superuser?(viewable_email_kinds.include?(@kind))
       @impound_claim_kind = @kind.match?(/impound_claim/)
       # These are uneditable kinds:
       @can_edit = !%w[finished_registration partial_registration].include?(@kind)

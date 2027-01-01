@@ -12,7 +12,7 @@
           %span{class: UI::Alerts::Base::Component::TEXT_CLASSES[:warning]} file removed
           %em.less-strong{class: "tw:text-sm"} after a few days, we delete the uploaded file to save space
         - else
-          = link_to @bulk_import.file_url, @bulk_import.file_url, class: "twlink"
+          = link_to @bulk_import.file_filename, @bulk_import.file_url, class: "twlink"
     - list.with_row(label: "Send email?") do
       = @bulk_import.send_email ? check_mark : cross_mark
       %small.less-strong Email is sent by default

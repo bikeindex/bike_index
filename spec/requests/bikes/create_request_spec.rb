@@ -265,8 +265,22 @@ RSpec.describe "BikesController#create", type: :request do
           }
         }
       end
-      it "creates a new ownership and impound_record" do
+      it "assigns a bike and an impound record with the attrs passed on failure, then creates a new ownership and impound_record" do
         VCR.use_cassette("bikes_controller-create-impound-chicago", match_requests_on: [:method]) do
+          expect {
+            post base_url, params: {bike: bike_params.except(:manufacturer_id), impound_record: impound_params}
+          }.to change(Bike, :count).by(0)
+          expect(BParam.all.count).to eq 1
+          expect(BParam.last.bike_errors.to_s).to match(/manufacturer/i)
+          bike = assigns(:bike)
+          expect(bike).to match_hash_indifferently bike_params.except(:manufacturer_id, :phone)
+          expect(bike.status).to eq "status_impounded"
+          # we retain the impound record attrs, test that they are assigned correctly too
+          impound_record = bike.impound_records.first
+          expect(impound_record.impounded_description).to eq "Cool description"
+          expect(impound_record.address_record).to be_present
+          expect(impound_record.address_record.street).to eq "2459 West Division Street"
+
           expect {
             post base_url, params: {bike: bike_params, impound_record: impound_params}
             expect(assigns(:bike).errors&.full_messages).to_not be_present
@@ -302,25 +316,6 @@ RSpec.describe "BikesController#create", type: :request do
           expect(ownership.send_email).to be_falsey
           expect(ownership.self_made?).to be_truthy
           expect(ownership.impound_record_id).to eq impound_record.id
-        end
-      end
-      context "failure" do
-        it "assigns a bike and a impound record with the attrs passed" do
-          VCR.use_cassette("bikes_controller-create-impound-chicago", match_requests_on: [:method]) do
-            expect {
-              post base_url, params: {bike: bike_params.except(:manufacturer_id), impound_record: impound_params}
-            }.to change(Bike, :count).by(0)
-            expect(BParam.all.count).to eq 1
-            expect(BParam.last.bike_errors.to_s).to match(/manufacturer/i)
-            bike = assigns(:bike)
-            expect(bike).to match_hash_indifferently bike_params.except(:manufacturer_id, :phone)
-            expect(bike.status).to eq "status_impounded"
-            # we retain the impound record attrs, test that they are assigned correctly too
-            impound_record = bike.impound_records.first
-            expect(impound_record.impounded_description).to eq "Cool description"
-            expect(impound_record.address_record).to be_present
-            expect(impound_record.address_record.street).to eq "2459 West Division Street"
-          end
         end
       end
     end

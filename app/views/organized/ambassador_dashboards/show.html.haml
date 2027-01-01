@@ -1,6 +1,7 @@
+- organization = current_organization
 - help_link = link_to "gavin@bikeindex.org", "mailto:gavin@bikeindex.org"
 
-= render(Pages::Org::PageHeader::Component.new(organization: current_organization, current_user:, text: t(".ambassador_homepage")))
+= render(Pages::Org::PageHeader::Component.new(organization:, current_user:, text: t(".ambassador_homepage")))
 
 %p= t(".this_page_contains_the_resources_you_need")
 %p= t(".being_a_bike_index_ambassador")
@@ -16,7 +17,7 @@
     - table.column(label: t(".actions"), classes: "ambassador-toggle") do |task|
       - if task.is_a?(AmbassadorTaskAssignment)
         = render(UI::ButtonLink::Component.new(text: task.completed? ? "Mark Pending" : "Mark Complete", color: :primary, method: :put,
-          href: organization_ambassador_task_assignment_path(current_organization, task), params: {completed: !task.completed?}))
+          href: organization_ambassador_task_assignment_path(organization, task), params: {completed: !task.completed?}))
 
 - if @completed_activities.present?
   = render(UI::Header::Component.new(text: t(".completed_activities"), tag: :h2))
