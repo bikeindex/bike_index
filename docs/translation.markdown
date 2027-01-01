@@ -204,10 +204,9 @@ sync onto that PR's branch instead, so translations that arrive while it sits
 open are added to it. When the sync turns up nothing the PR doesn't already
 carry, CI says so and just fails.
 
-The check runs on the sync branch too, so the PR's own translations are verified
-rather than skipped. If translation.io has moved since the PR opened, that run
-pushes the difference onto the branch and fails — the push triggers a run of its
-own, which passes once the branch is in sync.
+The check only runs on main, so a sync PR's own CI doesn't look for newer
+translations. Main's next run does, and opens another sync PR if this one has
+already merged.
 
 To manually update the keys on translation.io, run
 `bin/rake translation:sync_and_purge` (requires having an active API key locally).

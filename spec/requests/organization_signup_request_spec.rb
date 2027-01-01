@@ -358,6 +358,36 @@ RSpec.describe OrganizationSignupController, type: :request do
       expect(organization.organization_roles.first.user_id).to eq current_user.id
     end
 
+    context "as an admin of another organization" do
+      include_context :request_spec_logged_in_as_organization_admin
+
+      def sidebar_name = Nokogiri::HTML(response.body).at_css("#org_sidebar_nav")&.[]("aria-label")
+
+      it "shows the regular navbar, then the new organization's sidebar once it exists" do
+        get "/my_account"
+        expect(sidebar_name).to eq current_organization.short_name
+
+        get "#{base_url}/new"
+        expect(response.status).to eq 200
+        expect(sidebar_name).to be_nil
+        post base_url, params: {organization_signup: start_params}
+        get "#{base_url}?step=2"
+        expect(response.status).to eq 200
+        expect(sidebar_name).to be_nil
+
+        get "/my_account"
+        expect(sidebar_name).to eq current_organization.short_name
+
+        patch base_url, params: {organization_signup: details_params}
+        organization = Organization.last
+        expect(response).to redirect_to info_path(organization)
+        get response.location
+        expect(sidebar_name).to eq organization.short_name
+        get "/my_account"
+        expect(sidebar_name).to eq organization.short_name
+      end
+    end
+
     context "arriving from lightspeed_interface" do
       it "offers the way back there once the organization exists" do
         get "/lightspeed_interface"

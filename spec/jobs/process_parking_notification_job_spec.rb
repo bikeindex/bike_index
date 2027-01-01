@@ -83,7 +83,7 @@ RSpec.describe ProcessParkingNotificationJob, type: :job do
       end
       it "creates impound_record with impounded_from_address_record from parking notification location" do
         parking_notification3.save
-        Sidekiq::Testing.inline! { subject.drain }
+        subject.drain
         parking_notification3.reload
         impound_record = parking_notification3.impound_record
         expect(impound_record).to be_present
@@ -102,7 +102,7 @@ RSpec.describe ProcessParkingNotificationJob, type: :job do
 
         it "holds it at the location, impounded from the parking notification's address" do
           parking_notification3.save
-          Sidekiq::Testing.inline! { subject.drain }
+          subject.drain
           impound_record = parking_notification3.reload.impound_record
           expect(impound_record.location_id).to eq location.id
           expect(impound_record.address_record_id).to eq location.address_record_id

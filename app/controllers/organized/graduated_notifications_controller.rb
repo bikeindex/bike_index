@@ -107,7 +107,7 @@ module Organized
     end
 
     def ensure_access_to_graduated_notifications!
-      return true if current_organization.enabled?("graduated_notifications") || current_user.superuser?
+      return true if feature_enabled_or_superuser?(current_organization.enabled?("graduated_notifications"))
 
       raise_do_not_have_access!
     end

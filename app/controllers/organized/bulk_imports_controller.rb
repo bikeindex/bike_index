@@ -107,7 +107,7 @@ module Organized
       # Need to return so we don't double render
       return false unless ensure_admin!
 
-      return true if current_user.superuser? || current_organization.show_bulk_import?
+      return true if feature_enabled_or_superuser?(current_organization.show_bulk_import?)
 
       raise_do_not_have_access!
     end

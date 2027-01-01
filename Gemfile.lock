@@ -30,18 +30,10 @@ GIT
       stimulus-rails (>= 1.2)
       turbo-rails (>= 1.2)
 
-GIT
-  remote: https://github.com/mailchimp/mailchimp-marketing-ruby.git
-  revision: 2cd67937bff16b42d38e0b0a918b4f2014c1a98c
-  specs:
-    MailchimpMarketing (3.0.48)
-      excon (~> 0.76.0)
-      json (~> 2.1, >= 2.1.0)
-
 GEM
   remote: https://rubygems.org/
   specs:
-    action_text-trix (2.1.19)
+    action_text-trix (2.1.21)
       railties
     actioncable (8.1.4.1)
       actionpack (= 8.1.4.1)
@@ -117,7 +109,7 @@ GEM
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
       uri (>= 0.13.1)
-    addressable (2.9.2)
+    addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     annotaterb (4.21.0)
       activerecord (>= 6.0.0)
@@ -153,7 +145,7 @@ GEM
       loofah
       rails
       rails-html-sanitizer
-    bootsnap (1.25.0)
+    bootsnap (1.27.1)
       msgpack (~> 1.5)
     brakeman (8.1.1)
       racc
@@ -181,7 +173,7 @@ GEM
       addressable
       capybara
       playwright-ruby-client (>= 1.16.0)
-    carrierwave (3.1.4)
+    carrierwave (3.1.5)
       activemodel (>= 6.0.0)
       activesupport (>= 6.0.0)
       addressable (~> 2.6)
@@ -213,11 +205,11 @@ GEM
     crack (1.0.1)
       bigdecimal
       rexml
-    crass (1.0.8)
+    crass (1.0.10)
     cruise (0.3.0)
     cruise (0.3.0-arm64-darwin)
     cruise (0.3.0-x86_64-linux-gnu)
-    css_parser (3.4.0)
+    css_parser (3.10.0)
       addressable
       base64
       ssrf_filter (~> 1.5)
@@ -270,7 +262,7 @@ GEM
     equalizer (0.0.11)
     erb (6.0.7)
     erubi (1.13.1)
-    excon (0.76.0)
+    excon (1.13.0)
     execjs (2.7.0)
     factory_bot (6.6.0)
       activesupport (>= 6.1.0)
@@ -312,9 +304,9 @@ GEM
       fog-core (~> 2.1)
       fog-json (~> 1.1)
       fog-xml (~> 0.1)
-    fog-core (2.5.0)
+    fog-core (2.7.0)
       builder
-      excon (~> 0.71)
+      excon (~> 1.10)
       formatador (>= 0.2, < 2.0)
       mime-types
     fog-json (1.2.0)
@@ -382,9 +374,8 @@ GEM
       thor
       tilt
     hashdiff (1.2.1)
-    herb (0.11.1)
-    herb (0.11.1-arm64-darwin)
-    herb (0.11.1-x86_64-linux-gnu)
+    herb (0.11.3-arm64-darwin)
+    herb (0.11.3-x86_64-linux-gnu)
     highline (3.1.2)
       reline
     honeybadger (6.9.1)
@@ -448,7 +439,7 @@ GEM
       reline (>= 0.4.2)
     jmespath (1.6.2)
     json (2.21.2)
-    jwt (3.2.0)
+    jwt (3.5.0)
       base64
     knapsack_pro (11.1.0)
       rake
@@ -528,7 +519,7 @@ GEM
       monetize (~> 1.9)
       money (~> 6.13)
       railties (>= 3.0)
-    msgpack (1.8.7)
+    msgpack (1.8.8)
     multi_json (1.21.2)
     multipart-post (2.4.1)
     mustermann (4.0.1)
@@ -549,20 +540,19 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.7.5)
-    nokogiri (1.19.7-arm64-darwin)
+    nokogiri (1.19.8-arm64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.7-x86_64-linux-gnu)
+    nokogiri (1.19.8-x86_64-linux-gnu)
       racc (~> 1.4)
     notiffany (0.1.3)
       nenv (~> 0.1)
       shellany (~> 0.0)
     observer (0.1.2)
-    oj (3.17.3)
+    oj (3.17.8)
       bigdecimal (>= 3.0)
-      ostruct (>= 0.2)
     openssl (4.0.2)
     ostruct (0.6.3)
-    pagy (43.6.1)
+    pagy (43.9.0)
       json
       uri
       yaml
@@ -599,10 +589,9 @@ GEM
       postmark (>= 1.21.3, < 2.0)
     pp (0.6.4)
       prettyprint
-    premailer (1.29.0)
+    premailer (1.35.0)
       addressable
-      css_parser (>= 1.19.0)
-      htmlentities (>= 4.0.0)
+      css_parser (>= 3.1.0)
     premailer-rails (1.12.0)
       actionmailer (>= 3)
       net-smtp
@@ -622,14 +611,14 @@ GEM
     pry-rails (0.3.11)
       pry (>= 0.13.0)
     public_suffix (7.0.5)
-    puma (8.1.2)
+    puma (8.1.5)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.9)
     rack-attack (6.8.0)
       rack (>= 1.0, < 4)
-    rack-mini-profiler (5.0.0)
-      rack (>= 1.2.0)
+    rack-mini-profiler (5.0.2)
+      rack (>= 2.1.0)
     rack-protection (4.2.2)
       base64 (>= 0.1.0)
       logger (>= 1.6.0)
@@ -690,7 +679,7 @@ GEM
       logger
       prism (>= 1.6.0)
       tsort
-    rdoc (8.1.0)
+    rdoc (8.2.0)
       erb
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
@@ -784,9 +773,9 @@ GEM
     ruby-vips (2.3.0)
       ffi (~> 1.12)
       logger
-    rubyzip (3.7.0)
-    sanitize (7.0.2)
-      crass (~> 1.0.8)
+    rubyzip (3.10.1)
+    sanitize (7.0.4)
+      crass (~> 1.0.9)
       nokogiri (>= 1.19.7)
     sass-embedded (1.85.0)
       google-protobuf (~> 4.29)
@@ -811,7 +800,7 @@ GEM
       logstash-event (~> 1.2)
       sidekiq (~> 8.0)
     simple_oauth (0.3.1)
-    simplecov (1.3.2)
+    simplecov (1.3.3)
     simplecov_json_formatter (0.1.4)
     singleton (0.3.0)
     sitemap_generator (7.1.0)
@@ -922,7 +911,6 @@ PLATFORMS
   x86_64-linux-gnu
 
 DEPENDENCIES
-  MailchimpMarketing!
   active_model_serializers (~> 0.8.3)
   annotaterb
   api-pagination
@@ -993,6 +981,7 @@ DEPENDENCIES
   observer
   oj
   openssl
+  ostruct
   pagy
   paper_trail
   paranoia

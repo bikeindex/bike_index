@@ -150,7 +150,7 @@ RSpec.describe "Organized impound records index", :js, type: :system do
     # updates the frame in place
     expect(page).to have_text("Current records")
     click_button "Search settings and filters"
-    choose("search_unregisteredness_only_unregistered", allow_label_click: true, visible: :all)
+    choose("search_unregisteredness_only_unregistered", allow_label_click: true)
 
     expect(page).to have_current_path(/search_unregisteredness=only_unregistered/, wait: 10)
     expect(page).to have_css("turbo-frame#impound_records_results_frame table tbody tr", count: 1)
