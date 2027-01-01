@@ -1,0 +1,22 @@
+---
+en:
+  components:
+    emails:
+      suspicious_duplicate:
+        did_you_know: >-
+          Did you know? A %{bike_type} can change hands many times, and plenty of
+          people buy one without knowing its history.
+        help_get_it_back: >-
+          If you think it might be stolen, reply and we'll help get it back to whoever
+          lost it.
+        hidden_for_now: >-
+          We've hidden your registration from search while we look into it. Here's
+          what you can do:
+        might_belong_to_someone_else: This %{bike_type} might belong to someone else
+        tell_us_where: >-
+          Reply to this email and tell us what you know about where the %{bike_type}
+          came from, like where and when you got it.
+        we_think_html: >-
+          We think the <strong>%{bike_title}</strong> you registered on Bike Index
+          might belong to someone else: a %{bike_type} with the same serial was reported
+          stolen or impounded.

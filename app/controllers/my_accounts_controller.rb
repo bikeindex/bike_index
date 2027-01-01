@@ -63,6 +63,8 @@ class MyAccountsController < ApplicationController
     else
       error_reason = if current_user.superuser?
         "Super User's can't delete their account."
+      elsif current_user.suspicious_duplicate?
+        "This account can't be deleted."
       else
         "Organization admins cannot delete their accounts."
       end

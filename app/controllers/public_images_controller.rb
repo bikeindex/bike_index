@@ -67,6 +67,12 @@ class PublicImagesController < ApplicationController
       flash[:error] = translation(:cannot_delete)
       redirect_to(admin_organization_custom_layouts_path(imageable_id)) && return
     end
+    if @public_image.evidence? && !current_user.superuser?
+      return head(:forbidden) if request.format.json?
+
+      flash[:error] = translation(:cannot_delete_evidence)
+      redirect_back(fallback_location: edit_bike_url(imageable_id)) && return
+    end
     image_path = public_image_path(@public_image)
     @public_image.destroy
     return head(:no_content) if request.format.json?

@@ -441,6 +441,7 @@ module API
           authorize_bike_for_user
           public_image = @bike.public_images.find_by_id(params[:image_id])
           error!("Unable to find that image", 404) unless public_image.present?
+          error!("That image can't be deleted", 403) if public_image.evidence? && !current_user.superuser?
           public_image.destroy
           BikeV2ShowSerializer.new(@bike.reload, root: "bike", scope: current_user).as_json
         end
